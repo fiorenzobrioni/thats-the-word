@@ -29,6 +29,13 @@ sealed interface GameMode {
      * interval (the owner, PLANNING §15, Open 27).
      */
     data object Review : GameMode
+
+    /**
+     * One grid of a Bridge (VISION §8, PLANNING.md §4.12): one meaning in the player's two or three
+     * languages, a grid a language, played in any order. Free play only (the owner, PLANNING §15,
+     * 14 Dec 2026).
+     */
+    data object Bridge : GameMode
 }
 
 /** The three hints, each once a game, each at the cost of one attempt (PLANNING.md §4.5). */
@@ -63,7 +70,10 @@ data class GameSetup(
 
     /** Whether this game can have hints at all (PLANNING.md §4.5, §4.10). */
     val hintsAllowed: Boolean
-        get() = interfaceLanguage != language && mode !is GameMode.Translate && mode != GameMode.Review
+        get() = interfaceLanguage != language &&
+            mode !is GameMode.Translate &&
+            mode != GameMode.Review &&
+            mode != GameMode.Bridge
 
     init {
         require(attempts >= 1) { "a game needs an attempt" }

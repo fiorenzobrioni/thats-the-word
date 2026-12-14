@@ -30,6 +30,8 @@ data class GameRecord(
     val hard: Boolean,
     val startedOn: LocalDate,
     val practice: Boolean = false,
+    /** The Bridge this grid belongs to (PLANNING.md §4.12): its first grid's id; null for any other game. */
+    val bridge: Long? = null,
 ) {
     val daily: GameMode.Daily? get() = mode as? GameMode.Daily
 

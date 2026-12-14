@@ -230,6 +230,57 @@ class BackupCodecTest {
             .isEqualTo(BackupRead.Damaged)
     }
 
+    /** A Bridge's grids appended to [backup]'s games: the first's place in the list is the Bridge's. */
+    private fun bridge(vararg grids: Pair<Language, String>, guesses: Boolean = true): List<BackupGame> {
+        val first = backup.games.size
+        return grids.map { (language, key) ->
+            val solution = word(key, language)
+            val game = BackupGame(
+                language = language,
+                interfaceLanguage = Language.ENGLISH,
+                mode = GameMode.Bridge,
+                solution = solution,
+                attempts = 6,
+                hard = false,
+                moves = if (guesses) listOf(Move.Guessed(solution)) else emptyList(),
+                startedAt = at,
+                startedOn = day,
+                finishedAt = null,
+                practice = 0,
+                bridge = first,
+            )
+            if (game.state.finished) game.copy(finishedAt = at.plusSeconds(30)) else game
+        }
+    }
+
+    @Test
+    fun `a Bridge's grids come back together, and its languages with the choices`() {
+        val with = backup.copy(
+            games = backup.games + bridge(Language.ITALIAN to "gatto", Language.SPANISH to "gato"),
+            settings = settings.copy(bridgeLanguages = setOf(Language.ITALIAN, Language.SPANISH)),
+        )
+        val text = BackupCodec.encode(with)
+        assertThat(text).contains("\"mode\": \"bridge\"")
+        assertThat(text).contains("\"bridge\": 5")
+        val back = ok(text)
+        assertThat(back).isEqualTo(with)
+        assertThat(back.countedGames).isEqualTo(4)
+    }
+
+    @Test
+    fun `a Bridge of one grid, a language twice, or two under way is damaged`() {
+        fun damaged(grids: List<BackupGame>) = assertThat(
+            read(BackupCodec.encode(backup.copy(games = backup.games + grids))),
+        ).isEqualTo(BackupRead.Damaged)
+        damaged(bridge(Language.ITALIAN to "gatto"))
+        damaged(bridge(Language.ITALIAN to "gatto", Language.ITALIAN to "cuore"))
+        // A grid that names a Bridge that is not one.
+        damaged(bridge(Language.ITALIAN to "gatto", Language.SPANISH to "gato").map { it.copy(bridge = 0) })
+        val one = bridge(Language.ITALIAN to "gatto", Language.SPANISH to "gato", guesses = false)
+        val two = one.map { it.copy(bridge = backup.games.size + 2) }
+        damaged(one + two)
+    }
+
     @Test
     fun `Translate in Hard, with a hint, or two under way is damaged`() {
         fun damaged(vararg games: BackupGame) = assertThat(

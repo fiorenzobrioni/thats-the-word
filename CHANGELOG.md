@@ -105,3 +105,6 @@ All notable changes to That's The Word are documented here. The format follows
   three days, a week, two weeks, a month, two months and four. Each is shown by what it means, to
   find again in four attempts; one missed starts again from the next day. Twenty at most a day, a
   quiet count on the start page, no reminder, and nothing counted against you.
+- Bridge: one meaning, a word in each of your languages (*zio*, *uncle*, *tío*), each in its own
+  grid, of its own length. Play them in any order: every word found is shown above the others.
+  Choose two languages or all three on its card; its meanings are told once the Bridge is over.

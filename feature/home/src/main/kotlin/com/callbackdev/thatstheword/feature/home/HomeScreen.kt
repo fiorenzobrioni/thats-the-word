@@ -12,6 +12,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -34,6 +35,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -90,8 +92,8 @@ import java.time.format.DateTimeFormatter
  * three game languages, each with how its word of today stands, one touch to play in another; the
  * game language's word of today, to play, take up or see; the streak; the calendar of the dailies,
  * where a past day is played from the archive; free play at a level; Translate, where the game
- * language is not the interface's, and Review, once the notebook holds its words; the notebook, once it
- * holds a word; and Hard, for the next game.
+ * language is not the interface's, and Review, once the notebook holds its words; Bridge, in the
+ * languages chosen; the notebook, once it holds a word; and Hard, for the next game.
  *
  * Its sections arrive one after another the first time the page is drawn, on the family's spring;
  * a fade under reduced motion; nothing waits for them.
@@ -110,6 +112,8 @@ fun HomeScreen(
     onNewFree: () -> Unit = {},
     onTranslate: () -> Unit = {},
     onReview: () -> Unit = {},
+    onBridge: () -> Unit = {},
+    onBridgeLanguage: (Language) -> Unit = {},
     onNotebook: () -> Unit = {},
     onProgress: () -> Unit = {},
     onSettings: () -> Unit = {},
@@ -141,8 +145,9 @@ fun HomeScreen(
             FreePlayCard(state, onLevel, onPlayFree, onNewFree, Modifier.arrive(5, arrived))
             state.translate?.let { TranslateCard(state.gameLanguage, it, onTranslate, Modifier.arrive(6, arrived)) }
             state.review?.let { ReviewCard(it, onReview, Modifier.arrive(7, arrived)) }
-            if (state.notebookSize > 0) NotebookCard(state.notebookSize, onNotebook, Modifier.arrive(8, arrived))
-            HardRow(state.hard, state.hardStanding, onHard, Modifier.arrive(9, arrived))
+            BridgeCard(state.bridge, onBridge, onBridgeLanguage, Modifier.arrive(8, arrived))
+            if (state.notebookSize > 0) NotebookCard(state.notebookSize, onNotebook, Modifier.arrive(9, arrived))
+            HardRow(state.hard, state.hardStanding, onHard, Modifier.arrive(10, arrived))
         }
     }
 }
@@ -661,6 +666,85 @@ private fun ReviewCard(standing: ReviewStanding, onReview: () -> Unit, modifier:
     }
 }
 
+/**
+ * Bridge (VISION §8, PLANNING.md §4.12): one meaning, a word in each of the languages chosen here,
+ * two or three (a language is turned off only while three are on); a Bridge under way says how many
+ * of its words are found, and is taken up.
+ */
+@Composable
+private fun BridgeCard(
+    standing: BridgeStanding,
+    onPlay: () -> Unit,
+    onLanguage: (Language) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    PageGroup(modifier.testTag(HomeTags.BRIDGE)) {
+        Eyebrow(stringResource(R.string.home_bridge_eyebrow))
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = stringResource(R.string.home_bridge_line),
+            style = MaterialTheme.typography.bodyLarge.balanced(),
+            textAlign = TextAlign.Center,
+        )
+        Spacer(Modifier.height(12.dp))
+        // Wrapped, not cut, at a large text size.
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Language.entries.forEach { language ->
+                val on = language in standing.languages
+                FilterChip(
+                    selected = on,
+                    // The last two stay: a Bridge needs two languages.
+                    enabled = !on || standing.languages.size > 2,
+                    onClick = { onLanguage(language) },
+                    label = { Text(stringResource(languageName(language))) },
+                    // Chosen says so by a shape too, not by its colour alone.
+                    leadingIcon = if (on) {
+                        { Icon(GameIcons.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                    } else {
+                        null
+                    },
+                    modifier = Modifier
+                        .heightIn(min = 48.dp)
+                        .testTag(HomeTags.bridgeLanguage(language)),
+                )
+            }
+        }
+        if (standing.underWay) {
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = pluralStringResource(
+                    R.plurals.home_bridge_under_way,
+                    standing.found,
+                    standing.found,
+                    standing.grids,
+                ),
+                style = MaterialTheme.typography.bodyMedium.balanced(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+        Spacer(Modifier.height(16.dp))
+        Button(
+            onClick = onPlay,
+            colors = inkButtonColors(),
+            modifier = Modifier
+                .heightIn(min = 56.dp)
+                .testTag(HomeTags.PLAY_BRIDGE),
+        ) {
+            Text(
+                text = stringResource(
+                    if (standing.underWay) R.string.home_bridge_take_up else R.string.home_bridge_play,
+                ),
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
 @StringRes
 private fun translateLine(language: Language): Int = when (language) {
     Language.ITALIAN -> R.string.home_translate_line_it
@@ -799,6 +883,10 @@ object HomeTags {
     const val REVIEW = "home_review"
     const val REVIEW_LINE = "home_review_line"
     const val PLAY_REVIEW = "home_play_review"
+    const val BRIDGE = "home_bridge"
+    const val PLAY_BRIDGE = "home_play_bridge"
+
+    fun bridgeLanguage(language: Language) = "home_bridge_${language.tag}"
     const val HARD = "home_hard"
     const val HARD_STATUS = "home_hard_status"
     const val MONTH = "home_month"

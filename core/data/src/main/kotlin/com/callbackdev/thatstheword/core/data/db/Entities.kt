@@ -44,6 +44,8 @@ data class GameEntity(
     @ColumnInfo(name = "started_on") val startedOn: Long,
     @ColumnInfo(name = "finished_at") val finishedAt: Long?,
     val practice: Int,
+    /** A Bridge's grid (PLANNING.md §4.12): the id of its Bridge's first grid; null otherwise. Version 3. */
+    val bridge: Long? = null,
 )
 
 /** A guess of a game, at its [position] among the game's moves (guesses and hints share one sequence). */

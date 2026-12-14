@@ -117,6 +117,7 @@ private const val MODE_FREE = "free"
 private const val MODE_GUIDED = "guided"
 private const val MODE_TRANSLATE = "translate"
 private const val MODE_REVIEW = "review"
+private const val MODE_BRIDGE = "bridge"
 
 private fun name(value: Enum<*>): String = value.name.lowercase(Locale.ROOT)
 
@@ -151,6 +152,7 @@ private fun Backup.toFile() = BackupFile(
         wallpaperColors = settings.wallpaperColors,
         reminder = settings.reminder,
         reminderTime = settings.reminderTime.toString(),
+        bridgeLanguages = Language.entries.filter { it in settings.bridgeLanguages }.map { it.tag },
     ),
     games = games.map { game ->
         GameDto(
@@ -162,6 +164,7 @@ private fun Backup.toFile() = BackupFile(
                 GameMode.Guided -> MODE_GUIDED
                 is GameMode.Translate -> MODE_TRANSLATE
                 GameMode.Review -> MODE_REVIEW
+                GameMode.Bridge -> MODE_BRIDGE
             },
             date = (game.mode as? GameMode.Daily)?.date?.toString(),
             level = when (val mode = game.mode) {
@@ -183,6 +186,7 @@ private fun Backup.toFile() = BackupFile(
                     is Move.Hinted -> MoveDto(hint = name(move.kind))
                 }
             },
+            bridge = game.bridge,
         )
     },
     notebook = notebook.map {
@@ -229,6 +233,10 @@ private fun BackupFile.toBackup(): Backup {
         reminderTime = runCatching { LocalTime.parse(chosen.reminderTime) }.getOrDefault(ReminderSchedule.DEFAULT_TIME),
         // Whether this phone asked for the permission is this phone's: the restoring phone decides.
         askedNotifications = false,
+        // A language this build does not know is left out; fewer than two is a choice not made.
+        bridgeLanguages = chosen.bridgeLanguages.mapNotNullTo(HashSet()) { Language.ofTag(it) }
+            .takeIf { it.size >= 2 }
+            .orEmpty(),
     )
     val games = games.map { it.toGame() }
     checkDays(games)
@@ -279,6 +287,14 @@ private fun GameDto.toGame(): BackupGame {
             GameMode.Translate(requireNotNull(enumOf<Level>(level)) { "Translate without its level" })
         }
 
+        MODE_BRIDGE -> {
+            require(practice == 0) { "A Bridge replayed as practice" }
+            require(!hard) { "A Bridge in Hard" }
+            require(moves.none { it.hint != null }) { "A hint in a Bridge" }
+            require(bridge != null) { "A Bridge's grid without its Bridge" }
+            GameMode.Bridge
+        }
+
         MODE_REVIEW -> {
             require(practice == 0) { "A review replayed as practice" }
             require(!hard) { "A review in Hard" }
@@ -319,7 +335,9 @@ private fun GameDto.toGame(): BackupGame {
         startedOn = startedOn,
         finishedAt = finishedAtMillis?.let(Instant::ofEpochMilli),
         practice = practice,
+        bridge = bridge,
     )
+    require(bridge == null || mode == GameMode.Bridge) { "A game in a Bridge that is not its grid" }
     // Hints are only in a language that is not the interface's (VISION §5).
     require(hints.isEmpty() || game.language != game.interfaceLanguage) { "A hint in the interface's language" }
     // No move after the game was over: every shorter replay is still under way.
@@ -357,6 +375,27 @@ private fun checkDays(games: List<BackupGame>) {
         val reviewing = games.count { it.language == language && it.mode == GameMode.Review && !it.state.finished }
         require(reviewing <= 1) { "Two reviews under way in $language" }
     }
+    checkBridges(games)
+}
+
+/**
+ * A Bridge's grids (PLANNING.md §4.12): each names its first grid, which names itself; two or three
+ * grids, each in its own language, started the same day; one Bridge under way at a time.
+ */
+private fun checkBridges(games: List<BackupGame>) {
+    val bridges = games.withIndex()
+        .mapNotNull { (index, game) -> game.bridge?.let { it to index } }
+        .groupBy({ it.first }, { it.second })
+    var underWay = 0
+    for ((first, grids) in bridges) {
+        require(first in grids && grids.first() == first) { "A Bridge whose first grid is not its own" }
+        val those = grids.map { games[it] }
+        require(those.size in 2..3) { "A Bridge of ${those.size} grids" }
+        require(those.map { it.language }.toSet().size == those.size) { "A Bridge with a language twice" }
+        require(those.map { it.startedOn }.toSet().size == 1) { "A Bridge started on two days" }
+        if (those.any { !it.state.finished }) underWay++
+    }
+    require(underWay <= 1) { "Two Bridges under way" }
 }
 
 private fun WordDto.toEntry(): NotebookEntry {
@@ -412,6 +451,8 @@ internal data class SettingsDto(
     val wallpaperColors: Boolean = false,
     val reminder: Boolean = false,
     val reminderTime: String = "20:00",
+    /** A Bridge's languages as the player chose them (PLANNING.md §4.12); none: not chosen. */
+    val bridgeLanguages: List<String> = emptyList(),
 )
 
 @Serializable
@@ -430,6 +471,8 @@ internal data class GameDto(
     val finishedAtMillis: Long? = null,
     val practice: Int = 0,
     val moves: List<MoveDto> = emptyList(),
+    /** A Bridge's grid: the place of its Bridge's first grid among the games (PLANNING.md §4.12). */
+    val bridge: Int? = null,
 )
 
 /** A move: a guess's key form, or a hint's kind; never both. */

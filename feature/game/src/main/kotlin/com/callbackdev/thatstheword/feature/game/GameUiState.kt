@@ -100,6 +100,12 @@ enum class NextGame {
     ANOTHER_WORD,
     START_PLAYING,
     NEXT_REVIEW,
+
+    /** A Bridge's next grid still to play (PLANNING.md §4.12). */
+    NEXT_GRID,
+
+    /** A Bridge over: another meaning. */
+    ANOTHER_BRIDGE,
 }
 
 /**
@@ -166,6 +172,8 @@ data class GameUiState(
     val promptLanguage: Language? = null,
     /** A review's words still due today in the game's language, this one left out once it is over. */
     val reviewsLeft: Int = 0,
+    /** The Bridge this grid is one of (PLANNING.md §4.12); null for any other game. */
+    val bridge: BridgeUi? = null,
 ) {
     val review: Boolean get() = mode == GameMode.Review
 
@@ -182,13 +190,14 @@ data class GameUiState(
             is GameMode.Free, is GameMode.Translate -> NextGame.ANOTHER_WORD
             GameMode.Guided -> NextGame.START_PLAYING
             GameMode.Review -> NextGame.NEXT_REVIEW.takeIf { reviewsLeft > 0 }
+            GameMode.Bridge -> if (bridge?.nextGrid != null) NextGame.NEXT_GRID else NextGame.ANOTHER_BRIDGE
         }
 
     /**
      * A day's result is shared, a replay's is not: it is no day's result; nor the guided game's, a
-     * lesson, nor a review's, study.
+     * lesson, nor a review's, study, nor a Bridge's grid, one part of a game.
      */
-    val shareable: Boolean get() = !practice && !guided && !review
+    val shareable: Boolean get() = !practice && !guided && !review && mode != GameMode.Bridge
     val finished: Boolean get() = state.finished
 
     companion object {
@@ -227,6 +236,7 @@ data class GameUiState(
             milestones: List<Milestone> = emptyList(),
             lessons: List<Lesson> = emptyList(),
             reviewsLeft: Int = 0,
+            bridge: BridgeUi? = null,
         ): GameUiState {
             val language = game.setup.language
             val alphabet = Alphabet.of(language)
@@ -234,6 +244,9 @@ data class GameUiState(
             val forms = lexicon.forms
             fun capital(letter: Letter) = alphabet.keyChar(letter).toString().uppercase(locale).single()
             val finished = game.state.finished
+            // A Bridge's meanings are said once every grid is over (PLANNING.md §4.12): one said
+            // sooner would give the others away.
+            val explained = finished && (bridge == null || bridge.allOver)
             val solution = game.setup.solution
             val tried = game.guesses.map { it.word }.distinct().filter { it != solution }
             val reviewPrompt = if (game.setup.mode == GameMode.Review) {
@@ -265,8 +278,8 @@ data class GameUiState(
                 hintChoices = hintChoicesOf(game),
                 takenHints = game.hints.map { hint -> hintOf(hint, game, lexicon, ::capital) },
                 // The meanings are read once the game is over: the end card is their only page.
-                solutionMeaning = if (finished) MeaningUi.of(lexicon.meaning(solution, interfaceLanguage)) else null,
-                tried = if (finished) {
+                solutionMeaning = if (explained) MeaningUi.of(lexicon.meaning(solution, interfaceLanguage)) else null,
+                tried = if (explained) {
                     tried.mapIndexed { i, word ->
                         val entry = notebook[word]
                         TriedWordUi(
@@ -296,6 +309,7 @@ data class GameUiState(
                     game.setup.mode is GameMode.Translate || game.setup.mode == GameMode.Review
                 },
                 reviewsLeft = reviewsLeft,
+                bridge = bridge,
             )
         }
 

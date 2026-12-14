@@ -131,6 +131,15 @@
     <string name="home_review_none_until">Nada que repasar hoy. La próxima palabra vuelve el %1$s.</string>
     <string name="home_review_none">Nada que repasar hoy.</string>
     <string name="home_review_play">Repasa una palabra</string>
+    <string name="home_bridge_eyebrow">Puente</string>
+    <string name="home_bridge_line">Un significado, una palabra en cada uno de tus idiomas. Encuéntralas en cualquier orden: cada una ayuda con las demás.</string>
+    <plurals name="home_bridge_under_way">
+        <item quantity="one">Hay un puente en curso: %1$d palabra encontrada de %2$d.</item>
+        <item quantity="many">Hay un puente en curso: %1$d de %2$d palabras encontradas.</item>
+        <item quantity="other">Hay un puente en curso: %1$d de %2$d palabras encontradas.</item>
+    </plurals>
+    <string name="home_bridge_play">Cruza un puente</string>
+    <string name="home_bridge_take_up">Sigue con tu puente</string>
 
     <string name="home_hard">Difícil</string>
     <string name="home_hard_line">Cada pista encontrada debe usarse en las palabras que siguen.</string>

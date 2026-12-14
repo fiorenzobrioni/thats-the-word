@@ -1,5 +1,6 @@
 package com.callbackdev.thatstheword.core.data
 
+import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_BRIDGE
 import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_DAILY
 import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_FREE
 import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_GUIDED
@@ -34,6 +35,7 @@ internal fun recordOf(summary: GameSummary, clock: Clock): GameRecord {
         hard = entity.hard,
         startedOn = LocalDate.ofEpochDay(entity.startedOn),
         practice = entity.practice > 0,
+        bridge = entity.bridge,
     )
 }
 
@@ -48,6 +50,8 @@ internal fun modeOf(entity: GameEntity, clock: Clock): GameMode = when (entity.m
     MODE_GUIDED -> GameMode.Guided
 
     MODE_REVIEW -> GameMode.Review
+
+    MODE_BRIDGE -> GameMode.Bridge
 
     MODE_TRANSLATE -> GameMode.Translate(Level.ofCode(checkNotNull(entity.level) { "Translate without its level" }))
 

@@ -172,6 +172,39 @@ class BackupRepositoryTest {
     }
 
     @Test
+    fun `a Bridge's grids come back held together, and its choice of languages`() = runTest {
+        val old = Phone(this, "old").apply { play() }
+        val languages = listOf(Language.ITALIAN, Language.SPANISH)
+        old.settings.setBridgeLanguages(languages.toSet())
+        val opened = old.games.bridgeGame(languages, Language.ENGLISH, Language.ITALIAN, kotlin.random.Random(1))!!
+        val first = old.games.load(opened)!!.game
+        old.games.save(
+            opened,
+            (
+                first.submit(
+                    first.setup.solution,
+                    lexicons.of(first.setup.language, first.setup.length).accepted,
+                ) as com.callbackdev.thatstheword.core.domain.game.Submission.Accepted
+                ).game,
+        )
+        val backup = old.backups.backup("1.1.0")
+        val file = (BackupCodec.decode(BackupCodec.encode(backup)) as BackupRead.Ok).backup
+        assertThat(file.settings.bridgeLanguages).containsExactlyElementsIn(languages)
+        val new = Phone(this, "new")
+        assertThat(new.backups.fits(file)).isTrue()
+        new.backups.restore(file)
+        assertThat(new.backups.backup("1.1.0").games).isEqualTo(backup.games)
+        assertThat(new.settings.current().bridgeLanguages).containsExactlyElementsIn(languages)
+        // Taken up where it was: the Spanish grid, the Italian one found.
+        val again = new.games.bridgeGame(languages, Language.ENGLISH, Language.ITALIAN)!!
+        val grid = new.games.load(again)!!.game
+        assertThat(grid.setup.language).isEqualTo(Language.SPANISH)
+        val bridge = new.database.games().game(again)!!.bridge!!
+        assertThat(new.games.bridgeGrids(bridge).first().map { it.game.state })
+            .containsExactly(GameState.WON, GameState.PLAYING).inOrder()
+    }
+
+    @Test
     fun `a daily that is not the schedule's word does not fit`() = runTest {
         val old = Phone(this, "old").apply { play() }
         val backup = old.backups.backup("1.0.0")

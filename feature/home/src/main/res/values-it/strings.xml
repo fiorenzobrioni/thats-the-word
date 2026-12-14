@@ -131,6 +131,15 @@
     <string name="home_review_none_until">Niente da ripassare oggi. La prossima parola torna %1$s.</string>
     <string name="home_review_none">Niente da ripassare oggi.</string>
     <string name="home_review_play">Ripassa una parola</string>
+    <string name="home_bridge_eyebrow">Ponte</string>
+    <string name="home_bridge_line">Un significato, una parola in ognuna delle tue lingue. Trovale in qualsiasi ordine: ognuna aiuta con le altre.</string>
+    <plurals name="home_bridge_under_way">
+        <item quantity="one">Un ponte è in corso: %1$d parola trovata su %2$d.</item>
+        <item quantity="many">Un ponte è in corso: %1$d parole trovate su %2$d.</item>
+        <item quantity="other">Un ponte è in corso: %1$d parole trovate su %2$d.</item>
+    </plurals>
+    <string name="home_bridge_play">Attraversa un ponte</string>
+    <string name="home_bridge_take_up">Riprendi il tuo ponte</string>
 
     <string name="home_hard">Difficile</string>
     <string name="home_hard_line">Ogni indizio trovato va usato nelle parole che seguono.</string>

@@ -48,6 +48,17 @@ interface GameDao {
     @Query("SELECT * FROM games WHERE language = :language AND mode = 'translate' ORDER BY id")
     suspend fun translateGames(language: String): List<GameEntity>
 
+    /** Every Bridge's grids, oldest first, each Bridge's together (PLANNING.md §4.12). */
+    @Query("SELECT * FROM games WHERE mode = 'bridge' ORDER BY bridge, id")
+    suspend fun bridgeGames(): List<GameEntity>
+
+    /** A Bridge's grids, as they change. */
+    @Query("SELECT * FROM games WHERE bridge = :bridge ORDER BY id")
+    fun observeBridge(bridge: Long): Flow<List<GameEntity>>
+
+    @Query("UPDATE games SET bridge = :bridge WHERE id = :id")
+    suspend fun setBridge(id: Long, bridge: Long)
+
     /** A language's reviews, oldest first (PLANNING.md §4.11). */
     @Query("SELECT * FROM games WHERE language = :language AND mode = 'review' ORDER BY id")
     suspend fun reviewGames(language: String): List<GameEntity>

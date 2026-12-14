@@ -8,6 +8,7 @@
     <string name="progress_mode_daily">La parola del giorno</string>
     <string name="progress_mode_free">Gioco libero</string>
     <string name="progress_mode_translate">Traduci</string>
+    <string name="progress_mode_bridge">Ponte</string>
     <string name="progress_mode_language">%1$s · %2$s</string>
     <string name="progress_nothing">Ancora nessuna partita. Le tue statistiche si raccolgono qui, una partita dopo l’altra.</string>
 
@@ -26,9 +27,15 @@
         <item quantity="many">Parole da tradurre: %1$d trovate su %2$d.</item>
         <item quantity="other">Parole da tradurre: %1$d trovate su %2$d.</item>
     </plurals>
+    <plurals name="progress_bridge_sentence">
+        <item quantity="one">Parole dei ponti: %1$d trovata su %2$d.</item>
+        <item quantity="many">Parole dei ponti: %1$d trovate su %2$d.</item>
+        <item quantity="other">Parole dei ponti: %1$d trovate su %2$d.</item>
+    </plurals>
     <string name="progress_share_daily">delle parole del giorno trovate</string>
     <string name="progress_share_free">delle parole libere trovate</string>
     <string name="progress_share_translate">delle parole da tradurre trovate</string>
+    <string name="progress_share_bridge">delle parole dei ponti trovate</string>
     <string name="progress_streak_now">la serie in corso</string>
     <string name="progress_streak_longest">la serie più lunga</string>
 

@@ -10,6 +10,7 @@ import com.callbackdev.thatstheword.core.data.NewFree
 import com.callbackdev.thatstheword.core.data.NotebookRepository
 import com.callbackdev.thatstheword.core.data.SettingsRepository
 import com.callbackdev.thatstheword.core.domain.daily.DailyCalendar
+import com.callbackdev.thatstheword.core.domain.game.BridgePlay
 import com.callbackdev.thatstheword.core.model.Language
 import com.callbackdev.thatstheword.core.model.Level
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -139,6 +140,28 @@ class HomeViewModel @Inject constructor(
                 interfaceLanguage.current(),
             )
                 ?.let(onOpened)
+        }
+    }
+
+    /**
+     * A Bridge's language turned on or off (PLANNING.md §4.12): two at least stay; a third is added or
+     * taken away. The choice is kept from the languages the card shows.
+     */
+    fun toggleBridgeLanguage(language: Language) {
+        val shown = state.value?.bridge?.languages ?: return
+        val next = if (language in shown) shown - language else shown + language
+        if (next.size < 2) return
+        viewModelScope.launch { settings.setBridgeLanguages(next.toSet()) }
+    }
+
+    /** A Bridge under way, at its grid not finished, or a new one in the languages chosen (PLANNING.md §4.12). */
+    fun openBridge(onOpened: (Long) -> Unit) {
+        if (opening?.isActive == true) return
+        opening = viewModelScope.launch {
+            val current = settings.current()
+            val speaks = interfaceLanguage.current()
+            val languages = BridgePlay.languagesOf(current.bridgeLanguages, current.gameLanguage, speaks)
+            games.bridgeGame(languages, speaks, start = current.gameLanguage)?.let(onOpened)
         }
     }
 

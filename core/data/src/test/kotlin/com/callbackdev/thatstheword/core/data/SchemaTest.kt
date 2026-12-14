@@ -21,8 +21,26 @@ class SchemaTest {
 
     @Test
     fun `the last schema is the code's`() {
-        helper.createDatabase(NAME, 2).close()
-        helper.runMigrationsAndValidate(NAME, 2, true).close()
+        helper.createDatabase(NAME, 3).close()
+        helper.runMigrationsAndValidate(NAME, 3, true).close()
+    }
+
+    @Test
+    fun `from the second schema, every game kept is no Bridge's`() {
+        helper.createDatabase(NAME, 2).use { db ->
+            db.execSQL(
+                "INSERT INTO games (language, mode, daily_date, level, solution, length, attempts, hard, " +
+                    "ui_language, status, started_at, started_on, finished_at, practice) VALUES ('it', 'free', " +
+                    "NULL, 0, 'cuore', 5, 6, 0, 'en', 'won', 0, 20410, 1, 0)",
+            )
+        }
+        helper.runMigrationsAndValidate(NAME, 3, true, *ThatsTheWordDatabase.MIGRATIONS).use { db ->
+            db.query("SELECT bridge, solution FROM games").use { row ->
+                assertThat(row.moveToFirst()).isTrue()
+                assertThat(row.isNull(0)).isTrue()
+                assertThat(row.getString(1)).isEqualTo("cuore")
+            }
+        }
     }
 
     @Test
@@ -38,7 +56,7 @@ class SchemaTest {
                     "20410, NULL, 'cuore', 5, 6, 0, 'en', 'won', 0, 20410, 1, 0)",
             )
         }
-        helper.runMigrationsAndValidate(NAME, 2, true, *ThatsTheWordDatabase.MIGRATIONS).use { db ->
+        helper.runMigrationsAndValidate(NAME, 3, true, *ThatsTheWordDatabase.MIGRATIONS).use { db ->
             db.query("SELECT review_step, review_due, times_met FROM notebook WHERE word = 'cuore'").use { row ->
                 assertThat(row.moveToFirst()).isTrue()
                 assertThat(row.getInt(0)).isEqualTo(0)

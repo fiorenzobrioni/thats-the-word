@@ -202,6 +202,20 @@ class ProgressScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `a Bridge's words in the language, on six attempts, four modes in Italian`() {
+        val grid = translated(attempts = 3).copy(mode = GameMode.Bridge, attempts = 6, bridge = 9)
+        val with = records + translated(attempts = 2) + grid + grid.copy(state = GameState.LOST, attemptsUsed = 6)
+        val shown = state(records = with, mode = ProgressMode.BRIDGE)
+        assertThat(shown.attempts).isEqualTo(6)
+        draw(shown)
+        compose.onNodeWithText("Parole dei ponti: 1 trovata su 2.").assertIsDisplayed()
+        compose.onNodeWithTag(ProgressTags.mode(ProgressMode.BRIDGE)).assertIsSelected()
+        compose.assertAccessible()
+        compose.writeScreenshot("progress-bridge-it")
+    }
+
+    @Test
     fun `a language of dailies alone has no choice of mode`() {
         val shown = state(language = Language.ENGLISH)
         assertThat(shown.modes).containsExactly(ProgressMode.DAILY)

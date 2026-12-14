@@ -72,6 +72,7 @@ fun GameRoute(
             viewModel.leave()
         },
         onKeep = { asking = false },
+        onOpenGrid = onOpenGame,
         modifier = modifier,
     )
     if (sharing) {

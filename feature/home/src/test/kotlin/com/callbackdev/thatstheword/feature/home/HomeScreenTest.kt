@@ -1,6 +1,8 @@
 package com.callbackdev.thatstheword.feature.home
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
@@ -137,6 +139,8 @@ class HomeScreenTest {
     private var newFree = 0
     private var translate = 0
     private var reviews = 0
+    private var bridges = 0
+    private val bridgeLanguages = mutableListOf<Language>()
     private var hard: Boolean? = null
     private var notebook = 0
     private var progress = 0
@@ -157,6 +161,8 @@ class HomeScreenTest {
                     onNewFree = { newFree++ },
                     onTranslate = { translate++ },
                     onReview = { reviews++ },
+                    onBridge = { bridges++ },
+                    onBridgeLanguage = { bridgeLanguages += it },
                     onHard = { hard = it },
                     onNotebook = { notebook++ },
                     onProgress = { progress++ },
@@ -558,6 +564,64 @@ class HomeScreenTest {
         compose.onNodeWithText("1 palabra de tu cuaderno vuelve hoy.").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Sigue con tu palabra").performScrollTo().assertIsDisplayed()
         compose.walkPage(hasTestTag(HomeTags.PAGE), "home-review-large-text-es")
+    }
+
+    @Test
+    fun `Bridge's card - the game language and the interface's at first, a third a touch away`() {
+        val state = state(interfaceLanguage = Language.ENGLISH)
+        assertThat(state.bridge.languages).containsExactly(Language.ITALIAN, Language.ENGLISH).inOrder()
+        draw(state)
+        compose.onNodeWithTag(HomeTags.bridgeLanguage(Language.SPANISH)).performScrollTo().assertIsNotSelected()
+            .performClick()
+        // The last two stay: a Bridge needs two languages.
+        compose.onNodeWithTag(HomeTags.bridgeLanguage(Language.ITALIAN)).assertIsSelected().assertIsNotEnabled()
+        assertThat(bridgeLanguages).containsExactly(Language.SPANISH)
+        compose.onNodeWithTag(HomeTags.PLAY_BRIDGE).performScrollTo().assertTextEquals("Cross a Bridge").performClick()
+        assertThat(bridges).isEqualTo(1)
+        compose.assertAccessible()
+        compose.writeScreenshot("home-bridge")
+    }
+
+    @Test
+    fun `in one language, a Bridge is in all three until the player chooses`() {
+        assertThat(state(interfaceLanguage = Language.ITALIAN).bridge.languages)
+            .containsExactly(Language.ITALIAN, Language.ENGLISH, Language.SPANISH).inOrder()
+        val chosen = settings.copy(bridgeLanguages = setOf(Language.SPANISH, Language.ENGLISH))
+        assertThat(state(settings = chosen, interfaceLanguage = Language.ITALIAN).bridge.languages)
+            .containsExactly(Language.ENGLISH, Language.SPANISH).inOrder()
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `a Bridge under way says its words found, in Italian`() {
+        val grid = { language: Language, state: GameState ->
+            GameRecord(
+                language = language,
+                interfaceLanguage = Language.ITALIAN,
+                mode = GameMode.Bridge,
+                solution = Alphabet.of(language).parse("gatto")!!,
+                state = state,
+                attemptsUsed = 1,
+                attempts = 6,
+                hints = 0,
+                hard = false,
+                startedOn = today,
+                bridge = 40,
+            )
+        }
+        val with = records + grid(Language.ITALIAN, GameState.WON) + grid(Language.ENGLISH, GameState.PLAYING)
+        draw(state(records = with, interfaceLanguage = Language.ITALIAN))
+        compose.onNodeWithText("Un ponte è in corso: 1 parola trovata su 2.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Riprendi il tuo ponte").performScrollTo().assertIsDisplayed()
+        compose.writeScreenshot("home-bridge-it")
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi", fontScale = 2f)
+    fun `Bridge's card in Spanish, at twice the text size`() {
+        draw(state(interfaceLanguage = Language.ITALIAN))
+        compose.onNodeWithText("Cruza un puente").performScrollTo().assertIsDisplayed()
+        compose.walkPage(hasTestTag(HomeTags.PAGE), "home-bridge-large-text-es")
     }
 
     @Test

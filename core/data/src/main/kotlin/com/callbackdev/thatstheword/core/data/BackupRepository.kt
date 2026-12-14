@@ -1,6 +1,7 @@
 package com.callbackdev.thatstheword.core.data
 
 import androidx.room.withTransaction
+import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_BRIDGE
 import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_DAILY
 import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_FREE
 import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_GUIDED
@@ -74,12 +75,15 @@ class BackupRepository @Inject constructor(
         return database.withTransaction {
             val guesses = games.allGuesses().groupBy { it.gameId }
             val hints = games.allHints().groupBy { it.gameId }
+            val all = games.allGames()
+            // A Bridge's grids name their first by its place in the file, not by an id of this phone.
+            val place = all.withIndex().associate { (index, game) -> game.id to index }
             Backup(
                 exportedAt = Instant.now(now),
                 zone = now.zone.id,
                 appVersion = appVersion,
                 settings = chosen,
-                games = games.allGames().map { entity ->
+                games = all.map { entity ->
                     val language = languageOf(entity.language)
                     val alphabet = Alphabet.of(language)
                     val moves = (
@@ -102,6 +106,7 @@ class BackupRepository @Inject constructor(
                         practice = entity.practice,
                         // Lost with attempts left: a free word left for another (PLANNING.md §4.7).
                         conceded = entity.status == STATUS_LOST && moves.size < entity.attempts,
+                        bridge = entity.bridge?.let { place.getValue(it) },
                     )
                 },
                 notebook = notebook.allEntries().map(::entryOf),
@@ -131,7 +136,12 @@ class BackupRepository @Inject constructor(
                 game.language != game.interfaceLanguage && lexicon.solutions.levelOf(game.solution) != null
 
             // A review's word is any the notebook can hold: a guess kept by hand too.
-            GameMode.Review -> game.language != game.interfaceLanguage && game.solution in lexicon.accepted
+            GameMode.Review ->
+                game.language != game.interfaceLanguage &&
+                    game.solution in lexicons.of(game.language, game.solution.length).accepted
+
+            // A Bridge's word is a solution of its length (PLANNING.md §4.12).
+            GameMode.Bridge -> lexicons.of(game.language, game.solution.length).solutions.levelOf(game.solution) != null
 
             GameMode.Guided -> true
         }
@@ -147,9 +157,14 @@ class BackupRepository @Inject constructor(
             games.deleteAllGames()
             notebook.deleteAllEntries()
             notebook.deleteAllMilestones()
-            backup.games.forEach { game ->
+            // The ids the games get here, by their place in the file: a Bridge's grids name their first.
+            val ids = HashMap<Int, Long>()
+            backup.games.forEachIndexed { index, game ->
                 val alphabet = Alphabet.of(game.language)
-                val id = games.insertGame(game.toEntity())
+                val bridge = game.bridge?.takeIf { it != index }?.let { ids.getValue(it) }
+                val id = games.insertGame(game.toEntity(bridge))
+                ids[index] = id
+                if (game.bridge == index) games.setBridge(id, id)
                 val moves = game.moves.withIndex()
                 games.insertGuesses(
                     moves.mapNotNull { (position, move) ->
@@ -172,7 +187,7 @@ class BackupRepository @Inject constructor(
         settings.restore(backup.settings)
     }
 
-    private fun BackupGame.toEntity() = GameEntity(
+    private fun BackupGame.toEntity(bridge: Long?) = GameEntity(
         language = language.tag,
         mode = when (mode) {
             is GameMode.Daily -> MODE_DAILY
@@ -180,6 +195,7 @@ class BackupRepository @Inject constructor(
             GameMode.Guided -> MODE_GUIDED
             is GameMode.Translate -> MODE_TRANSLATE
             GameMode.Review -> MODE_REVIEW
+            GameMode.Bridge -> MODE_BRIDGE
         },
         dailyDate = (mode as? GameMode.Daily)?.date?.toEpochDay(),
         level = levelOf(mode)?.code,
@@ -193,6 +209,7 @@ class BackupRepository @Inject constructor(
         startedOn = startedOn.toEpochDay(),
         finishedAt = finishedAt?.toEpochMilli(),
         practice = practice,
+        bridge = bridge,
     )
 
     /** The day a file's name is dated by: today, here. */

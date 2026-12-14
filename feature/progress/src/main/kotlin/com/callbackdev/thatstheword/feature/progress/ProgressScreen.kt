@@ -183,6 +183,7 @@ private fun ModeStatistics(state: ProgressUiState) {
                     ProgressMode.DAILY -> R.plurals.progress_daily_sentence
                     ProgressMode.FREE -> R.plurals.progress_free_sentence
                     ProgressMode.TRANSLATE -> R.plurals.progress_translate_sentence
+                    ProgressMode.BRIDGE -> R.plurals.progress_bridge_sentence
                 },
                 statistics.won,
                 statistics.won,
@@ -201,6 +202,7 @@ private fun ModeStatistics(state: ProgressUiState) {
                 ProgressMode.DAILY -> R.string.progress_share_daily
                 ProgressMode.FREE -> R.string.progress_share_free
                 ProgressMode.TRANSLATE -> R.string.progress_share_translate
+                ProgressMode.BRIDGE -> R.string.progress_share_bridge
             },
         )
         Column(
@@ -339,6 +341,7 @@ private fun modeName(mode: ProgressMode): Int = when (mode) {
     ProgressMode.DAILY -> R.string.progress_mode_daily
     ProgressMode.FREE -> R.string.progress_mode_free
     ProgressMode.TRANSLATE -> R.string.progress_mode_translate
+    ProgressMode.BRIDGE -> R.string.progress_mode_bridge
 }
 
 /** "13 November", "13 novembre", "13 de noviembre", with the year when it is not this one's. */

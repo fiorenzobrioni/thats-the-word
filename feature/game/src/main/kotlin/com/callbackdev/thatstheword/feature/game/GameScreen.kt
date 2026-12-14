@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -60,6 +61,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -73,6 +75,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
+import com.callbackdev.thatstheword.core.designsystem.components.ChoiceSegments
 import com.callbackdev.thatstheword.core.designsystem.components.GameTile
 import com.callbackdev.thatstheword.core.designsystem.icons.GameIcons
 import com.callbackdev.thatstheword.core.designsystem.sound.GameSound
@@ -123,6 +126,7 @@ fun GameScreen(
     askToLeave: Boolean = false,
     onLeave: () -> Unit = {},
     onKeep: () -> Unit = {},
+    onOpenGrid: (Long) -> Unit = {},
 ) {
     val reduced = reducedMotion()
     val view = LocalView.current
@@ -221,6 +225,7 @@ fun GameScreen(
                 val above = when {
                     state.promptMeaning != null -> PROMPT_WITH_MEANING
                     state.prompt != null -> PROMPT
+                    state.bridge != null -> BRIDGE_HEADER + BRIDGE_WORD * state.bridge.words.size
                     else -> 0.dp
                 }
                 val tile = tileSize(
@@ -246,6 +251,7 @@ fun GameScreen(
                     if (state.prompted) {
                         Prompt(state.language, state.prompt, state.promptMeaning, state.promptLanguage)
                     }
+                    state.bridge?.let { BridgeHeader(it, onOpenGrid) }
                     Grid(state, tile, rowsAtStart, hintsAtStart, endedHere, revealMillis, reduced)
                     if (state.guided) {
                         Coach(state.lessons, visible = !ending)
@@ -560,6 +566,51 @@ private fun Prompt(language: Language, prompt: String?, meaning: String?, prompt
     }
 }
 
+/**
+ * A Bridge above its grid (PLANNING.md §4.12): its grids, one a language, a touch away in any
+ * order; how many words are found; and the words of the grids already over, each in its language,
+ * so one found helps with the others.
+ */
+@Composable
+private fun BridgeHeader(bridge: BridgeUi, onOpenGrid: (Long) -> Unit) {
+    val shown = bridge.grids.first { it.id == bridge.shown }
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(bottom = 8.dp)
+            .testTag(GameTags.BRIDGE),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        ChoiceSegments(
+            options = bridge.grids,
+            selected = shown,
+            label = { stringResource(languageName(it.language)) },
+            onSelect = { if (it.id != bridge.shown) onOpenGrid(it.id) },
+            tag = { GameTags.bridgeGrid(it.language) },
+        )
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = pluralStringResource(R.plurals.bridge_found, bridge.found, bridge.found, bridge.grids.size),
+            style = MaterialTheme.typography.bodyMedium.balanced(),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        bridge.words.forEach { word ->
+            val language = stringResource(languageName(word.language))
+            Text(
+                text = stringResource(
+                    if (word.found) R.string.bridge_word_found else R.string.bridge_word_missed,
+                    language,
+                    word.written,
+                ),
+                style = MaterialTheme.typography.titleMedium.balanced(),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 2.dp),
+            )
+        }
+    }
+}
+
 @StringRes
 private fun findIn(language: Language): Int = when (language) {
     Language.ITALIAN -> R.string.translate_find_in_it
@@ -655,6 +706,7 @@ object GameTags {
     const val NEXT = "game_next"
     const val MARKS_KEY = "game_marks_key"
     const val PROMPT = "game_translate_prompt"
+    const val BRIDGE = "game_bridge"
     const val MEANING = "game_meaning"
     const val MILESTONE = "game_milestone"
     const val HINTS = "game_hints"
@@ -666,6 +718,8 @@ object GameTags {
     const val LEAVE_NO = "game_leave_no"
 
     fun hint(kind: HintKind) = "game_hint_${kind.name.lowercase()}"
+
+    fun bridgeGrid(language: Language) = "game_bridge_${language.tag}"
 
     fun hintRow(kind: HintKind) = "game_hint_row_${kind.name.lowercase()}"
 
@@ -679,6 +733,8 @@ private val REFUSAL_LINE = 40.dp
 private val MARKS_KEY = 32.dp
 private val PROMPT = 72.dp
 private val PROMPT_WITH_MEANING = 128.dp
+private val BRIDGE_HEADER = 96.dp
+private val BRIDGE_WORD = 28.dp
 private val COACH = 104.dp
 private val MARK_SAMPLE = 12.dp
 private val SHAKE_VELOCITY = 900.dp

@@ -193,7 +193,7 @@ class GameRepositoryTest {
     /** Plays [id] to its end: won with its solution, or lost with [other] six times. */
     private suspend fun finish(id: Long, won: Boolean) {
         var game = repository().load(id)!!.game
-        val accepted = lexicons.of(game.setup.language).accepted
+        val accepted = lexicons.of(game.setup.language, game.setup.length).accepted
         val word = if (won) game.setup.solution else otherWord(game.setup.language)
         while (!game.state.finished) game = (game.submit(word, accepted) as Submission.Accepted).game
         repository().save(id, game)
@@ -333,6 +333,69 @@ class GameRepositoryTest {
         val entry = NotebookRepository(database) { clock }.entries().first().single()
         assertThat(entry.reviewStep).isEqualTo(0)
         assertThat(entry.reviewDue).isEqualTo(today.plusDays(3))
+    }
+
+    @Test
+    fun `a Bridge is a grid a language, of its own lengths, taken up, its words in the notebook`() = runTest {
+        val languages = listOf(Language.ITALIAN, Language.ENGLISH, Language.SPANISH)
+        val opened = repository().bridgeGame(
+            languages,
+            Language.ENGLISH,
+            start = Language.SPANISH,
+            random = Random(3),
+        )!!
+        val first = repository().load(opened)!!
+        assertThat(first.game.setup.mode).isEqualTo(GameMode.Bridge)
+        assertThat(first.game.setup.language).isEqualTo(Language.SPANISH)
+        val bridge = database.games().game(opened)!!.bridge!!
+        val grids = repository().bridgeGrids(bridge).first()
+        assertThat(grids.map { it.game.setup.language }).containsExactlyElementsIn(languages).inOrder()
+        grids.forEach { grid ->
+            val setup = grid.game.setup
+            assertThat(setup.attempts).isEqualTo(6)
+            assertThat(setup.hard).isFalse()
+            assertThat(grid.game.hintsOffered).isEmpty()
+            assertThat(lexicons.of(setup.language, setup.length).solutions.levelOf(setup.solution)).isNotNull()
+        }
+        // Under way: taken up, whatever languages are asked for now, at the grid not yet finished.
+        finish(opened, won = true)
+        val again = repository().bridgeGame(
+            listOf(Language.ITALIAN, Language.ENGLISH),
+            Language.ENGLISH,
+            Language.SPANISH,
+        )
+        assertThat(again).isEqualTo(grids.first().id)
+        grids.filter { it.id != opened }.forEach { finish(it.id, won = true) }
+        // Each word met is in the notebook, in its language; each grid counted as a Bridge's.
+        val notebook = NotebookRepository(database) { clock }.entries().first()
+        assertThat(notebook.map { it.language }.toSet()).containsExactlyElementsIn(languages)
+        val records = repository().records().first()
+        assertThat(records.filter { it.counted && it.mode == GameMode.Bridge }).hasSize(3)
+        assertThat(records.map { it.bridge }.toSet()).containsExactly(bridge)
+        // Over: a new Bridge is drawn, another meaning.
+        val next = repository().bridgeGame(languages, Language.ENGLISH, Language.ITALIAN, Random(3))!!
+        assertThat(database.games().game(next)!!.bridge).isNotEqualTo(bridge)
+    }
+
+    @Test
+    fun `the Bridges in the shipped words - every pair and the three, none written twice the same`() {
+        val repository = repository()
+        val sets = listOf(
+            listOf(Language.ITALIAN, Language.ENGLISH),
+            listOf(Language.ITALIAN, Language.SPANISH),
+            listOf(Language.ENGLISH, Language.SPANISH),
+            listOf(Language.ITALIAN, Language.ENGLISH, Language.SPANISH),
+        )
+        for (languages in sets) {
+            val concepts = repository.concepts(languages)
+            assertThat(concepts.size).isAtLeast(500)
+            concepts.forEach { concept ->
+                val keys = concept.words.map { (language, word) ->
+                    com.callbackdev.thatstheword.core.domain.words.Alphabet.of(language).keyForm(word)
+                }
+                assertThat(keys.toSet()).hasSize(keys.size)
+            }
+        }
     }
 
     @Test

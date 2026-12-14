@@ -19,15 +19,22 @@ object FreePlay {
      * [level] is the level's words, [history] the language's free games, oldest first; [random]
      * is injected, so a test draws the same word twice.
      */
-    fun draw(level: List<Word>, history: List<Played>, random: Random): Word {
-        require(level.isNotEmpty()) { "a level with no word" }
-        val recent = history.takeLast(RECENT).mapTo(HashSet()) { it.solution }
-        val solved = history.filter { it.solved }.mapTo(HashSet()) { it.solution }
-        val fresh = level.filter { it !in recent && it !in solved }
+    fun draw(level: List<Word>, history: List<Played>, random: Random): Word =
+        drawAny(level, history.map { it.solution to it.solved }, random)
+
+    /**
+     * The same rules for anything drawn (a Bridge's meaning, PLANNING.md §4.12): [history] is each
+     * past game's item and whether it was solved, oldest first.
+     */
+    fun <T> drawAny(items: List<T>, history: List<Pair<T, Boolean>>, random: Random): T {
+        require(items.isNotEmpty()) { "nothing to draw" }
+        val recent = history.takeLast(RECENT).mapTo(HashSet()) { it.first }
+        val solved = history.filter { it.second }.mapTo(HashSet()) { it.first }
+        val fresh = items.filter { it !in recent && it !in solved }
         if (fresh.isNotEmpty()) return fresh[random.nextInt(fresh.size)]
-        val lastPlayed = HashMap<Word, Int>()
-        history.forEachIndexed { i, played -> lastPlayed[played.solution] = i }
-        // A word of the level never played, if any, is the oldest of all.
-        return level.minBy { lastPlayed[it] ?: -1 }
+        val lastPlayed = HashMap<T, Int>()
+        history.forEachIndexed { i, played -> lastPlayed[played.first] = i }
+        // An item never played, if any, is the oldest of all.
+        return items.minBy { lastPlayed[it] ?: -1 }
     }
 }

@@ -8,19 +8,22 @@ import java.time.LocalDate
 /**
  * The modes the progress counts apart (PLANNING.md §4.8, VISION §11): the daily, the same word for
  * everyone; free play, a word at the player's level; Translate, a word shown in the interface
- * language (§4.10), four attempts where the others have six. The guided first game is a lesson, not
- * a result: it is counted in none.
+ * language (§4.10), four attempts where the others have six; and a Bridge's grids in the language,
+ * each a word found or not (§4.12). The guided first game is a lesson, not a result, and a review
+ * is study: they are counted in none.
  */
 enum class ProgressMode {
     DAILY,
     FREE,
     TRANSLATE,
+    BRIDGE,
     ;
 
     fun holds(mode: GameMode): Boolean = when (this) {
         DAILY -> mode is GameMode.Daily
         FREE -> mode is GameMode.Free
         TRANSLATE -> mode is GameMode.Translate
+        BRIDGE -> mode == GameMode.Bridge
     }
 }
 

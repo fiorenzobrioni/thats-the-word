@@ -22,6 +22,17 @@
     <!-- Review (PLANNING.md §4.11): its name, and the end card's way to the next word due. -->
     <string name="game_review">Review</string>
     <string name="end_next_review">The next word to review</string>
+    <!-- Bridge (PLANNING.md §4.12): its name; above its grid, how many words are found and the words
+         of the grids over, by their language ("English: cat"); the end card's ways on. -->
+    <string name="game_bridge">Bridge</string>
+    <plurals name="bridge_found">
+        <item quantity="one">Words found: %1$d of %2$d.</item>
+        <item quantity="other">Words found: %1$d of %2$d.</item>
+    </plurals>
+    <string name="bridge_word_found">%1$s: %2$s</string>
+    <string name="bridge_word_missed">%1$s, missed: %2$s</string>
+    <string name="end_next_grid">The next word</string>
+    <string name="end_another_bridge">Another Bridge</string>
     <string name="game_back">Back</string>
     <!-- Above the title of a game played in Hard: "English · #20 · Hard". -->
     <string name="game_eyebrow_hard">%1$s · Hard</string>

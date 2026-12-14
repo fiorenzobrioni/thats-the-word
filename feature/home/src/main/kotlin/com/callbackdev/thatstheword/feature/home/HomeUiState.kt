@@ -5,6 +5,7 @@ import com.callbackdev.thatstheword.core.domain.daily.ArchiveMonth
 import com.callbackdev.thatstheword.core.domain.daily.DailyCalendar
 import com.callbackdev.thatstheword.core.domain.daily.DayStanding
 import com.callbackdev.thatstheword.core.domain.daily.DayStatus
+import com.callbackdev.thatstheword.core.domain.game.BridgePlay
 import com.callbackdev.thatstheword.core.domain.notebook.Review
 import com.callbackdev.thatstheword.core.domain.progress.GameRecord
 import com.callbackdev.thatstheword.core.domain.progress.Streaks
@@ -80,6 +81,35 @@ data class ReviewStanding(val due: Int, val underWay: Boolean, val next: LocalDa
 }
 
 /**
+ * Bridge on the start page (PLANNING.md §4.12): the languages the next one is played in, and the
+ * one under way, if any, with its grids found ([found] of [grids]) and its own languages.
+ */
+@Immutable
+data class BridgeStanding(
+    val languages: List<Language>,
+    val underWay: Boolean = false,
+    val found: Int = 0,
+    val grids: Int = 0,
+) {
+    companion object {
+        fun of(settings: UserSettings, interfaceLanguage: Language, records: List<GameRecord>): BridgeStanding {
+            val languages = BridgePlay.languagesOf(settings.bridgeLanguages, settings.gameLanguage, interfaceLanguage)
+            val underWay = records.filter { it.mode == GameMode.Bridge }
+                .groupBy { it.bridge }
+                .values
+                .firstOrNull { grids -> grids.any { it.state == GameState.PLAYING } }
+                ?: return BridgeStanding(languages)
+            return BridgeStanding(
+                languages = languages,
+                underWay = true,
+                found = underWay.count { it.state == GameState.WON },
+                grids = underWay.size,
+            )
+        }
+    }
+}
+
+/**
  * Where Hard stands for the game language's two games the page opens (PLANNING.md §4.4): the switch
  * applies to every word not yet begun, and a word begun keeps the rule it started with.
  *
@@ -141,6 +171,8 @@ data class HomeUiState(
     val translate: TranslateStanding? = null,
     /** Review's card, or null when there is nothing to review in the game language (see [ReviewStanding.of]). */
     val review: ReviewStanding? = null,
+    /** Bridge's card: always there, in two languages at least. */
+    val bridge: BridgeStanding = BridgeStanding(listOf(gameLanguage)),
 ) {
     val gameLanguageToday: LanguageToday get() = languages.first { it.language == gameLanguage }
 
@@ -196,6 +228,7 @@ data class HomeUiState(
                     }.let { TranslateStanding(it != null, it?.attemptsUsed ?: 0, it?.attempts ?: 0) }
                 },
                 review = review,
+                bridge = BridgeStanding.of(settings, interfaceLanguage ?: language, records),
             )
         }
 

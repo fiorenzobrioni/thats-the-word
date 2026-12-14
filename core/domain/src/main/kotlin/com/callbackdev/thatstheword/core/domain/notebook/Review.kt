@@ -25,7 +25,7 @@ data class ReviewPrompt(val translations: List<String>, val meaning: String?) {
  *
  * A word enters at the first interval, due the day after it was met. A review won moves it one
  * interval on, a review missed sends it back to the first; a word met again in a counted game
- * moves the same way, by that game's result. At most [DAILY_LIMIT] reviews a language a day, the
+ * moves the same way, by that game's result, and stays where it was when a hint found it. At most [DAILY_LIMIT] reviews a language a day, the
  * longest overdue first. A review is counted in no statistics and no streak, and writes nothing in
  * the notebook but its interval.
  */

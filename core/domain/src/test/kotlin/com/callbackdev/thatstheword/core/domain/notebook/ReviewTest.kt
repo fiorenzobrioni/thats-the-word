@@ -77,6 +77,21 @@ class ReviewTest {
     }
 
     @Test
+    fun `a word found again with a hint stays where it was in its review`() {
+        val first = Notebook.afterGame(null, daily(DAY), DAY)!!.copy(reviewStep = 2, reviewDue = DAY.plusDays(7))
+        val later = DAY.plusDays(10)
+        val hinted = Notebook.afterGame(first, daily(later, hints = 1), later)!!
+        assertThat(hinted.reviewStep).isEqualTo(2)
+        assertThat(hinted.reviewDue).isEqualTo(DAY.plusDays(7))
+        // The game is still counted in the word's own lines.
+        assertThat(hinted.withHints).isEqualTo(1)
+        assertThat(hinted.timesMet).isEqualTo(2)
+        // Missed with a hint is missed: back to the first.
+        val missed = Notebook.afterGame(first, daily(later, GameState.LOST, hints = 1), later)!!
+        assertThat(missed.reviewStep).isEqualTo(0)
+    }
+
+    @Test
     fun `a review is study, not a result - counted nowhere, nothing kept in the notebook`() {
         val record = review(GameState.WON)
         assertThat(record.counted).isFalse()

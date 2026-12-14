@@ -44,8 +44,14 @@ object Notebook {
             withHints = base.withHints + if (hinted) 1 else 0,
         )
         // A word met again moves in its review as a review would, by the game's result (PLANNING.md
-        // §4.11); a word met for the first time comes back the next day.
-        return if (entry == null) met else Review.after(met, won, date)
+        // §4.11): found alone, on; missed, back to the first. Found with a hint it stays where it
+        // was: the hint, not the memory, found it (the owner, §15, 14 Dec 2026). A word met for the
+        // first time comes back the next day.
+        return when {
+            entry == null -> met
+            won && hinted -> met
+            else -> Review.after(met, won, date)
+        }
     }
 
     /**

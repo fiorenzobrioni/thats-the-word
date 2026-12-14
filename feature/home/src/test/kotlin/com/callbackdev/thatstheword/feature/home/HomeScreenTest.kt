@@ -141,7 +141,6 @@ class HomeScreenTest {
     private var reviews = 0
     private var bridges = 0
     private val bridgeLanguages = mutableListOf<Language>()
-    private var hard: Boolean? = null
     private var notebook = 0
     private var progress = 0
 
@@ -163,7 +162,6 @@ class HomeScreenTest {
                     onReview = { reviews++ },
                     onBridge = { bridges++ },
                     onBridgeLanguage = { bridgeLanguages += it },
-                    onHard = { hard = it },
                     onNotebook = { notebook++ },
                     onProgress = { progress++ },
                     onSettings = { settingsOpened++ },
@@ -283,13 +281,13 @@ class HomeScreenTest {
     }
 
     @Test
-    fun `free play at a level, and Hard for the next game`() {
+    fun `free play at a level, and no switch for Hard on the page`() {
         draw()
         compose.onNodeWithText("Intermediate").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Play a word").performScrollTo().performClick()
         assertThat(free).isEqualTo(1)
-        compose.onNodeWithTag(HomeTags.HARD).performScrollTo().performClick()
-        assertThat(hard).isTrue()
+        // Hard is Settings' (the owner, PLANNING §15, 14 Dec 2026).
+        compose.onNodeWithText("Hard").assertDoesNotExist()
         compose.assertAccessible()
         compose.writeScreenshot("home-free")
     }
@@ -340,14 +338,12 @@ class HomeScreenTest {
     }
 
     @Test
-    fun `Hard on says which words it holds for, and a word begun keeps its own`() {
+    fun `Hard on says on the cards which words it holds for, and a word begun keeps its own`() {
         // Today's Italian word not played, and a free word tried without Hard: the switch turned on.
         val noToday = records.filterNot { it.language == Language.ITALIAN && it.daily?.date == today }
         draw(state(settings = settings.copy(hard = true), records = noToday + freeUnderWay(attemptsUsed = 2)))
         compose.onNodeWithContentDescription("Today’s word · #28 · Hard").assertIsDisplayed()
         compose.onNodeWithContentDescription("Free play").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Your free word, already begun, keeps the rule it began with.").performScrollTo()
-            .assertIsDisplayed()
         compose.writeScreenshot("home-hard-kept")
     }
 
@@ -355,9 +351,6 @@ class HomeScreenTest {
     fun `Hard on, nothing begun - it holds for every word`() {
         draw(state(settings = settings.copy(hard = true)))
         compose.onNodeWithContentDescription("Free play · Hard").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText(
-            "It holds for today’s word and free play, for every word not yet begun.",
-        ).performScrollTo().assertIsDisplayed()
         compose.writeScreenshot("home-hard")
     }
 

@@ -109,21 +109,15 @@ data class BridgeStanding(
 }
 
 /**
- * Where Hard stands for the game language's two games the page opens (PLANNING.md §4.4): the switch
- * applies to every word not yet begun, and a word begun keeps the rule it started with.
+ * Where Hard stands for the game language's two games the page opens (PLANNING.md §4.4), said on
+ * their cards: Settings' switch applies to every word not yet begun, and a word begun keeps the
+ * rule it started with.
  *
  * @property today today's word is played in Hard, or will be; a day finished says how it was.
  * @property free free play's word is played in Hard: the one under way, or the next.
- * @property todayKept today's word is begun with the rule the switch no longer says.
- * @property freeKept the free word under way is begun with the rule the switch no longer says.
  */
 @Immutable
-data class HardStanding(
-    val today: Boolean,
-    val free: Boolean,
-    val todayKept: Boolean = false,
-    val freeKept: Boolean = false,
-) {
+data class HardStanding(val today: Boolean, val free: Boolean) {
     companion object {
         /** A game begun keeps its own Hard; one not yet tried takes the switch's when it is taken up. */
         internal fun of(setting: Boolean, today: GameRecord?, free: GameRecord?): HardStanding {
@@ -132,8 +126,6 @@ data class HardStanding(
             return HardStanding(
                 today = if (todayBegun && today != null) today.hard else setting,
                 free = if (begun(free) && free != null) free.hard else setting,
-                todayKept = today != null && today.state == GameState.PLAYING && begun(today) && today.hard != setting,
-                freeKept = free != null && begun(free) && free.hard != setting,
             )
         }
     }

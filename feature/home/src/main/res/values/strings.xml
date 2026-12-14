@@ -151,14 +151,6 @@
     <string name="home_bridge_play">Cross a Bridge</string>
     <string name="home_bridge_take_up">Take up your Bridge</string>
 
-    <!-- The Hard option (PLANNING.md §4.4). -->
-    <string name="home_hard">Hard</string>
-    <string name="home_hard_line">Every clue found must be used in the words that follow.</string>
-    <!-- Under Hard's switch: which words it holds for now. -->
-    <string name="home_hard_applies">It holds for today’s word and free play, for every word not yet begun.</string>
-    <string name="home_hard_kept_today">Today’s word, already begun, keeps the rule it began with.</string>
-    <string name="home_hard_kept_free">Your free word, already begun, keeps the rule it began with.</string>
-    <string name="home_hard_kept_both">Today’s word and your free word, already begun, keep the rule they began with.</string>
     <!-- The notebook's card (VISION §9), drawn once it holds a word. -->
     <string name="home_notebook_eyebrow">Your notebook</string>
     <plurals name="home_notebook_line">

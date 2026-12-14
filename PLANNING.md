@@ -493,7 +493,7 @@ Phases 0, 1 and 2 are closed: their steps and acceptance are archived in `docs/p
 ### Phase 4 — Start, the daily, the archive and free play
 
 - [x] `:feature:home`: today's word per language (waiting, in progress, solved in n, missed), the quick switch of the game language, the streak, the calendar of the dailies (solved, missed, not played) with the archive's games, free play with its level (12 Nov 2026)
-- [x] The Hard option (§4.4), from the start page (12 Nov 2026); from the settings with the settings page, in Phase 7
+- [x] The Hard option (§4.4), from the start page (12 Nov 2026); from the settings with the settings page, in Phase 7 (since 14 Dec 2026 from Settings alone, the owner's: §15, «Hard's line says where it holds»)
 - [x] Practice replays (§4.6); the launcher's shortcuts, published by code (§8) (12 Nov 2026)
 - [x] The live change of day while the start page is on screen (`DayTicker`, 12 Nov 2026)
 
@@ -801,3 +801,10 @@ A review of the branch found five bugs and two smaller faults; each is fixed, wi
 
 - **The line under Hard's switch** said «It holds for every word not yet begun», true while the start page had only today's word and free play; with Translate, Review and Bridge drawn above it (none of which has Hard: §4.10 to §4.12), it read as holding for them too. It now names them: «It holds for today's word and free play, for every word not yet begun.» (start page), and Settings' line the same, in the three languages.
 - **Where the switch stands** is asked of the owner before anything moves (§15, «The start page's free play and Hard», 13 Nov 2026, in `docs/planning/01-2026-11-12-to-13.md`, kept it on the start page, said there).
+- **The switch leaves the start page** (the owner: "Sì, toglila dalla pagina iniziale"), changing «The start page's free play and Hard» (13 Nov 2026, `docs/planning/01-2026-11-12-to-13.md`), which kept it there: Settings had its own switch from Phase 7 (VISION §7 lists Hard among the settings), the start page had grown to nine sections with 1.1's cards, and Hard was the one that opened no game, at the foot of three modes without it. Today's word and free play's cards still say «· Hard» in their titles when it holds for them, and the game page above its title. The lines that said a word begun keeps its rule went with the switch (`HardStanding` keeps only what the cards say); Settings' line says «every word not yet begun».
+
+### 14 Dec 2026 — The CI on this branch (owner: "Poi controlla la CI perché è andata male.")
+
+- **The failures read**: the formatting of the first commit (fixed by the next ones); KSP, now and then, not resolving the classpath (`SettingsViewModel`'s `SettingsRepository` and Android's `Context`; on another run Hilt not finding `:widget`'s binding of `HomeScreenCards`, which KSP generates), on code that passed on other runs of the same commits and in every local build, the release APK included: the CI's, not the code's; and once the guided game's view-model test.
+- **The test**: it read the state the moment its row arrived, while the lesson said for that row can come in the next state (the page's state is two nested `combine`s); it now waits for both. The Bridge's flow, moved off the main thread for every game in the review's fixes, now moves only for a Bridge, so no other game's page changes the order its state arrives in.
+

@@ -93,7 +93,8 @@ import java.time.format.DateTimeFormatter
  * game language's word of today, to play, take up or see; the streak; the calendar of the dailies,
  * where a past day is played from the archive; free play at a level; Translate, where the game
  * language is not the interface's, and Review, once the notebook holds its words; Bridge, in the
- * languages chosen; the notebook, once it holds a word; and Hard, for the next game.
+ * languages chosen; and the notebook, once it holds a word. Hard is Settings' (the owner, PLANNING
+ * §15, 14 Dec 2026); the cards of today's word and free play say when it holds for them.
  *
  * Its sections arrive one after another the first time the page is drawn, on the family's spring;
  * a fade under reduced motion; nothing waits for them.
@@ -107,7 +108,6 @@ fun HomeScreen(
     onMonth: (YearMonth) -> Unit,
     onLevel: (Level) -> Unit,
     onPlayFree: () -> Unit,
-    onHard: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     onNewFree: () -> Unit = {},
     onTranslate: () -> Unit = {},
@@ -147,7 +147,6 @@ fun HomeScreen(
             state.review?.let { ReviewCard(it, onReview, Modifier.arrive(7, arrived)) }
             BridgeCard(state.bridge, onBridge, onBridgeLanguage, Modifier.arrive(8, arrived))
             if (state.notebookSize > 0) NotebookCard(state.notebookSize, onNotebook, Modifier.arrive(9, arrived))
-            HardRow(state.hard, state.hardStanding, onHard, Modifier.arrive(10, arrived))
         }
     }
 }
@@ -823,51 +822,6 @@ private fun NotebookCard(size: Int, onOpen: () -> Unit, modifier: Modifier = Mod
     }
 }
 
-/**
- * The Hard option (PLANNING.md §4.4): a switch for today's word and free play, every word not yet
- * begun (Translate, Review and Bridge have none: §4.10 to §4.12); a word begun keeps the
- * rule it began with, and the line under the switch says so when one does. The cards above say
- * which of the page's words are played in Hard.
- */
-@Composable
-private fun HardRow(hard: Boolean, standing: HardStanding, onHard: (Boolean) -> Unit, modifier: Modifier = Modifier) {
-    val status = when {
-        standing.todayKept && standing.freeKept -> R.string.home_hard_kept_both
-        standing.todayKept -> R.string.home_hard_kept_today
-        standing.freeKept -> R.string.home_hard_kept_free
-        else -> R.string.home_hard_applies
-    }
-    Row(
-        modifier
-            .fillMaxWidth()
-            .clip(GroupShape)
-            .background(MaterialTheme.colorScheme.surfaceContainer)
-            .toggleable(value = hard, onValueChange = onHard, role = Role.Switch)
-            .testTag(HomeTags.HARD)
-            .padding(horizontal = 20.dp, vertical = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.home_hard), style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(2.dp))
-            Text(
-                text = stringResource(R.string.home_hard_line),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                text = stringResource(status),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.testTag(HomeTags.HARD_STATUS),
-            )
-        }
-        Spacer(Modifier.size(16.dp))
-        Switch(checked = hard, onCheckedChange = null)
-    }
-}
-
 /** What the tests find the page's parts by. */
 object HomeTags {
     const val PAGE = "home_page"
@@ -888,8 +842,6 @@ object HomeTags {
     const val PLAY_BRIDGE = "home_play_bridge"
 
     fun bridgeLanguage(language: Language) = "home_bridge_${language.tag}"
-    const val HARD = "home_hard"
-    const val HARD_STATUS = "home_hard_status"
     const val MONTH = "home_month"
     const val NOTEBOOK = "home_notebook"
     const val OPEN_NOTEBOOK = "home_open_notebook"

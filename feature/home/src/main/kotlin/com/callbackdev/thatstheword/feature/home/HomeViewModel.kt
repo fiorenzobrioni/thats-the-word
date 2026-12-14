@@ -88,10 +88,6 @@ class HomeViewModel @Inject constructor(
         viewModelScope.launch { settings.setGameLanguage(language) }
     }
 
-    fun setHard(hard: Boolean) {
-        viewModelScope.launch { settings.setHard(hard) }
-    }
-
     fun setLevel(level: Level) {
         viewModelScope.launch { settings.setLevel(settings.current().gameLanguage, level) }
     }

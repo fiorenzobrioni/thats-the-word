@@ -36,7 +36,8 @@ All notable changes to That's The Word are documented here. The format follows
   archive. Days caught up later carry a dot, and count everywhere but in the streak.
 - Free play, at the level you choose: Base, Intermediate, Advanced or Complete, each language its
   own. A word left halfway is waiting for you when you come back.
-- Hard, from the start page, for the next game.
+- Hard, from Settings, for today's word and free play; their cards on the start page say when it
+  holds for them.
 - When a day's word is over, play it again as practice: the day keeps its first result. When a
   free word is over, another one.
 - The start page sees midnight come while it is open, and shows the new day's word.

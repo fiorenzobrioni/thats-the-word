@@ -95,13 +95,15 @@ class GameViewModel @AssistedInject constructor(
         if (id == null) {
             flowOf(null)
         } else {
+            // Only a Bridge reads the words' files for it, off the main thread; any other game's page
+            // keeps its state's order as it was.
             games.bridgeGrids(id).map { grids ->
                 BridgeUi.of(gameId, grids.map { it.id to it.game }) { game ->
                     lexicons.of(game.setup.language, game.setup.length).forms.solutionDisplay(game.setup.solution)
                 }
-            }
+            }.flowOn(Dispatchers.Default)
         }
-    }.flowOn(Dispatchers.Default)
+    }
 
     /** The interface's language, read once a page: the end card's meanings speak it. */
     private val speaks = interfaceLanguage.current()

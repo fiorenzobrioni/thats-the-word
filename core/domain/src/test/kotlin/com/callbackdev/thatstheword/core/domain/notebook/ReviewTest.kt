@@ -77,6 +77,14 @@ class ReviewTest {
     }
 
     @Test
+    fun `a phone carried west never makes a word due before it was met`() {
+        val met = entry("cuore", met = DAY).copy(lastMet = DAY.plusDays(1))
+        // Its date read a day behind the last meeting, then missed: back to one day after the meeting.
+        val missed = Review.after(met, won = false, date = DAY)
+        assertThat(missed.reviewDue).isEqualTo(DAY.plusDays(2))
+    }
+
+    @Test
     fun `a word found again with a hint stays where it was in its review`() {
         val first = Notebook.afterGame(null, daily(DAY), DAY)!!.copy(reviewStep = 2, reviewDue = DAY.plusDays(7))
         val later = DAY.plusDays(10)
@@ -109,7 +117,13 @@ class ReviewTest {
         )
         val due = Review.due(entries, emptyList(), Language.ITALIAN, Language.ENGLISH, DAY, always)
         assertThat(due).containsExactly(it("gatto"), it("verde"), it("cuore")).inOrder()
-        assertThat(Review.next(entries, Language.ITALIAN, DAY)).isEqualTo(DAY.plusDays(1))
+        // Some due today: the next come tomorrow.
+        assertThat(Review.next(entries, Language.ITALIAN, DAY, always)).isEqualTo(DAY.plusDays(1))
+        // A word with nothing to show is never waited for.
+        val later = entries.filter { it.reviewDue.isAfter(DAY) }
+        assertThat(Review.next(later, Language.ITALIAN, DAY, always)).isEqualTo(DAY.plusDays(1))
+        assertThat(Review.next(entries, Language.ITALIAN, DAY) { it == it("fiore") }).isEqualTo(DAY.plusDays(1))
+        assertThat(Review.next(entries, Language.ITALIAN, DAY) { false }).isNull()
     }
 
     @Test

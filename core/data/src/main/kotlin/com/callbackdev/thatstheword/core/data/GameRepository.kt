@@ -330,12 +330,22 @@ class GameRepository @Inject constructor(
         records: List<GameRecord>,
         language: Language,
         interfaceLanguage: Language,
-    ): List<Word> {
-        // A word of every length comes back: a Bridge's words too (PLANNING.md §4.12).
-        return Review.due(entries, records, language, interfaceLanguage, LocalDate.now(clock.get())) { word ->
-            word.length in BridgePlay.LENGTHS &&
-                !Review.prompt(lexicons.of(language, word.length), word, interfaceLanguage).empty
-        }
+    ): List<Word> = Review.due(
+        entries,
+        records,
+        language,
+        interfaceLanguage,
+        LocalDate.now(clock.get()),
+        reviewable(language, interfaceLanguage),
+    )
+
+    /**
+     * Whether a word of [language] can be reviewed by a player of [interfaceLanguage]: of a length
+     * the files hold (a Bridge's words too, PLANNING.md §4.12) and with something to show (§4.11).
+     */
+    fun reviewable(language: Language, interfaceLanguage: Language): (Word) -> Boolean = { word ->
+        word.length in BridgePlay.LENGTHS &&
+            !Review.prompt(lexicons.of(language, word.length), word, interfaceLanguage).empty
     }
 
     /**
@@ -468,11 +478,28 @@ class GameRepository @Inject constructor(
                 if (game.setup.mode == GameMode.Review) {
                     notebook.afterReview(game.setup.language, game.setup.solution, game.state == GameState.WON)
                 }
-                notebook.afterGame(record)
+                val bridge = entity.bridge
+                if (bridge == null) notebook.afterGame(record) else afterBridgeGrid(bridge)
             } else {
                 emptySet()
             }
         }
+    }
+
+    /**
+     * A Bridge's grid over (inside its transaction): its words go into the notebook only once every
+     * grid is over, each with its own game's result. One written sooner, with its translations,
+     * would give the grids still played away (PLANNING.md §4.12). The milestones are asked then.
+     */
+    private suspend fun afterBridgeGrid(bridge: Long): Set<Milestone> {
+        val grids = dao.bridge(bridge)
+        if (grids.any { it.status == STATUS_PLAYING }) return emptySet()
+        val reached = LinkedHashSet<Milestone>()
+        for (grid in grids) {
+            val saved = load(grid)
+            reached += notebook.afterGame(GameRecord.of(saved.game, saved.startedOn))
+        }
+        return reached
     }
 
     /** Every game as the progress reads it (PLANNING.md §4.8), in the order they were started. */

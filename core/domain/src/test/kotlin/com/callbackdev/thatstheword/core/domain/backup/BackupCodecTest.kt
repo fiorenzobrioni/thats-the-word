@@ -218,6 +218,27 @@ class BackupCodecTest {
     }
 
     @Test
+    fun `a word of a length the files do not hold is damaged, not a crash`() {
+        // A review of nine letters, a notebook word of nine, a daily of four.
+        val review = translate(moves = emptyList()).copy(mode = GameMode.Review, solution = word("crocodile"))
+        assertThat(read(BackupCodec.encode(backup.copy(games = backup.games + review)))).isEqualTo(BackupRead.Damaged)
+        val long = backup.notebook.first().copy(word = word("brillanti", Language.ITALIAN))
+        assertThat(read(BackupCodec.encode(backup.copy(notebook = backup.notebook + long))))
+            .isEqualTo(BackupRead.Damaged)
+        val short = daily(Language.ITALIAN, "cane", emptyList(), date = day.minusDays(5))
+        assertThat(read(BackupCodec.encode(backup.copy(games = backup.games + short)))).isEqualTo(BackupRead.Damaged)
+        // A review of three letters is a word the files hold.
+        val three = translate(moves = emptyList()).copy(mode = GameMode.Review, solution = word("cat"))
+        assertThat(ok(BackupCodec.encode(backup.copy(games = backup.games + three))).games).hasSize(6)
+    }
+
+    @Test
+    fun `a word due the day it was first met is read, as a phone carried west can write it`() {
+        val due = backup.notebook.map { it.copy(reviewDue = it.firstMet) }
+        assertThat(ok(BackupCodec.encode(backup.copy(notebook = due))).notebook).isEqualTo(due)
+    }
+
+    @Test
     fun `a word written before the reviews comes back the day after it was last met`() {
         val text = BackupCodec.encode(
             backup,

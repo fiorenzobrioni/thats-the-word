@@ -28,6 +28,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -37,6 +38,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -99,7 +101,7 @@ class GameViewModel @AssistedInject constructor(
                 }
             }
         }
-    }
+    }.flowOn(Dispatchers.Default)
 
     /** The interface's language, read once a page: the end card's meanings speak it. */
     private val speaks = interfaceLanguage.current()
@@ -108,15 +110,15 @@ class GameViewModel @AssistedInject constructor(
      * A review's words still due today in its language (PLANNING.md §4.11), for the end card's
      * next one; none for any other game.
      */
-    private val reviewsLeft = combine(
-        saved.map { it?.game?.setup }.distinctUntilChanged(),
-        notebook.entries(),
-        games.records(),
-    ) { setup, entries, records ->
+    private val reviewsLeft = saved.map { it?.game?.setup }.distinctUntilChanged().flatMapLatest { setup ->
+        // Only a review reads the notebook and the games for it; the words' files are read off the
+        // main thread.
         if (setup?.mode != GameMode.Review) {
-            0
+            flowOf(0)
         } else {
-            games.dueReviews(entries, records, setup.language, speaks).size
+            combine(notebook.entries(), games.records()) { entries, records ->
+                games.dueReviews(entries, records, setup.language, speaks).size
+            }.flowOn(Dispatchers.Default)
         }
     }
 

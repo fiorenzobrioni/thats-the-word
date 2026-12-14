@@ -52,8 +52,12 @@ data class ReviewStanding(val due: Int, val underWay: Boolean, val next: LocalDa
     companion object {
         /**
          * The card for [language], or null when it has nothing to say: the game language is the
-         * interface's, or the notebook holds none of its words. [due] are the words due today, as
-         * the repository orders them.
+         * interface's, or the notebook holds none of its words, and no review is under way. [due]
+         * are the words due today, as the repository orders them; [reviewable] says whether a word
+         * has something to show, as the repository reads it.
+         *
+         * A review under way is always a touch away, even when its word is no longer due (taken out
+         * of the notebook, or the interface's language changed since): it counts as one due.
          */
         fun of(
             language: Language,
@@ -62,20 +66,15 @@ data class ReviewStanding(val due: Int, val underWay: Boolean, val next: LocalDa
             records: List<GameRecord>,
             due: List<Word>,
             today: LocalDate,
+            reviewable: (Word) -> Boolean,
         ): ReviewStanding? {
-            if (language == interfaceLanguage || entries.none { it.language == language }) return null
             val underWay = records.any {
                 it.language == language && it.mode == GameMode.Review && it.state == GameState.PLAYING
             }
-            val next = when {
-                due.isNotEmpty() -> null
-
-                // A word due today that the day's limit holds back comes tomorrow.
-                entries.any { it.language == language && !it.reviewDue.isAfter(today) } -> today.plusDays(1)
-
-                else -> Review.next(entries, language, today)
-            }
-            return ReviewStanding(due.size, underWay, next)
+            if (!underWay && (language == interfaceLanguage || entries.none { it.language == language })) return null
+            val shown = if (underWay) maxOf(due.size, 1) else due.size
+            val next = if (shown > 0) null else Review.next(entries, language, today, reviewable)
+            return ReviewStanding(shown, underWay, next)
         }
     }
 }

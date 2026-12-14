@@ -56,6 +56,9 @@ interface GameDao {
     @Query("SELECT * FROM games WHERE bridge = :bridge ORDER BY id")
     fun observeBridge(bridge: Long): Flow<List<GameEntity>>
 
+    @Query("SELECT * FROM games WHERE bridge = :bridge ORDER BY id")
+    suspend fun bridge(bridge: Long): List<GameEntity>
+
     @Query("UPDATE games SET bridge = :bridge WHERE id = :id")
     suspend fun setBridge(id: Long, bridge: Long)
 

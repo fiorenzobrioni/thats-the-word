@@ -35,10 +35,15 @@ object Review {
 
     const val DAILY_LIMIT = 20
 
-    /** [entry] after a review, or a counted game, that [won] or not, on [date]. */
+    /**
+     * [entry] after a review, or a counted game, that [won] or not, on [date]. Counted from the day
+     * it was last met when that is later: a phone carried west can read a date behind it, and a
+     * word must not come due before it was met.
+     */
     fun after(entry: NotebookEntry, won: Boolean, date: LocalDate): NotebookEntry {
         val step = if (won) minOf(entry.reviewStep + 1, INTERVALS.lastIndex) else 0
-        return entry.copy(reviewStep = step, reviewDue = date.plusDays(INTERVALS[step].toLong()))
+        val from = maxOf(date, entry.lastMet)
+        return entry.copy(reviewStep = step, reviewDue = from.plusDays(INTERVALS[step].toLong()))
     }
 
     /** What a review of [word] shows a player of [interfaceLanguage], from [lexicon], the word's language. */
@@ -82,7 +87,19 @@ object Review {
             .toList()
     }
 
-    /** The first date after [today] a word of [language] comes back, or null when none does. */
-    fun next(entries: List<NotebookEntry>, language: Language, today: LocalDate): LocalDate? =
-        entries.filter { it.language == language && it.reviewDue.isAfter(today) }.minOfOrNull { it.reviewDue }
+    /**
+     * The next date a word of [language] comes back after [due], today's words, were offered: tomorrow
+     * when the day's limit holds some back, else the first date after [today]; null when none does.
+     * A word with nothing to show ([reviewable] false) never comes back, so it is never waited for.
+     */
+    fun next(
+        entries: List<NotebookEntry>,
+        language: Language,
+        today: LocalDate,
+        reviewable: (Word) -> Boolean,
+    ): LocalDate? {
+        val its = entries.filter { it.language == language && reviewable(it.word) }
+        if (its.any { !it.reviewDue.isAfter(today) }) return today.plusDays(1)
+        return its.filter { it.reviewDue.isAfter(today) }.minOfOrNull { it.reviewDue }
+    }
 }

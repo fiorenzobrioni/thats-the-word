@@ -645,7 +645,7 @@ private fun ReviewCard(standing: ReviewStanding, onReview: () -> Unit, modifier:
             textAlign = TextAlign.Center,
             modifier = Modifier.testTag(HomeTags.REVIEW_LINE),
         )
-        if (standing.due > 0) {
+        if (standing.due > 0 || standing.underWay) {
             Spacer(Modifier.height(16.dp))
             Button(
                 onClick = onReview,

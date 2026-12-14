@@ -515,7 +515,7 @@ class HomeScreenTest {
     fun `Review's card says how many words come back today, and opens the first`() {
         val entries = listOf(entry("cuore", today), entry("gatto", today.minusDays(2)), entry("verde", today))
         val words = entries.map { it.word }
-        val review = ReviewStanding.of(Language.ITALIAN, Language.ENGLISH, entries, records, words, today)
+        val review = ReviewStanding.of(Language.ITALIAN, Language.ENGLISH, entries, records, words, today, all)
         assertThat(review).isEqualTo(ReviewStanding(due = 3, underWay = false, next = null))
         draw(state(interfaceLanguage = Language.ENGLISH, review = review))
         compose.onNodeWithText("3 words from your notebook come back today.").performScrollTo().assertIsDisplayed()
@@ -529,8 +529,10 @@ class HomeScreenTest {
     fun `Review's card is there only for a language the notebook holds, not the interface's`() {
         val entries = listOf(entry("cuore", today))
         val words = entries.map { it.word }
-        assertThat(ReviewStanding.of(Language.ITALIAN, Language.ITALIAN, entries, records, words, today)).isNull()
-        assertThat(ReviewStanding.of(Language.SPANISH, Language.ENGLISH, entries, records, emptyList(), today)).isNull()
+        assertThat(ReviewStanding.of(Language.ITALIAN, Language.ITALIAN, entries, records, words, today, all)).isNull()
+        assertThat(
+            ReviewStanding.of(Language.SPANISH, Language.ENGLISH, entries, records, emptyList(), today, all),
+        ).isNull()
         draw(state(interfaceLanguage = Language.ENGLISH))
         compose.onNodeWithTag(HomeTags.REVIEW).assertDoesNotExist()
     }
@@ -539,7 +541,7 @@ class HomeScreenTest {
     @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
     fun `nothing due says when the next word comes back, and draws no button, in Italian`() {
         val entries = listOf(entry("cuore", LocalDate.of(2026, 12, 4)), entry("gatto", LocalDate.of(2026, 12, 9)))
-        val review = ReviewStanding.of(Language.ITALIAN, Language.ENGLISH, entries, records, emptyList(), today)
+        val review = ReviewStanding.of(Language.ITALIAN, Language.ENGLISH, entries, records, emptyList(), today, all)
         assertThat(review?.next).isEqualTo(LocalDate.of(2026, 12, 4))
         // The card alone: the page's Translate card would want its interface to be Italian's.
         draw(state(review = review))
@@ -549,10 +551,52 @@ class HomeScreenTest {
         compose.writeScreenshot("home-review-none-it")
     }
 
+    private val all: (com.callbackdev.thatstheword.core.model.Word) -> Boolean = { true }
+
+    @Test
+    fun `a word with nothing to show is never waited for`() {
+        val entries = listOf(entry("cuore", today), entry("gatto", LocalDate.of(2026, 12, 9)))
+        val cuore = entries.first().word
+        val review =
+            ReviewStanding.of(Language.ITALIAN, Language.ENGLISH, entries, records, emptyList(), today) { it != cuore }
+        // Not tomorrow, again and again: the next word that can come back.
+        assertThat(review?.next).isEqualTo(LocalDate.of(2026, 12, 9))
+    }
+
+    @Test
+    fun `a review under way is always a touch away, even with nothing due`() {
+        val underWay = GameRecord(
+            language = Language.ITALIAN,
+            interfaceLanguage = Language.ENGLISH,
+            mode = GameMode.Review,
+            solution = Alphabet.of(Language.ITALIAN).parse("cuore")!!,
+            state = GameState.PLAYING,
+            attemptsUsed = 1,
+            attempts = 4,
+            hints = 0,
+            hard = false,
+            startedOn = today,
+        )
+        // Its word taken out of the notebook, and the interface now Italian too.
+        val review =
+            ReviewStanding.of(
+                Language.ITALIAN,
+                Language.ITALIAN,
+                emptyList(),
+                records + underWay,
+                emptyList(),
+                today,
+                all,
+            )
+        assertThat(review).isEqualTo(ReviewStanding(due = 1, underWay = true, next = null))
+        draw(state(review = review))
+        compose.onNodeWithTag(HomeTags.PLAY_REVIEW).performScrollTo().assertTextEquals("Take up your word")
+    }
+
     @Test
     fun `words held back by the day's limit come back tomorrow`() {
         val entries = listOf(entry("cuore", today))
-        val review = ReviewStanding.of(Language.ITALIAN, Language.ENGLISH, entries, records, emptyList(), today)
+        val review = ReviewStanding.of(Language.ITALIAN, Language.ENGLISH, entries, records, emptyList(), today, all)
         assertThat(review).isEqualTo(ReviewStanding(due = 0, underWay = false, next = today.plusDays(1)))
     }
 

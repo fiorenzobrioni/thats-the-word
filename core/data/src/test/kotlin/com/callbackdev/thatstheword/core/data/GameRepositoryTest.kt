@@ -359,6 +359,8 @@ class GameRepositoryTest {
         }
         // Under way: taken up, whatever languages are asked for now, at the grid not yet finished.
         finish(opened, won = true)
+        // A grid over writes nothing in the notebook yet: its translations would give the others away.
+        assertThat(NotebookRepository(database) { clock }.entries().first()).isEmpty()
         val again = repository().bridgeGame(
             listOf(Language.ITALIAN, Language.ENGLISH),
             Language.ENGLISH,

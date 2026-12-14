@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
+import com.callbackdev.thatstheword.core.domain.game.BridgePlay
 import com.callbackdev.thatstheword.core.domain.reminder.ReminderSchedule
 import com.callbackdev.thatstheword.core.model.AppFont
 import com.callbackdev.thatstheword.core.model.AppPalette
@@ -75,6 +76,21 @@ class SettingsRepository @Inject constructor(
             } else {
                 p.remove(BRIDGE_LANGUAGES)
             }
+        }
+    }
+
+    /**
+     * A Bridge's [language] turned on or off, from the languages played now (the choice, else its
+     * default: [BridgePlay.languagesOf]), read in the same edit that writes it: a second touch before
+     * the first is seen starts from the first. Two at least stay.
+     */
+    suspend fun toggleBridgeLanguage(language: Language) {
+        store.edit { p ->
+            val now = settingsOf(p)
+            val shown =
+                BridgePlay.languagesOf(now.bridgeLanguages, now.gameLanguage, interfaceLanguage.current()).toSet()
+            val next = if (language in shown) shown - language else shown + language
+            if (next.size >= 2) p[BRIDGE_LANGUAGES] = next.mapTo(HashSet()) { it.tag }
         }
     }
 

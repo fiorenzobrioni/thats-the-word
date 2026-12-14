@@ -1,6 +1,7 @@
 package com.callbackdev.thatstheword.core.domain.backup
 
 import com.callbackdev.thatstheword.core.domain.daily.DailyCalendar
+import com.callbackdev.thatstheword.core.domain.game.BridgePlay
 import com.callbackdev.thatstheword.core.domain.game.Move
 import com.callbackdev.thatstheword.core.domain.notebook.Review
 import com.callbackdev.thatstheword.core.domain.reminder.ReminderSchedule
@@ -8,6 +9,7 @@ import com.callbackdev.thatstheword.core.domain.words.Alphabet
 import com.callbackdev.thatstheword.core.model.AppFont
 import com.callbackdev.thatstheword.core.model.AppPalette
 import com.callbackdev.thatstheword.core.model.GameMode
+import com.callbackdev.thatstheword.core.model.GameSetup
 import com.callbackdev.thatstheword.core.model.GameState
 import com.callbackdev.thatstheword.core.model.HintKind
 import com.callbackdev.thatstheword.core.model.Language
@@ -305,6 +307,14 @@ private fun GameDto.toGame(): BackupGame {
         else -> throw IllegalArgumentException("No mode is $mode")
     }
     require(attempts >= 1) { "A game of no attempt" }
+    // A Bridge's grids and the notebook's words come in every length the files hold; every other
+    // game is five letters (PLANNING.md §4.10 to §4.12).
+    val lengths = if (mode == GameMode.Bridge || mode == GameMode.Review) {
+        BridgePlay.LENGTHS
+    } else {
+        GameSetup.LENGTH..GameSetup.LENGTH
+    }
+    require(solution.length in lengths) { "A word of ${solution.length} letters for $mode" }
     require(practice >= 0) { "A replay numbered below zero" }
     val moves = moves.map { move ->
         when {
@@ -416,7 +426,9 @@ private fun WordDto.toEntry(): NotebookEntry {
     )
     require(!entry.lastMet.isBefore(entry.firstMet)) { "A word last met before it was first" }
     require(reviewStep in Review.INTERVALS.indices) { "A review at an interval there is not" }
-    require(entry.reviewDue.isAfter(entry.firstMet)) { "A word due for review before it was met" }
+    require(!entry.reviewDue.isBefore(entry.firstMet)) { "A word due for review before it was met" }
+    // Only the lengths the words' files hold: any other would be a word no game could have met.
+    require(entry.word.length in BridgePlay.LENGTHS) { "A word of ${entry.word.length} letters" }
     require(listOf(timesMet, solved, missed, withHints).all { it >= 0 }) { "A count below zero" }
     require(timesMet >= 1) { "A word never met" }
     require(solved + missed > 0 || savedByHand) { "A word no game hid and no hand kept" }

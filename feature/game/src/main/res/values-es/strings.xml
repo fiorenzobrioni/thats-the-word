@@ -12,6 +12,8 @@
     <string name="translate_find_in_it">Encuéntrala en italiano</string>
     <string name="translate_find_in_en">Encuéntrala en inglés</string>
     <string name="translate_find_in_es">Encuéntrala en español</string>
+    <string name="game_review">Repaso</string>
+    <string name="end_next_review">La siguiente para repasar</string>
     <string name="game_back">Atrás</string>
     <string name="game_eyebrow_hard">%1$s · difícil</string>
     <string name="key_right_place">En su sitio</string>

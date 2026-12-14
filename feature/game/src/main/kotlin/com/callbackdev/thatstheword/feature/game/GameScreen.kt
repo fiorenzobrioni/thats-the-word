@@ -218,7 +218,11 @@ fun GameScreen(
                 // when one is said.
                 val under = if (state.guided) COACH else MARKS_KEY
                 // Translate's word shown stands above the grid, its room counted the same way.
-                val above = if (state.prompt != null) PROMPT else 0.dp
+                val above = when {
+                    state.promptMeaning != null -> PROMPT_WITH_MEANING
+                    state.prompt != null -> PROMPT
+                    else -> 0.dp
+                }
                 val tile = tileSize(
                     maxWidth,
                     maxHeight - keyboard - REFUSAL_LINE - under - above,
@@ -239,7 +243,9 @@ fun GameScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = if (ending) Arrangement.Top else Arrangement.Center,
                 ) {
-                    state.prompt?.let { TranslatePrompt(state.language, it, state.promptLanguage) }
+                    if (state.prompted) {
+                        Prompt(state.language, state.prompt, state.promptMeaning, state.promptLanguage)
+                    }
                     Grid(state, tile, rowsAtStart, hintsAtStart, endedHere, revealMillis, reduced)
                     if (state.guided) {
                         Coach(state.lessons, visible = !ending)
@@ -510,16 +516,21 @@ private fun TypingRow(state: GameUiState, row: Int, tile: Dp, reduced: Boolean) 
 }
 
 /**
- * Translate's word shown (PLANNING.md §4.10): the line that says in which language to find it, and
- * the word's translations in the interface language, large; read by TalkBack as one sentence, in
- * the language it is written in. Kept above the grid once the game is over, so the end card answers
- * what was asked.
+ * What to find, above the grid: Translate's word shown (PLANNING.md §4.10), a review's translations
+ * and meaning (§4.11). The line that says in which language to find it, the translations in the
+ * interface language, large, and a review's meaning under them; read by TalkBack as one sentence,
+ * in the language it is written in. Kept above the grid once the game is over, so the end card
+ * answers what was asked.
  */
 @Composable
-private fun TranslatePrompt(language: Language, prompt: String, promptLanguage: Language?) {
+private fun Prompt(language: Language, prompt: String?, meaning: String?, promptLanguage: Language?) {
     val find = stringResource(findIn(language))
+    val locale = promptLanguage?.let { LocaleList(it.tag) }
     val style = MaterialTheme.typography.headlineSmall.balanced().let { base ->
-        promptLanguage?.let { base.copy(localeList = LocaleList(it.tag)) } ?: base
+        locale?.let { base.copy(localeList = it) } ?: base
+    }
+    val meaningStyle = MaterialTheme.typography.bodyLarge.balanced().let { base ->
+        locale?.let { base.copy(localeList = it) } ?: base
     }
     Column(
         Modifier
@@ -537,7 +548,15 @@ private fun TranslatePrompt(language: Language, prompt: String, promptLanguage: 
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        Text(text = prompt, style = style, textAlign = TextAlign.Center)
+        prompt?.let { Text(text = it, style = style, textAlign = TextAlign.Center) }
+        meaning?.let {
+            Text(
+                text = it,
+                style = meaningStyle,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = if (prompt != null) 4.dp else 2.dp),
+            )
+        }
     }
 }
 
@@ -659,6 +678,7 @@ internal val TILE_GAP = 6.dp
 private val REFUSAL_LINE = 40.dp
 private val MARKS_KEY = 32.dp
 private val PROMPT = 72.dp
+private val PROMPT_WITH_MEANING = 128.dp
 private val COACH = 104.dp
 private val MARK_SAMPLE = 12.dp
 private val SHAKE_VELOCITY = 900.dp

@@ -3,6 +3,7 @@ package com.callbackdev.thatstheword.core.data
 import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_DAILY
 import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_FREE
 import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_GUIDED
+import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_REVIEW
 import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_TRANSLATE
 import com.callbackdev.thatstheword.core.data.GameRepository.Companion.languageOf
 import com.callbackdev.thatstheword.core.data.GameRepository.Companion.parseStored
@@ -45,6 +46,8 @@ internal fun modeOf(entity: GameEntity, clock: Clock): GameMode = when (entity.m
     MODE_FREE -> GameMode.Free(Level.ofCode(checkNotNull(entity.level) { "free play without its level" }))
 
     MODE_GUIDED -> GameMode.Guided
+
+    MODE_REVIEW -> GameMode.Review
 
     MODE_TRANSLATE -> GameMode.Translate(Level.ofCode(checkNotNull(entity.level) { "Translate without its level" }))
 

@@ -122,6 +122,15 @@
         <item quantity="other">Hay una palabra en curso: %1$d intentos de %2$d.</item>
     </plurals>
     <string name="home_translate_play">Traduce una palabra</string>
+    <string name="home_review_eyebrow">Repaso</string>
+    <plurals name="home_review_due">
+        <item quantity="one">%d palabra de tu cuaderno vuelve hoy.</item>
+        <item quantity="many">%d palabras de tu cuaderno vuelven hoy.</item>
+        <item quantity="other">%d palabras de tu cuaderno vuelven hoy.</item>
+    </plurals>
+    <string name="home_review_none_until">Nada que repasar hoy. La próxima palabra vuelve el %1$s.</string>
+    <string name="home_review_none">Nada que repasar hoy.</string>
+    <string name="home_review_play">Repasa una palabra</string>
 
     <string name="home_hard">Difícil</string>
     <string name="home_hard_line">Cada pista encontrada debe usarse en las palabras que siguen.</string>

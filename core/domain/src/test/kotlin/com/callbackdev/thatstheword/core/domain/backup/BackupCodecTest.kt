@@ -199,6 +199,38 @@ class BackupCodecTest {
     }
 
     @Test
+    fun `a review comes back, counted nowhere, and each word's interval with it`() {
+        val review = translate().copy(mode = GameMode.Review)
+        val notebook = backup.notebook.map { it.copy(reviewStep = 3, reviewDue = day.plusDays(14)) }
+        val with = backup.copy(games = backup.games + review, notebook = notebook)
+        val text = BackupCodec.encode(with)
+        assertThat(text).contains("\"mode\": \"review\"")
+        assertThat(text).contains("\"reviewDue\": \"2026-11-27\"")
+        val back = ok(text)
+        assertThat(back).isEqualTo(with)
+        assertThat(back.countedGames).isEqualTo(2)
+        // Two under way in one language, or in Hard, is damaged.
+        val underWay = review.copy(moves = listOf(Move.Guessed(word("cream"))))
+        assertThat(read(BackupCodec.encode(backup.copy(games = backup.games + underWay + underWay))))
+            .isEqualTo(BackupRead.Damaged)
+        assertThat(read(BackupCodec.encode(backup.copy(games = backup.games + review.copy(hard = true)))))
+            .isEqualTo(BackupRead.Damaged)
+    }
+
+    @Test
+    fun `a word written before the reviews comes back the day after it was last met`() {
+        val text = BackupCodec.encode(
+            backup,
+        ).replace(Regex(",\\s*\"reviewStep\": 0,\\s*\"reviewDue\": \"[0-9-]+\""), "")
+        assertThat(text).doesNotContain("reviewDue")
+        val back = ok(text)
+        assertThat(back.notebook.map { it.reviewDue }).containsExactly(day.plusDays(1), day.plusDays(1))
+        // An interval there is not is damaged.
+        assertThat(read(BackupCodec.encode(backup).replace("\"reviewStep\": 0", "\"reviewStep\": 9")))
+            .isEqualTo(BackupRead.Damaged)
+    }
+
+    @Test
     fun `Translate in Hard, with a hint, or two under way is damaged`() {
         fun damaged(vararg games: BackupGame) = assertThat(
             read(BackupCodec.encode(backup.copy(games = backup.games + games))),

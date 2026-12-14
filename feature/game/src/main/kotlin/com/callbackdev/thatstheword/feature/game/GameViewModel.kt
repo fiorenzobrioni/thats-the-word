@@ -86,9 +86,31 @@ class GameViewModel @AssistedInject constructor(
     /** The interface's language, read once a page: the end card's meanings speak it. */
     private val speaks = interfaceLanguage.current()
 
+    /**
+     * A review's words still due today in its language (PLANNING.md §4.11), for the end card's
+     * next one; none for any other game.
+     */
+    private val reviewsLeft = combine(
+        saved.map { it?.game?.setup }.distinctUntilChanged(),
+        notebook.entries(),
+        games.records(),
+    ) { setup, entries, records ->
+        if (setup?.mode != GameMode.Review) {
+            0
+        } else {
+            games.dueReviews(entries, records, setup.language, speaks).size
+        }
+    }
+
     val state: StateFlow<GameUiState?> =
-        combine(saved, typed, refusal, kept, combine(reached, lessons, ::Pair)) { saved, typed, refusal, kept, said ->
-            val (reached, lessons) = said
+        combine(saved, typed, refusal, kept, combine(reached, lessons, reviewsLeft, ::Triple)) {
+                saved,
+                typed,
+                refusal,
+                kept,
+                said,
+            ->
+            val (reached, lessons, reviewsLeft) = said
             saved?.let {
                 GameUiState.of(
                     game = it.game,
@@ -100,6 +122,7 @@ class GameViewModel @AssistedInject constructor(
                     notebook = kept,
                     milestones = reached,
                     lessons = lessons,
+                    reviewsLeft = reviewsLeft,
                 )
             }
         }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -260,6 +283,8 @@ class GameViewModel @AssistedInject constructor(
                 is GameMode.Translate ->
                     games.translateGame(language, current.levelOf(language), interfaceLanguage.current())
                         ?: return@launch
+
+                GameMode.Review -> games.reviewGame(language, interfaceLanguage.current()) ?: return@launch
 
                 GameMode.Guided -> return@launch
             }

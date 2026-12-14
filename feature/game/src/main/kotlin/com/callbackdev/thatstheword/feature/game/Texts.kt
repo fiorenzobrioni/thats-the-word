@@ -15,6 +15,7 @@ import com.callbackdev.thatstheword.core.model.Mark
 @StringRes
 internal fun modeName(mode: GameMode): Int = when (mode) {
     is GameMode.Translate -> R.string.game_translate
+    GameMode.Review -> R.string.game_review
     GameMode.Guided -> R.string.game_guided
     else -> R.string.game_free
 }

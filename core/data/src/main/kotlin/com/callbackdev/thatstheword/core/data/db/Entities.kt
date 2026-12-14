@@ -76,7 +76,7 @@ data class HintEntity(
  * A word met, one row a word and language (PLANNING.md §5): the solutions by themselves, a guessed
  * word when the player adds it (the owner, PLANNING §15, Open 8). Its meanings are read from the
  * words' files, never copied. Written from Phase 5; in the first schema so that no migration is
- * needed for it.
+ * needed for it. Its review's columns came with version 2 (Phase 10b).
  */
 @Entity(tableName = "notebook", primaryKeys = ["language", "word"])
 data class NotebookEntity(
@@ -89,6 +89,10 @@ data class NotebookEntity(
     val missed: Int,
     @ColumnInfo(name = "with_hints") val withHints: Int,
     @ColumnInfo(name = "saved_by_hand") val savedByHand: Boolean,
+    /** The interval its review is at (PLANNING.md §4.11), from 0; added by the migration to version 2. */
+    @ColumnInfo(name = "review_step", defaultValue = "0") val reviewStep: Int = 0,
+    /** The date it comes back for review, as an epoch day; the migration sets it to the day after `last_met`. */
+    @ColumnInfo(name = "review_due", defaultValue = "0") val reviewDue: Long = lastMet + 1,
 )
 
 /** A milestone unlocked, once, with its date (PLANNING.md §4.8). Written from Phase 5. */

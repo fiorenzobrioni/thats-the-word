@@ -5,13 +5,16 @@ import com.callbackdev.thatstheword.core.domain.daily.ArchiveMonth
 import com.callbackdev.thatstheword.core.domain.daily.DailyCalendar
 import com.callbackdev.thatstheword.core.domain.daily.DayStanding
 import com.callbackdev.thatstheword.core.domain.daily.DayStatus
+import com.callbackdev.thatstheword.core.domain.notebook.Review
 import com.callbackdev.thatstheword.core.domain.progress.GameRecord
 import com.callbackdev.thatstheword.core.domain.progress.Streaks
 import com.callbackdev.thatstheword.core.model.GameMode
 import com.callbackdev.thatstheword.core.model.GameState
 import com.callbackdev.thatstheword.core.model.Language
 import com.callbackdev.thatstheword.core.model.Level
+import com.callbackdev.thatstheword.core.model.NotebookEntry
 import com.callbackdev.thatstheword.core.model.UserSettings
+import com.callbackdev.thatstheword.core.model.Word
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -37,6 +40,44 @@ data class FreeUnderWay(val level: Level, val attemptsUsed: Int, val attempts: I
  */
 @Immutable
 data class TranslateStanding(val underWay: Boolean, val attemptsUsed: Int = 0, val attempts: Int = 0)
+
+/**
+ * Review on the start page (PLANNING.md §4.11): the game language's words due today ([due], the
+ * one under way among them), whether one is under way, and, when none is due, the date the next
+ * comes back ([next]; null while some are due, or when none comes back).
+ */
+@Immutable
+data class ReviewStanding(val due: Int, val underWay: Boolean, val next: LocalDate?) {
+    companion object {
+        /**
+         * The card for [language], or null when it has nothing to say: the game language is the
+         * interface's, or the notebook holds none of its words. [due] are the words due today, as
+         * the repository orders them.
+         */
+        fun of(
+            language: Language,
+            interfaceLanguage: Language,
+            entries: List<NotebookEntry>,
+            records: List<GameRecord>,
+            due: List<Word>,
+            today: LocalDate,
+        ): ReviewStanding? {
+            if (language == interfaceLanguage || entries.none { it.language == language }) return null
+            val underWay = records.any {
+                it.language == language && it.mode == GameMode.Review && it.state == GameState.PLAYING
+            }
+            val next = when {
+                due.isNotEmpty() -> null
+
+                // A word due today that the day's limit holds back comes tomorrow.
+                entries.any { it.language == language && !it.reviewDue.isAfter(today) } -> today.plusDays(1)
+
+                else -> Review.next(entries, language, today)
+            }
+            return ReviewStanding(due.size, underWay, next)
+        }
+    }
+}
 
 /**
  * Where Hard stands for the game language's two games the page opens (PLANNING.md §4.4): the switch
@@ -98,6 +139,8 @@ data class HomeUiState(
     val hardStanding: HardStanding = HardStanding(today = hard, free = hard),
     /** Translate's card, or null when the game language is the interface's: nothing to translate. */
     val translate: TranslateStanding? = null,
+    /** Review's card, or null when there is nothing to review in the game language (see [ReviewStanding.of]). */
+    val review: ReviewStanding? = null,
 ) {
     val gameLanguageToday: LanguageToday get() = languages.first { it.language == gameLanguage }
 
@@ -116,6 +159,7 @@ data class HomeUiState(
             scheduleLength: Int,
             notebookSize: Int = 0,
             interfaceLanguage: Language? = null,
+            review: ReviewStanding? = null,
         ): HomeUiState {
             val today = calendar.today()
             val language = settings.gameLanguage
@@ -151,6 +195,7 @@ data class HomeUiState(
                         it.language == language && it.mode is GameMode.Translate && it.state == GameState.PLAYING
                     }.let { TranslateStanding(it != null, it?.attemptsUsed ?: 0, it?.attempts ?: 0) }
                 },
+                review = review,
             )
         }
 

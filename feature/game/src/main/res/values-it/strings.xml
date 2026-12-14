@@ -12,6 +12,8 @@
     <string name="translate_find_in_it">Trovala in italiano</string>
     <string name="translate_find_in_en">Trovala in inglese</string>
     <string name="translate_find_in_es">Trovala in spagnolo</string>
+    <string name="game_review">Ripasso</string>
+    <string name="end_next_review">La prossima da ripassare</string>
     <string name="game_back">Indietro</string>
     <string name="game_eyebrow_hard">%1$s · difficile</string>
     <string name="key_right_place">Al posto giusto</string>

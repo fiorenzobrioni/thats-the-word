@@ -52,16 +52,26 @@ class HomeViewModel @Inject constructor(
             games.records(),
             ticker.dates,
             month,
-            notebook.size(),
-        ) { settings, records, _, month, notebookSize ->
+            notebook.entries(),
+        ) { settings, records, _, month, entries ->
+            val speaks = interfaceLanguage.current()
+            val language = settings.gameLanguage
             HomeUiState.of(
                 settings = settings,
                 records = records,
                 calendar = DailyCalendar(clock.get()),
                 month = month?.let(YearMonth::parse),
-                scheduleLength = games.scheduleLength(settings.gameLanguage),
-                notebookSize = notebookSize,
-                interfaceLanguage = interfaceLanguage.current(),
+                scheduleLength = games.scheduleLength(language),
+                notebookSize = entries.size,
+                interfaceLanguage = speaks,
+                review = ReviewStanding.of(
+                    language = language,
+                    interfaceLanguage = speaks,
+                    entries = entries,
+                    records = records,
+                    due = games.dueReviews(entries, records, language, speaks),
+                    today = LocalDate.now(clock.get()),
+                ),
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), null)
 
@@ -129,6 +139,14 @@ class HomeViewModel @Inject constructor(
                 interfaceLanguage.current(),
             )
                 ?.let(onOpened)
+        }
+    }
+
+    /** The game language's review under way, or the first word due today (PLANNING.md §4.11). */
+    fun openReview(onOpened: (Long) -> Unit) {
+        if (opening?.isActive == true) return
+        opening = viewModelScope.launch {
+            games.reviewGame(settings.current().gameLanguage, interfaceLanguage.current())?.let(onOpened)
         }
     }
 

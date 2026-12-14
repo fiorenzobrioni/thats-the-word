@@ -11,6 +11,7 @@ import com.callbackdev.thatstheword.core.domain.game.Game
 import com.callbackdev.thatstheword.core.domain.game.GuidedGame
 import com.callbackdev.thatstheword.core.domain.game.Move
 import com.callbackdev.thatstheword.core.domain.game.TranslatePlay
+import com.callbackdev.thatstheword.core.domain.notebook.Review
 import com.callbackdev.thatstheword.core.domain.progress.GameRecord
 import com.callbackdev.thatstheword.core.domain.words.Alphabet
 import com.callbackdev.thatstheword.core.model.GameMode
@@ -20,6 +21,7 @@ import com.callbackdev.thatstheword.core.model.HintKind
 import com.callbackdev.thatstheword.core.model.Language
 import com.callbackdev.thatstheword.core.model.Level
 import com.callbackdev.thatstheword.core.model.Milestone
+import com.callbackdev.thatstheword.core.model.NotebookEntry
 import com.callbackdev.thatstheword.core.model.Word
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -201,6 +203,55 @@ class GameRepository @Inject constructor(
     }
 
     /**
+     * The id of a review in [language] (PLANNING.md §4.11): the one under way taken up; otherwise
+     * the first word due today, by [dueReviews]. Four attempts, never Hard, never with hints. Null
+     * when nothing is due: the day's reviews are done, or there is nothing to review.
+     */
+    suspend fun reviewGame(language: Language, interfaceLanguage: Language): Long? = database.withTransaction {
+        dao.reviewGames(language.tag).lastOrNull { it.status == STATUS_PLAYING }?.let { return@withTransaction it.id }
+        val entries = database.notebook().allEntries().map(NotebookRepository::entryOf)
+        val records = dao.summaries().map { recordOf(it, clock.get()) }
+        val solution = dueReviews(entries, records, language, interfaceLanguage).firstOrNull()
+            ?: return@withTransaction null
+        val now = clock.get()
+        dao.insertGame(
+            GameEntity(
+                language = language.tag,
+                mode = MODE_REVIEW,
+                dailyDate = null,
+                level = null,
+                solution = Alphabet.of(language).keyForm(solution),
+                length = solution.length,
+                attempts = GameSetup.TRANSLATE_ATTEMPTS,
+                hard = false,
+                uiLanguage = interfaceLanguage.tag,
+                status = STATUS_PLAYING,
+                startedAt = Instant.now(now).toEpochMilli(),
+                startedOn = LocalDate.now(now).toEpochDay(),
+                finishedAt = null,
+                practice = 0,
+            ),
+        )
+    }
+
+    /**
+     * [language]'s words due for review today, in the order they come (PLANNING.md §4.11): from the
+     * notebook's [entries] and every game's [records], the words of the game's length with something
+     * to show a player of [interfaceLanguage].
+     */
+    fun dueReviews(
+        entries: List<NotebookEntry>,
+        records: List<GameRecord>,
+        language: Language,
+        interfaceLanguage: Language,
+    ): List<Word> {
+        val lexicon = lexicons.of(language)
+        return Review.due(entries, records, language, interfaceLanguage, LocalDate.now(clock.get())) { word ->
+            word.length == lexicon.length && !Review.prompt(lexicon, word, interfaceLanguage).empty
+        }
+    }
+
+    /**
      * The id of the guided first game in [language] (PLANNING.md §11 Phase 7): the one under way
      * taken up, else a new one on the language's fixed word. Never Hard: it teaches the rules, not
      * the harder one. Started again from Settings ("How to play") as often as the player likes; a
@@ -325,6 +376,10 @@ class GameRepository @Inject constructor(
             dao.updateStatus(id, statusOf(game.state), finishedAt)
             if (entity.status == STATUS_PLAYING && game.state.finished) {
                 val record = GameRecord.of(game, LocalDate.ofEpochDay(entity.startedOn), entity.practice > 0)
+                // A review moves its word's interval, and nothing else (PLANNING.md §4.11).
+                if (game.setup.mode == GameMode.Review) {
+                    notebook.afterReview(game.setup.language, game.setup.solution, game.state == GameState.WON)
+                }
                 notebook.afterGame(record)
             } else {
                 emptySet()
@@ -341,21 +396,20 @@ class GameRepository @Inject constructor(
         val language = languageOf(entity.language)
         val interfaceLanguage = languageOf(entity.uiLanguage)
         val solution = Alphabet.of(language).parseStored(entity.solution)
-        val mode = modeOf(entity, clock.get())
-        return GameSetup(
+        val setup = GameSetup(
             language = language,
-            mode = mode,
+            mode = modeOf(entity, clock.get()),
             solution = solution,
             attempts = entity.attempts,
             hard = entity.hard,
             interfaceLanguage = interfaceLanguage,
-            // Translate's word shown is its hint already (PLANNING.md §4.10).
-            hintKinds = if (mode is GameMode.Translate) {
-                emptySet()
-            } else {
-                lexicons.of(language).hintKinds(solution, interfaceLanguage)
-            },
         )
+        // Translate's word shown is its hint already, and a review's (PLANNING.md §4.10, §4.11).
+        return if (setup.hintsAllowed) {
+            setup.copy(hintKinds = lexicons.of(language).hintKinds(solution, interfaceLanguage))
+        } else {
+            setup
+        }
     }
 
     companion object {
@@ -363,6 +417,7 @@ class GameRepository @Inject constructor(
         const val MODE_FREE = "free"
         const val MODE_GUIDED = "guided"
         const val MODE_TRANSLATE = "translate"
+        const val MODE_REVIEW = "review"
         const val STATUS_PLAYING = "playing"
         const val STATUS_WON = "won"
         const val STATUS_LOST = "lost"

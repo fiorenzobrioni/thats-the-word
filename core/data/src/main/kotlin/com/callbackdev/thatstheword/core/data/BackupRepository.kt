@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_DAILY
 import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_FREE
 import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_GUIDED
+import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_REVIEW
 import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_TRANSLATE
 import com.callbackdev.thatstheword.core.data.GameRepository.Companion.STATUS_LOST
 import com.callbackdev.thatstheword.core.data.GameRepository.Companion.hintOf
@@ -129,6 +130,9 @@ class BackupRepository @Inject constructor(
             is GameMode.Translate ->
                 game.language != game.interfaceLanguage && lexicon.solutions.levelOf(game.solution) != null
 
+            // A review's word is any the notebook can hold: a guess kept by hand too.
+            GameMode.Review -> game.language != game.interfaceLanguage && game.solution in lexicon.accepted
+
             GameMode.Guided -> true
         }
     }
@@ -175,6 +179,7 @@ class BackupRepository @Inject constructor(
             is GameMode.Free -> MODE_FREE
             GameMode.Guided -> MODE_GUIDED
             is GameMode.Translate -> MODE_TRANSLATE
+            GameMode.Review -> MODE_REVIEW
         },
         dailyDate = (mode as? GameMode.Daily)?.date?.toEpochDay(),
         level = levelOf(mode)?.code,

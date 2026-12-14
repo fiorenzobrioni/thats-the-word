@@ -21,6 +21,7 @@ import com.callbackdev.thatstheword.core.model.GameMode
 import com.callbackdev.thatstheword.core.model.GameState
 import com.callbackdev.thatstheword.core.model.Language
 import com.callbackdev.thatstheword.core.model.Level
+import com.callbackdev.thatstheword.core.model.NotebookEntry
 import com.callbackdev.thatstheword.core.model.ThemeMode
 import com.callbackdev.thatstheword.core.model.UserSettings
 import com.callbackdev.thatstheword.core.testing.assertAccessible
@@ -118,6 +119,7 @@ class HomeScreenTest {
         month: YearMonth? = null,
         notebookSize: Int = 12,
         interfaceLanguage: Language? = null,
+        review: ReviewStanding? = null,
     ) = HomeUiState.of(
         settings,
         records,
@@ -126,6 +128,7 @@ class HomeScreenTest {
         scheduleLength = 3_654,
         notebookSize = notebookSize,
         interfaceLanguage = interfaceLanguage,
+        review = review,
     )
 
     private val opened = mutableListOf<LocalDate>()
@@ -133,6 +136,7 @@ class HomeScreenTest {
     private var free = 0
     private var newFree = 0
     private var translate = 0
+    private var reviews = 0
     private var hard: Boolean? = null
     private var notebook = 0
     private var progress = 0
@@ -152,6 +156,7 @@ class HomeScreenTest {
                     onPlayFree = { free++ },
                     onNewFree = { newFree++ },
                     onTranslate = { translate++ },
+                    onReview = { reviews++ },
                     onHard = { hard = it },
                     onNotebook = { notebook++ },
                     onProgress = { progress++ },
@@ -485,6 +490,74 @@ class HomeScreenTest {
         draw(state(interfaceLanguage = Language.SPANISH))
         compose.onNodeWithText("Traduce una palabra").performScrollTo().assertIsDisplayed()
         compose.walkPage(hasTestTag(HomeTags.PAGE), "home-translate-large-text-es")
+    }
+
+    private fun entry(key: String, due: LocalDate, language: Language = Language.ITALIAN) = NotebookEntry(
+        language = language,
+        word = Alphabet.of(language).parse(key)!!,
+        firstMet = today.minusDays(10),
+        lastMet = today.minusDays(10),
+        timesMet = 1,
+        solved = 1,
+        missed = 0,
+        withHints = 0,
+        savedByHand = false,
+        reviewDue = due,
+    )
+
+    @Test
+    fun `Review's card says how many words come back today, and opens the first`() {
+        val entries = listOf(entry("cuore", today), entry("gatto", today.minusDays(2)), entry("verde", today))
+        val words = entries.map { it.word }
+        val review = ReviewStanding.of(Language.ITALIAN, Language.ENGLISH, entries, records, words, today)
+        assertThat(review).isEqualTo(ReviewStanding(due = 3, underWay = false, next = null))
+        draw(state(interfaceLanguage = Language.ENGLISH, review = review))
+        compose.onNodeWithText("3 words from your notebook come back today.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag(HomeTags.PLAY_REVIEW).performScrollTo().assertTextEquals("Review a word").performClick()
+        assertThat(reviews).isEqualTo(1)
+        compose.assertAccessible()
+        compose.writeScreenshot("home-review")
+    }
+
+    @Test
+    fun `Review's card is there only for a language the notebook holds, not the interface's`() {
+        val entries = listOf(entry("cuore", today))
+        val words = entries.map { it.word }
+        assertThat(ReviewStanding.of(Language.ITALIAN, Language.ITALIAN, entries, records, words, today)).isNull()
+        assertThat(ReviewStanding.of(Language.SPANISH, Language.ENGLISH, entries, records, emptyList(), today)).isNull()
+        draw(state(interfaceLanguage = Language.ENGLISH))
+        compose.onNodeWithTag(HomeTags.REVIEW).assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `nothing due says when the next word comes back, and draws no button, in Italian`() {
+        val entries = listOf(entry("cuore", LocalDate.of(2026, 12, 4)), entry("gatto", LocalDate.of(2026, 12, 9)))
+        val review = ReviewStanding.of(Language.ITALIAN, Language.ENGLISH, entries, records, emptyList(), today)
+        assertThat(review?.next).isEqualTo(LocalDate.of(2026, 12, 4))
+        // The card alone: the page's Translate card would want its interface to be Italian's.
+        draw(state(review = review))
+        compose.onNodeWithText("Niente da ripassare oggi. La prossima parola torna venerdì 4 dicembre.")
+            .performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag(HomeTags.PLAY_REVIEW).assertDoesNotExist()
+        compose.writeScreenshot("home-review-none-it")
+    }
+
+    @Test
+    fun `words held back by the day's limit come back tomorrow`() {
+        val entries = listOf(entry("cuore", today))
+        val review = ReviewStanding.of(Language.ITALIAN, Language.ENGLISH, entries, records, emptyList(), today)
+        assertThat(review).isEqualTo(ReviewStanding(due = 0, underWay = false, next = today.plusDays(1)))
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi", fontScale = 2f)
+    fun `Review's card in Spanish, at twice the text size`() {
+        val review = ReviewStanding(due = 1, underWay = true, next = null)
+        draw(state(interfaceLanguage = Language.ENGLISH, review = review))
+        compose.onNodeWithText("1 palabra de tu cuaderno vuelve hoy.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Sigue con tu palabra").performScrollTo().assertIsDisplayed()
+        compose.walkPage(hasTestTag(HomeTags.PAGE), "home-review-large-text-es")
     }
 
     @Test

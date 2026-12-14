@@ -22,6 +22,13 @@ sealed interface GameMode {
      * 14 Dec 2026): no calendar, no streak.
      */
     data class Translate(val level: Level) : GameMode
+
+    /**
+     * Review (VISION §8, PLANNING.md §4.11): a word of the notebook come back, its meaning shown in
+     * the interface language, to find again. Study, not a result: counted nowhere but in the word's
+     * interval (the owner, PLANNING §15, Open 27).
+     */
+    data object Review : GameMode
 }
 
 /** The three hints, each once a game, each at the cost of one attempt (PLANNING.md §4.5). */
@@ -55,7 +62,8 @@ data class GameSetup(
     val length: Int get() = solution.length
 
     /** Whether this game can have hints at all (PLANNING.md §4.5, §4.10). */
-    val hintsAllowed: Boolean get() = interfaceLanguage != language && mode !is GameMode.Translate
+    val hintsAllowed: Boolean
+        get() = interfaceLanguage != language && mode !is GameMode.Translate && mode != GameMode.Review
 
     init {
         require(attempts >= 1) { "a game needs an attempt" }
@@ -66,7 +74,7 @@ data class GameSetup(
         const val LENGTH = 5
         const val ATTEMPTS = 6
 
-        /** Translate's attempts (VISION §8, «about 4»): the word shown narrows it already. */
+        /** Translate's attempts (VISION §8, «about 4»): the word shown narrows it already. Review's too. */
         const val TRANSLATE_ATTEMPTS = 4
     }
 }

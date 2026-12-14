@@ -110,6 +110,7 @@ class GameScreenTest {
         notebook: Map<Word, NotebookEntry> = emptyMap(),
         milestones: List<Milestone> = emptyList(),
         lessons: List<Lesson> = emptyList(),
+        reviewsLeft: Int = 0,
     ): GameUiState {
         val alphabet = Alphabet.of(game.setup.language)
         return GameUiState.of(
@@ -121,6 +122,7 @@ class GameScreenTest {
             notebook = notebook,
             milestones = milestones,
             lessons = lessons,
+            reviewsLeft = reviewsLeft,
         )
     }
 
@@ -278,6 +280,57 @@ class GameScreenTest {
         draw(state(translate(Language.ENGLISH, "heart", "earth", ui = Language.SPANISH)))
         compose.onNodeWithText("Encuéntrala en inglés").assertExists()
         compose.walkPage(hasTestTag(GameTags.PAGE), "game-translate-large-text-es")
+    }
+
+    /** A review (PLANNING.md §4.11) of [solution] in [language], for a player speaking [ui], played to [guesses]. */
+    private fun review(language: Language, solution: String, vararg guesses: String, ui: Language): Game {
+        val alphabet = Alphabet.of(language)
+        var game = Game.start(
+            GameSetup(
+                language = language,
+                mode = GameMode.Review,
+                solution = alphabet.parse(solution)!!,
+                attempts = GameSetup.TRANSLATE_ATTEMPTS,
+                interfaceLanguage = ui,
+            ),
+        )
+        for (guess in guesses) game = (game.submit(alphabet.parse(guess)!!, anyWord) as Submission.Accepted).game
+        return game
+    }
+
+    @Test
+    fun `a review shows the word's translations and meaning above four rows, and no hints`() {
+        draw(state(review(Language.ITALIAN, "cuore", "fiore", ui = Language.ENGLISH)))
+        compose.onNodeWithText("Review").assertIsDisplayed()
+        compose.onNodeWithText("Find it in Italian").assertIsDisplayed()
+        compose.onNodeWithText("heart", substring = true).assertIsDisplayed()
+        compose.onNodeWithTag(GameTags.HINTS).assertDoesNotExist()
+        compose.onNodeWithContentDescription("Row 2 of 4: type a word").assertExists()
+        compose.assertAccessible()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "game-review")
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `a review found offers the next while words are due, and nothing to share, in Italian`() {
+        draw(state(review(Language.SPANISH, "arbol", "arbol", ui = Language.ITALIAN), reviewsLeft = 3))
+        compose.onNodeWithText("La prossima da ripassare").assertExists()
+        compose.onNodeWithText("Condividi il risultato").assertDoesNotExist()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "game-review-won-it")
+    }
+
+    @Test
+    fun `the last review of the day offers nothing next`() {
+        draw(state(review(Language.ITALIAN, "cuore", "cuore", ui = Language.ENGLISH), reviewsLeft = 0))
+        compose.onNodeWithTag(GameTags.NEXT).assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi", fontScale = 2f)
+    fun `a review at twice the text size, in Spanish`() {
+        draw(state(review(Language.ENGLISH, "heart", "earth", ui = Language.SPANISH)))
+        compose.onNodeWithText("Repaso").assertExists()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "game-review-large-text-es")
     }
 
     @Test

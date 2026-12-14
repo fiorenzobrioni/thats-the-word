@@ -2,6 +2,8 @@ package com.callbackdev.thatstheword.core.data.db
 
 import androidx.room.Database
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 /**
  * The player's games, their moves, the notebook and the milestones (PLANNING.md §5), in
@@ -16,7 +18,7 @@ import androidx.room.RoomDatabase
         NotebookEntity::class,
         MilestoneEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = true,
 )
 abstract class ThatsTheWordDatabase : RoomDatabase() {
@@ -26,5 +28,21 @@ abstract class ThatsTheWordDatabase : RoomDatabase() {
 
     companion object {
         const val NAME = "thatstheword.db"
+
+        /** Every migration, in order: the builder takes them all, and the schema test runs each. */
+        val MIGRATIONS: Array<Migration> = arrayOf(Migration1To2)
+    }
+}
+
+/**
+ * Version 2 (Phase 10b): the notebook's review (PLANNING.md §4.11), its interval and the date each
+ * word comes back. A word kept before it comes back the day after it was last met, at the first
+ * interval; the day's limit spreads those already overdue over the days that follow.
+ */
+internal object Migration1To2 : Migration(1, 2) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE notebook ADD COLUMN review_step INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("ALTER TABLE notebook ADD COLUMN review_due INTEGER NOT NULL DEFAULT 0")
+        db.execSQL("UPDATE notebook SET review_due = last_met + 1")
     }
 }

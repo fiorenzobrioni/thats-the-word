@@ -101,3 +101,7 @@ All notable changes to That's The Word are documented here. The format follows
 - Translate: when you play in a language that is not the app's, a word in your own language to
   find in the one you are learning, at your level, in four attempts. It has its own card on the
   start page and its own statistics, and every word you translate joins your notebook.
+- Review: the words of your notebook come back to you, the day after you met them, then after
+  three days, a week, two weeks, a month, two months and four. Each is shown by what it means, to
+  find again in four attempts; one missed starts again from the next day. Twenty at most a day, a
+  quiet count on the start page, no reminder, and nothing counted against you.

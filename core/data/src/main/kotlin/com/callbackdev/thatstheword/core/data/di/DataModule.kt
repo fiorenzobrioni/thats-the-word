@@ -26,7 +26,9 @@ object DataModule {
     @Provides
     @Singleton
     fun database(@ApplicationContext context: Context): ThatsTheWordDatabase =
-        Room.databaseBuilder(context, ThatsTheWordDatabase::class.java, ThatsTheWordDatabase.NAME).build()
+        Room.databaseBuilder(context, ThatsTheWordDatabase::class.java, ThatsTheWordDatabase.NAME)
+            .addMigrations(*ThatsTheWordDatabase.MIGRATIONS)
+            .build()
 
     /** `files/datastore/settings.preferences_pb`, the file the backup rules name. */
     @Provides

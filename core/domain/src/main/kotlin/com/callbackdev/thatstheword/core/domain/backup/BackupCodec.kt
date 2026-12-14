@@ -2,6 +2,7 @@ package com.callbackdev.thatstheword.core.domain.backup
 
 import com.callbackdev.thatstheword.core.domain.daily.DailyCalendar
 import com.callbackdev.thatstheword.core.domain.game.Move
+import com.callbackdev.thatstheword.core.domain.notebook.Review
 import com.callbackdev.thatstheword.core.domain.reminder.ReminderSchedule
 import com.callbackdev.thatstheword.core.domain.words.Alphabet
 import com.callbackdev.thatstheword.core.model.AppFont
@@ -63,7 +64,7 @@ sealed interface BackupRead {
 object BackupCodec {
     const val FORMAT: String = "thatstheword-backup"
 
-    /** 2: Translate's games (PLANNING §15, 14 Dec 2026), a mode a version 1 reader would refuse. */
+    /** 2: Translate's games and the reviews (PLANNING §15, 14 Dec 2026), modes a version 1 reader would refuse. */
     const val VERSION: Int = 2
 
     private val json = Json {
@@ -115,6 +116,7 @@ private const val MODE_DAILY = "daily"
 private const val MODE_FREE = "free"
 private const val MODE_GUIDED = "guided"
 private const val MODE_TRANSLATE = "translate"
+private const val MODE_REVIEW = "review"
 
 private fun name(value: Enum<*>): String = value.name.lowercase(Locale.ROOT)
 
@@ -159,6 +161,7 @@ private fun Backup.toFile() = BackupFile(
                 is GameMode.Free -> MODE_FREE
                 GameMode.Guided -> MODE_GUIDED
                 is GameMode.Translate -> MODE_TRANSLATE
+                GameMode.Review -> MODE_REVIEW
             },
             date = (game.mode as? GameMode.Daily)?.date?.toString(),
             level = when (val mode = game.mode) {
@@ -193,6 +196,8 @@ private fun Backup.toFile() = BackupFile(
             missed = it.missed,
             withHints = it.withHints,
             savedByHand = it.savedByHand,
+            reviewStep = it.reviewStep,
+            reviewDue = it.reviewDue.toString(),
         )
     },
     milestones = milestones.entries.sortedBy { it.value }.map { (milestone, at) ->
@@ -274,6 +279,13 @@ private fun GameDto.toGame(): BackupGame {
             GameMode.Translate(requireNotNull(enumOf<Level>(level)) { "Translate without its level" })
         }
 
+        MODE_REVIEW -> {
+            require(practice == 0) { "A review replayed as practice" }
+            require(!hard) { "A review in Hard" }
+            require(moves.none { it.hint != null }) { "A hint in a review" }
+            GameMode.Review
+        }
+
         else -> throw IllegalArgumentException("No mode is $mode")
     }
     require(attempts >= 1) { "A game of no attempt" }
@@ -326,7 +338,7 @@ private fun GameDto.toGame(): BackupGame {
 /**
  * The days' rules, across the games (PLANNING.md §4.6, §4.7): a day has one counted game in a
  * language, its replays numbered once each and only after it ended, and a language has one free
- * game under way at a time, and one Translate word.
+ * game under way at a time, one Translate word and one review.
  */
 private fun checkDays(games: List<BackupGame>) {
     val dailies = games.filter { it.mode is GameMode.Daily }
@@ -342,6 +354,8 @@ private fun checkDays(games: List<BackupGame>) {
         require(underWay <= 1) { "Two free games under way in $language" }
         val translating = games.count { it.language == language && it.mode is GameMode.Translate && !it.state.finished }
         require(translating <= 1) { "Two Translate words under way in $language" }
+        val reviewing = games.count { it.language == language && it.mode == GameMode.Review && !it.state.finished }
+        require(reviewing <= 1) { "Two reviews under way in $language" }
     }
 }
 
@@ -357,8 +371,13 @@ private fun WordDto.toEntry(): NotebookEntry {
         missed = missed,
         withHints = withHints,
         savedByHand = savedByHand,
+        reviewStep = reviewStep,
+        // Before the reviews, a word was last met on its last date: it comes back the day after.
+        reviewDue = reviewDue?.let(LocalDate::parse) ?: LocalDate.parse(lastMet).plusDays(1),
     )
     require(!entry.lastMet.isBefore(entry.firstMet)) { "A word last met before it was first" }
+    require(reviewStep in Review.INTERVALS.indices) { "A review at an interval there is not" }
+    require(entry.reviewDue.isAfter(entry.firstMet)) { "A word due for review before it was met" }
     require(listOf(timesMet, solved, missed, withHints).all { it >= 0 }) { "A count below zero" }
     require(timesMet >= 1) { "A word never met" }
     require(solved + missed > 0 || savedByHand) { "A word no game hid and no hand kept" }
@@ -428,6 +447,9 @@ internal data class WordDto(
     val missed: Int = 0,
     val withHints: Int = 0,
     val savedByHand: Boolean = false,
+    /** The word's review (PLANNING.md §4.11); a file written before it reads as a word never reviewed. */
+    val reviewStep: Int = 0,
+    val reviewDue: String? = null,
 )
 
 @Serializable

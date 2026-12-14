@@ -90,7 +90,8 @@ import java.time.format.DateTimeFormatter
  * three game languages, each with how its word of today stands, one touch to play in another; the
  * game language's word of today, to play, take up or see; the streak; the calendar of the dailies,
  * where a past day is played from the archive; free play at a level; Translate, where the game
- * language is not the interface's; the notebook, once it holds a word; and Hard, for the next game.
+ * language is not the interface's, and Review, once the notebook holds its words; the notebook, once it
+ * holds a word; and Hard, for the next game.
  *
  * Its sections arrive one after another the first time the page is drawn, on the family's spring;
  * a fade under reduced motion; nothing waits for them.
@@ -108,6 +109,7 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     onNewFree: () -> Unit = {},
     onTranslate: () -> Unit = {},
+    onReview: () -> Unit = {},
     onNotebook: () -> Unit = {},
     onProgress: () -> Unit = {},
     onSettings: () -> Unit = {},
@@ -138,8 +140,9 @@ fun HomeScreen(
             }
             FreePlayCard(state, onLevel, onPlayFree, onNewFree, Modifier.arrive(5, arrived))
             state.translate?.let { TranslateCard(state.gameLanguage, it, onTranslate, Modifier.arrive(6, arrived)) }
-            if (state.notebookSize > 0) NotebookCard(state.notebookSize, onNotebook, Modifier.arrive(7, arrived))
-            HardRow(state.hard, state.hardStanding, onHard, Modifier.arrive(8, arrived))
+            state.review?.let { ReviewCard(it, onReview, Modifier.arrive(7, arrived)) }
+            if (state.notebookSize > 0) NotebookCard(state.notebookSize, onNotebook, Modifier.arrive(8, arrived))
+            HardRow(state.hard, state.hardStanding, onHard, Modifier.arrive(9, arrived))
         }
     }
 }
@@ -610,6 +613,54 @@ private fun TranslateCard(
     }
 }
 
+/**
+ * Review (VISION §8, PLANNING.md §4.11): how many of the game language's words come back today,
+ * and the way in; when none does, the day the next comes back, and no button (nothing to press).
+ */
+@Composable
+private fun ReviewCard(standing: ReviewStanding, onReview: () -> Unit, modifier: Modifier = Modifier) {
+    val locale = LocalConfiguration.current.locales[0]
+    PageGroup(modifier.testTag(HomeTags.REVIEW)) {
+        Eyebrow(stringResource(R.string.home_review_eyebrow))
+        Spacer(Modifier.height(8.dp))
+        val line = when {
+            standing.due > 0 -> pluralStringResource(R.plurals.home_review_due, standing.due, standing.due)
+
+            standing.next != null -> stringResource(
+                R.string.home_review_none_until,
+                DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale)
+                    .format(standing.next),
+            )
+
+            else -> stringResource(R.string.home_review_none)
+        }
+        Text(
+            text = line,
+            style = MaterialTheme.typography.bodyLarge.balanced(),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.testTag(HomeTags.REVIEW_LINE),
+        )
+        if (standing.due > 0) {
+            Spacer(Modifier.height(16.dp))
+            Button(
+                onClick = onReview,
+                colors = inkButtonColors(),
+                modifier = Modifier
+                    .heightIn(min = 56.dp)
+                    .testTag(HomeTags.PLAY_REVIEW),
+            ) {
+                Text(
+                    text = stringResource(
+                        if (standing.underWay) R.string.home_free_take_up else R.string.home_review_play,
+                    ),
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+    }
+}
+
 @StringRes
 private fun translateLine(language: Language): Int = when (language) {
     Language.ITALIAN -> R.string.home_translate_line_it
@@ -745,6 +796,9 @@ object HomeTags {
     const val NEW_FREE = "home_new_free"
     const val TRANSLATE = "home_translate"
     const val PLAY_TRANSLATE = "home_play_translate"
+    const val REVIEW = "home_review"
+    const val REVIEW_LINE = "home_review_line"
+    const val PLAY_REVIEW = "home_play_review"
     const val HARD = "home_hard"
     const val HARD_STATUS = "home_hard_status"
     const val MONTH = "home_month"

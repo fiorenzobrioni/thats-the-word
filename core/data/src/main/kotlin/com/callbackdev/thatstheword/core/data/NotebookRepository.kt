@@ -5,6 +5,7 @@ import com.callbackdev.thatstheword.core.data.db.MilestoneEntity
 import com.callbackdev.thatstheword.core.data.db.NotebookEntity
 import com.callbackdev.thatstheword.core.data.db.ThatsTheWordDatabase
 import com.callbackdev.thatstheword.core.domain.notebook.Notebook
+import com.callbackdev.thatstheword.core.domain.notebook.Review
 import com.callbackdev.thatstheword.core.domain.progress.GameRecord
 import com.callbackdev.thatstheword.core.domain.progress.Milestones
 import com.callbackdev.thatstheword.core.domain.words.Alphabet
@@ -73,6 +74,16 @@ class NotebookRepository @Inject constructor(
         return checkMilestones()
     }
 
+    /**
+     * After a review finished, inside its transaction (PLANNING.md §4.11): the word's interval
+     * moved, on or back, and nothing else of it. A word taken out of the notebook meanwhile is
+     * left out.
+     */
+    internal suspend fun afterReview(language: Language, word: Word, won: Boolean) {
+        val entry = dao.entry(language.tag, Alphabet.of(language).keyForm(word))?.let(::entryOf) ?: return
+        dao.upsert(rowOf(Review.after(entry, won, today())))
+    }
+
     /** The milestones the facts reach now and were not unlocked, unlocked now (inside a transaction). */
     private suspend fun checkMilestones(): Set<Milestone> {
         val unlocked = dao.milestones().mapNotNullTo(HashSet()) { milestoneOf(it.id) }
@@ -100,6 +111,8 @@ class NotebookRepository @Inject constructor(
                 missed = row.missed,
                 withHints = row.withHints,
                 savedByHand = row.savedByHand,
+                reviewStep = row.reviewStep,
+                reviewDue = LocalDate.ofEpochDay(row.reviewDue),
             )
         }
 
@@ -113,6 +126,8 @@ class NotebookRepository @Inject constructor(
             missed = entry.missed,
             withHints = entry.withHints,
             savedByHand = entry.savedByHand,
+            reviewStep = entry.reviewStep,
+            reviewDue = entry.reviewDue.toEpochDay(),
         )
     }
 }

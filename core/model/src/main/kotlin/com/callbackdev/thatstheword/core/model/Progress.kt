@@ -6,6 +6,9 @@ import java.time.LocalDate
  * A word met, in the notebook (VISION §9, PLANNING.md §5). The notebook gathers the solutions by
  * themselves, and a guessed word only when the player adds it from the end card (the owner,
  * PLANNING §15, Open 8): [savedByHand]. Its meanings are read from the words' files, never copied.
+ *
+ * Its review (PLANNING.md §4.11): [reviewStep] is the interval it is at, from 0 (one day) up;
+ * [reviewDue] the date it comes back, the day after it was first met to begin with.
  */
 data class NotebookEntry(
     val language: Language,
@@ -17,6 +20,8 @@ data class NotebookEntry(
     val missed: Int,
     val withHints: Int,
     val savedByHand: Boolean,
+    val reviewStep: Int = 0,
+    val reviewDue: LocalDate = firstMet.plusDays(1),
 )
 
 /**

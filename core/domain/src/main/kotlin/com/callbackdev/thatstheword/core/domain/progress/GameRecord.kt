@@ -15,7 +15,8 @@ import java.time.LocalDate
  * one started later is from the archive. [practice] is a replay of a day already finished (the
  * owner, PLANNING §15, Open 9): not counted, not in the calendar. The guided first game is a lesson,
  * not a result (PLANNING.md §11 Phase 7): never counted either, so no milestone and no notebook
- * entry comes of it.
+ * entry comes of it; nor is a review, study (PLANNING.md §4.11), which moves only its word's
+ * interval.
  */
 data class GameRecord(
     val language: Language,
@@ -35,7 +36,7 @@ data class GameRecord(
     /** A daily played on its own date, not from the archive: what a streak is made of. */
     val onItsDate: Boolean get() = daily?.date == startedOn
 
-    val counted: Boolean get() = !practice && state.finished && mode != GameMode.Guided
+    val counted: Boolean get() = !practice && state.finished && mode != GameMode.Guided && mode != GameMode.Review
 
     companion object {
         fun of(game: Game, startedOn: LocalDate, practice: Boolean = false): GameRecord = GameRecord(

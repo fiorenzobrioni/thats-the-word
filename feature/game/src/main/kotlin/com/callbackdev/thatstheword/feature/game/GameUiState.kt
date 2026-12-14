@@ -6,6 +6,7 @@ import com.callbackdev.thatstheword.core.domain.game.Lesson
 import com.callbackdev.thatstheword.core.domain.game.Refusal
 import com.callbackdev.thatstheword.core.domain.game.TakenHint
 import com.callbackdev.thatstheword.core.domain.game.TranslatePlay
+import com.callbackdev.thatstheword.core.domain.notebook.Review
 import com.callbackdev.thatstheword.core.domain.words.Alphabet
 import com.callbackdev.thatstheword.core.domain.words.Lexicon
 import com.callbackdev.thatstheword.core.domain.words.WordMeaning
@@ -91,12 +92,14 @@ data class TriedWordUi(val index: Int, val meaning: MeaningUi, val inNotebook: B
 
 /**
  * What the end card offers next (PLANNING.md §4.6, §4.7): the day again as practice, another free
- * word, or, after the guided first game, the game itself (PLANNING.md §11 Phase 7).
+ * word, or, after the guided first game, the game itself (PLANNING.md §11 Phase 7); after a
+ * review, the next word due, while there is one (§4.11).
  */
 enum class NextGame {
     PRACTICE,
     ANOTHER_WORD,
     START_PLAYING,
+    NEXT_REVIEW,
 }
 
 /**
@@ -153,13 +156,22 @@ data class GameUiState(
     val lessons: List<Lesson> = emptyList(),
     /**
      * Translate's word shown (PLANNING.md §4.10): every translation of the solution in the
-     * interface language the game started in, best first ("friend, companion"); null in any other
-     * mode.
+     * interface language the game started in, best first ("friend, companion"); a review's
+     * translations, if the word has any (§4.11); null otherwise.
      */
     val prompt: String? = null,
+    /** A review's meaning of the word, under its translations (§4.11); null otherwise. */
+    val promptMeaning: String? = null,
     /** The interface language the game started in, which [prompt] is written in. */
     val promptLanguage: Language? = null,
+    /** A review's words still due today in the game's language, this one left out once it is over. */
+    val reviewsLeft: Int = 0,
 ) {
+    val review: Boolean get() = mode == GameMode.Review
+
+    /** Whether the page draws what to find above the grid: Translate's word, a review's meaning. */
+    val prompted: Boolean get() = prompt != null || promptMeaning != null
+
     val translate: Boolean get() = mode is GameMode.Translate
 
     val guided: Boolean get() = mode == GameMode.Guided
@@ -169,10 +181,14 @@ data class GameUiState(
             is GameMode.Daily -> NextGame.PRACTICE
             is GameMode.Free, is GameMode.Translate -> NextGame.ANOTHER_WORD
             GameMode.Guided -> NextGame.START_PLAYING
+            GameMode.Review -> NextGame.NEXT_REVIEW.takeIf { reviewsLeft > 0 }
         }
 
-    /** A day's result is shared, a replay's is not: it is no day's result; nor the guided game's, a lesson. */
-    val shareable: Boolean get() = !practice && !guided
+    /**
+     * A day's result is shared, a replay's is not: it is no day's result; nor the guided game's, a
+     * lesson, nor a review's, study.
+     */
+    val shareable: Boolean get() = !practice && !guided && !review
     val finished: Boolean get() = state.finished
 
     companion object {
@@ -210,6 +226,7 @@ data class GameUiState(
             notebook: Map<Word, NotebookEntry> = emptyMap(),
             milestones: List<Milestone> = emptyList(),
             lessons: List<Lesson> = emptyList(),
+            reviewsLeft: Int = 0,
         ): GameUiState {
             val language = game.setup.language
             val alphabet = Alphabet.of(language)
@@ -219,6 +236,11 @@ data class GameUiState(
             val finished = game.state.finished
             val solution = game.setup.solution
             val tried = game.guesses.map { it.word }.distinct().filter { it != solution }
+            val reviewPrompt = if (game.setup.mode == GameMode.Review) {
+                Review.prompt(lexicon, solution, game.setup.interfaceLanguage)
+            } else {
+                null
+            }
             return GameUiState(
                 language = language,
                 mode = game.setup.mode,
@@ -261,12 +283,19 @@ data class GameUiState(
                 milestones = milestones,
                 sameLanguage = language == interfaceLanguage,
                 lessons = if (finished) emptyList() else lessons,
-                prompt = if (game.setup.mode is GameMode.Translate) {
-                    TranslatePlay.prompt(lexicon, solution, game.setup.interfaceLanguage).joinToString(", ")
-                } else {
-                    null
+                prompt = when (game.setup.mode) {
+                    is GameMode.Translate ->
+                        TranslatePlay.prompt(lexicon, solution, game.setup.interfaceLanguage).joinToString(", ")
+
+                    GameMode.Review -> reviewPrompt?.translations?.takeIf { it.isNotEmpty() }?.joinToString(", ")
+
+                    else -> null
                 },
-                promptLanguage = game.setup.interfaceLanguage.takeIf { game.setup.mode is GameMode.Translate },
+                promptMeaning = reviewPrompt?.meaning,
+                promptLanguage = game.setup.interfaceLanguage.takeIf {
+                    game.setup.mode is GameMode.Translate || game.setup.mode == GameMode.Review
+                },
+                reviewsLeft = reviewsLeft,
             )
         }
 

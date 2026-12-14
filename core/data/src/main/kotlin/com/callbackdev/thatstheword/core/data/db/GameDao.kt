@@ -48,6 +48,10 @@ interface GameDao {
     @Query("SELECT * FROM games WHERE language = :language AND mode = 'translate' ORDER BY id")
     suspend fun translateGames(language: String): List<GameEntity>
 
+    /** A language's reviews, oldest first (PLANNING.md §4.11). */
+    @Query("SELECT * FROM games WHERE language = :language AND mode = 'review' ORDER BY id")
+    suspend fun reviewGames(language: String): List<GameEntity>
+
     @Query(
         "SELECT (SELECT COUNT(*) FROM guesses WHERE game_id = :id) + (SELECT COUNT(*) FROM hints WHERE game_id = :id)",
     )
@@ -103,7 +107,9 @@ interface GameDao {
     @Query("DELETE FROM games")
     suspend fun deleteAllGames()
 
-    /** The games that count, finished, not practice, not the guided lesson: what Your data says the phone holds. */
-    @Query("SELECT COUNT(*) FROM games WHERE practice = 0 AND status != 'playing' AND mode != 'guided'")
+    /** The games that count, finished, not practice, not the guided lesson nor a review: what Your data says the phone holds. */
+    @Query(
+        "SELECT COUNT(*) FROM games WHERE practice = 0 AND status != 'playing' AND mode NOT IN ('guided', 'review')",
+    )
     fun observeCountedCount(): Flow<Int>
 }

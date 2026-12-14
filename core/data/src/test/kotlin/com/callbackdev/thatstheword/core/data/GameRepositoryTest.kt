@@ -292,6 +292,50 @@ class GameRepositoryTest {
     }
 
     @Test
+    fun `a word met comes back the next day for review, found again moves on, counted nowhere`() = runTest {
+        // An Italian word found today, by a player of English.
+        val daily = repository().dailyGame(Language.ITALIAN, today, Language.ENGLISH, hard = false)
+        finish(daily, won = true)
+        val notebook = NotebookRepository(database) { clock }
+        val word = notebook.entries().first().single().word
+        // Nothing is due today: it was met today.
+        assertThat(repository().reviewGame(Language.ITALIAN, Language.ENGLISH)).isNull()
+        clock = Clock.offset(clock, java.time.Duration.ofDays(1))
+        // Not in the interface's own language.
+        assertThat(repository().reviewGame(Language.ITALIAN, Language.ITALIAN)).isNull()
+        val review = repository().reviewGame(Language.ITALIAN, Language.ENGLISH)!!
+        val game = repository().load(review)!!.game
+        assertThat(game.setup.mode).isEqualTo(GameMode.Review)
+        assertThat(game.setup.solution).isEqualTo(word)
+        assertThat(game.setup.attempts).isEqualTo(4)
+        assertThat(game.hintsOffered).isEmpty()
+        // Taken up while under way.
+        assertThat(repository().reviewGame(Language.ITALIAN, Language.ENGLISH)).isEqualTo(review)
+        finish(review, won = true)
+        val entry = notebook.entries().first().single()
+        assertThat(entry.reviewStep).isEqualTo(1)
+        assertThat(entry.reviewDue).isEqualTo(today.plusDays(4))
+        // Nothing else of the word moved: met once, found once.
+        assertThat(entry.timesMet).isEqualTo(1)
+        assertThat(entry.solved).isEqualTo(1)
+        // Done for today: nothing more is due, and the review counts in no statistics.
+        assertThat(repository().reviewGame(Language.ITALIAN, Language.ENGLISH)).isNull()
+        assertThat(repository().records().first().count { it.counted }).isEqualTo(1)
+    }
+
+    @Test
+    fun `a review missed sends the word back to the next day`() = runTest {
+        val daily = repository().dailyGame(Language.SPANISH, today, Language.ITALIAN, hard = false)
+        finish(daily, won = false)
+        clock = Clock.offset(clock, java.time.Duration.ofDays(2))
+        val review = repository().reviewGame(Language.SPANISH, Language.ITALIAN)!!
+        finish(review, won = false)
+        val entry = NotebookRepository(database) { clock }.entries().first().single()
+        assertThat(entry.reviewStep).isEqualTo(0)
+        assertThat(entry.reviewDue).isEqualTo(today.plusDays(3))
+    }
+
+    @Test
     fun `there is nothing to translate in the interface's own language`() = runTest {
         assertThat(repository().translateGame(Language.ITALIAN, Level.BASE, Language.ITALIAN)).isNull()
     }

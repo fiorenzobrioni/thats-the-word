@@ -19,6 +19,9 @@
     <string name="translate_find_in_it">Find it in Italian</string>
     <string name="translate_find_in_en">Find it in English</string>
     <string name="translate_find_in_es">Find it in Spanish</string>
+    <!-- Review (PLANNING.md §4.11): its name, and the end card's way to the next word due. -->
+    <string name="game_review">Review</string>
+    <string name="end_next_review">The next word to review</string>
     <string name="game_back">Back</string>
     <!-- Above the title of a game played in Hard: "English · #20 · Hard". -->
     <string name="game_eyebrow_hard">%1$s · Hard</string>

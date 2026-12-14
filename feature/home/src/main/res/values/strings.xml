@@ -131,6 +131,16 @@
         <item quantity="other">A word is under way: %1$d attempts of %2$d used.</item>
     </plurals>
     <string name="home_translate_play">Translate a word</string>
+    <!-- Review (PLANNING.md §4.11): the game language's notebook words that come back today. -->
+    <string name="home_review_eyebrow">Review</string>
+    <plurals name="home_review_due">
+        <item quantity="one">%d word from your notebook comes back today.</item>
+        <item quantity="other">%d words from your notebook come back today.</item>
+    </plurals>
+    <!-- The date as the locale writes a weekday, a day and its month: "Friday 18 December". -->
+    <string name="home_review_none_until">Nothing to review today. The next word comes back on %1$s.</string>
+    <string name="home_review_none">Nothing to review today.</string>
+    <string name="home_review_play">Review a word</string>
 
     <!-- The Hard option (PLANNING.md §4.4). -->
     <string name="home_hard">Hard</string>

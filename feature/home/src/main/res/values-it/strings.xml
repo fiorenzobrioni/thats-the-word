@@ -122,6 +122,15 @@
         <item quantity="other">Una parola è in corso: %1$d tentativi su %2$d.</item>
     </plurals>
     <string name="home_translate_play">Traduci una parola</string>
+    <string name="home_review_eyebrow">Ripasso</string>
+    <plurals name="home_review_due">
+        <item quantity="one">%d parola del tuo quaderno torna oggi.</item>
+        <item quantity="many">%d parole del tuo quaderno tornano oggi.</item>
+        <item quantity="other">%d parole del tuo quaderno tornano oggi.</item>
+    </plurals>
+    <string name="home_review_none_until">Niente da ripassare oggi. La prossima parola torna %1$s.</string>
+    <string name="home_review_none">Niente da ripassare oggi.</string>
+    <string name="home_review_play">Ripassa una parola</string>
 
     <string name="home_hard">Difficile</string>
     <string name="home_hard_line">Ogni indizio trovato va usato nelle parole che seguono.</string>

@@ -232,6 +232,54 @@ class GameScreenTest {
         compose.walkPage(hasTestTag(GameTags.PAGE), "game-free-es")
     }
 
+    /** A Translate word (PLANNING.md §4.10) in [language], for a player speaking [ui], played to [guesses]. */
+    private fun translate(language: Language, solution: String, vararg guesses: String, ui: Language): Game {
+        val alphabet = Alphabet.of(language)
+        var game = Game.start(
+            GameSetup(
+                language = language,
+                mode = GameMode.Translate(com.callbackdev.thatstheword.core.model.Level.BASE),
+                solution = alphabet.parse(solution)!!,
+                attempts = GameSetup.TRANSLATE_ATTEMPTS,
+                interfaceLanguage = ui,
+            ),
+        )
+        for (guess in guesses) game = (game.submit(alphabet.parse(guess)!!, anyWord) as Submission.Accepted).game
+        return game
+    }
+
+    @Test
+    fun `Translate shows the word to find above four rows, and no hints`() {
+        draw(state(translate(Language.ITALIAN, "cuore", "fiore", ui = Language.ENGLISH), typed = "cu"))
+        compose.onNodeWithText("Find it in Italian").assertIsDisplayed()
+        compose.onNodeWithText("heart", substring = true).assertIsDisplayed()
+        compose.onNodeWithContentDescription("Italian", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Translate").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Row 2 of 4, typing: C U").assertIsDisplayed()
+        compose.onNodeWithTag(GameTags.HINTS).assertDoesNotExist()
+        compose.assertAccessible()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "game-translate")
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `a Translate word found keeps the word asked, and offers another, in Italian`() {
+        draw(state(translate(Language.SPANISH, "arbol", "rubio", "arbol", ui = Language.ITALIAN)))
+        compose.onNodeWithText("Trovala in spagnolo").assertExists()
+        compose.onNodeWithTag(GameTags.PROMPT).assertExists()
+        compose.onNodeWithText("Trovata in 2 tentativi su 4.").assertExists()
+        compose.onNodeWithTag(GameTags.NEXT).assertExists()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "game-translate-won-it")
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi", fontScale = 2f)
+    fun `Translate at twice the text size, in Spanish`() {
+        draw(state(translate(Language.ENGLISH, "heart", "earth", ui = Language.SPANISH)))
+        compose.onNodeWithText("Encuéntrala en inglés").assertExists()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "game-translate-large-text-es")
+    }
+
     @Test
     fun `a word not found shows it`() {
         draw(state(game(Language.ENGLISH, "train", "steam", "plant", "brain", "grain", "drain", "crane")))

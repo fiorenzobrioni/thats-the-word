@@ -15,6 +15,13 @@ sealed interface GameMode {
 
     /** The guided first game, a fixed easy word (VISION §12). */
     data object Guided : GameMode
+
+    /**
+     * Translate (VISION §8, PLANNING.md §4.10): a word shown in the interface language, to find in
+     * the game language, drawn at free play's [level]. Free play only (the owner, PLANNING §15,
+     * 14 Dec 2026): no calendar, no streak.
+     */
+    data class Translate(val level: Level) : GameMode
 }
 
 /** The three hints, each once a game, each at the cost of one attempt (PLANNING.md §4.5). */
@@ -34,7 +41,7 @@ enum class HintKind {
  *
  * [hintKinds] are the hints this solution can give: a word with no translation or no definition
  * in the interface language offers no such hint. A game in the interface's own language offers none
- * (VISION §5).
+ * (VISION §5), nor does Translate, whose word shown is the hint already ([hintsAllowed]).
  */
 data class GameSetup(
     val language: Language,
@@ -47,6 +54,9 @@ data class GameSetup(
 ) {
     val length: Int get() = solution.length
 
+    /** Whether this game can have hints at all (PLANNING.md §4.5, §4.10). */
+    val hintsAllowed: Boolean get() = interfaceLanguage != language && mode !is GameMode.Translate
+
     init {
         require(attempts >= 1) { "a game needs an attempt" }
     }
@@ -55,6 +65,9 @@ data class GameSetup(
         /** 1.0's game: five letters, six attempts (VISION §8). */
         const val LENGTH = 5
         const val ATTEMPTS = 6
+
+        /** Translate's attempts (VISION §8, «about 4»): the word shown narrows it already. */
+        const val TRANSLATE_ATTEMPTS = 4
     }
 }
 

@@ -98,3 +98,6 @@ All notable changes to That's The Word are documented here. The format follows
   game keeps no list of such words: the dictionaries' own labels decide.
 - The word to find is always a noun, an adjective or a verb, and its meaning says which, as a
   dictionary does.
+- Translate: when you play in a language that is not the app's, a word in your own language to
+  find in the one you are learning, at your level, in four attempts. It has its own card on the
+  start page and its own statistics, and every word you translate joins your notebook.

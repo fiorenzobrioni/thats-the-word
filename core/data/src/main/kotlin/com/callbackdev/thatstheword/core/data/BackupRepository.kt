@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_DAILY
 import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_FREE
 import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_GUIDED
+import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_TRANSLATE
 import com.callbackdev.thatstheword.core.data.GameRepository.Companion.STATUS_LOST
 import com.callbackdev.thatstheword.core.data.GameRepository.Companion.hintOf
 import com.callbackdev.thatstheword.core.data.GameRepository.Companion.languageOf
@@ -113,8 +114,9 @@ class BackupRepository @Inject constructor(
     /**
      * Whether [backup]'s games are this version's words (PLANNING.md §6.5): every daily is the
      * frozen schedule's word of its date, which is never changed once published, so a daily that is
-     * not is a file changed by hand; free play's words are solutions of their language. A file that
-     * fails this is damaged, and is not restored.
+     * not is a file changed by hand; free play's and Translate's words are solutions of their
+     * language, Translate's in a language not the interface's (§4.10). A file that fails this is
+     * damaged, and is not restored.
      */
     fun fits(backup: Backup): Boolean = backup.games.all { game ->
         val lexicon = lexicons.of(game.language)
@@ -123,6 +125,9 @@ class BackupRepository @Inject constructor(
                 mode.number in 1..lexicon.daily.size && lexicon.daily.word(mode.number) == game.solution
 
             is GameMode.Free -> lexicon.solutions.levelOf(game.solution) != null
+
+            is GameMode.Translate ->
+                game.language != game.interfaceLanguage && lexicon.solutions.levelOf(game.solution) != null
 
             GameMode.Guided -> true
         }
@@ -169,9 +174,10 @@ class BackupRepository @Inject constructor(
             is GameMode.Daily -> MODE_DAILY
             is GameMode.Free -> MODE_FREE
             GameMode.Guided -> MODE_GUIDED
+            is GameMode.Translate -> MODE_TRANSLATE
         },
         dailyDate = (mode as? GameMode.Daily)?.date?.toEpochDay(),
-        level = (mode as? GameMode.Free)?.level?.code,
+        level = levelOf(mode)?.code,
         solution = Alphabet.of(language).keyForm(solution),
         length = solution.length,
         attempts = attempts,

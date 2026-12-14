@@ -236,4 +236,32 @@ class GameTest {
         val game = Game.start(setup()).takeHint(HintKind.LETTER).play("nacho")
         assertThat(game.keyboard[word("c")[0]]).isEqualTo(Mark.ELSEWHERE)
     }
+
+    @Test
+    fun `Translate offers no hint, in a foreign language too`() {
+        val translate = setup().copy(mode = GameMode.Translate(Level.BASE), attempts = GameSetup.TRANSLATE_ATTEMPTS)
+        assertThat(translate.hintsAllowed).isFalse()
+        val game = Game.start(translate).play("nacho")
+        assertThat(game.hintsOffered).isEmpty()
+        assertThrows(IllegalArgumentException::class.java) { game.takeHint(HintKind.LETTER) }
+        // Free play in the same languages has them.
+        assertThat(Game.start(setup()).play("nacho").hintsOffered).isNotEmpty()
+    }
+
+    @Test
+    fun `Translate is lost after its four attempts`() {
+        val translate = setup().copy(mode = GameMode.Translate(Level.BASE), attempts = GameSetup.TRANSLATE_ATTEMPTS)
+        val game = Game.start(translate).play("nacho", "stale", "speed")
+        assertThat(game.state).isEqualTo(GameState.PLAYING)
+        assertThat(game.attemptsLeft).isEqualTo(1)
+        assertThat(game.play("trace").state).isEqualTo(GameState.LOST)
+        assertThat(Game.start(translate).play("nacho", "crane").attemptsUsed).isEqualTo(2)
+    }
+
+    @Test
+    fun `a Translate word is not left for another`() {
+        val translate = setup().copy(mode = GameMode.Translate(Level.BASE), attempts = GameSetup.TRANSLATE_ATTEMPTS)
+        val game = Game.start(translate).play("nacho")
+        assertThrows(IllegalStateException::class.java) { game.concede() }
+    }
 }

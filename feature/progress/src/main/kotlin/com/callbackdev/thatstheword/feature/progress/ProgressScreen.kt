@@ -179,7 +179,11 @@ private fun ModeStatistics(state: ProgressUiState) {
     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(
             text = pluralStringResource(
-                if (daily) R.plurals.progress_daily_sentence else R.plurals.progress_free_sentence,
+                when (state.mode) {
+                    ProgressMode.DAILY -> R.plurals.progress_daily_sentence
+                    ProgressMode.FREE -> R.plurals.progress_free_sentence
+                    ProgressMode.TRANSLATE -> R.plurals.progress_translate_sentence
+                },
                 statistics.won,
                 statistics.won,
                 statistics.played,
@@ -192,7 +196,13 @@ private fun ModeStatistics(state: ProgressUiState) {
             remember(statistics.winShare, locale) {
                 NumberFormat.getPercentInstance(locale).format(statistics.winShare)
             }
-        val shareLine = stringResource(if (daily) R.string.progress_share_daily else R.string.progress_share_free)
+        val shareLine = stringResource(
+            when (state.mode) {
+                ProgressMode.DAILY -> R.string.progress_share_daily
+                ProgressMode.FREE -> R.string.progress_share_free
+                ProgressMode.TRANSLATE -> R.string.progress_share_translate
+            },
+        )
         Column(
             Modifier
                 .clearAndSetSemantics { contentDescription = "$share, $shareLine" }
@@ -328,6 +338,7 @@ internal fun languageName(language: Language): Int = when (language) {
 private fun modeName(mode: ProgressMode): Int = when (mode) {
     ProgressMode.DAILY -> R.string.progress_mode_daily
     ProgressMode.FREE -> R.string.progress_mode_free
+    ProgressMode.TRANSLATE -> R.string.progress_mode_translate
 }
 
 /** "13 November", "13 novembre", "13 de noviembre", with the year when it is not this one's. */

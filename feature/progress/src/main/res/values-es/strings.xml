@@ -7,6 +7,7 @@
     <string name="progress_language_es">Español</string>
     <string name="progress_mode_daily">La palabra del día</string>
     <string name="progress_mode_free">Juego libre</string>
+    <string name="progress_mode_translate">Traduce</string>
     <string name="progress_mode_language">%1$s · %2$s</string>
     <string name="progress_nothing">Aún no has jugado. Tus estadísticas se reúnen aquí, partida tras partida.</string>
 
@@ -20,8 +21,14 @@
         <item quantity="many">Palabras libres: %1$d encontradas de %2$d.</item>
         <item quantity="other">Palabras libres: %1$d encontradas de %2$d.</item>
     </plurals>
+    <plurals name="progress_translate_sentence">
+        <item quantity="one">Palabras para traducir: %1$d encontrada de %2$d.</item>
+        <item quantity="many">Palabras para traducir: %1$d encontradas de %2$d.</item>
+        <item quantity="other">Palabras para traducir: %1$d encontradas de %2$d.</item>
+    </plurals>
     <string name="progress_share_daily">de las palabras del día encontradas</string>
     <string name="progress_share_free">de las palabras libres encontradas</string>
+    <string name="progress_share_translate">de las palabras para traducir encontradas</string>
     <string name="progress_streak_now">la racha actual</string>
     <string name="progress_streak_longest">la racha más larga</string>
 

@@ -44,6 +44,10 @@ interface GameDao {
     @Query("SELECT * FROM games WHERE language = :language AND mode = 'free' ORDER BY id")
     suspend fun freeGames(language: String): List<GameEntity>
 
+    /** A language's Translate words, oldest first: its history (PLANNING.md §4.10). */
+    @Query("SELECT * FROM games WHERE language = :language AND mode = 'translate' ORDER BY id")
+    suspend fun translateGames(language: String): List<GameEntity>
+
     @Query(
         "SELECT (SELECT COUNT(*) FROM guesses WHERE game_id = :id) + (SELECT COUNT(*) FROM hints WHERE game_id = :id)",
     )

@@ -112,6 +112,16 @@
     <string name="home_free_play">Juega una palabra</string>
     <string name="home_free_take_up">Sigue con tu palabra</string>
     <string name="home_free_new">Una palabra nueva, nivel %1$s</string>
+    <string name="home_translate_eyebrow">Traduce</string>
+    <string name="home_translate_line_it">Una palabra en español, para encontrarla en italiano a tu nivel. Cuatro intentos.</string>
+    <string name="home_translate_line_en">Una palabra en español, para encontrarla en inglés a tu nivel. Cuatro intentos.</string>
+    <string name="home_translate_line_es">Una palabra en español, para volver a encontrarla a tu nivel. Cuatro intentos.</string>
+    <plurals name="home_translate_under_way">
+        <item quantity="one">Hay una palabra en curso: %1$d intento de %2$d.</item>
+        <item quantity="many">Hay una palabra en curso: %1$d intentos de %2$d.</item>
+        <item quantity="other">Hay una palabra en curso: %1$d intentos de %2$d.</item>
+    </plurals>
+    <string name="home_translate_play">Traduce una palabra</string>
 
     <string name="home_hard">Difícil</string>
     <string name="home_hard_line">Cada pista encontrada debe usarse en las palabras que siguen.</string>

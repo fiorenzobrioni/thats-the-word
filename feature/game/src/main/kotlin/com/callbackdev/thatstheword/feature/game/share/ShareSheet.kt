@@ -62,6 +62,7 @@ import com.callbackdev.thatstheword.core.domain.share.ShareText
 import com.callbackdev.thatstheword.core.model.GameMode
 import com.callbackdev.thatstheword.feature.game.R
 import com.callbackdev.thatstheword.feature.game.languageName
+import com.callbackdev.thatstheword.feature.game.modeName
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -196,8 +197,7 @@ internal fun pictureSpec(facts: ResultFacts): PictureSpec {
     val language = stringResource(languageName(facts.language))
     val eyebrow = when (val mode = facts.mode) {
         is GameMode.Daily -> stringResource(R.string.game_daily_eyebrow, language, mode.number)
-        is GameMode.Free -> stringResource(R.string.share_free_eyebrow, language, stringResource(R.string.game_free))
-        GameMode.Guided -> stringResource(R.string.share_free_eyebrow, language, stringResource(R.string.game_guided))
+        else -> stringResource(R.string.share_free_eyebrow, language, stringResource(modeName(mode)))
     }
     val name = stringResource(R.string.share_app_name)
     val hard = stringResource(R.string.share_hard)

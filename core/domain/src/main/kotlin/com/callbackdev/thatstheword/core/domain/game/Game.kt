@@ -97,13 +97,13 @@ class Game private constructor(val setup: GameSetup, val moves: List<Move>, val 
 
     /**
      * The hints that can be taken now (PLANNING.md §4.5, the owner, PLANNING §15, Open 11): only in
-     * a game whose language is not the interface's; each kind once, and only those this word can
-     * give; none with one attempt left, which it would end; the letter only while a position is
-     * still to be found.
+     * a game whose language is not the interface's, and never in Translate (§4.10); each kind once,
+     * and only those this word can give; none with one attempt left, which it would end; the letter
+     * only while a position is still to be found.
      */
     val hintsOffered: Set<HintKind>
         get() {
-            if (state.finished || attemptsLeft <= 1 || setup.interfaceLanguage == setup.language) {
+            if (state.finished || attemptsLeft <= 1 || !setup.hintsAllowed) {
                 return emptySet()
             }
             val taken = hints.mapTo(HashSet()) { it.kind }

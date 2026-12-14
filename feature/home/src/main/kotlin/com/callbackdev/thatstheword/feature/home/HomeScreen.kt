@@ -89,8 +89,8 @@ import java.time.format.DateTimeFormatter
  * The start page (VISION §7, PLANNING.md §11 Phase 4), drawn from its state alone: the name; the
  * three game languages, each with how its word of today stands, one touch to play in another; the
  * game language's word of today, to play, take up or see; the streak; the calendar of the dailies,
- * where a past day is played from the archive; free play at a level; the notebook, once it holds a
- * word; and Hard, for the next game.
+ * where a past day is played from the archive; free play at a level; Translate, where the game
+ * language is not the interface's; the notebook, once it holds a word; and Hard, for the next game.
  *
  * Its sections arrive one after another the first time the page is drawn, on the family's spring;
  * a fade under reduced motion; nothing waits for them.
@@ -107,6 +107,7 @@ fun HomeScreen(
     onHard: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     onNewFree: () -> Unit = {},
+    onTranslate: () -> Unit = {},
     onNotebook: () -> Unit = {},
     onProgress: () -> Unit = {},
     onSettings: () -> Unit = {},
@@ -136,8 +137,9 @@ fun HomeScreen(
                 Calendar(state.month, onMonth, onDay)
             }
             FreePlayCard(state, onLevel, onPlayFree, onNewFree, Modifier.arrive(5, arrived))
-            if (state.notebookSize > 0) NotebookCard(state.notebookSize, onNotebook, Modifier.arrive(6, arrived))
-            HardRow(state.hard, state.hardStanding, onHard, Modifier.arrive(7, arrived))
+            state.translate?.let { TranslateCard(state.gameLanguage, it, onTranslate, Modifier.arrive(6, arrived)) }
+            if (state.notebookSize > 0) NotebookCard(state.notebookSize, onNotebook, Modifier.arrive(7, arrived))
+            HardRow(state.hard, state.hardStanding, onHard, Modifier.arrive(8, arrived))
         }
     }
 }
@@ -555,6 +557,66 @@ private fun FreePlayCard(
     }
 }
 
+/**
+ * Translate (VISION §8, PLANNING.md §4.10), only where the game language is not the interface's: a
+ * word in the interface's language, to find in the game language, at free play's level, in four
+ * attempts. A word under way is taken up; it is never left for another.
+ */
+@Composable
+private fun TranslateCard(
+    language: Language,
+    standing: TranslateStanding,
+    onPlay: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    PageGroup(modifier.testTag(HomeTags.TRANSLATE)) {
+        Eyebrow(stringResource(R.string.home_translate_eyebrow))
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = stringResource(translateLine(language)),
+            style = MaterialTheme.typography.bodyLarge.balanced(),
+            textAlign = TextAlign.Center,
+        )
+        if (standing.underWay && standing.attemptsUsed > 0) {
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = pluralStringResource(
+                    R.plurals.home_translate_under_way,
+                    standing.attemptsUsed,
+                    standing.attemptsUsed,
+                    standing.attempts,
+                ),
+                style = MaterialTheme.typography.bodyMedium.balanced(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+        Spacer(Modifier.height(16.dp))
+        Button(
+            onClick = onPlay,
+            colors = inkButtonColors(),
+            modifier = Modifier
+                .heightIn(min = 56.dp)
+                .testTag(HomeTags.PLAY_TRANSLATE),
+        ) {
+            Text(
+                text = stringResource(
+                    if (standing.underWay) R.string.home_free_take_up else R.string.home_translate_play,
+                ),
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+@StringRes
+private fun translateLine(language: Language): Int = when (language) {
+    Language.ITALIAN -> R.string.home_translate_line_it
+    Language.ENGLISH -> R.string.home_translate_line_en
+    Language.SPANISH -> R.string.home_translate_line_es
+}
+
 @Composable
 private fun LevelRow(level: Level, selected: Boolean, onClick: () -> Unit) {
     Row(
@@ -681,6 +743,8 @@ object HomeTags {
     const val PLAY_FREE = "home_play_free"
     const val FREE_UNDER_WAY = "home_free_under_way"
     const val NEW_FREE = "home_new_free"
+    const val TRANSLATE = "home_translate"
+    const val PLAY_TRANSLATE = "home_play_translate"
     const val HARD = "home_hard"
     const val HARD_STATUS = "home_hard_status"
     const val MONTH = "home_month"

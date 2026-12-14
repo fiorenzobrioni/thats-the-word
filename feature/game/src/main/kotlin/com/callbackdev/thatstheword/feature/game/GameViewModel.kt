@@ -237,7 +237,8 @@ class GameViewModel @AssistedInject constructor(
     /**
      * What the end card offers next, started or taken up, its id handed to [onOpened]: the day
      * again as practice (PLANNING.md §4.6), or another free word at the game language's level
-     * (PLANNING.md §4.7). Hard and the interface are read now, for the new game.
+     * (PLANNING.md §4.7), or another word to translate (§4.10). Hard and the interface are read
+     * now, for the new game.
      */
     fun next(onGuidedDone: () -> Unit = {}, onOpened: (Long) -> Unit) {
         val game = saved.value?.game?.takeIf { it.state.finished } ?: return
@@ -255,6 +256,10 @@ class GameViewModel @AssistedInject constructor(
                     interfaceLanguage.current(),
                     current.hard,
                 )
+
+                is GameMode.Translate ->
+                    games.translateGame(language, current.levelOf(language), interfaceLanguage.current())
+                        ?: return@launch
 
                 GameMode.Guided -> return@launch
             }

@@ -33,6 +33,7 @@ fun HomeRoute(
         onLevel = viewModel::setLevel,
         onPlayFree = { viewModel.openFree(onOpenGame) },
         onNewFree = { viewModel.newFree(onOpenGame, onAskToLeave) },
+        onTranslate = { viewModel.openTranslate(onOpenGame) },
         onHard = viewModel::setHard,
         onNotebook = onOpenNotebook,
         onProgress = onOpenProgress,

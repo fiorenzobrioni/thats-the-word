@@ -2,6 +2,7 @@ package com.callbackdev.thatstheword.feature.home
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -116,12 +117,22 @@ class HomeScreenTest {
         records: List<GameRecord> = this.records,
         month: YearMonth? = null,
         notebookSize: Int = 12,
-    ) = HomeUiState.of(settings, records, calendar, month, scheduleLength = 3_654, notebookSize = notebookSize)
+        interfaceLanguage: Language? = null,
+    ) = HomeUiState.of(
+        settings,
+        records,
+        calendar,
+        month,
+        scheduleLength = 3_654,
+        notebookSize = notebookSize,
+        interfaceLanguage = interfaceLanguage,
+    )
 
     private val opened = mutableListOf<LocalDate>()
     private val languages = mutableListOf<Language>()
     private var free = 0
     private var newFree = 0
+    private var translate = 0
     private var hard: Boolean? = null
     private var notebook = 0
     private var progress = 0
@@ -140,6 +151,7 @@ class HomeScreenTest {
                     onLevel = {},
                     onPlayFree = { free++ },
                     onNewFree = { newFree++ },
+                    onTranslate = { translate++ },
                     onHard = { hard = it },
                     onNotebook = { notebook++ },
                     onProgress = { progress++ },
@@ -415,6 +427,64 @@ class HomeScreenTest {
         compose.onNodeWithTag(HomeTags.OPEN_PROGRESS).performScrollTo().assertIsDisplayed().performClick()
         assertThat(progress).isEqualTo(1)
         compose.writeScreenshot("home-streak")
+    }
+
+    private fun translateUnderWay(attemptsUsed: Int) = GameRecord(
+        language = Language.ITALIAN,
+        interfaceLanguage = Language.ENGLISH,
+        mode = GameMode.Translate(Level.BASE),
+        solution = Alphabet.of(Language.ITALIAN).parse("cuore")!!,
+        state = GameState.PLAYING,
+        attemptsUsed = attemptsUsed,
+        attempts = 4,
+        hints = 0,
+        hard = false,
+        startedOn = today,
+    )
+
+    @Test
+    fun `Translate's card, where the game language is not the interface's, plays a word`() {
+        draw(state(interfaceLanguage = Language.ENGLISH))
+        compose.onNodeWithText("A word in English, to find in Italian at your level. Four attempts.").performScrollTo()
+            .assertIsDisplayed()
+        compose.onNodeWithTag(HomeTags.PLAY_TRANSLATE).performScrollTo().assertTextEquals("Translate a word")
+            .performClick()
+        assertThat(translate).isEqualTo(1)
+        compose.assertAccessible()
+        compose.writeScreenshot("home-translate")
+    }
+
+    @Test
+    fun `no Translate in the interface's own language`() {
+        draw(state(interfaceLanguage = Language.ITALIAN))
+        compose.onNodeWithTag(HomeTags.TRANSLATE).assertDoesNotExist()
+        // Nor when the page was not told: a page that cannot say has nothing to offer.
+        assertThat(state().translate).isNull()
+    }
+
+    @Test
+    fun `a Translate word under way is taken up, its attempts said`() {
+        draw(state(records = records + translateUnderWay(attemptsUsed = 1), interfaceLanguage = Language.ENGLISH))
+        compose.onNodeWithText("A word is under way: 1 attempt of 4 used.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag(HomeTags.PLAY_TRANSLATE).performScrollTo().assertTextEquals("Take up your word")
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `Translate's card in Italian`() {
+        val english = settings.copy(gameLanguage = Language.ENGLISH)
+        draw(state(settings = english, interfaceLanguage = Language.ITALIAN))
+        compose.onNodeWithText("Traduci una parola").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag(HomeTags.TRANSLATE).performScrollTo()
+        compose.writeScreenshot("home-translate-it")
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi", fontScale = 2f)
+    fun `Translate's card in Spanish, at twice the text size`() {
+        draw(state(interfaceLanguage = Language.SPANISH))
+        compose.onNodeWithText("Traduce una palabra").performScrollTo().assertIsDisplayed()
+        compose.walkPage(hasTestTag(HomeTags.PAGE), "home-translate-large-text-es")
     }
 
     @Test

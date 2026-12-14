@@ -14,6 +14,11 @@
     <!-- Above the date of a day replayed as practice (PLANNING.md §4.6). -->
     <string name="game_practice_eyebrow">%1$s · #%2$d · practice</string>
     <string name="game_guided">First game</string>
+    <!-- Translate (PLANNING.md §4.10): its name, and the line above the word shown, by the language to find it in. -->
+    <string name="game_translate">Translate</string>
+    <string name="translate_find_in_it">Find it in Italian</string>
+    <string name="translate_find_in_en">Find it in English</string>
+    <string name="translate_find_in_es">Find it in Spanish</string>
     <string name="game_back">Back</string>
     <!-- Above the title of a game played in Hard: "English · #20 · Hard". -->
     <string name="game_eyebrow_hard">%1$s · Hard</string>

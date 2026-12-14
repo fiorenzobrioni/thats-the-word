@@ -8,6 +8,7 @@
     <string name="progress_language_es">Spanish</string>
     <string name="progress_mode_daily">The daily word</string>
     <string name="progress_mode_free">Free play</string>
+    <string name="progress_mode_translate">Translate</string>
     <!-- "The daily word · Italian", above the statistics. -->
     <string name="progress_mode_language">%1$s · %2$s</string>
     <string name="progress_nothing">Nothing played yet. Your statistics gather here, one game after another.</string>
@@ -21,9 +22,14 @@
         <item quantity="one">Free words: %1$d found out of %2$d.</item>
         <item quantity="other">Free words: %1$d found out of %2$d.</item>
     </plurals>
+    <plurals name="progress_translate_sentence">
+        <item quantity="one">Words translated: %1$d found out of %2$d.</item>
+        <item quantity="other">Words translated: %1$d found out of %2$d.</item>
+    </plurals>
     <!-- Under the share found, "85%". -->
     <string name="progress_share_daily">of the daily words found</string>
     <string name="progress_share_free">of the free words found</string>
+    <string name="progress_share_translate">of the words to translate found</string>
     <string name="progress_streak_now">current streak</string>
     <string name="progress_streak_longest">longest streak</string>
 

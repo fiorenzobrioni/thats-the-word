@@ -10,8 +10,10 @@ import com.callbackdev.thatstheword.core.domain.game.FreePlay
 import com.callbackdev.thatstheword.core.domain.game.Game
 import com.callbackdev.thatstheword.core.domain.game.GuidedGame
 import com.callbackdev.thatstheword.core.domain.game.Move
+import com.callbackdev.thatstheword.core.domain.game.TranslatePlay
 import com.callbackdev.thatstheword.core.domain.progress.GameRecord
 import com.callbackdev.thatstheword.core.domain.words.Alphabet
+import com.callbackdev.thatstheword.core.model.GameMode
 import com.callbackdev.thatstheword.core.model.GameSetup
 import com.callbackdev.thatstheword.core.model.GameState
 import com.callbackdev.thatstheword.core.model.HintKind
@@ -156,6 +158,49 @@ class GameRepository @Inject constructor(
     }
 
     /**
+     * The id of a Translate word in [language] (PLANNING.md §4.10): the one under way taken up,
+     * wherever it was, whatever its level (one a language, never left for another); otherwise a
+     * word drawn at [level] among those [interfaceLanguage] can be shown, by free play's rules over
+     * Translate's own history. Never Hard, never with hints. Null when the level has no such word,
+     * or the two languages are one: then there is nothing to translate.
+     */
+    suspend fun translateGame(
+        language: Language,
+        level: Level,
+        interfaceLanguage: Language,
+        random: Random = Random.Default,
+    ): Long? = database.withTransaction {
+        val history = dao.translateGames(language.tag)
+        history.lastOrNull { it.status == STATUS_PLAYING }?.let { return@withTransaction it.id }
+        if (language == interfaceLanguage) return@withTransaction null
+        val lexicon = lexicons.of(language)
+        val words = TranslatePlay.words(lexicon, level, interfaceLanguage)
+        if (words.isEmpty()) return@withTransaction null
+        val alphabet = Alphabet.of(language)
+        val played = history.map { FreePlay.Played(alphabet.parseStored(it.solution), it.status == STATUS_WON) }
+        val solution = TranslatePlay.draw(words, played, random)
+        val now = clock.get()
+        dao.insertGame(
+            GameEntity(
+                language = language.tag,
+                mode = MODE_TRANSLATE,
+                dailyDate = null,
+                level = level.code,
+                solution = alphabet.keyForm(solution),
+                length = solution.length,
+                attempts = GameSetup.TRANSLATE_ATTEMPTS,
+                hard = false,
+                uiLanguage = interfaceLanguage.tag,
+                status = STATUS_PLAYING,
+                startedAt = Instant.now(now).toEpochMilli(),
+                startedOn = LocalDate.now(now).toEpochDay(),
+                finishedAt = null,
+                practice = 0,
+            ),
+        )
+    }
+
+    /**
      * The id of the guided first game in [language] (PLANNING.md §11 Phase 7): the one under way
      * taken up, else a new one on the language's fixed word. Never Hard: it teaches the rules, not
      * the harder one. Started again from Settings ("How to play") as often as the player likes; a
@@ -296,14 +341,20 @@ class GameRepository @Inject constructor(
         val language = languageOf(entity.language)
         val interfaceLanguage = languageOf(entity.uiLanguage)
         val solution = Alphabet.of(language).parseStored(entity.solution)
+        val mode = modeOf(entity, clock.get())
         return GameSetup(
             language = language,
-            mode = modeOf(entity, clock.get()),
+            mode = mode,
             solution = solution,
             attempts = entity.attempts,
             hard = entity.hard,
             interfaceLanguage = interfaceLanguage,
-            hintKinds = lexicons.of(language).hintKinds(solution, interfaceLanguage),
+            // Translate's word shown is its hint already (PLANNING.md §4.10).
+            hintKinds = if (mode is GameMode.Translate) {
+                emptySet()
+            } else {
+                lexicons.of(language).hintKinds(solution, interfaceLanguage)
+            },
         )
     }
 
@@ -311,6 +362,7 @@ class GameRepository @Inject constructor(
         const val MODE_DAILY = "daily"
         const val MODE_FREE = "free"
         const val MODE_GUIDED = "guided"
+        const val MODE_TRANSLATE = "translate"
         const val STATUS_PLAYING = "playing"
         const val STATUS_WON = "won"
         const val STATUS_LOST = "lost"

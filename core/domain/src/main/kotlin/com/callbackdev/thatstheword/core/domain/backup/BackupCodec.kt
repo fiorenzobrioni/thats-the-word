@@ -62,7 +62,9 @@ sealed interface BackupRead {
  */
 object BackupCodec {
     const val FORMAT: String = "thatstheword-backup"
-    const val VERSION: Int = 1
+
+    /** 2: Translate's games (PLANNING §15, 14 Dec 2026), a mode a version 1 reader would refuse. */
+    const val VERSION: Int = 2
 
     private val json = Json {
         ignoreUnknownKeys = true
@@ -112,6 +114,7 @@ object BackupCodec {
 private const val MODE_DAILY = "daily"
 private const val MODE_FREE = "free"
 private const val MODE_GUIDED = "guided"
+private const val MODE_TRANSLATE = "translate"
 
 private fun name(value: Enum<*>): String = value.name.lowercase(Locale.ROOT)
 
@@ -155,9 +158,14 @@ private fun Backup.toFile() = BackupFile(
                 is GameMode.Daily -> MODE_DAILY
                 is GameMode.Free -> MODE_FREE
                 GameMode.Guided -> MODE_GUIDED
+                is GameMode.Translate -> MODE_TRANSLATE
             },
             date = (game.mode as? GameMode.Daily)?.date?.toString(),
-            level = (game.mode as? GameMode.Free)?.level?.let(::name),
+            level = when (val mode = game.mode) {
+                is GameMode.Free -> name(mode.level)
+                is GameMode.Translate -> name(mode.level)
+                else -> null
+            },
             solution = keyOf(game.language, game.solution),
             attempts = game.attempts,
             hard = game.hard,
@@ -258,6 +266,14 @@ private fun GameDto.toGame(): BackupGame {
             GameMode.Guided
         }
 
+        MODE_TRANSLATE -> {
+            require(practice == 0) { "Translate replayed as practice" }
+            // Translate has neither (PLANNING.md §4.10).
+            require(!hard) { "Translate in Hard" }
+            require(moves.none { it.hint != null }) { "A hint in Translate" }
+            GameMode.Translate(requireNotNull(enumOf<Level>(level)) { "Translate without its level" })
+        }
+
         else -> throw IllegalArgumentException("No mode is $mode")
     }
     require(attempts >= 1) { "A game of no attempt" }
@@ -310,7 +326,7 @@ private fun GameDto.toGame(): BackupGame {
 /**
  * The days' rules, across the games (PLANNING.md §4.6, §4.7): a day has one counted game in a
  * language, its replays numbered once each and only after it ended, and a language has one free
- * game under way at a time.
+ * game under way at a time, and one Translate word.
  */
 private fun checkDays(games: List<BackupGame>) {
     val dailies = games.filter { it.mode is GameMode.Daily }
@@ -324,6 +340,8 @@ private fun checkDays(games: List<BackupGame>) {
     Language.entries.forEach { language ->
         val underWay = games.count { it.language == language && it.mode is GameMode.Free && !it.state.finished }
         require(underWay <= 1) { "Two free games under way in $language" }
+        val translating = games.count { it.language == language && it.mode is GameMode.Translate && !it.state.finished }
+        require(translating <= 1) { "Two Translate words under way in $language" }
     }
 }
 

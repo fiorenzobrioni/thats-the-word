@@ -270,6 +270,53 @@ class GameRepositoryTest {
     }
 
     @Test
+    fun `a Translate word is drawn among those with a translation, taken up, and counted apart`() = runTest {
+        val first = repository().translateGame(Language.ITALIAN, Level.BASE, Language.ENGLISH, Random(1))!!
+        val game = repository().load(first)!!.game
+        val lexicon = lexicons.of(Language.ITALIAN)
+        assertThat(game.setup.mode).isEqualTo(GameMode.Translate(Level.BASE))
+        assertThat(game.setup.attempts).isEqualTo(4)
+        assertThat(game.setup.hard).isFalse()
+        assertThat(game.hintsOffered).isEmpty()
+        assertThat(lexicon.solutions.levelOf(game.setup.solution)).isEqualTo(Level.BASE)
+        assertThat(lexicon.gloss(game.setup.solution, Language.ENGLISH)?.translations).isNotEmpty()
+        // Under way: taken up, whatever level is asked for now; free play is another game.
+        assertThat(repository().translateGame(Language.ITALIAN, Level.COMPLETE, Language.ENGLISH)).isEqualTo(first)
+        assertThat(repository().freeGame(Language.ITALIAN, Level.BASE, Language.ENGLISH, false)).isNotEqualTo(first)
+        finish(first, won = false)
+        val record = repository().records().first().single { it.mode is GameMode.Translate }
+        assertThat(record.state).isEqualTo(GameState.LOST)
+        assertThat(record.attemptsUsed).isEqualTo(4)
+        val second = repository().translateGame(Language.ITALIAN, Level.BASE, Language.ENGLISH, Random(1))
+        assertThat(second).isNotEqualTo(first)
+    }
+
+    @Test
+    fun `there is nothing to translate in the interface's own language`() = runTest {
+        assertThat(repository().translateGame(Language.ITALIAN, Level.BASE, Language.ITALIAN)).isNull()
+    }
+
+    @Test
+    fun `every language pair has words to translate at Base, none shown as itself`() {
+        for (language in Language.entries) {
+            for (shown in Language.entries.filter { it != language }) {
+                val lexicon = lexicons.of(language)
+                val words = com.callbackdev.thatstheword.core.domain.game.TranslatePlay.words(
+                    lexicon,
+                    Level.BASE,
+                    shown,
+                )
+                assertThat(words.size).isAtLeast(100)
+                val alphabet = com.callbackdev.thatstheword.core.domain.words.Alphabet.of(language)
+                words.forEach { word ->
+                    val prompt = lexicon.gloss(word, shown)!!.translations
+                    assertThat(prompt.map { alphabet.fold(it) }).doesNotContain(word)
+                }
+            }
+        }
+    }
+
+    @Test
     fun `a new free word - a word never tried gives way, a word tried is asked about, a word left is lost`() = runTest {
         // Nothing under way: a word drawn.
         val first = repository().newFreeGame(Language.ENGLISH, Level.BASE, Language.ITALIAN, hard = false)

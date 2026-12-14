@@ -51,3 +51,18 @@ fun free(
 )
 
 val DAY: LocalDate = LocalDate.of(2026, 12, 10)
+
+/** A Translate word's record (PLANNING.md §4.10): four attempts, an Italian word for an English player. */
+fun translate(state: GameState = GameState.WON, language: Language = Language.ITALIAN, attemptsUsed: Int = 2) =
+    GameRecord(
+        language = language,
+        interfaceLanguage = Language.ENGLISH,
+        mode = GameMode.Translate(Level.BASE),
+        solution = word("cuore", Language.ITALIAN),
+        state = state,
+        attemptsUsed = if (state == GameState.LOST) 4 else attemptsUsed,
+        attempts = 4,
+        hints = 0,
+        hard = false,
+        startedOn = LocalDate.of(2026, 12, 2),
+    )

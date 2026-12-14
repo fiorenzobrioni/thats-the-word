@@ -158,15 +158,70 @@ class BackupCodecTest {
 
     @Test
     fun `a newer backup asks for an update`() {
-        assertThat(read(edited("\"version\": 1", "\"version\": 2"))).isEqualTo(BackupRead.TooNew(2))
+        assertThat(read(edited("\"version\": 2", "\"version\": 3"))).isEqualTo(BackupRead.TooNew(3))
+    }
+
+    @Test
+    fun `a backup written before Translate reads as it was written`() {
+        assertThat(ok(edited("\"version\": 2", "\"version\": 1"))).isEqualTo(backup)
+    }
+
+    private fun translate(
+        moves: List<Move> = listOf(Move.Guessed(word("crane"))),
+        hard: Boolean = false,
+        interfaceLanguage: Language = Language.ITALIAN,
+    ): BackupGame {
+        val game = BackupGame(
+            language = Language.ENGLISH,
+            interfaceLanguage = interfaceLanguage,
+            mode = GameMode.Translate(Level.INTERMEDIATE),
+            solution = word("crane"),
+            attempts = 4,
+            hard = hard,
+            moves = moves,
+            startedAt = at,
+            startedOn = day,
+            finishedAt = null,
+            practice = 0,
+        )
+        return if (game.state.finished) game.copy(finishedAt = at.plusSeconds(40)) else game
+    }
+
+    @Test
+    fun `a Translate word comes back with its level and its four attempts`() {
+        val with = backup.copy(games = backup.games + translate())
+        val text = BackupCodec.encode(with)
+        assertThat(text).contains("\"mode\": \"translate\"")
+        val back = ok(text)
+        assertThat(back).isEqualTo(with)
+        assertThat(back.games.last().mode).isEqualTo(GameMode.Translate(Level.INTERMEDIATE))
+        assertThat(back.countedGames).isEqualTo(3)
+    }
+
+    @Test
+    fun `Translate in Hard, with a hint, or two under way is damaged`() {
+        fun damaged(vararg games: BackupGame) = assertThat(
+            read(BackupCodec.encode(backup.copy(games = backup.games + games))),
+        ).isEqualTo(BackupRead.Damaged)
+        damaged(translate(hard = true))
+        damaged(translate(moves = listOf(Move.Hinted(HintKind.LETTER))))
+        val underWay = translate(moves = listOf(Move.Guessed(word("cream"))))
+        damaged(underWay, underWay)
+        // Two under way in two languages are two words.
+        val other = underWay.copy(
+            language = Language.SPANISH,
+            solution = word("nubes", Language.SPANISH),
+            moves = emptyList(),
+        )
+        assertThat(ok(BackupCodec.encode(backup.copy(games = backup.games + underWay + other))).games).hasSize(7)
     }
 
     @Test
     fun `a file cut short is damaged`() {
         val text = BackupCodec.encode(backup)
         assertThat(read(text.substring(0, text.length / 2))).isEqualTo(BackupRead.Damaged)
-        assertThat(read(edited("\"version\": 1", "\"version\": \"one\""))).isEqualTo(BackupRead.Damaged)
-        assertThat(read(edited("\"version\": 1", "\"version\": 0"))).isEqualTo(BackupRead.Damaged)
+        assertThat(read(edited("\"version\": 2", "\"version\": \"one\""))).isEqualTo(BackupRead.Damaged)
+        assertThat(read(edited("\"version\": 2", "\"version\": 0"))).isEqualTo(BackupRead.Damaged)
     }
 
     @Test

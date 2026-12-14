@@ -5,6 +5,7 @@ import com.callbackdev.thatstheword.core.domain.game.Game
 import com.callbackdev.thatstheword.core.domain.game.Lesson
 import com.callbackdev.thatstheword.core.domain.game.Refusal
 import com.callbackdev.thatstheword.core.domain.game.TakenHint
+import com.callbackdev.thatstheword.core.domain.game.TranslatePlay
 import com.callbackdev.thatstheword.core.domain.words.Alphabet
 import com.callbackdev.thatstheword.core.domain.words.Lexicon
 import com.callbackdev.thatstheword.core.domain.words.WordMeaning
@@ -150,13 +151,23 @@ data class GameUiState(
     val sameLanguage: Boolean = true,
     /** What the guided first game says now, each lesson once (PLANNING.md §11 Phase 7); empty otherwise. */
     val lessons: List<Lesson> = emptyList(),
+    /**
+     * Translate's word shown (PLANNING.md §4.10): every translation of the solution in the
+     * interface language the game started in, best first ("friend, companion"); null in any other
+     * mode.
+     */
+    val prompt: String? = null,
+    /** The interface language the game started in, which [prompt] is written in. */
+    val promptLanguage: Language? = null,
 ) {
+    val translate: Boolean get() = mode is GameMode.Translate
+
     val guided: Boolean get() = mode == GameMode.Guided
 
     val next: NextGame?
         get() = when (mode) {
             is GameMode.Daily -> NextGame.PRACTICE
-            is GameMode.Free -> NextGame.ANOTHER_WORD
+            is GameMode.Free, is GameMode.Translate -> NextGame.ANOTHER_WORD
             GameMode.Guided -> NextGame.START_PLAYING
         }
 
@@ -228,7 +239,7 @@ data class GameUiState(
                 solutionWritten = forms.solutionDisplay(game.setup.solution),
                 guessesWritten = game.guesses.map { guess -> forms.of(guess.word).joinToString(", ") { it.display } },
                 practice = practice,
-                hintsAvailable = game.setup.language != game.setup.interfaceLanguage,
+                hintsAvailable = game.setup.hintsAllowed,
                 hintChoices = hintChoicesOf(game),
                 takenHints = game.hints.map { hint -> hintOf(hint, game, lexicon, ::capital) },
                 // The meanings are read once the game is over: the end card is their only page.
@@ -250,6 +261,12 @@ data class GameUiState(
                 milestones = milestones,
                 sameLanguage = language == interfaceLanguage,
                 lessons = if (finished) emptyList() else lessons,
+                prompt = if (game.setup.mode is GameMode.Translate) {
+                    TranslatePlay.prompt(lexicon, solution, game.setup.interfaceLanguage).joinToString(", ")
+                } else {
+                    null
+                },
+                promptLanguage = game.setup.interfaceLanguage.takeIf { game.setup.mode is GameMode.Translate },
             )
         }
 

@@ -28,7 +28,7 @@
 - **Built**: Phase 7b, the home-screen card (13 Nov 2026): `:widget` («Today's word», on the family's card: each language's word of today drawn as the start page's tiles, the game language's streak, a row's touch opening its word; its settings page with the real card; redrawn after every game and at midnight), and its row in Settings. Its look on a phone's home screen is still to be had.
 - **Built**: Phase 8, accessibility, polish and the README's pictures (13 Nov 2026): two checks more in every screen's tests (no text cut, a heading on every page), the right place's rim on a dark page, the row being typed read back to TalkBack, the lessons' plurals; the hand-written Baseline Profile, checked against the code and compiled into the APK; nine pictures in the README. TalkBack through a whole game and the start-up measured are a phone's.
 - **Built**: Phase 1b, the words again (14 Nov 2026): no list of words kept anywhere, the editions' labels instead; a whole definition of two lines in the three languages for every solution; every length from 3 to 8 built, measured and shipped in the app (26.9 MB of word files); the daily schedules written anew. The owner's go on the new samples and the daily pool's size is still to be had (§15, Open 23 to 26).
-- **Next**: Phase 9, the 1.0.0 release on GitHub. What is still open (§15) is needed by the phases it names.
+- **Next**: Phase 10, version 1.1's language modes, one step at a time: Translate, then Review, then Bridge (the owner, §15, 14 Dec 2026). Phase 9, the 1.0.0 release on GitHub, waits until the owner asks for it. What is still open (§15) is needed by the phases it names.
 - **Later, and optional**: Google Play, F-Droid (§11).
 
 ---
@@ -180,7 +180,7 @@ So a guess with two E against a solution with one E marks one of them, the right
 
 ### 4.3 A game
 
-- `GameSetup`: language, mode (`Daily(date)`, `Free(level)`, `Guided`; 1.1 and 1.2 add theirs), length, attempts (5 and 6 in 1.0), Hard on or off, the solution's key form, the interface language at the start (which decides whether hints exist: VISION §5).
+- `GameSetup`: language, mode (`Daily(date)`, `Free(level)`, `Guided`; 1.1's `Translate(level)`, §4.10; 1.2 adds its own), length, attempts (5 and 6 in 1.0; Translate's 4), Hard on or off, the solution's key form, the interface language at the start (which decides whether hints exist: VISION §5).
 - `Game`: the setup and its **moves**, the guesses and the hints in the order they were made, and what follows from them: the marks (computed, never stored), the letter a hint revealed, the attempts left (`attempts − guesses − hints`), the state (`Playing`, `Won`, `Lost`). A game is taken up by replaying its moves (`Game.restore`).
 - `submit(guess)` answers `Accepted(marks)` or `Refused(reason)`: too short; not a word (§6's accepted set, by key form); Hard's rule not kept (§4.4), naming the first requirement missed (the positions left to right, then the letters). A refused guess costs nothing.
 - Won when every letter is in its right place; lost when no attempt is left. A finished game takes nothing more.
@@ -242,6 +242,12 @@ Only in a game whose language is not the interface's (VISION §5, §9); as propo
 | A free word tried, left for a new one | Lost, over, counted as missed; taken up and backed up as left (`lost` with attempts left) |
 | A free word never tried, left for a new one | Gone, no trace; a daily is never left |
 | The schedule shorter than three years from the build date | A test fails |
+| Translate: a word whose translation is itself (*radio*) | Never drawn |
+| Translate: a hint, Hard, a word left for another | None of them: the word shown is the hint, Hard is the daily's and free play's, four attempts are short |
+
+### 4.10 Translate (Phase 10a; the owner, §15, 14 Dec 2026)
+
+A word shown in the interface language, its translation to find in the game language (VISION §8): only where the two differ, in free play only (no calendar, no streak), at free play's level of the game language. Five letters, **four attempts** (VISION's «about 4»); no hints (the word shown is the first), no Hard, never left for another (`concede` is free play's). The words it asks (`TranslatePlay`) are the level's that have a translation into the interface language, only a reliable one being in the glossary (§6.4), and none whose translation is the word itself as typed (*radio*, *piano*); it draws by free play's rules (§4.7) over its own games of the language. The word shown is every translation the glossary gives, best first, in the interface language the game started in; the end card explains the word as any game's. It is counted as a mode of its own (`ProgressMode.TRANSLATE`), its solution written in the notebook as any counted game's; one Translate word a language is under way at a time.
 
 ---
 
@@ -255,7 +261,7 @@ Only in a game whose language is not the interface's (VISION §5, §9); as propo
 
 | Table | Columns | Notes |
 |---|---|---|
-| `games` | `id`, `language`, `mode`, `daily_date` (epoch day, for a daily), `level` (for free play), `solution` (key form), `length`, `attempts`, `hard`, `ui_language`, `status`, `started_at`, `started_on` (the local date it was started on, an epoch day), `finished_at`, `practice` (0 for the counted game, 1, 2… for a finished day's replays) | A daily's counted game unique per `(language, daily_date)`: a unique index on `(language, daily_date, practice)` (§15, 12 Nov 2026, «Phase 3: the game screen»). The marks are never stored: they follow from the solution and the guesses. A `status` of `lost` with attempts left is a free word left for another (§4.7), the one state the moves cannot say |
+| `games` | `id`, `language`, `mode`, `daily_date` (epoch day, for a daily), `level` (for free play and Translate), `solution` (key form), `length`, `attempts`, `hard`, `ui_language`, `status`, `started_at`, `started_on` (the local date it was started on, an epoch day), `finished_at`, `practice` (0 for the counted game, 1, 2… for a finished day's replays) | A daily's counted game unique per `(language, daily_date)`: a unique index on `(language, daily_date, practice)` (§15, 12 Nov 2026, «Phase 3: the game screen»). The marks are never stored: they follow from the solution and the guesses. A `status` of `lost` with attempts left is a free word left for another (§4.7), the one state the moves cannot say |
 | `guesses` | `game_id`, `position`, `word` (key form) | Cascade on the game's delete |
 | `hints` | `game_id`, `kind`, `position` | One `position` sequence with the guesses: a game is its moves in order (§4.3), and the letter a hint revealed follows from the guesses before it |
 | `notebook` | `language`, `word` (key form), `first_met`, `last_met` (local dates, epoch days), `times_met`, `solved`, `missed`, `with_hints`, `saved_by_hand` | One row per word and language: the solutions by themselves, written when a counted game ends, in its transaction (a replay changes nothing); a guessed word when the player adds it from the end card (the owner, Open 8), taken back by a second touch while no game hid it. The meanings are read from `:core:words`, never copied (`Notebook`, `Lexicon.meaning`). 1.1's review adds its columns by a tested migration |
@@ -274,7 +280,7 @@ Each home-screen card's look, by its `appWidgetId`: its ground, its colour, its 
 ### Backup
 
 - **Android's backup** (`data_extraction_rules.xml`, an allowlist from Phase 0): the database and the settings file. The words ship in the APK and are never copied.
-- **The backup file** (VISION §11): the games (each with its moves in order), the notebook, the milestones and the settings, as versioned JSON (`BackupCodec`, kotlinx.serialization, `format` `thatstheword-backup`, version 1), written and read through the Storage Access Framework. A restore is read whole and checked (not a backup, a newer version, damaged) before anything is written: every word typed in its language's keys, every game replayed into the state it says (a free word left says `lost` and replays under way, with a move at least: no other game may), no move after the end, a day's counted game once and its replays after it, one free game under way a language, and every daily the frozen schedule's word of its date (`BackupRepository.fits`). It says what it holds and what it replaces, and replaces only after the player's confirmation, in one transaction, then the choices (the first-day tips stay the phone's), as the family's.
+- **The backup file** (VISION §11): the games (each with its moves in order), the notebook, the milestones and the settings, as versioned JSON (`BackupCodec`, kotlinx.serialization, `format` `thatstheword-backup`, version 2 since Translate's games, a version 1 file read as it was written), written and read through the Storage Access Framework. A restore is read whole and checked (not a backup, a newer version, damaged) before anything is written: every word typed in its language's keys, every game replayed into the state it says (a free word left says `lost` and replays under way, with a move at least: no other game may), no move after the end, a day's counted game once and its replays after it, one free game and one Translate word under way a language (Translate never in Hard nor with a hint), and every daily the frozen schedule's word of its date (`BackupRepository.fits`). It says what it holds and what it replaces, and replaces only after the player's confirmation, in one transaction, then the choices (the first-day tips stay the phone's), as the family's.
 
 ---
 
@@ -542,9 +548,29 @@ Phases 0, 1 and 2 are closed: their steps and acceptance are archived in `docs/p
 - [ ] The sister apps' READMEs name the game in "The family"
 - [ ] The log archived, as How it is made says
 
-### Version 1.1 — the language modes (VISION §8; planned after 1.0)
+### Phase 10 — Version 1.1, the language modes (VISION §8; the owner, §15, 14 Dec 2026)
 
-Translate, Bridge and Review. Bridge needs words of several lengths in the three languages (*gatto / cat / gato*), before 1.2's variable length: the accepted sets of every length it uses come with 1.1 (§15, Open).
+Built before the 1.0.0 release, which waits (Phase 9), in the owner's order: Translate, Review, Bridge, one step at a time. The three are a foreign language's practice (VISION §5, §9): each is offered only where the game language is not the interface's, and none has a daily of its own (the owner: free play only). Their names on screen are VISION Q2's proposal (§15, 12 Nov 2026): Translate / Traduci / Traduce, Review / Ripasso / Repaso, Bridge / Ponte / Puente.
+
+**10a — Translate** (the owner: free play only)
+- [x] The domain: `GameMode.Translate(level)`, four attempts (VISION §8, «about 4»), five letters (variable length is 1.2's), no hints (the word shown is the hint already), no Hard (VISION §8 gives Hard to the daily and free play); the draw (`TranslatePlay`), free play's rules over the level's words that have a translation into the interface language, none of which is the word itself (*radio*, *piano*: shown, they would be the answer); counted as a mode of its own in the statistics; the share text names it; the backup file's version 2 (a mode a 1.0 reader would misread) (14 Dec 2026)
+- [x] The game page: the word to translate, in the interface language the game started in, above the grid; the end card offers another word (14 Dec 2026)
+- [x] The start page: Translate's card under free play's, only when the game language is not the interface's, at free play's level; a word under way taken up, one a language (four attempts are short: no word left for another, unlike free play's) (14 Dec 2026)
+- [x] The progress page: Translate's statistics apart, once one is played (14 Dec 2026)
+
+**10b — Review** (the owner: played as Translate)
+- [ ] The notebook's columns for it (a Room migration with its test, the first schema's upgrade tested: §5)
+- [ ] The intervals: 1, 3, 7, 14, 30, 60 and 120 days; a word missed starts again from 1
+- [ ] A word due played as Translate: its meaning in the interface language, and its translation where there is one, above a grid of four attempts
+- [ ] The start page says how many words are due today; no alarm, no notification of its own (§9)
+- [ ] Open 27 answered before it is built
+
+**10c — Bridge** (the owner: the grids at the player's choice)
+- [ ] The concepts: a file written by `tools/words/` (one meaning in two or three languages, each word a solution of its language from 3 to 8 letters, each the others' translation), measured in the words' report before anything is drawn
+- [ ] The game: one grid a language, the player's languages, two or three (Open 7); played in any order, each with its six attempts and its language's keyboard (Spanish's Ñ); a word found is shown above the other grids; free play only
+- [ ] Open 28 answered before it is built
+
+**Acceptance (a phone's):** each mode played to its end in each of the three interface languages, with TalkBack once; the start page's cards seen with the game language the same as the interface's (none of them drawn) and different.
 
 ### Version 1.2 and later — the variants (VISION §8)
 
@@ -650,6 +676,8 @@ From Phase 1b (§15, 14 Nov 2026, «Phase 1b: the words again»):
 - [ ] **25. The history of the repository.** The owner asked, if it causes no trouble, to clean the history of the words that were in the deny lists and the review pages (VISION's first commits up to this phase). Not done: rewriting `main` (a forced push) leaves every merged pull request's commits on GitHub, readable from the pull request's page (GitHub keeps `refs/pull/*`, which no push removes), and breaks the commit hashes the documents cite (`0d7cacf`, VISION's Italian original). GitHub's code search reads only the default branch as it stands, so after this phase is merged a search of the repository finds none of those words. Proposed: leave the history. Or, for a history without them anywhere: a new repository from this tree in one commit (the issues and pull requests are lost, the four signing secrets are added again, the release key unchanged), before 1.0 is published.
 
 - [ ] **26. A homograph whose first sense is plain.** A search of the repository for the old deny lists' words (not written here) still finds some, in their plain senses: as guesses (a Spanish verb that means «to take» in Spain), as words of another language (an Italian word for a spring of water), inside definitions (the Spanish edition's own definitions use that verb), never as a solution and never in their coarse sense. The labels cannot tell them from *leche*, *palla*, *ball* or *colpo*, whose one coarse sense among many they label the same way. Measured: writing nowhere a word with a coarse sense in any edition of any of the three languages would leave out 4,543 words, among them *pesce*, *uccello*, *come*, *duro*, *piccolo*, *prendere* and *dare*, and take the meanings of 233 Italian, 428 English and 371 Spanish solutions. Proposed: keep them as they are (a word in its plain sense is not the coarse word); or a list of their hashes (no word readable in the repository; refused by the owner's 1a).
+- [ ] **27. Review's words** (Phase 10b; the owner chose the intervals and the game, 14 Dec 2026). Proposed: every word the notebook holds in a language that is not the interface's comes to review, the first time the day after it was met; a word met again in a game moves on as a review won would; a review won moves the word one interval on, a review missed sends it back to the first; at most 20 words due a day, the longest overdue first; a review is counted in no mode's statistics and no streak (it is study, not a result), and writes nothing in the notebook but its interval.
+- [ ] **28. Bridge's details** (Phase 10c). Proposed: the concepts from Base and Intermediate in every language played; the lengths 3 to 8, each word its own; a Bridge is won when every grid is solved, and counted as a mode of its own; a word found is shown above the other grids in its language, with its meaning in the interface language once all are over; the player's two or three languages chosen on Bridge's card, the game language and the interface's at first.
 
 From Phase 0:
 
@@ -700,3 +728,21 @@ The owner wrote a script of their own and asked whether to start again from it. 
 
 - **The numbers**: 687 Italian, 1,295 English, 1,010 Spanish five-letter solutions; the daily pool 409, 711 and 512 (Open 24, updated); 26.9 MB of word files. The schedules written anew again (the app is still on the owner's phone only, §15, «Phase 1b»).
 - **Checked**: the pipeline's tests (new: the key refused by any form, «vulgarismo», the fragments, the first clause, the trailing comma), a second run writing the same bytes, the repository searched again, `test`, `spotlessCheck` and `:app:assembleDebug` green; the end card and the notebook looked at in the three languages, the README's picture of a word found drawn again (it shows *noun*).
+
+### 14 Dec 2026 — Version 1.1 planned before the release (owner: "Dimmi la fase successiva in planning"; then "Volevo per ora saltare il passo di pubblicazione e implementare la fase successiva"; on the four questions asked: the order Translate, Review, Bridge; Translate in free play only; Bridge's grids at the player's choice; Review played as Translate)
+
+- **The release waits**: Phase 9 is left as it stands, its boxes open, until the owner asks for it; the 1.1 modes are built first, as Phase 10 (§11). Nothing is published meanwhile, so the backup's format, the schema and the schedules may still change as 1.1 needs, each by its own rule (§5, §6.5): the database keeps its migrations as if 1.0 had shipped.
+- **The four answers**, each the proposal: (1) one mode at a time, **Translate, Review, Bridge**, Bridge last because its concepts are a new file of `tools/words/`; (2) **Translate in free play only**, four attempts, no calendar and no streak of its own, only in a language that is not the interface's, no hints; (3) **Bridge's grids at the player's choice**, each with its own six attempts and its language's keyboard, a word found shown above the others, the player's two or three languages (Open 7), free play only; (4) **Review played as Translate**: the meaning in the interface language (and the translation where there is one) above four attempts; intervals of 1, 3, 7, 14, 30, 60 and 120 days, a miss back to 1; the start page says how many are due, with no alarm.
+- **What follows from VISION, not asked**: Translate plays five letters (variable length is 1.2's, VISION §8), offers no Hard (VISION §8 gives it to the daily and free play), and draws at free play's level of the game language (VISION §9: the level is the language's). A word whose translation is itself (*radio*) is never drawn: it would show the answer. Four attempts are short, so a Translate word is not left for another as free play's can be (§4.7): it is taken up until it ends.
+- **Still to ask**, written in Open before their step: Review's words and its counting (27), Bridge's details (28).
+
+### 14 Dec 2026 — Phase 10a: Translate (owner: "Volevo per ora saltare il passo di pubblicazione e implementare la fase successiva", the answers of the entry above)
+
+Built as planned (§4.10), the domain first; the end card, the notebook and the share sheet are the other modes', with Translate's name.
+
+- **The words it asks**, measured on the five-letter solutions (Base, Intermediate, Advanced, Complete, of 154, 409, 584, 687 Italian; 254, 711, 1,103, 1,295 English; 184, 512, 805, 1,010 Spanish): Italian shown in English 145, 382, 536, 628; Italian in Spanish 105, 300, 428, 496; English in Italian 248, 662, 1,017, 1,193; English in Spanish 235, 642, 988, 1,153; Spanish in Italian 145, 402, 642, 812; Spanish in English 167, 453, 711, 898. A word whose translation is itself (*radio*) is left out; a test checks every pair on the real files.
+- **The word shown is every translation the glossary gives**, best first (*cuore*: «heart, core, essence»; *árbol*: «albero»): more than one narrows the sense, as a dictionary's line does. It is read in the interface language the game started in, as the hints are, and by TalkBack in that language.
+- **No database migration**: the mode is the `games` table's text (`translate`), its level in `level`; the schema is unchanged. **The backup file is version 2**: a version 1 reader refuses it (a mode it does not know), as `BackupCodec` says a new mode must; a version 1 file is read as before.
+- **The start page's card** is drawn only when the game language is not the interface's, under free play's, at free play's level; the game language's word under way is taken up ("Take up your word"). The README's pictures do not draw it (their player plays in their own language), so none changes.
+- **Checked**: the domain's tests (the draw, the game without hints or Hard and never left, four attempts, the statistics apart, the backup's round trip and its refusals), the repository's on the real files, the game page, the start page and the progress page drawn in the three languages, at twice the text size, and looked at.
+

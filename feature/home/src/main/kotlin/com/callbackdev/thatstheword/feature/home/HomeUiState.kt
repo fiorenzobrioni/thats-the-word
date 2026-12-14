@@ -32,6 +32,13 @@ data class LanguageToday(val language: Language, val status: DayStatus, val atte
 data class FreeUnderWay(val level: Level, val attemptsUsed: Int, val attempts: Int, val hard: Boolean)
 
 /**
+ * Translate on the start page (PLANNING.md §4.10): offered when the game language is not the
+ * interface's; the word under way, if one is, with the attempts it has used.
+ */
+@Immutable
+data class TranslateStanding(val underWay: Boolean, val attemptsUsed: Int = 0, val attempts: Int = 0)
+
+/**
  * Where Hard stands for the game language's two games the page opens (PLANNING.md §4.4): the switch
  * applies to every word not yet begun, and a word begun keeps the rule it started with.
  *
@@ -89,6 +96,8 @@ data class HomeUiState(
     val hard: Boolean,
     val notebookSize: Int = 0,
     val hardStanding: HardStanding = HardStanding(today = hard, free = hard),
+    /** Translate's card, or null when the game language is the interface's: nothing to translate. */
+    val translate: TranslateStanding? = null,
 ) {
     val gameLanguageToday: LanguageToday get() = languages.first { it.language == gameLanguage }
 
@@ -96,7 +105,8 @@ data class HomeUiState(
         /**
          * The page for [settings] and [records] on the [calendar]'s today; [month] is the
          * calendar's month asked for (null: today's), [scheduleLength] how many dailies the game
-         * language's schedule holds.
+         * language's schedule holds; [interfaceLanguage] the one the page speaks, which decides
+         * whether Translate is offered (null: not asked, none).
          */
         fun of(
             settings: UserSettings,
@@ -105,6 +115,7 @@ data class HomeUiState(
             month: YearMonth?,
             scheduleLength: Int,
             notebookSize: Int = 0,
+            interfaceLanguage: Language? = null,
         ): HomeUiState {
             val today = calendar.today()
             val language = settings.gameLanguage
@@ -133,6 +144,13 @@ data class HomeUiState(
                 hard = settings.hard,
                 notebookSize = notebookSize,
                 hardStanding = HardStanding.of(settings.hard, daily, free),
+                translate = if (interfaceLanguage == null || interfaceLanguage == language) {
+                    null
+                } else {
+                    records.lastOrNull {
+                        it.language == language && it.mode is GameMode.Translate && it.state == GameState.PLAYING
+                    }.let { TranslateStanding(it != null, it?.attemptsUsed ?: 0, it?.attempts ?: 0) }
+                },
             )
         }
 

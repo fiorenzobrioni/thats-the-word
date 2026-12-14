@@ -119,6 +119,18 @@
     <string name="home_free_take_up">Take up your word</string>
     <!-- Beside "Take up your word": the word under way left, a new one drawn at the level chosen. -->
     <string name="home_free_new">A new word, at %1$s</string>
+    <!-- Translate (PLANNING.md §4.10), where the game language is not the interface's: a word in the
+         interface's language, its translation to find in the game language's, by the game language.
+         Four attempts: GameSetup.TRANSLATE_ATTEMPTS. -->
+    <string name="home_translate_eyebrow">Translate</string>
+    <string name="home_translate_line_it">A word in English, to find in Italian at your level. Four attempts.</string>
+    <string name="home_translate_line_en">A word in English, to find again at your level. Four attempts.</string>
+    <string name="home_translate_line_es">A word in English, to find in Spanish at your level. Four attempts.</string>
+    <plurals name="home_translate_under_way">
+        <item quantity="one">A word is under way: %1$d attempt of %2$d used.</item>
+        <item quantity="other">A word is under way: %1$d attempts of %2$d used.</item>
+    </plurals>
+    <string name="home_translate_play">Translate a word</string>
 
     <!-- The Hard option (PLANNING.md §4.4). -->
     <string name="home_hard">Hard</string>

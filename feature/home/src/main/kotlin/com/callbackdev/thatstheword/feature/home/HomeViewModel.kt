@@ -61,6 +61,7 @@ class HomeViewModel @Inject constructor(
                 month = month?.let(YearMonth::parse),
                 scheduleLength = games.scheduleLength(settings.gameLanguage),
                 notebookSize = notebookSize,
+                interfaceLanguage = interfaceLanguage.current(),
             )
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), null)
 
@@ -111,6 +112,23 @@ class HomeViewModel @Inject constructor(
                 is NewFree.Drawn -> onOpened(next.id)
                 is NewFree.Tried -> onAsk(next.id)
             }
+        }
+    }
+
+    /**
+     * The game language's Translate word under way, or a new one at free play's level (PLANNING.md
+     * §4.10); nothing when there is none to draw.
+     */
+    fun openTranslate(onOpened: (Long) -> Unit) {
+        if (opening?.isActive == true) return
+        opening = viewModelScope.launch {
+            val current = settings.current()
+            games.translateGame(
+                current.gameLanguage,
+                current.levelOf(current.gameLanguage),
+                interfaceLanguage.current(),
+            )
+                ?.let(onOpened)
         }
     }
 

@@ -1,6 +1,7 @@
 package com.callbackdev.thatstheword.feature.game
 
 import android.view.HapticFeedbackConstants
+import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -67,6 +68,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -86,6 +88,7 @@ import com.callbackdev.thatstheword.core.designsystem.theme.reducedMotion
 import com.callbackdev.thatstheword.core.model.GameMode
 import com.callbackdev.thatstheword.core.model.GameState
 import com.callbackdev.thatstheword.core.model.HintKind
+import com.callbackdev.thatstheword.core.model.Language
 import com.callbackdev.thatstheword.core.model.Letter
 import com.callbackdev.thatstheword.core.model.Mark
 import kotlinx.coroutines.delay
@@ -214,8 +217,14 @@ fun GameScreen(
                 // The guided game keeps a lesson's room under the grid, so the grid does not move
                 // when one is said.
                 val under = if (state.guided) COACH else MARKS_KEY
-                val tile =
-                    tileSize(maxWidth, maxHeight - keyboard - REFUSAL_LINE - under, state.length, state.attempts)
+                // Translate's word shown stands above the grid, its room counted the same way.
+                val above = if (state.prompt != null) PROMPT else 0.dp
+                val tile = tileSize(
+                    maxWidth,
+                    maxHeight - keyboard - REFUSAL_LINE - under - above,
+                    state.length,
+                    state.attempts,
+                )
                 // While the game is played the grid stands in the middle of the room above the
                 // keyboard; once it is over, the end card follows it down the page.
                 val viewport = maxHeight
@@ -230,6 +239,7 @@ fun GameScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = if (ending) Arrangement.Top else Arrangement.Center,
                 ) {
+                    state.prompt?.let { TranslatePrompt(state.language, it, state.promptLanguage) }
                     Grid(state, tile, rowsAtStart, hintsAtStart, endedHere, revealMillis, reduced)
                     if (state.guided) {
                         Coach(state.lessons, visible = !ending)
@@ -338,9 +348,7 @@ private fun TopBar(state: GameUiState, onBack: () -> Unit, hintsOpen: Boolean, o
         ) to
             DateTimeFormatter.ofLocalizedDate(FormatStyle.LONG).withLocale(locale).format(mode.date)
 
-        is GameMode.Free -> language to stringResource(R.string.game_free)
-
-        GameMode.Guided -> language to stringResource(R.string.game_guided)
+        else -> language to stringResource(modeName(mode))
     }
     // A game in Hard says so above its title: the rule it keeps is the player's to remember.
     val eyebrow = if (state.hard) stringResource(R.string.game_eyebrow_hard, eyebrowOfMode) else eyebrowOfMode
@@ -502,6 +510,45 @@ private fun TypingRow(state: GameUiState, row: Int, tile: Dp, reduced: Boolean) 
 }
 
 /**
+ * Translate's word shown (PLANNING.md §4.10): the line that says in which language to find it, and
+ * the word's translations in the interface language, large; read by TalkBack as one sentence, in
+ * the language it is written in. Kept above the grid once the game is over, so the end card answers
+ * what was asked.
+ */
+@Composable
+private fun TranslatePrompt(language: Language, prompt: String, promptLanguage: Language?) {
+    val find = stringResource(findIn(language))
+    val style = MaterialTheme.typography.headlineSmall.balanced().let { base ->
+        promptLanguage?.let { base.copy(localeList = LocaleList(it.tag)) } ?: base
+    }
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = PROMPT - 8.dp)
+            .padding(bottom = 8.dp)
+            .testTag(GameTags.PROMPT)
+            .semantics(mergeDescendants = true) {},
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        Text(
+            text = find,
+            style = MaterialTheme.typography.bodyMedium.balanced(),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+        Text(text = prompt, style = style, textAlign = TextAlign.Center)
+    }
+}
+
+@StringRes
+private fun findIn(language: Language): Int = when (language) {
+    Language.ITALIAN -> R.string.translate_find_in_it
+    Language.ENGLISH -> R.string.translate_find_in_en
+    Language.SPANISH -> R.string.translate_find_in_es
+}
+
+/**
  * The three marks in a line under the grid, while the game is played: the tile of each, in small,
  * with its words, so a player who has not met the game yet, or comes back to it, reads the grid
  * without a page of rules (VISION §12). Quiet: the dress's quiet ink, the size of a note. TalkBack
@@ -588,6 +635,7 @@ object GameTags {
     const val END_CARD = "game_end_card"
     const val NEXT = "game_next"
     const val MARKS_KEY = "game_marks_key"
+    const val PROMPT = "game_translate_prompt"
     const val MEANING = "game_meaning"
     const val MILESTONE = "game_milestone"
     const val HINTS = "game_hints"
@@ -610,6 +658,7 @@ private val MIN_TILE = 44.dp
 internal val TILE_GAP = 6.dp
 private val REFUSAL_LINE = 40.dp
 private val MARKS_KEY = 32.dp
+private val PROMPT = 72.dp
 private val COACH = 104.dp
 private val MARK_SAMPLE = 12.dp
 private val SHAKE_VELOCITY = 900.dp

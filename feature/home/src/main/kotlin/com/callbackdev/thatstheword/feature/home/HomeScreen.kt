@@ -824,7 +824,8 @@ private fun NotebookCard(size: Int, onOpen: () -> Unit, modifier: Modifier = Mod
 }
 
 /**
- * The Hard option (PLANNING.md §4.4): a switch for every word not yet begun; a word begun keeps the
+ * The Hard option (PLANNING.md §4.4): a switch for today's word and free play, every word not yet
+ * begun (Translate, Review and Bridge have none: §4.10 to §4.12); a word begun keeps the
  * rule it began with, and the line under the switch says so when one does. The cards above say
  * which of the page's words are played in Hard.
  */

@@ -155,7 +155,7 @@
     <string name="home_hard">Hard</string>
     <string name="home_hard_line">Every clue found must be used in the words that follow.</string>
     <!-- Under Hard's switch: which words it holds for now. -->
-    <string name="home_hard_applies">It holds for every word not yet begun.</string>
+    <string name="home_hard_applies">It holds for today’s word and free play, for every word not yet begun.</string>
     <string name="home_hard_kept_today">Today’s word, already begun, keeps the rule it began with.</string>
     <string name="home_hard_kept_free">Your free word, already begun, keeps the rule it began with.</string>
     <string name="home_hard_kept_both">Today’s word and your free word, already begun, keep the rule they began with.</string>

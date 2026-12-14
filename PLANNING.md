@@ -796,3 +796,8 @@ A review of the branch found five bugs and two smaller faults; each is fixed, wi
 - **The reviews' and the Bridge's word lookups ran on the main thread**: the start page's state and the game page's flows for them run on `Dispatchers.Default`; a game that is not a review no longer reads the notebook and every game for it.
 - **Two quick touches on the Bridge's languages could undo the first**: the toggle reads and writes the choice in one DataStore edit (`SettingsRepository.toggleBridgeLanguage`).
 
+
+### 14 Dec 2026 — Hard's line says where it holds (owner, from the phone: "L'opzione Difficile vale per tutte le modalità di gioco?"; then "Sì, correggi la frase di Difficile. Valuta anche se sarebbe meglio spostarla in un altro punto o in impostazioni.")
+
+- **The line under Hard's switch** said «It holds for every word not yet begun», true while the start page had only today's word and free play; with Translate, Review and Bridge drawn above it (none of which has Hard: §4.10 to §4.12), it read as holding for them too. It now names them: «It holds for today's word and free play, for every word not yet begun.» (start page), and Settings' line the same, in the three languages.
+- **Where the switch stands** is asked of the owner before anything moves (§15, «The start page's free play and Hard», 13 Nov 2026, in `docs/planning/01-2026-11-12-to-13.md`, kept it on the start page, said there).

@@ -143,7 +143,7 @@
 
     <string name="home_hard">Difficile</string>
     <string name="home_hard_line">Ogni indizio trovato va usato nelle parole che seguono.</string>
-    <string name="home_hard_applies">Vale per ogni parola non ancora iniziata.</string>
+    <string name="home_hard_applies">Vale per la parola di oggi e il gioco libero, per ogni parola non ancora iniziata.</string>
     <string name="home_hard_kept_today">La parola di oggi, già iniziata, tiene la regola con cui è cominciata.</string>
     <string name="home_hard_kept_free">La tua parola libera, già iniziata, tiene la regola con cui è cominciata.</string>
     <string name="home_hard_kept_both">La parola di oggi e la tua parola libera, già iniziate, tengono la regola con cui sono cominciate.</string>

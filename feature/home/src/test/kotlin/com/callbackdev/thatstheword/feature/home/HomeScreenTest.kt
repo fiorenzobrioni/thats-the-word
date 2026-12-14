@@ -355,7 +355,9 @@ class HomeScreenTest {
     fun `Hard on, nothing begun - it holds for every word`() {
         draw(state(settings = settings.copy(hard = true)))
         compose.onNodeWithContentDescription("Free play · Hard").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("It holds for every word not yet begun.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText(
+            "It holds for today’s word and free play, for every word not yet begun.",
+        ).performScrollTo().assertIsDisplayed()
         compose.writeScreenshot("home-hard")
     }
 

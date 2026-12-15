@@ -29,7 +29,8 @@ A meaning (§15, 14 Nov 2026) is a whole definition of at most `config.MEANING_M
 `config.MEANING_MIN_WORDS` words of meaning or more, never cut with an ellipsis: a gloss too long is
 shortened where a clause (`;`) or a sentence ends, its asides in brackets dropped, or, last, at its
 first comma when what comes before is a phrase of its own (three words of meaning at least, not a
-qualifier opening with a preposition); else the next sense
+qualifier opening with a preposition, unless the word is an adjective: «De poca edad» defines
+*joven*, «Nel gioco degli scacchi» does not define a piece); else the next sense
 is read among the finer senses of the first one (not a figurative one), in the first of a word's
 homographs, or the sense a translation table names: never a later, rarer sense in the first one's
 place, and never a gloss that leans on the sense before it («Bulbo de esta planta»). It never comes from a sense the editions label coarse,
@@ -69,6 +70,9 @@ _QUALIFIER = re.compile(
     r"nei|negli|nelle|nell'|sul|sullo|sulla|sui|sugli|sulle|per|con|tra|fra|de|para|por|en|entre)\b",
     re.I,
 )
+# The parts of speech a phrase opening with a preposition defines: «De poca edad» is what *joven*
+# means, «In the early part of growth or life» what *young* does.
+_DEFINED_BY_A_PHRASE = frozenset({"adj", "adv"})
 # A word that makes a qualifier a definition after all («In grado di volare», «En que se…»).
 _VERBISH = re.compile(r"\b(?:che|chi|cui|que|quien|which|who|that|grado|able|capable|is|are|es|son|è|sono)\b", re.I)
 _RELATIVE = re.compile(
@@ -98,11 +102,14 @@ _FUNCTION_WORDS = frozenset(
     "a an the to of in on at by for or and with from as "
     "il lo la i gli le un una di da del dello della dei degli delle in su per con tra fra e o "
     "el los las unos unas de del al en con por para y o".split()
-    # and the prepositions and conjunctions a phrase cannot end on
+    # and the prepositions and conjunctions that are no word of meaning either
     + "into than between about over under within whose which that "
     "verso senza sopra sotto dopo prima che cui "
     "entre sobre hacia hasta desde sin contra tras que cuyo".split()
 )
+# A phrase cannot end on a function word («…en el medievo entre», its end a bracket taken away),
+# but it can on one that is an adverb too: «qualcosa mai visto prima», «to turn over».
+_NO_ENDING = _FUNCTION_WORDS - frozenset("sopra sotto dopo prima about over under within".split())
 _ARTICLES = {
     "en": ("to ", "a ", "an ", "the "),
     "it": ("il ", "lo ", "la ", "i ", "gli ", "le ", "un ", "uno ", "una ", "l'"),
@@ -158,8 +165,10 @@ def _tidy(text: str) -> str:
     return re.sub(r"\s+([;:,.])", r"\1", re.sub(r"\s+", " ", text)).strip(" ;:,")
 
 
-def fit(text: str, avoid=(), stems: bool = True) -> str | None:
-    """A gloss as a meaning the app may show, or None (the rules are the module's)."""
+def fit(text: str, avoid=(), stems: bool = True, kind: str | None = None) -> str | None:
+    """A gloss as a meaning the app may show, or None (the rules are the module's). `kind` is the
+    part of speech of the entry it was read in, when known."""
+    phrase = kind in _DEFINED_BY_A_PHRASE
     if not text:
         return None
     # An edition's cross-reference numbers («lanza₁») and loose spaces before a stop say nothing.
@@ -179,13 +188,13 @@ def fit(text: str, avoid=(), stems: bool = True) -> str | None:
     variants += [text, bare, clause, sentence]
     # At its first comma, last: what comes before it, when it is a phrase of its own (*città*,
     # «centro abitato di grandi dimensioni»); a later comma would split a list. Never an ellipsis.
-    if len(first) > config.MEANING_MAX and not _QUALIFIER.match(first) and "," in first:
+    if len(first) > config.MEANING_MAX and (phrase or not _QUALIFIER.match(first)) and "," in first:
         head = _tidy(first.split(",")[0])
         last = head.split()[-1].lower() if head.split() else ""
         # Not a head that opens a clause the comma would leave unfinished («sul quale un
         # signore», «69: a fairly soft»).
         open_clause = ":" in head or _unfinished_relative(head)
-        if _content_words(head) >= config.MEANING_MIN_WORDS + 1 and last not in _FUNCTION_WORDS and not open_clause:
+        if _content_words(head) >= config.MEANING_MIN_WORDS + 1 and last not in _NO_ENDING and not open_clause:
             variants.append(head)
     for v in dict.fromkeys(variants):
         v = v.rstrip(".").strip(" ;:,")
@@ -202,9 +211,9 @@ def fit(text: str, avoid=(), stems: bool = True) -> str | None:
             continue
         # A fragment: a qualifier with nothing after it («Nella specie dei mammiferi»), or a
         # phrase whose end was a bracket taken away («…en el medievo entre»).
-        if _QUALIFIER.match(v) and "," not in v and not _VERBISH.search(v):
+        if not phrase and _QUALIFIER.match(v) and "," not in v and not _VERBISH.search(v):
             continue
-        if words and words[-1].lower().strip(".,;:") in _FUNCTION_WORDS:
+        if words and words[-1].lower().strip(".,;:") in _NO_ENDING:
             continue
         if leaks(v, avoid, stems):
             continue
@@ -285,10 +294,13 @@ def _readable_senses(entry, prefer=frozenset()) -> list:
     label, none of a form."""
     if entry.pos in lexicon.NOT_WORDS:
         return []
+    # A sense the edition has not written yet («definizione mancante; se vuoi, aggiungila tu») is
+    # no sense: the one after it is the word's first.
     own = [
         (i, s)
         for i, s in enumerate(entry.senses)
         if not (s.get("f") or s.get("a") or lexicon._FORM_TAGS & set(s.get("t", ())))
+        and not _JUNK.search(s.get("g", ""))
     ]
     if not own:
         return []
@@ -346,10 +358,26 @@ def aligned_senses(entries, g: str, word: str) -> set:
     return out
 
 
+def _a_name(wikt, lang: str, written: str) -> bool:
+    """Whether a word written with a capital is a name: the editions have it as one, or have no
+    such word (a genus, a place)."""
+    entries = [e for extract in wikt.native_extracts(lang) for e in wikt.entries(extract, lang, written)]
+    return not entries or any(e.pos == "name" for e in entries)
+
+
 def names_refused(wikt, lang: str, text: str) -> bool:
     """Whether a meaning holds a word no guess of its language may be: such a word is written
-    nowhere, a definition included."""
-    return any(lexicon.refused(wikt, lang, t) for t in re.findall(r"[^\W\d_]+", text.lower()))
+    nowhere, a definition included. A capital inside the sentence writes a name (a people, a
+    genus, a god's), which is no word of the game: it is not judged as the common word of the
+    same letters, nor by the oath it also is. A capital that is no name is judged as written."""
+    tokens = re.findall(r"[^\W\d_]+", text)
+    for n, t in enumerate(tokens):
+        if n and t[:1].isupper():
+            if not _a_name(wikt, lang, t) and lexicon.refused(wikt, lang, t):
+                return True
+        elif lexicon.refused(wikt, lang, t.lower()):
+            return True
+    return False
 
 
 def own_extract(lang: str) -> str:
@@ -373,28 +401,47 @@ def definition_with_pos(
     Without `avoid`, the word is defined in its own language, shown once the game is over (no hint
     reads it: hints are for a foreign word): a definition may then share the word's stem (*voter*,
     «someone who votes»), not name the word itself."""
-    entries = _ordered(wikt.entries(own_extract(lang), lang, word), pos)
+    every = wikt.entries(own_extract(lang), lang, word)
+    own_language = not avoid
     stems = bool(avoid)
     avoid = tuple(avoid) or (word,)
-    readable = [(e, i, s) for e in entries for i, s in _readable_senses(e, prefer)]
-    preferred = [x for x in readable if (id(x[0]), x[1]) in prefer]
-    # Of homographs (*cuna*, a cradle, and *cuna*, a language), the first entry is the word.
-    first = [x for x in readable if entries and x[0] is entries[0] and x not in preferred]
-    readable = preferred if only_preferred else preferred + first
-    for e, _, s in readable:
-        text = fit(s.get("g", ""), avoid, stems)
-        if text and not names_refused(wikt, lang, text):
-            return text, e.pos
-    if only_preferred:
-        return None, None
-    # The Italian edition sometimes writes a headword's sense only as its translation table's
-    # label: the first table's, the first sense's.
-    for e in entries[:1]:
-        first = e.translations[0] if e.translations else None
-        if first and first[2] and not first[2].startswith("#"):
-            text = fit(_PARENS.sub(" ", first[2]), avoid, stems)
+
+    def read(entries) -> tuple:
+        readable = [(e, i, s) for e in entries for i, s in _readable_senses(e, prefer)]
+        preferred = [x for x in readable if (id(x[0]), x[1]) in prefer]
+        # Of homographs (*cuna*, a cradle, and *cuna*, a language), the first entry is the word.
+        first = [x for x in readable if entries and x[0] is entries[0] and x not in preferred]
+        for e, _, s in preferred if only_preferred else preferred + first:
+            text = fit(s.get("g", ""), avoid, stems, e.pos)
             if text and not names_refused(wikt, lang, text):
                 return text, e.pos
+        if only_preferred:
+            return None, None
+        # The Italian edition sometimes writes a headword's sense only as its translation
+        # table's label: the first table's, the first sense's.
+        for e in entries[:1]:
+            first = e.translations[0] if e.translations else None
+            if first and first[2] and not first[2].startswith("#"):
+                text = fit(_PARENS.sub(" ", first[2]), avoid, stems, e.pos)
+                if text and not names_refused(wikt, lang, text):
+                    return text, e.pos
+        return None, None
+
+    found = read(_ordered(every, pos))
+    if found[0] or not own_language or only_preferred:
+        return found
+    # A word explained in its own language, with nothing to read where it was looked for (the
+    # editions do not name the parts of speech alike: a numeral is an adjective in one; a page's
+    # first entry is one line not written yet): the first entry of each other part of speech, in
+    # the edition's order, the common ones first.
+    tried = set()
+    for e in _ordered(every):
+        if e.pos in tried or not _readable_senses(e):
+            continue
+        tried.add(e.pos)
+        found = read([e])
+        if found[0]:
+            return found
     return None, None
 
 
@@ -403,6 +450,17 @@ def _first_definition(wikt, lang: str, word: str, pos: tuple = ()) -> str | None
 
 
 TABLE_SOURCES = frozenset({"G-edition table", "U-edition tables", "through English"})
+# The sources that speak of the word's own first sense (another edition's table speaks of its
+# own headword's).
+OWN_SOURCES = frozenset({"U-edition gloss", "G-edition table"})
+
+
+def opened_coarse(wikt, lang: str, word: str) -> bool:
+    """Whether every edition that knows a word's language opens it with a coarse sense. Such a
+    word may still be typed, when another edition's plain line keeps it a guess; the game does
+    not write it of its own."""
+    groups = [entries for x in wikt.native_extracts(lang) if (entries := wikt.entries(x, lang, word))]
+    return bool(groups) and all(lexicon.opens_coarse(entries) for entries in groups)
 
 
 def reliable_candidate(c: dict) -> bool:
@@ -542,13 +600,28 @@ class Glossary:
         if g == u:
             text, used = definition_with_pos(self.wikt, g, word, pos, self.native_senses(g, word, pos))
             return Gloss([], text, None, [], used)
-        # A translation no guess may be is never shown (the labels, `lexicon.refused`).
-        ranked = [c for c in self.candidates(g, u, word) if not lexicon.refused(self.wikt, u, c["word"])]
+        # A translation no guess may be is never shown (the labels, `lexicon.refused`), nor one
+        # its own language's editions open coarse.
+        ranked = [
+            c
+            for c in self.candidates(g, u, word)
+            if not lexicon.refused(self.wikt, u, c["word"]) and not opened_coarse(self.wikt, u, c["word"])
+        ]
         # The translations the word's own edition gives for the sense it is (`native_senses`) come
         # first: *avión* reads *aeroplane* before *martin*, the bird of its other entry.
         native = self.native_translations(g, u, word, pos)
         ranked.sort(key=lambda c: (0 if c["word"] in native else 1, 0 if self.has_pos(u, c["word"], pos) else 1))
-        agreed = [c["word"] for c in ranked if len(c["sources"]) >= 2][:3]
+        every = [c["word"] for c in ranked if len(c["sources"]) >= 2]
+        # After the first, a translation neither edition gives for the word's first sense is
+        # another sense's; when the labels mark it too, that sense is the word's slang, and it
+        # is not shown (a chicken is not what the young are called in a slang). The meaning is
+        # read as it was, through the first three agreed: only what the card shows changes.
+        agreed: list = []
+        for c in ranked:
+            aside = agreed and not c["first"] & OWN_SOURCES and lexicon.labelled(self.wikt, u, c["word"])
+            if len(c["sources"]) >= 2 and not aside:
+                agreed.append(c["word"])
+        agreed = agreed[:3]
         single = [c["word"] for c in ranked if reliable_candidate(c)][:1]
         reliable = agreed or single
         avoid = (word,)
@@ -558,14 +631,22 @@ class Glossary:
         # Through the translation, in the sense whose table holds the word; with no reliable one,
         # through what one source gives for the word's first sense (the meaning is shown, the
         # translation is not: it stays unreliable).
-        through = reliable or [c["word"] for c in ranked if c["first"]][: config.MEANING_THROUGH_SINGLE]
+        # After the reliable ones, those too: a reliable translation is not always one that can be
+        # read (a word the labels keep from a meaning, a page not written yet), and what follows
+        # the first is read only in a sense its own table names.
+        given = [c["word"] for c in ranked if c["first"]][: config.MEANING_THROUGH_SINGLE]
+        through = list(dict.fromkeys((every[:3] or single) + given))
+        first_sense = {c["word"] for c in ranked if len(c["sources"]) >= 2 and c["first"]}
         for n, t in enumerate(through):
-            # The first translation is read in its own first sense when no table names one; a
-            # later one only in a sense its table names (*canna* is never read through *porro*'s
-            # music).
+            # The first translation is read in its own first sense when no table names one. So is
+            # a later one that two sources agree on and one gives for the word's first sense (the
+            # first translation's own entry can be a page not written yet: *cloud* is read through
+            # *nuvola* when *nube* has no definition); any other only in a sense its table names
+            # (*canna* is never read through *porro*'s music).
             entries = self.wikt.entries(own_extract(u), u, t)
             aligned = aligned_senses(entries, g, word)
-            meaning, used = definition_with_pos(self.wikt, u, t, pos, aligned, avoid, only_preferred=n > 0)
+            only_named = n > 0 and t not in first_sense
+            meaning, used = definition_with_pos(self.wikt, u, t, pos, aligned, avoid, only_preferred=only_named)
             if meaning:
                 via = t
                 break
@@ -574,7 +655,7 @@ class Glossary:
         if meaning is None:
             for e in _ordered(self.wikt.entries(edition_extract(u, g), g, word), pos):
                 for _, s in _readable_senses(e)[:1]:
-                    text = fit(s.get("g", ""), avoid)
+                    text = fit(s.get("g", ""), avoid, kind=e.pos)
                     if text and not names_only(text) and not names_refused(self.wikt, u, text):
                         meaning, used = text, e.pos
                 if meaning:

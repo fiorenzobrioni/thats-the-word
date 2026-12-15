@@ -37,8 +37,12 @@ read the committed files, as the app will).
 4. **The glossary** (`pipeline/glossary.py`): for the nine pairs, the translations (agreed by two
    sources, or given by one table for the first sense) and the meanings (whole, 100 characters
    at most, of the word's first sense); a solution needs one in each of the three languages.
+   The translations also say two things of a solution (`pipeline/build.py`): its topic, read
+   where its English translation has it and in the meanings' own words (`keep_plain`), and its
+   frequency, when its letters spell a name or another word's form too (`weigh`).
 5. **The daily schedules** (`pipeline/schedule.py`): append-only; the committed file is read
-   first and no entry in it ever changes.
+   first and no entry in it ever changes. A day's word that left the solutions keeps its day;
+   the build stops if one could no longer be typed.
 6. **The files** (`pipeline/pack.py`, its formats in `docs/adr/0003-words.md`) into
    `core/words/src/main/assets/words/`, and **the report** (`pipeline/report.py`) into
    `docs/words/`: the counts, the levels, the coverage, the sizes, the samples a person reads and
@@ -52,11 +56,16 @@ memory.
 `lists/` holds the only words written by hand: `common_<language>.txt`, 200 common words a
 language, lemmas and inflected forms, that must all be accepted (the build fails if one is not).
 
-**There is no list of words to avoid** (PLANNING.md §6.2, ADR 0005): the editions' own labels keep
-a word out of the solutions, or out of the game, in `pipeline/register.py` (the labels, three
-kinds: coarse, derogatory, intimate) and `pipeline/lexicon.py` (what they decide). Neither names a
-word; the report counts what they keep out and never lists it; a test fails if `lists/` holds
-anything else. A word wrongly kept or wrongly let in is answered by a rule, never by a list.
+**There is no list of words to avoid** (PLANNING.md §6.2, ADR 0005 and 0006): the editions' own labels keep
+a word out of the solutions, or out of the game, in `pipeline/register.py` (the labels, five
+kinds: coarse, coarse on a condition, derogatory, and the topics, intimate and of sexual violence)
+and `pipeline/lexicon.py` (what they decide). Neither names a word; the report counts what they
+keep out and never lists it; a test fails if `lists/` holds anything else. A word wrongly kept or
+wrongly let in is answered by a rule, never by a list.
+
+To see why a word is in or out, read its entries as the rules do, in a Python shell from this
+directory (`lexicon.Wiktionary()`, then `lexicon.editions`, `opening`, `coarse_share`, `refused`,
+`labelled`), and keep what it prints out of the repository.
 
 The choices (the levels' thresholds, the daily's levels and seed, the epoch, the Spanish
 dictionaries read, the lengths built and shipped, the meanings' length and words) are in
@@ -83,4 +92,11 @@ python3 tools/words/build.py fetch --repin wiktionary.en.en wiktionary.en.it wik
 prints the new checksums, to be written in `pipeline/sources.py` with the dump's date in
 `ORIGINS`; then rebuild and read the report. Meanings and translations may change; a daily never
 does (the schedule is append-only, and a word that left the solutions keeps its day and its
-glossary entry, named in the report).
+glossary entry, named in the report). If a day's word is no longer accepted at all the build
+stops: the rule that refused it is read again, never the schedule edited.
+
+## On Windows
+
+`python`, not `python3`, and `python -X utf8` when the output is read in a console. The reports
+are written with Unix line endings on every machine (`.gitattributes` keeps git from changing
+them, so `--check` compares the same bytes).

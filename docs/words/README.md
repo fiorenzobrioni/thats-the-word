@@ -48,16 +48,17 @@ each licence is compatible with the app's GPL-3.0-or-later, and each source is c
 
 Five letters, 6 attempts (VISION §8). **Accepted** is every form a guess may be;
 **refused** is what the spelling dictionaries or Wiktionary hold that no guess may be, because
-an edition labels its first sense, or most of its senses, coarse or derogatory (an inflection
-with its lemma); **solutions** are the lemmas a game may hide (§6.2), each with a whole
-definition in the three languages; the **glossary** describes the solutions and every lemma a
-guess may be or belong to.
+most editions open it with a coarse sense, or most of its senses are coarse (in its own
+language's edition, or in the editions together), or every edition opens it with a coarse or
+derogatory one (an inflection with its lemma); **solutions** are the lemmas a game may hide
+(§6.2), each with a whole definition in the three languages; the **glossary** describes the
+solutions and every lemma a guess may be or belong to.
 
 | | Accepted | from the spelling dictionary | from Wiktionary only | Refused | Solutions | Glossary words |
 |---|---|---|---|---|---|---|
-| Italian | 8,258 | 6,065 | 2,193 | 56 | 687 | 26,914 |
-| English | 22,528 | 6,516 | 16,012 | 391 | 1,295 | 37,209 |
-| Spanish | 13,083 | 8,909 | 4,174 | 198 | 1,010 | 32,301 |
+| Italian | 8,260 | 6,068 | 2,192 | 54 | 736 | 26,913 |
+| English | 22,497 | 6,513 | 15,984 | 422 | 1,462 | 37,201 |
+| Spanish | 13,096 | 8,927 | 4,169 | 185 | 1,082 | 32,338 |
 
 **The common words that must be accepted** (`tools/words/lists/common_*.txt`, 200 a language,
 lemmas and inflected forms): 
@@ -71,16 +72,16 @@ out. The labels come first, so a word they keep out is in no other list. The lis
 
 | Reason | Italian | English | Spanish |
 |---|---|---|---|
-| a coarse, derogatory or intimate sense (the editions' labels; counted, never listed) | 86 | 309 | 209 |
-| an inflected form (every entry opens with one) | 35 | 115 | 50 |
-| archaic, obsolete, rare or regional in every sense | 160 | 1,293 | 239 |
-| no whole definition of two lines in Italian, English and Spanish | 900 | 2,048 | 1,286 |
+| a coarse, derogatory or intimate sense (the editions' labels, its English translation's too, or its meaning's own words; counted, never listed) | 95 | 344 | 226 |
+| an inflected form (every entry opens with one) | 35 | 114 | 48 |
+| archaic, obsolete, rare or regional in every sense | 129 | 1,292 | 211 |
+| no whole definition of two lines in Italian, English and Spanish | 869 | 1,870 | 1,222 |
 | not a common word's part of speech (a name, an interjection, an affix...) | 20 | 135 | 65 |
-| not a noun, an adjective or a verb first (an adverb, a pronoun, a preposition...) | 67 | 243 | 75 |
-| not in the spelling dictionary | 246 | 1,650 | 748 |
+| not a noun, an adjective or a verb first (an adverb, a pronoun, a preposition...) | 66 | 239 | 74 |
+| not in the spelling dictionary | 249 | 1,645 | 751 |
 | outside the Italian alphabet's 21 letters | 142 | 0 | 0 |
-| spelled two ways (British and American) | 0 | 77 | 0 |
-| too rare (not in wordfreq's list) | 426 | 5,283 | 1,742 |
+| spelled two ways (British and American) | 0 | 75 | 0 |
+| too rare (not in wordfreq's list) | 430 | 5,267 | 1,753 |
 
 ## The levels
 
@@ -89,15 +90,34 @@ plays its own words and those of the levels before it.
 
 | | Base | Intermediate | Advanced | Complete | Daily pool (Base and Intermediate) |
 |---|---|---|---|---|---|
-| Italian | 154 | 255 | 175 | 103 | 409 |
-| English | 254 | 457 | 392 | 192 | 711 |
-| Spanish | 184 | 328 | 293 | 205 | 512 |
+| Italian | 166 | 269 | 190 | 111 | 435 |
+| English | 290 | 525 | 434 | 213 | 815 |
+| Spanish | 197 | 347 | 312 | 226 | 544 |
 
 Examples, the most common of each level:
 
-- **Italian**. Base: *stato*, *fatto*, *parte*, *tempo*, *volta*, *mondo*; Intermediate: *abito*, *bomba*, *cassa*, *mappa*, *poeta*, *ovest*; Advanced: *pappa*, *salmo*, *osare*, *panca*, *tuffo*, *corvo*; Complete: *clava*, *gorgo*, *uscio*, *anice*, *asola*, *bignè*.
-- **English**. Base: *would*, *first*, *think*, *right*, *being*, *going*; Intermediate: *pride*, *rough*, *pants*, *sharp*, *chart*, *mount*; Advanced: *willy*, *cling*, *icing*, *jihad*, *lapse*, *mural*; Complete: *adder*, *bream*, *coder*, *rivet*, *tardy*, *twirl*.
-- **Spanish**. Base: *hacer*, *parte*, *mejor*, *mismo*, *gente*, *mundo*; Intermediate: *extra*, *vacío*, *ciclo*, *conde*, *falso*, *norma*; Advanced: *jaque*, *apego*, *aleta*, *chavo*, *ebrio*, *hongo*; Complete: *apnea*, *bemol*, *visir*, *brida*, *cuate*, *gnomo*.
+- **Italian**. Base: *stato*, *fatto*, *parte*, *tempo*, *volta*, *mondo*; Intermediate: *abito*, *bomba*, *cassa*, *mappa*, *poeta*, *ovest*; Advanced: *pappa*, *salmo*, *edile*, *osare*, *panca*, *tuffo*; Complete: *clava*, *gorgo*, *uscio*, *anice*, *asola*, *bignè*.
+- **English**. Base: *would*, *first*, *think*, *right*, *being*, *still*; Intermediate: *pride*, *rough*, *smell*, *topic*, *sharp*, *chart*; Advanced: *henry*, *cling*, *icing*, *jihad*, *lapse*, *mural*; Complete: *adder*, *bream*, *coder*, *rivet*, *tardy*, *twirl*.
+- **Spanish**. Base: *hacer*, *parte*, *mejor*, *mismo*, *gente*, *mundo*; Intermediate: *extra*, *vacío*, *ciclo*, *conde*, *falso*, *norma*; Advanced: *jaque*, *sesgo*, *apego*, *curro*, *aleta*, *chavo*; Complete: *apnea*, *bemol*, *visir*, *brida*, *cuate*, *gnomo*.
+
+### A frequency that is not the word's
+
+wordfreq counts letters, not words: a word also written as a name (*corea*, *henry*) or as a
+form of another word (*tenia*, typed for *tenía*) has their frequency, and a level cut on it
+would put a word no one knows in the daily. Such a word is weighed against its translations
+(§6.3, `build.weigh`: every one two sources agree on, in both other languages; in a language
+with none, those one source gives for its first sense): when the most frequent of them is more than 1
+below it (ten times rarer), the word takes that frequency and its level; a common word keeps
+its own (*rosa* against *rose*, *porto* against *port*). A form is weighed only when the other
+word is about as frequent as it. With no translation to read, English asks SCOWL, which lists
+names and words apart: where the name is the more common, the word is Advanced at least.
+Every length together; the words are in [`review/`](review/).
+
+| | Solutions | Also a name | Also a form | Lowered | of them out of the daily | By SCOWL (English) | The most frequent lowered |
+|---|---|---|---|---|---|---|---|
+| Italian | 5,334 | 666 | 802 | 9 | 5 | 0 | *credo* (5.5 → 4.5), *euro* (5.3 → 4.1), *scoperto* (5.0 → 2.8), *stia* (4.8 → 3.4), *corea* (4.3 → 1.8), *averla* (4.3 → 2.4) |
+| English | 8,307 | 2,502 | 649 | 75 | 43 | 6 | *will* (6.5 → 4.8), *going* (5.9 → 4.7), *found* (5.7 → 3.9), *thank* (5.5 → 4.1), *bit* (5.4 → 3.7), *minutes* (5.3 → 4.2) |
+| Spanish | 6,625 | 647 | 1,052 | 17 | 13 | 0 | *pasa* (5.5 → 3.1), *haya* (5.3 → 3.3), *dicha* (4.8 → 3.8), *ecuador* (4.8 → 3.3), *clara* (4.7 → 2.8), *tenia* (4.7 → 2.5) |
 
 ## The lengths (for 1.1 and 1.2)
 
@@ -109,24 +129,24 @@ lemma, all lengths together).
 
 | | Letters | Accepted | Refused | Solutions | Daily pool (Base and Intermediate) | Solutions' glossaries |
 |---|---|---|---|---|---|---|
-| Italian | 3 | 541 | 1 | 41 | 29 | 10 KB |
-| Italian | 4 | 2,617 | 13 | 281 | 196 | 68 KB |
-| Italian | 5 (1.0's game) | 8,258 | 56 | 687 | 409 | 165 KB |
-| Italian | 6 | 20,398 | 87 | 988 | 480 | 240 KB |
-| Italian | 7 | 47,567 | 206 | 1,566 | 622 | 383 KB |
-| Italian | 8 | 87,072 | 272 | 1,500 | 636 | 368 KB |
-| English | 3 | 2,516 | 39 | 258 | 192 | 60 KB |
-| English | 4 | 9,371 | 168 | 915 | 616 | 221 KB |
-| English | 5 (1.0's game) | 22,528 | 391 | 1,295 | 711 | 310 KB |
-| English | 6 | 42,762 | 672 | 1,770 | 779 | 426 KB |
-| English | 7 | 67,571 | 1,099 | 1,887 | 768 | 461 KB |
-| English | 8 | 90,890 | 1,378 | 1,500 | 647 | 372 KB |
-| Spanish | 3 | 841 | 16 | 81 | 60 | 19 KB |
-| Spanish | 4 | 3,900 | 80 | 427 | 249 | 103 KB |
-| Spanish | 5 (1.0's game) | 13,083 | 198 | 1,010 | 512 | 242 KB |
-| Spanish | 6 | 31,040 | 420 | 1,451 | 584 | 346 KB |
-| Spanish | 7 | 61,703 | 619 | 1,809 | 660 | 439 KB |
-| Spanish | 8 | 98,549 | 804 | 1,500 | 642 | 368 KB |
+| Italian | 3 | 541 | 1 | 41 | 30 | 10 KB |
+| Italian | 4 | 2,619 | 11 | 294 | 201 | 71 KB |
+| Italian | 5 (1.0's game) | 8,260 | 54 | 736 | 435 | 176 KB |
+| Italian | 6 | 20,392 | 93 | 1,075 | 518 | 260 KB |
+| Italian | 7 | 47,560 | 213 | 1,688 | 679 | 411 KB |
+| Italian | 8 | 87,028 | 316 | 1,500 | 681 | 368 KB |
+| English | 3 | 2,515 | 40 | 304 | 228 | 71 KB |
+| English | 4 | 9,363 | 176 | 1,036 | 697 | 249 KB |
+| English | 5 (1.0's game) | 22,497 | 422 | 1,462 | 815 | 349 KB |
+| English | 6 | 42,702 | 732 | 2,005 | 881 | 480 KB |
+| English | 7 | 67,451 | 1,219 | 2,000 | 852 | 487 KB |
+| English | 8 | 90,766 | 1,502 | 1,500 | 706 | 370 KB |
+| Spanish | 3 | 840 | 17 | 84 | 62 | 20 KB |
+| Spanish | 4 | 3,909 | 71 | 457 | 263 | 110 KB |
+| Spanish | 5 (1.0's game) | 13,096 | 185 | 1,082 | 544 | 257 KB |
+| Spanish | 6 | 31,064 | 396 | 1,549 | 618 | 368 KB |
+| Spanish | 7 | 61,724 | 598 | 1,953 | 702 | 470 KB |
+| Spanish | 8 | 98,534 | 819 | 1,500 | 693 | 368 KB |
 
 ## Three of the owner's ideas, measured
 
@@ -138,32 +158,32 @@ languages, in wordfreq's list), with those of the daily's levels; the most frequ
 
 | | Letters | Left out | of them daily | The most frequent |
 |---|---|---|---|---|
-| Italian | 3 | 18 | 18 | *che*, *non*, *per*, *gli*, *tra*, *suo*, *due*, *uno* |
-| Italian | 4 | 8 | 7 | *come*, *ogni*, *meno*, *però*, *tale*, *otto*, *nove*, *item* |
-| Italian | 5 | 17 | 17 | *tutto*, *molto*, *senza*, *altro*, *quale*, *oltre*, *quasi*, *nulla* |
-| Italian | 6 | 24 | 23 | *questo*, *perché*, *quello*, *ancora*, *quanto*, *stesso*, *contro*, *troppo* |
-| Italian | 7 | 14 | 11 | *durante*, *davvero*, *infatti*, *quattro*, *davanti*, *milione*, *perfino*, *apposta* |
-| Italian | 8 | 21 | 15 | *qualcosa*, *qualcuno*, *soltanto*, *entrambi*, *incontro*, *chiunque*, *quindici*, *medesimo* |
-| English | 3 | 17 | 16 | *you*, *not*, *but*, *all*, *his*, *who*, *its*, *our* |
-| English | 4 | 27 | 25 | *that*, *this*, *from*, *your*, *what*, *more*, *than*, *well* |
-| English | 5 | 20 | 17 | *their*, *which*, *never*, *every*, *three*, *again*, *among*, *seven* |
-| English | 6 | 27 | 21 | *really*, *around*, *always*, *almost*, *anyone*, *nearly*, *nobody*, *highly* |
-| English | 7 | 24 | 22 | *through*, *between*, *another*, *without*, *someone*, *already*, *nothing*, *million* |
-| English | 8 | 18 | 16 | *anything*, *recently*, *multiple*, *somebody*, *possibly*, *thousand*, *normally*, *formerly* |
-| Spanish | 3 | 13 | 13 | *que*, *los*, *por*, *las*, *sin*, *qué*, *dos*, *uno* |
-| Spanish | 4 | 20 | 20 | *pero*, *todo*, *bien*, *nada*, *algo*, *cada*, *otro*, *poco* |
-| Spanish | 5 | 19 | 19 | *entre*, *desde*, *hasta*, *ahora*, *menos*, *nadie*, *tarde*, *cerca* |
-| Spanish | 6 | 8 | 8 | *además*, *mañana*, *cuatro*, *apenas*, *detrás*, *ciento*, *veinte*, *quince* |
-| Spanish | 7 | 15 | 15 | *siempre*, *durante*, *alguien*, *nuestro*, *todavía*, *tampoco*, *ustedes*, *treinta* |
-| Spanish | 8 | 5 | 5 | *nosotros*, *adelante*, *nosotras*, *cuarenta*, *despacio* |
+| Italian | 3 | 24 | 24 | *che*, *non*, *per*, *più*, *gli*, *tra*, *suo*, *due* |
+| Italian | 4 | 15 | 14 | *come*, *loro*, *dopo*, *ogni*, *dove*, *oggi*, *meno*, *però* |
+| Italian | 5 | 19 | 19 | *anche*, *tutto*, *molto*, *senza*, *altro*, *quale*, *oltre*, *quasi* |
+| Italian | 6 | 33 | 31 | *questo*, *quando*, *perché*, *quello*, *ancora*, *quanto*, *stesso*, *contro* |
+| Italian | 7 | 18 | 14 | *qualche*, *durante*, *insieme*, *davvero*, *infatti*, *quattro*, *davanti*, *milione* |
+| Italian | 8 | 22 | 16 | *qualcosa*, *qualcuno*, *soltanto*, *entrambi*, *incontro*, *chiunque*, *quindici*, *medesimo* |
+| English | 3 | 23 | 22 | *the*, *you*, *not*, *but*, *all*, *his*, *out*, *who* |
+| English | 4 | 35 | 33 | *that*, *this*, *from*, *your*, *what*, *when*, *more*, *also* |
+| English | 5 | 40 | 32 | *about*, *their*, *there*, *which*, *after*, *where*, *never*, *every* |
+| English | 6 | 61 | 40 | *really*, *around*, *always*, *almost*, *anyone*, *nearly*, *nobody*, *easily* |
+| English | 7 | 70 | 43 | *because*, *through*, *between*, *another*, *without*, *against*, *someone*, *already* |
+| English | 8 | 78 | 44 | *anything*, *together*, *probably*, *yourself*, *recently*, *tomorrow*, *multiple*, *directly* |
+| Spanish | 3 | 19 | 19 | *que*, *los*, *por*, *las*, *una*, *más*, *sin*, *qué* |
+| Spanish | 4 | 27 | 26 | *como*, *pero*, *todo*, *bien*, *esto*, *nada*, *algo*, *cada* |
+| Spanish | 5 | 26 | 26 | *sobre*, *entre*, *desde*, *hasta*, *ahora*, *donde*, *menos*, *nunca* |
+| Spanish | 6 | 19 | 15 | *cuando*, *aunque*, *contra*, *además*, *mañana*, *cuatro*, *arriba*, *apenas* |
+| Spanish | 7 | 19 | 18 | *también*, *siempre*, *después*, *durante*, *alguien*, *nuestro*, *todavía*, *tampoco* |
+| Spanish | 8 | 8 | 6 | *entonces*, *nosotros*, *adelante*, *nosotras*, *cuarenta*, *despacio*, *anteayer*, *vilmente* |
 
 **At most so many solutions a length**, the most frequent kept (3 letters 600, 4 letters 1,800, 5 letters 2,500, 6 letters 2,500, 7 letters 2,000, 8 letters 1,500). What it leaves out:
 
 | | 3 letters | 4 letters | 5 letters | 6 letters | 7 letters | 8 letters |
 |---|---|---|---|---|---|---|
-| Italian | 0 | 0 | 0 | 0 | 0 | 199 |
-| English | 0 | 0 | 0 | 0 | 0 | 315 |
-| Spanish | 0 | 0 | 0 | 0 | 0 | 338 |
+| Italian | 0 | 0 | 0 | 0 | 0 | 338 |
+| English | 0 | 0 | 0 | 0 | 75 | 476 |
+| Spanish | 0 | 0 | 0 | 0 | 0 | 471 |
 
 **The part of speech beside the meaning**, in the interface language (sostantivo, noun,
 sustantivo...), when the meaning was read in an entry of the word's own part of speech. The
@@ -171,15 +191,15 @@ share of five-letter solutions whose meaning carries it:
 
 | Game → interface | With the part of speech |
 |---|---|
-| Italian → Italian | 100% |
+| Italian → Italian | 98% |
 | Italian → English | 99% |
 | Italian → Spanish | 98% |
-| English → Italian | 96% |
-| English → English | 100% |
-| English → Spanish | 94% |
-| Spanish → Italian | 99% |
-| Spanish → English | 98% |
-| Spanish → Spanish | 99% |
+| English → Italian | 94% |
+| English → English | 98% |
+| English → Spanish | 93% |
+| Spanish → Italian | 98% |
+| Spanish → English | 99% |
+| Spanish → Spanish | 98% |
 
 ## The meanings and translations (VISION Q4)
 
@@ -191,15 +211,15 @@ has one in the three languages. The daily pool is the words most players meet.
 
 | Game → interface | Solutions | Translation | of which agreed | Meaning | Either | Daily pool: translation | Daily pool: meaning |
 |---|---|---|---|---|---|---|---|
-| Italian → Italian | 687 | (the same language) | | 100% | 100% | | 100% |
-| Italian → English | 687 | 99% | 98% | 100% | 100% | 100% | 100% |
-| Italian → Spanish | 687 | 99% | 61% | 100% | 100% | 100% | 100% |
-| English → Italian | 1,295 | 98% | 80% | 100% | 100% | 98% | 100% |
-| English → English | 1,295 | (the same language) | | 100% | 100% | | 100% |
-| English → Spanish | 1,295 | 99% | 71% | 100% | 100% | 99% | 100% |
-| Spanish → Italian | 1,010 | 99% | 58% | 100% | 100% | 100% | 100% |
-| Spanish → English | 1,010 | 99% | 97% | 100% | 100% | 100% | 100% |
-| Spanish → Spanish | 1,010 | (the same language) | | 100% | 100% | | 100% |
+| Italian → Italian | 736 | (the same language) | | 100% | 100% | | 100% |
+| Italian → English | 736 | 99% | 98% | 100% | 100% | 100% | 100% |
+| Italian → Spanish | 736 | 99% | 61% | 100% | 100% | 100% | 100% |
+| English → Italian | 1,462 | 98% | 80% | 100% | 100% | 99% | 100% |
+| English → English | 1,462 | (the same language) | | 100% | 100% | | 100% |
+| English → Spanish | 1,462 | 99% | 71% | 100% | 100% | 99% | 100% |
+| Spanish → Italian | 1,082 | 99% | 58% | 100% | 100% | 100% | 100% |
+| Spanish → English | 1,082 | 99% | 97% | 100% | 100% | 100% | 100% |
+| Spanish → Spanish | 1,082 | (the same language) | | 100% | 100% | | 100% |
 
 How long the solutions' meanings are, in characters:
 
@@ -207,20 +227,20 @@ How long the solutions' meanings are, in characters:
 |---|---|---|---|
 | Italian | 8 | 44 | 100 |
 | English | 8 | 46 | 100 |
-| Spanish | 9 | 51 | 100 |
+| Spanish | 9 | 50 | 100 |
 
 ## The daily schedules
 
 Per language, 3,654 dailies: ten years from the epoch,
 2026-11-01 (§15 Open 10). Append-only: a rebuild keeps every entry and only adds
-(written anew once, before 1.0, with these rules: §15, 14 Nov 2026).
+(written anew before 1.0, each time the rules changed: §15, 14 Nov and 15 Dec 2026).
 Each word comes once before any comes twice, so a word returns after the whole pool has passed.
 
 | | Dailies | Pool | A word returns after | Words that left the solutions |
 |---|---|---|---|---|
-| Italian | 3,654 | 409 | about 1.1 years | none |
-| English | 3,654 | 711 | about 1.9 years | none |
-| Spanish | 3,654 | 512 | about 1.4 years | none |
+| Italian | 3,654 | 435 | about 1.2 years | none |
+| English | 3,654 | 815 | about 2.2 years | none |
+| Spanish | 3,654 | 544 | about 1.5 years | none |
 
 ## The size (VISION Q5)
 
@@ -232,24 +252,24 @@ The files, stored uncompressed in the APK so they are read in place (§6.6, ADR 
 | `accepted-4.bin` | 10 KB | 37 KB | 15 KB |
 | `accepted-5.bin` | 32 KB | 88 KB | 51 KB |
 | `accepted-6.bin` | 80 KB | 167 KB | 121 KB |
-| `accepted-7.bin` | 372 KB | 528 KB | 482 KB |
-| `accepted-8.bin` | 680 KB | 710 KB | 770 KB |
+| `accepted-7.bin` | 372 KB | 527 KB | 482 KB |
+| `accepted-8.bin` | 680 KB | 709 KB | 770 KB |
 | `daily.bin` | 14 KB | 14 KB | 14 KB |
 | `forms-3.bin` | 4 KB | 21 KB | 7 KB |
 | `forms-4.bin` | 31 KB | 74 KB | 53 KB |
-| `forms-5.bin` | 123 KB | 215 KB | 239 KB |
-| `forms-6.bin` | 337 KB | 467 KB | 680 KB |
-| `forms-7.bin` | 838 KB | 871 KB | 1,524 KB |
-| `forms-8.bin` | 1,478 KB | 1,249 KB | 2,710 KB |
-| `gloss-en.bin` | 1,756 KB | 1,966 KB | 1,770 KB |
-| `gloss-es.bin` | 872 KB | 1,363 KB | 1,359 KB |
-| `gloss-it.bin` | 973 KB | 1,302 KB | 923 KB |
-| `solutions-3.bin` | 180 B | 1 KB | 340 B |
+| `forms-5.bin` | 123 KB | 214 KB | 239 KB |
+| `forms-6.bin` | 337 KB | 465 KB | 681 KB |
+| `forms-7.bin` | 838 KB | 868 KB | 1,525 KB |
+| `forms-8.bin` | 1,478 KB | 1,246 KB | 2,710 KB |
+| `gloss-en.bin` | 1,783 KB | 2,081 KB | 1,793 KB |
+| `gloss-es.bin` | 882 KB | 1,392 KB | 1,385 KB |
+| `gloss-it.bin` | 1,013 KB | 1,347 KB | 944 KB |
+| `solutions-3.bin` | 180 B | 1 KB | 352 B |
 | `solutions-4.bin` | 1 KB | 4 KB | 2 KB |
-| `solutions-5.bin` | 3 KB | 5 KB | 4 KB |
-| `solutions-6.bin` | 4 KB | 7 KB | 6 KB |
-| `solutions-7.bin` | 12 KB | 15 KB | 14 KB |
+| `solutions-5.bin` | 3 KB | 6 KB | 4 KB |
+| `solutions-6.bin` | 4 KB | 8 KB | 6 KB |
+| `solutions-7.bin` | 13 KB | 16 KB | 15 KB |
 | `solutions-8.bin` | 12 KB | 12 KB | 12 KB |
-| **Total** | **7,636 KB** | **9,125 KB** | **10,761 KB** |
+| **Total** | **7,713 KB** | **9,306 KB** | **10,833 KB** |
 
-All three languages: **26.9 MB** in the APK.
+All three languages: **27.2 MB** in the APK.

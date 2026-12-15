@@ -7,6 +7,7 @@ zip and the MessagePack decoded here (the few types these files use), so nothing
 installed or run: only its data is read, under its data licence (CC BY-SA 4.0).
 """
 
+import functools
 import gzip
 import struct
 import zipfile
@@ -69,8 +70,10 @@ def _map(data, i, n):
     return out, i
 
 
+@functools.cache
 def zipf_table(language: str) -> dict[str, float]:
-    """Every word of the language's large list with its Zipf frequency, two decimals."""
+    """Every word of the language's large list with its Zipf frequency, two decimals. Read once:
+    no caller changes it."""
     with zipfile.ZipFile(sources.path("wordfreq")) as wheel:
         packed = wheel.read(f"wordfreq/data/large_{language}.msgpack.gz")
     value, _ = _decode(gzip.decompress(packed))

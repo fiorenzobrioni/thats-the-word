@@ -1,0 +1,4 @@
+# The words' report is written by tools/words/ and checked byte for byte (`build.py --check`):
+# its line endings are the script's on every machine, whatever git is set to do with text.
+docs/words/** text eol=lf
+tools/words/** text eol=lf

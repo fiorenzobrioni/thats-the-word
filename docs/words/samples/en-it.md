@@ -7,53 +7,53 @@ Read each line and mark what is wrong; the owner's go on their quality closes PL
 
 | Word | Level | Translation | Meaning |
 |---|---|---|---|
-| *amber* | Intermediate | ambra, ambrato | (ambra) *sostantivo* · Resina fossile |
-| *booth* | Intermediate | bancarella, stand | (bancarella) *sostantivo* · Banco utilizzato dai venditori ambulanti |
-| *bored* | Intermediate | annoiato, scocciato | (annoiato) *aggettivo* · Che è scocciato |
-| *buddy* | Intermediate | amico | (amico) *sostantivo* · Persona verso cui si prova un intenso e contraccambiato sentimento di affetto ed attaccamento |
-| *bunch* | Base | grappolo | (grappolo) *sostantivo* · Insieme di frutti legati fra loro attorno al raspo |
-| *charm* | Intermediate | attrattiva, fascino, incanto | (attrattiva) *sostantivo* · Capacità di attrarre |
-| *enjoy* | Base | godere, gioire, divertirsi | (godere) *verbo* · Assaporare qualcosa |
-| *event* | Base | evento, avvenimento, fatto | (evento) *sostantivo* · Avvenimento, fatto o cosa che diviene |
-| *glove* | Intermediate | guanto | (guanto) *sostantivo* · Ciò che ricopre la mano |
-| *grain* | Intermediate | chicco *(single)* | (chicco) *sostantivo* · Nome comune con cui è conosciuta la cariosside |
-| *grief* | Intermediate | dolore | (dolore) *sostantivo* · Sentimento di profonda tristezza |
-| *issue* | Base | questione, emissione, pubblicazione | (questione) *sostantivo* · Difficoltà da superare con una soluzione |
-| *least* | Base | minimo | (minimo) *aggettivo* · Superlativo di piccolo |
-| *limit* | Base | limite, limitare, delimitare | (limite) *sostantivo* · Linea di confine |
-| *manor* | Intermediate | tenuta *(single)* | (tenuta) *sostantivo* · Mantenimento di stabilità di qualcosa |
-| *match* | Base | fiammifero, incontro, partita | (fiammifero) *sostantivo* · Strumento per produrre il fuoco |
-| *metal* | Base | metallo | (metallo) *sostantivo* · Elemento chimico semplice e lucente, buon conduttore di elettricità e calore, duttile e malleabile |
-| *needy* | Intermediate | bisognoso | (bisognoso) Persona che ha bisogno di sostegno, aiuto, anche economicamente |
-| *obese* | Intermediate | obeso | (obeso) *aggettivo* · Che presenta un eccesso patologico di grassi nell'organismo, dovuto a squilibri alimentari |
-| *offer* | Base | offerta, proposta, offrire | (offerta) *sostantivo* · Azione di dare denaro od altro a chi ne ha bisogno |
-| *panic* | Intermediate | panico, spaventarsi | (panico) *aggettivo* · Riguardante Pan, divinità agreste della mitologia greca |
-| *peach* | Intermediate | pesca, pesco | (pesca) *sostantivo* · Frutto del pesco |
-| *prove* | Base | dimostrare *(single)* | (dimostrare) *verbo* · Attestare la verità |
-| *reach* | Base | portata, raggiungere | (portata) *verbo* · Pietanza, piatto |
-| *robot* | Intermediate | robot, automa | (robot) *sostantivo* · Macchina antropomorfa creata artificialmente |
-| *shake* | Intermediate | scossa, scuotere, frullato | (scuotere) *verbo* · Provocare agitazione ed intensa trepidazione in qualcuno |
-| *spare* | Intermediate | ricambio, risparmiare | (ricambio) Cessione di qualcosa in cambio di un'altra di pari importanza |
-| *speak* | Base | parlare | (parlare) *verbo* · Pronunciare parole esprimendo i propri pensieri |
-| *spill* | Intermediate | rovesciare | (rovesciare) *verbo* · Far cadere, detto specialmente di un liquido |
-| *sweep* | Intermediate | scopare, spazzare, scopata | (scopare) *verbo* · Pulire con una scopa |
-| *sworn* | Intermediate | — | (giurato) *aggettivo* · Membro di una giuria |
-| *total* | Base | totale, intero | (totale) *sostantivo* · Ammontare di un'addizione |
-| *vague* | Intermediate | vago, impreciso, indistinto | (vago) *aggettivo* · Incerto, indeterminato oppure non definito |
-| *vomit* | Intermediate | vomitare, vomito | (vomitare) *verbo* · Emettere cibo non digerito dalla bocca |
-| *watch* | Base | guardia, orologio, guardare | (guardia) *sostantivo* · L'atto del custodire, vigilare |
-| *bolus* | Complete | bolo | (bolo) *sostantivo* · Impasto di cibo masticato |
-| *bream* | Complete | breme *(single)* | *sostantivo* · Abramide comune: pesce d'acqua dolce della famiglia dei Cyprinidae |
+| *alloy* | Intermediate | lega | (lega) *verbo* · Accordo tra stati |
+| *blond* | Intermediate | biondo | (biondo) *aggettivo* · Di colore tra giallo e marrone chiaro tipico dei capelli, dei peli e del grano maturo |
+| *blood* | Base | sangue | (sangue) *sostantivo* · Fluido biologico che apporta ossigeno |
+| *brake* | Intermediate | freno | (freno) *sostantivo* · Congegno in grado di arrestare un corpo dinamico |
+| *brave* | Intermediate | coraggioso, impavido, valoroso | (coraggioso) *aggettivo* · Che ha coraggio, che denota coraggio, ma non è imprudente |
+| *bunny* | Intermediate | coniglietto | (coniglietto) *sostantivo* · Cucciolo del coniglio |
+| *derby* | Intermediate | derby | (derby) *sostantivo* · Gara ippica al galoppo |
+| *ditch* | Intermediate | fosso | (fosso) *sostantivo* · Fossa estesa e fonda |
+| *fetus* | Intermediate | feto | (feto) *sostantivo* · Risultato della fecondazione nei mammiferi |
+| *flesh* | Intermediate | carne | (carne) *sostantivo* · L'insieme dei tessuti muscolari |
+| *group* | Base | gruppo | (gruppo) *sostantivo* · Serie di individui od oggetti distinti ma raggruppati secondo precisi criteri |
+| *guest* | Base | invitato, ospite, cliente | (invitato) *sostantivo* · Che prende parte ad una festa come ospite |
+| *index* | Base | indice | (indice) *sostantivo* · Funzione di un insieme finito o infinito di valori |
+| *jewel* | Intermediate | gioiello, gemma | (gioiello) *sostantivo* · Ornamento lavorato in oro o in altro materiale prezioso, spesso adorno di gioie |
+| *liver* | Intermediate | fegato, epatico | (epatico) Relativo al fegato |
+| *major* | Base | maggiore, principale, maggiorenne | (maggiore) *aggettivo* · Relativo al modo maggiore, in scale e intervalli, in opposizione a minore |
+| *mango* | Intermediate | mango | (mango) *sostantivo* · Pianta tropicale della famiglia delle Anacardiacee |
+| *mayor* | Base | sindaco | (sindaco) *sostantivo* · Chi dirige e coordina l'amministrazione di un comune |
+| *messy* | Intermediate | disordinato | (disordinato) *aggettivo* · Di persona o cosa priva di ordine |
+| *ninth* | Intermediate | nono | (nono) *aggettivo* · Corrisponde al numero cardinale 9 |
+| *owing* | Intermediate | dovuto | (dovuto) *aggettivo* · Che si deve pagare |
+| *pilot* | Base | pilota, pilotare | (pilota) *sostantivo* · Chi conduce professionalmente un aeromobile in volo |
+| *prize* | Base | premio | (premio) *sostantivo* · Ricompensa gratificante in denaro oppure in altro |
+| *reset* | Intermediate | azzerare, resettare | (azzerare) *verbo* · Riportare a zero |
+| *rhyme* | Intermediate | rima | (rima) *sostantivo* · Identità di consonanti e vocali nella terminazione di diverse parole a partire dall'accento tonico |
+| *shore* | Intermediate | riva | (riva) *sostantivo* · Ultima parte di terra contigua con il mare, oppure un fiume o un ambiente lacustre |
+| *skate* | Intermediate | pattino, razza, pattinare | (pattino) *sostantivo* · Attrezzo da corsa su ghiaccio o su asfalto, che s'indossa direttamente sul piede |
+| *south* | Base | sud, meridione, meridionale | (sud) *sostantivo* · Uno dei quattro punti cardinali |
+| *stern* | Intermediate | duro, severo, austero | (duro) *aggettivo* · Che oppone resistenza a ogni tipo di pressione |
+| *strip* | Intermediate | striscia, lista, spogliare | (striscia) *sostantivo* · Pezzo di tessuto lungo e stretto |
+| *stunt* | Intermediate | acrobazia | (acrobazia) *sostantivo* · Prestazione fisica spettacolare, al limite di ogni possibilità umana |
+| *tooth* | Intermediate | dente | (dente) *sostantivo* · Organo osseo situato nella bocca, che permette di masticare il cibo e di parlare |
+| *topic* | Intermediate | argomento, tema | (argomento) Contenuto generale di un discorso, tema |
+| *truth* | Base | verità | (verità) *sostantivo* · Ciò che corrisponde alla realtà |
+| *youth* | Base | giovane, gioventù, giovinezza | (giovane) *sostantivo* · Persona nell'età della giovinezza, fra l'adolescenza e la maturità |
+| *booby* | Advanced | sula, babbeo | (sula) *sostantivo* · Nome comune per un ordine di uccelli Suliformi |
+| *coder* | Complete | programmatore *(single)* | (programmatore) *sostantivo* · Chi elabora un programma |
 | *coupe* | Advanced | coupé *(single)* | (coupé) *sostantivo* · Auto sportiva a due porte |
-| *crass* | Advanced | grossolano | (grossolano) *aggettivo* · Che è fatto in modo poco diligente |
-| *crave* | Advanced | bramare | (bramare) *verbo* · Desiderare con intensa passione qualcosa o qualcuno |
-| *croft* | Advanced | podere *(single)* | (podere) *sostantivo* · Grande tenuta signorile in campagna |
-| *gleam* | Advanced | barlume | (barlume) *sostantivo* · Luce di debole intensità |
-| *gules* | Complete | rosso | (rosso) *sostantivo* · Smalto araldico di colore rosso intenso |
+| *frond* | Complete | fronda | (fronda) *sostantivo* · Parte dell'albero composta dalle foglie |
+| *grout* | Advanced | malta *(single)* | (malta) *sostantivo* · Impasto di acqua e sabbia con calce o cemento |
+| *imbue* | Complete | impregnare | (impregnare) *verbo* · Il diffondersi in modo uniforme, in particolare con riferimento all'acqua |
+| *jihad* | Advanced | jihad *(single)* | (jihad) *sostantivo* · Impegno a condurre una vita conforme ai doveri prescritti dall'islam |
 | *lemur* | Complete | lemure | (lemure) *sostantivo* · Nell'antica Roma, ombra di un morto che ricompariva sulla terra per angosciare i vivi |
-| *scant* | Advanced | scarso, esiguo | (scarso) *aggettivo* · Che non basta |
-| *snipe* | Advanced | beccaccia *(single)* | (beccaccia) *sostantivo* · Uccello dei Caradriformi dal becco lungo, che vive nelle macchie e nei fossi |
-| *spate* | Advanced | piena *(single)* | (piena) *sostantivo* · Forte aumento della portata di un corso d'acqua |
-| *stork* | Advanced | cicogna | (cicogna) *sostantivo* · Uccello dell'ordine dei Ciconiformi |
-| *untie* | Complete | disfare, sciogliere, slegare | (disfare) *verbo* · Sciogliere, slegare |
-| *vulva* | Advanced | vulva | (vulva) *sostantivo* · Apertura esterna degli organi genitali esterni femminili |
+| *quasi* | Advanced | quasi *(single)* | (quasi) Un po' meno di, all'incirca |
+| *satin* | Advanced | raso | (raso) *sostantivo* · Armatura con pochi punti di incrocio tra i fili con la quale si ottiene un tessuto liscio |
+| *stalk* | Advanced | stelo, gambo | (stelo) *sostantivo* · Gambo delle piante erbacee |
+| *stave* | Advanced | pentagramma | (pentagramma) *sostantivo* · Rigo orizzontale formato da cinque linee parallele |
+| *stomp* | Advanced | calpestare *(single)* | (calpestare) *verbo* · Passare su un oggetto con i piedi, sia in modo accidentale che intenzionale |
+| *toxin* | Advanced | tossina | (tossina) *sostantivo* · Sostanza biologica che arreca danni ad alcuni esseri viventi |
+| *ulcer* | Advanced | ulcera | (ulcera) *sostantivo* · Lesione epiteliale a lenta riparazione |

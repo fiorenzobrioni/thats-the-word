@@ -7,53 +7,53 @@ Read each line and mark what is wrong; the owner's go on their quality closes PL
 
 | Word | Level | Definition |
 |---|---|---|
-| *acute* | Intermediate | *adjective* · Brief, quick, short |
-| *apply* | Base | *verb* · To lay or place; to put |
-| *being* | Base | *noun* · A living creature |
+| *actor* | Base | *noun* · Someone who institutes a legal suit |
+| *angry* | Base | *adjective* · Displaying or feeling anger |
+| *basis* | Base | *noun* · A physical base or foundation |
+| *bunny* | Intermediate | *noun* · A rabbit, especially a juvenile one |
+| *burnt* | Intermediate | Damaged or injured by fire or heat |
+| *cause* | Base | *noun* · The source of, or reason for, an event or action |
 | *charm* | Intermediate | *noun* · An object, act or words believed to have magic power |
-| *chart* | Intermediate | *noun* · A map illustrating the geography of a specific phenomenon |
-| *chunk* | Intermediate | *noun* · A part of something that has been separated |
-| *clear* | Base | *adjective* · Transparent in colour |
-| *dense* | Intermediate | *adjective* · Having relatively high density |
-| *drink* | Base | *verb* · To consume through the mouth |
-| *elder* | Intermediate | *adjective* · Closer to the dealer, i.e. receiving cards earlier than others |
-| *fifth* | Base | *adjective* · The ordinal form of the number five |
-| *flock* | Intermediate | *noun* · A large number of animals associated together in a group |
-| *glove* | Intermediate | *noun* · Item of clothing |
-| *inner* | Base | *adjective* · Being or occurring inside |
-| *knock* | Intermediate | *noun* · An abrupt rapping sound, as from an impact of a hard object against wood |
-| *major* | Base | *adjective* · Greater in dignity, rank, importance, significance, or interest |
-| *naive* | Intermediate | *adjective* · Lacking worldly experience, wisdom, or judgement |
-| *noble* | Intermediate | *noun* · An aristocrat; one of aristocratic blood |
-| *proud* | Base | *adjective* · Feeling honoured; feeling happy or satisfied about an event or fact; gratified |
-| *queue* | Intermediate | *noun* · Line of people |
-| *quota* | Intermediate | *noun* · A proportional part or share |
-| *ratio* | Intermediate | *noun* · A number representing a comparison between two named things |
-| *refer* | Intermediate | *verb* · To direct the attention of (someone toward something) |
+| *cycle* | Base | *noun* · An interval of space or time in which one set of events or phenomena is completed |
+| *denim* | Intermediate | *noun* · A textile often made of cotton with a distinct diagonal pattern |
+| *drove* | Intermediate | *noun* · The herd being driven in a cattle drive |
+| *enter* | Base | *verb* · To go or come into an enclosed or partially enclosed space |
+| *fetus* | Intermediate | *noun* · An unborn or unhatched vertebrate showing signs of the mature animal |
+| *green* | Base | *noun* · The color of grass and leaves |
+| *hello* | Base | A greeting said when meeting someone or acknowledging someone’s arrival or presence |
+| *light* | Base | *noun* · Source of illumination |
+| *lover* | Intermediate | *noun* · One who loves and cares for another person in a romantic way |
+| *night* | Base | *noun* · The time when the Sun is below the horizon when the sky is dark |
+| *nurse* | Intermediate | *noun* · Anyone performing this role, regardless of training or profession |
+| *order* | Base | *noun* · Arrangement, disposition, or sequence |
+| *panel* | Base | *noun* · A rectangular section of a surface, or of a covering or of a wall, fence etc |
+| *plane* | Base | *adjective* · Of a surface: flat or level |
+| *power* | Base | *noun* · The ability to do or undergo something |
 | *salad* | Intermediate | *noun* · A food consisting principally of raw vegetables, other savoury ingredients, fruit, or confectionary |
-| *scope* | Intermediate | *noun* · The breadth, depth or reach of a subject |
-| *stall* | Intermediate | *noun* · A compartment for a single animal in a stable or cattle shed |
+| *sharp* | Intermediate | *adjective* · Terminating in a point or edge, especially one that can cut or pierce easily |
+| *spike* | Intermediate | *noun* · A sort of very large nail |
+| *spoke* | Base | *noun* · A support structure that connects the axle or the hub of a wheel to the rim |
+| *staff* | Base | *noun* · A long, straight, thick wooden rod or stick, especially one used to assist in walking |
+| *stark* | Intermediate | *adjective* · Hard, firm; obdurate |
+| *sting* | Intermediate | *noun* · A bump left on the skin after having been stung |
 | *stunt* | Intermediate | *noun* · A daring or dangerous feat, often involving the display of gymnastic skills |
-| *tread* | Intermediate | *verb* · To step or walk; to trample |
-| *trial* | Base | *noun* · The testing of a product or procedure |
-| *truck* | Base | *noun* · A small wheel or roller, specifically the wheel of a gun carriage |
-| *truth* | Base | *noun* · True facts, genuine depiction or statements of reality |
-| *unity* | Intermediate | *noun* · Oneness: the state or fact of being one undivided entity |
-| *vault* | Intermediate | *noun* · An arched masonry structure supporting and forming a ceiling |
-| *viral* | Intermediate | *adjective* · Relating to a virus in biological sense |
+| *tiger* | Intermediate | *noun* · Panthera tigris, a large predatory mammal of the cat family, indigenous to Asia |
+| *times* | Base | *noun* · The circumstances of a certain time |
+| *usage* | Intermediate | *noun* · A custom or established practice |
 | *watch* | Base | *noun* · A portable or wearable timepiece |
-| *bangs* | Advanced | *noun* · Hair hanging over the forehead |
-| *clamp* | Advanced | *noun* · A brace, band, or clasp for strengthening or holding things that are apart together |
-| *crone* | Complete | *noun* · An old woman |
-| *davit* | Complete | *noun* · A spar formerly used on board of ships |
-| *evoke* | Advanced | *verb* · To call out; to draw out or bring forth |
-| *fable* | Advanced | *noun* · A fictitious narrative intended to enforce some useful truth or precept |
-| *gamut* | Advanced | *noun* · A (normally) complete range |
-| *gully* | Advanced | *noun* · A trench, ravine or narrow channel which was worn by water flow, especially on a hillside |
-| *irate* | Advanced | *adjective* · Extremely angry; wrathful; enraged |
-| *ovary* | Advanced | *noun* · A female reproductive organ |
-| *ramen* | Advanced | *noun* · Soup noodles of wheat, with various ingredients |
-| *shirk* | Complete | *verb* · To avoid, especially a duty, responsibility, etc |
-| *shred* | Advanced | *noun* · A fragment of something; a particle; a piece; also, a very small amount |
+| *write* | Base | *verb* · To form letters, words or symbols on a surface in order to communicate |
+| *azure* | Advanced | *noun* · Colour of the sky |
+| *dying* | Advanced | *adjective* · Approaching death; about to die; moribund |
+| *easel* | Complete | *noun* · Upright frame for displaying or supporting something |
+| *elude* | Advanced | *verb* · To evade or escape from, especially by using cunning or skill |
+| *flout* | Complete | *verb* · To express contempt for by word or action |
+| *gizmo* | Complete | *noun* · Something, generally a device or gadget, whose real name is unknown or forgotten |
+| *holly* | Complete | *noun* · Any of various shrubs or small trees |
+| *ileum* | Complete | *noun* · The last, and usually the longest, division of the small intestine |
+| *regal* | Advanced | *noun* · A small, portable organ whose sound is produced by brass beating reeds without amplifying resonators |
+| *revue* | Advanced | *noun* · A form of theatrical entertainment in which recent events, popular fads, etc., are parodied |
+| *rinse* | Advanced | *verb* · To wash quickly using water and no soap |
+| *suave* | Advanced | *adjective* · Of a person, charming, though often in a manner that is insincere or sophisticated |
+| *taunt* | Advanced | *noun* · A scornful or mocking remark |
 | *vetch* | Complete | *noun* · Any of several leguminous plants |
-| *wharf* | Advanced | *noun* · An artificial landing place for ships on a riverbank or shore |
+| *xenon* | Advanced | *noun* · The chemical element with an atomic number of 54 |

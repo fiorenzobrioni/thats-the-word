@@ -61,6 +61,13 @@ LEVEL_THRESHOLDS = {
 }
 
 
+# A word whose letters spell something else too (a name, a form of another word) takes its
+# translations' frequency when the most frequent of them is this far below its own: one unit of
+# Zipf, ten times rarer (§6.3, `build.weigh`). Languages count a thing a little differently, never
+# by so much.
+SHARED_GAP = 1.0
+
+
 def level_of(language: str, zipf: float) -> int:
     for level, bound in enumerate(LEVEL_THRESHOLDS[language]):
         if zipf >= bound:

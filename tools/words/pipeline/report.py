@@ -77,10 +77,11 @@ def _readme(built) -> str:
     w("## The words\n")
     w(f"Five letters, {config.ATTEMPTS} attempts (VISION §8). **Accepted** is every form a guess may be;")
     w("**refused** is what the spelling dictionaries or Wiktionary hold that no guess may be, because")
-    w("an edition labels its first sense, or most of its senses, coarse or derogatory (an inflection")
-    w("with its lemma); **solutions** are the lemmas a game may hide (§6.2), each with a whole")
-    w("definition in the three languages; the **glossary** describes the solutions and every lemma a")
-    w("guess may be or belong to.\n")
+    w("most editions open it with a coarse sense, or most of its senses are coarse (in its own")
+    w("language's edition, or in the editions together), or every edition opens it with a coarse or")
+    w("derogatory one (an inflection with its lemma); **solutions** are the lemmas a game may hide")
+    w("(§6.2), each with a whole definition in the three languages; the **glossary** describes the")
+    w("solutions and every lemma a guess may be or belong to.\n")
     w("| | Accepted | from the spelling dictionary | from Wiktionary only | Refused | Solutions | Glossary words |")
     w("|---|---|---|---|---|---|---|")
     for g in config.LANGUAGES:
@@ -132,6 +133,29 @@ def _readme(built) -> str:
             top = sorted((s for s in sols if s.level == i), key=lambda s: (-s.zipf, s.display))[:6]
             line.append(f"{name}: " + ", ".join(f"*{s.display}*" for s in top))
         w(f"- **{NAMES[g]}**. " + "; ".join(line) + ".")
+    w("")
+
+    w("### A frequency that is not the word's\n")
+    w("wordfreq counts letters, not words: a word also written as a name (*corea*, *henry*) or as a")
+    w("form of another word (*tenia*, typed for *tenía*) has their frequency, and a level cut on it")
+    w("would put a word no one knows in the daily. Such a word is weighed against its translations")
+    w("(§6.3, `build.weigh`: every one two sources agree on, in both other languages; in a language")
+    w(f"with none, those one source gives for its first sense): when the most frequent of them is more than {config.SHARED_GAP:g}")
+    w("below it (ten times rarer), the word takes that frequency and its level; a common word keeps")
+    w("its own (*rosa* against *rose*, *porto* against *port*). A form is weighed only when the other")
+    w("word is about as frequent as it. With no translation to read, English asks SCOWL, which lists")
+    w("names and words apart: where the name is the more common, the word is Advanced at least.")
+    w("Every length together; the words are in [`review/`](review/).\n")
+    w("| | Solutions | Also a name | Also a form | Lowered | of them out of the daily | By SCOWL (English) | The most frequent lowered |")
+    w("|---|---|---|---|---|---|---|---|")
+    for g in config.LANGUAGES:
+        sols = [s for n in config.LENGTHS for s in built.lengths[(g, n)].solutions]
+        lowered = sorted((s for s in sols if s.counted is not None), key=lambda s: (-s.counted, s.display))
+        left = [s for s in lowered if config.level_of(g, s.counted) in config.DAILY_LEVELS and s.level not in config.DAILY_LEVELS]
+        top = ", ".join(f"*{s.display}* ({s.counted:.1f} → {s.zipf:.1f})" for s in lowered[:6])
+        w(f"| {NAMES[g]} | {len(sols):,} | {sum(1 for s in sols if 'a name' in s.shares):,} "
+          f"| {sum(1 for s in sols if 'a form of another word' in s.shares):,} | {len(lowered):,} | {len(left):,} "
+          f"| {sum(1 for s in sols if s.name_homograph):,} | {top} |")
     w("")
 
     w("## The lengths (for 1.1 and 1.2)\n")
@@ -223,7 +247,7 @@ def _readme(built) -> str:
     w("## The daily schedules\n")
     w(f"Per language, {len(next(iter(built.schedules.values()))):,} dailies: ten years from the epoch,")
     w(f"{config.EPOCH.isoformat()} (§15 Open 10). Append-only: a rebuild keeps every entry and only adds")
-    w("(written anew once, before 1.0, with these rules: §15, 14 Nov 2026).")
+    w("(written anew before 1.0, each time the rules changed: §15, 14 Nov and 15 Dec 2026).")
     w("Each word comes once before any comes twice, so a word returns after the whole pool has passed.\n")
     w("| | Dailies | Pool | A word returns after | Words that left the solutions |")
     w("|---|---|---|---|---|")
@@ -301,4 +325,15 @@ def _review(built, g: str) -> str:
         out.append(f"<details><summary>{reason}: {len(words):,}</summary>\n")
         out.append(", ".join(words))
         out.append("\n</details>\n")
+    out.append("## A frequency that is not the word's\n")
+    out.append("The solutions, of every length, that took their translations' frequency in place of their")
+    out.append("own, a name's or another word's form's (`build.weigh`): the frequency wordfreq counts, and")
+    out.append("the one taken. Read them: a word lowered wrongly is a rule to change, not a line to edit.\n")
+    for n in config.LENGTHS:
+        lowered = sorted((s for s in built.lengths[(g, n)].solutions if s.counted is not None), key=lambda s: (-s.counted, s.display))
+        if lowered:
+            out.append(f"- **{n} letters** ({len(lowered):,}): " + ", ".join(f"{s.display} ({s.counted:.1f} → {s.zipf:.1f})" for s in lowered))
+    by_list = sorted(s.display for n in config.LENGTHS for s in built.lengths[(g, n)].solutions if s.name_homograph)
+    if by_list:
+        out.append(f"\nAdvanced at least by SCOWL's sizes ({len(by_list):,}): " + ", ".join(by_list))
     return "\n".join(out) + "\n"

@@ -18,12 +18,15 @@ same build and release setup, and the same visual language, from which a game de
 it must (more motion, tiles, sound). Its build and structure are Tetto's (itself Tempo's and
 Passo's).
 
-**State (14 Dec 2026): Phases 0, 1 and 2 are done, Phases 1b, 3, 4, 5, 6, 7, 7b, 8 and 10 are built**: the words (`tools/words/`,
+**State (15 Dec 2026): Phases 0, 1, 1b and 2 are done, Phases 3, 4, 5, 6, 7, 7b, 8 and 10 are built**: the words (`tools/words/`,
 their files in `core/words/src/main/assets/words/`, their report `docs/words/README.md`) were
 rebuilt in Phase 1b with no list of words kept anywhere (the editions' labels decide,
 `tools/words/pipeline/register.py`, ADR 0005) and a whole meaning of two lines in the three
-languages for every solution, every length from 3 to 8 built and shipped (five letters are 1.0's game); the owner's go
-on the new samples and the daily pool's size is awaited (PLANNING §15, Open 23 to 26); the game engine (`:core:domain`) reads them through `:core:words`, every PLANNING §4.9
+languages for every solution, every length from 3 to 8 built and shipped (five letters are 1.0's game); their rules were
+reviewed against the sources on 15 Dec 2026 (what is refused, the kinds, the frequencies, the
+meanings: ADR 0006, PLANNING §6.2 to §6.5) and their open questions closed the same day, the owner
+leaving them to the review's advice (no word of sex is a word to find; no slang of a later sense
+among a card's translations; PLANNING §15, nothing open); the game engine (`:core:domain`) reads them through `:core:words`, every PLANNING §4.9
 case tested; the game screen (`:feature:game`) plays a daily, a replay or a free word,
 saved in Room (`:core:data`) after every move, its feedback the owner's choice (ink and amber); the
 start page (`:feature:home`) shows today's word in each language, the streak, the calendar of the
@@ -104,7 +107,8 @@ family's). Java 21.
   edit `core/designsystem/src/main/res/raw/sound_*.wav` by hand.
 - The words: `python3 tools/words/build.py` (`--check`: a rebuild must write the same bytes),
   tests `python3 -m unittest discover -s tools/words/tests -t tools/words`; `tools/words/README.md`.
-  Never edit its outputs by hand (`core/words/src/main/assets/words/`, `docs/words/`).
+  Never edit its outputs by hand (`core/words/src/main/assets/words/`, `docs/words/`). Its sources
+  live in a cache outside the repository and are never committed (the owner, 15 Dec 2026).
 - On a machine with no system JDK, prepend `JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"`.
 - **Maven Central answers HTTP 429** (Too Many Requests; it happens in the Claude Code cloud
   sandbox): add `--init-script gradle/google-maven-mirror.init.gradle.kts` to any command. It

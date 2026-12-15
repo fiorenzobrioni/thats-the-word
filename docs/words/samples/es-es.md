@@ -7,53 +7,53 @@ Read each line and mark what is wrong; the owner's go on their quality closes PL
 
 | Word | Level | Definition |
 |---|---|---|
-| *armar* | Intermediate | *verbo* · Proveer con armas a grupos de personas tales como ejércitos, hordas, bandas, etc |
-| *baile* | Base | *sustantivo* · Acción o efecto de bailar |
-| *bajar* | Base | *verbo* · Ir a un lugar más bajo que el inicial |
-| *broma* | Intermediate | *sustantivo* · Pequeño engaño sin mala intención, cuyo objetivo es producir risa |
-| *cacho* | Intermediate | *sustantivo* · Pedazo o porción de alguna cosa, en especial de límites más bien difusos o amorfa |
-| *civil* | Base | *adjetivo* · Propio o relacionado con los ciudadanos |
-| *criar* | Intermediate | *verbo* · Producir algo de la nada |
+| *apuro* | Intermediate | *sustantivo* · Aprieto, escasez grande |
+| *aéreo* | Intermediate | *adjetivo* · Que pertenece o concierne al aire |
+| *bahía* | Intermediate | *sustantivo* · Penetración del mar en la costa |
+| *bravo* | Intermediate | *adjetivo* · Que tiene coraje para enfrentar una situación o momento adversos |
+| *burro* | Intermediate | *sustantivo* · Animal doméstico de la familia de los équidos |
+| *cesta* | Intermediate | *sustantivo* · Recipiente tejido de mimbre, esparto o material similar |
+| *coral* | Intermediate | *adjetivo* · Perteneciente al coro |
+| *danza* | Intermediate | *sustantivo* · Acción o efecto de danzar |
 | *deseo* | Base | *sustantivo* · Atracción por algo hasta el punto de quererlo obtener o alcanzar |
-| *dolor* | Base | *sustantivo* · Sensación molesta y aflictiva de una parte del cuerpo por causa interior o exterior |
-| *fondo* | Base | *sustantivo* · Lugar más hacia dentro o profundo de un sitio cerrado |
-| *freno* | Intermediate | *sustantivo* · Artefacto para moderar o detener el movimiento en las máquinas y vehículos |
-| *frito* | Intermediate | *adjetivo* · Que ha sido cocinado en aceite hirviendo, manteca o grasa muy caliente |
-| *grano* | Intermediate | *sustantivo* · Cariópside, fruto unicarpelar |
-| *grito* | Intermediate | *sustantivo* · Emisión intensa de voz que expresa una gran emoción o dolor |
+| *feria* | Intermediate | *sustantivo* · Conjunto de instalaciones recreativas que se montan |
+| *final* | Base | *adjetivo* · Propio o relacionado con el fin o término de algo |
+| *finca* | Intermediate | *sustantivo* · Propiedad inmueble, ya sea urbana o rústica |
+| *garza* | Intermediate | *sustantivo* · Familia de aves zancudas |
+| *gesto* | Intermediate | *sustantivo* · Movimiento que se hace con el rostro |
+| *guiar* | Intermediate | *verbo* · Ir junto o delante de una persona para indicarle la ruta a seguir |
 | *himno* | Intermediate | *sustantivo* · Composición de estilo solemne |
-| *jaula* | Intermediate | *sustantivo* · Caja hecha con listones o barrotes separados entre sí, usada como prisión |
-| *junio* | Base | *sustantivo* · Sexto mes del año en el calendario gregoriano, entre mayo y julio |
-| *lucro* | Intermediate | *sustantivo* · Beneficio o provecho, principalmente económico |
-| *medio* | Base | *adjetivo* · Que es una de las dos partes iguales en que se divide algo |
-| *nariz* | Intermediate | *sustantivo* · Órgano de la cara del ser humano utilizado para oler y respirar |
-| *nieto* | Intermediate | *sustantivo* · Descendiente directo en la segunda generación |
-| *otero* | Intermediate | *sustantivo* · Pequeña elevación aislada de tierra, desde donde se contempla u otea un llano |
-| *plaga* | Intermediate | *sustantivo* · Daño grave, calamidad, problema serio o enfermedad |
-| *poder* | Base | *verbo* · Tener la capacidad o facultad que permite hacer algo |
-| *polar* | Intermediate | *adjetivo* · Propio o relativo de un polo |
+| *huida* | Intermediate | *sustantivo* · Acción de huir |
+| *libro* | Base | *sustantivo* · Conjunto de hojas de papel unidas por un borde formando un volumen |
+| *lunar* | Intermediate | *sustantivo* · Mancha en la piel similar a la peca |
+| *mismo* | Base | *adjetivo* · Que dos o más cosas o personas son una sola |
+| *mitin* | Intermediate | *sustantivo* · Reunión pública donde se discuten temas políticos y sociales |
+| *mundo* | Base | *sustantivo* · Totalidad de lo existente |
+| *pagar* | Base | *verbo* · Satisfacer lo que se debía |
+| *patio* | Intermediate | *sustantivo* · Espacio cerrado con paredes o galerías, que en las casas y otros edificios se deja al descubierto |
+| *peaje* | Intermediate | *sustantivo* · Derecho de tránsito |
+| *rasgo* | Intermediate | *sustantivo* · Trazos o líneas que se hacen al escribir |
 | *renal* | Intermediate | *adjetivo* · Propio del riñón o relacionado con él |
-| *rueda* | Intermediate | *sustantivo* · Objeto circular que gira inserto en un eje |
-| *sacar* | Base | *verbo* · Extraer algo; ponerlo afuera del lugar o recipiente que lo contiene |
-| *suelo* | Base | *sustantivo* · Piso, superficie sobre la que se camina |
-| *tapar* | Intermediate | *verbo* · Poner algo encima de lo que está abierto y así dejarlo cerrado |
-| *tarea* | Base | *sustantivo* · Acción o efecto de trabajar |
-| *tumba* | Intermediate | *sustantivo* · Sitio donde se entierra o deposita un cadáver |
-| *túnel* | Intermediate | *sustantivo* · Galería subterránea artificial a través de un monte u obstáculo físico |
-| *valle* | Base | *sustantivo* · Espacio bajo entre montañas |
-| *época* | Base | *sustantivo* · Fecha especial de algún suceso en el cual se comienzan a contar los años |
-| *ajuar* | Advanced | *sustantivo* · Conjunto de las ropas, muebles y enseres domésticos |
-| *andén* | Advanced | *sustantivo* · Vereda para acceder a un tren |
+| *sabio* | Intermediate | *adjetivo* · Se dice de lo que implica sabiduría |
+| *selva* | Intermediate | *sustantivo* · Bosque espeso, especialmente el tropical |
+| *senda* | Intermediate | *sustantivo* · Camino estrecho por el que sólo pueden circular personas a pie o animales pequeños |
+| *susto* | Intermediate | *sustantivo* · Conmoción repentina del ánimo producida por el miedo y la sorpresa |
+| *tabla* | Intermediate | *sustantivo* · Objeto de forma delgada y plana, más larga que ancha, generalmente de madera |
+| *tener* | Base | *verbo* · Poseer, ser dueño de algo |
+| *unión* | Base | *sustantivo* · Acción y efecto de unir o unirse |
+| *vodka* | Intermediate | *sustantivo* · Aguardiente incoloro y de alta graduación fabricado por la destilación de centeno u otros cereales |
+| *aliso* | Complete | *sustantivo* · Árbol de la familia de las betuláceas extendido por Europa y el suroeste de Asia |
+| *alzar* | Advanced | *verbo* · Desplazar alguna cosa, literal o metafóricamente, hacia arriba |
+| *azora* | Complete | *sustantivo* · Cada uno de los 114 capítulos en que se divide el Corán, a su vez divididos en ayas o versículos |
 | *brega* | Advanced | *sustantivo* · Acción y efecto de bregar |
-| *cejar* | Complete | *verbo* · Retroceder, marchar hacia atrás |
-| *ceñir* | Complete | *verbo* · Rodear y ajustar al cuerpo —especialmente a la cintura— el vestido u otra cosa |
-| *chita* | Advanced | *sustantivo* · Juego consistente en derribar un hueso arrojándole tejos o piedras |
-| *farra* | Complete | *sustantivo* · Pez de agua dulce |
-| *fiera* | Advanced | *sustantivo* · Animal feroz, por lo común mamífero carnívoro que impresiona y asusta por su tamaño |
-| *horda* | Advanced | *sustantivo* · Grupo de una etnia migratoria, que se desplaza por necesidades bélicas, económicas o de otro tipo |
-| *mecha* | Advanced | *sustantivo* · Cuerda preparada para arder de distintas maneras, usada en velas o explosivos |
+| *cofre* | Advanced | *sustantivo* · Caja para guardar objetos de valor |
+| *cutre* | Advanced | *adjetivo* · Tacaño, miserable |
+| *friso* | Advanced | *sustantivo* · Parte del cornisamento que media entre el arquitrabe y la cornisa |
+| *furor* | Advanced | *sustantivo* · Exaltación violenta del alma por extremada cólera |
+| *gamma* | Advanced | *sustantivo* · Tercera letra del alfabeto griego |
 | *morsa* | Advanced | *sustantivo* · Mamífero pinnípedo semiacuático de gran tamaño que habita en los mares ártico |
-| *sepia* | Advanced | *sustantivo* · Cualquiera de una centena de especies de moluscos cefalópodo |
-| *tacha* | Advanced | *sustantivo* · Falta o defecto en algo o alguien, que lo hacen imperfecto |
-| *tamiz* | Complete | *sustantivo* · Cedazo de retícula densa, de filtrado fino |
-| *visir* | Complete | *sustantivo* · Dícese del ministro de los soberanos musulmanes |
+| *módem* | Advanced | *sustantivo* · Dispositivo que permite la comunicación entre dos ordenadores usando una línea telefónica |
+| *raudo* | Complete | *adjetivo* · Rápido, violento o precipitado |
+| *riada* | Complete | *sustantivo* · Aumento repentino del caudal de un río o arroyo |
+| *símil* | Advanced | *adjetivo* · Semejante, parecido a otro |
+| *zarpa* | Advanced | *sustantivo* · Extremidad o pie de los animales en la que los dedos se mueven al unísono |

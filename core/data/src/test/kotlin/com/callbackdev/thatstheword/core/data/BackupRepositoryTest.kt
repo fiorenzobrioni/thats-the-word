@@ -230,6 +230,30 @@ class BackupRepositoryTest {
     }
 
     @Test
+    fun `a set of grids comes back held together, a grid found and one left open`() = runTest {
+        val old = Phone(this, "old").apply { play() }
+        val id = old.games.gridSetGame(Language.SPANISH, 2, Level.BASE, Language.ITALIAN, kotlin.random.Random(2))
+        val grids = old.games.gridSet(id).first()
+        val set = com.callbackdev.thatstheword.core.domain.game.GridSet(grids.map { it.game })
+        val typed = (
+            set.submit(set.grids.first().setup.solution, lexicons.of(Language.SPANISH).accepted) as
+                com.callbackdev.thatstheword.core.domain.game.GridsSubmission.Accepted
+            ).set
+        old.games.saveSet(grids.map { it.id }, typed)
+        val backup = old.backups.backup("1.2.0")
+        val file = (BackupCodec.decode(BackupCodec.encode(backup)) as BackupRead.Ok).backup
+        assertThat(file.games).isEqualTo(backup.games)
+        val new = Phone(this, "new")
+        assertThat(new.backups.fits(file)).isTrue()
+        new.backups.restore(file)
+        assertThat(new.backups.backup("1.2.0").games).isEqualTo(backup.games)
+        // Taken up where it was.
+        val again = checkNotNull(new.games.gridSetUnderWay(Language.SPANISH))
+        assertThat(new.games.gridSet(again).first().map { it.game.state })
+            .containsExactly(GameState.WON, GameState.PLAYING).inOrder()
+    }
+
+    @Test
     fun `a daily that is not the schedule's word does not fit`() = runTest {
         val old = Phone(this, "old").apply { play() }
         val backup = old.backups.backup("1.0.0")

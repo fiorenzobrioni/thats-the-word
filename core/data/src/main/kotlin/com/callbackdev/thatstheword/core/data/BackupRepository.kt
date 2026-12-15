@@ -1,13 +1,6 @@
 package com.callbackdev.thatstheword.core.data
 
 import androidx.room.withTransaction
-import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_BRIDGE
-import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_DAILY
-import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_FREE
-import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_GUIDED
-import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_LADDER
-import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_REVIEW
-import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_TRANSLATE
 import com.callbackdev.thatstheword.core.data.GameRepository.Companion.STATUS_LOST
 import com.callbackdev.thatstheword.core.data.GameRepository.Companion.hintOf
 import com.callbackdev.thatstheword.core.data.GameRepository.Companion.languageOf
@@ -109,6 +102,7 @@ class BackupRepository @Inject constructor(
                         conceded = entity.status == STATUS_LOST && moves.size < entity.attempts,
                         bridge = entity.bridge?.let { place.getValue(it) },
                         ladder = entity.ladder?.let { place.getValue(it) },
+                        grids = entity.grids?.let { place.getValue(it) },
                         given = givenOf(entity, all)?.let { alphabet.parseStored(it) },
                     )
                 },
@@ -149,6 +143,9 @@ class BackupRepository @Inject constructor(
             // A ladder's words are free play's (PLANNING.md §4.13).
             is GameMode.Ladder -> lexicon.solutions.levelOf(game.solution) != null
 
+            // A set's words too (PLANNING.md §4.14).
+            is GameMode.Grids -> lexicon.solutions.levelOf(game.solution) != null
+
             GameMode.Guided -> true
         }
     }
@@ -163,17 +160,19 @@ class BackupRepository @Inject constructor(
             games.deleteAllGames()
             notebook.deleteAllEntries()
             notebook.deleteAllMilestones()
-            // The ids the games get here, by their place in the file: a Bridge's grids and a ladder's
-            // rungs name their first.
+            // The ids the games get here, by their place in the file: a Bridge's grids, a ladder's
+            // rungs and a set's grids name their first.
             val ids = HashMap<Int, Long>()
             backup.games.forEachIndexed { index, game ->
                 val alphabet = Alphabet.of(game.language)
                 val bridge = game.bridge?.takeIf { it != index }?.let { ids.getValue(it) }
                 val ladder = game.ladder?.takeIf { it != index }?.let { ids.getValue(it) }
-                val id = games.insertGame(game.toEntity(bridge, ladder))
+                val grids = game.grids?.takeIf { it != index }?.let { ids.getValue(it) }
+                val id = games.insertGame(game.toEntity(bridge, ladder, grids))
                 ids[index] = id
                 if (game.bridge == index) games.setBridge(id, id)
                 if (game.ladder == index) games.setLadder(id, id)
+                if (game.grids == index) games.setGrids(id, id)
                 val moves = game.moves.withIndex()
                 games.insertGuesses(
                     moves.mapNotNull { (position, move) ->
@@ -196,17 +195,9 @@ class BackupRepository @Inject constructor(
         settings.restore(backup.settings)
     }
 
-    private fun BackupGame.toEntity(bridge: Long?, ladder: Long?) = GameEntity(
+    private fun BackupGame.toEntity(bridge: Long?, ladder: Long?, grids: Long?) = GameEntity(
         language = language.tag,
-        mode = when (mode) {
-            is GameMode.Daily -> MODE_DAILY
-            is GameMode.Free -> MODE_FREE
-            GameMode.Guided -> MODE_GUIDED
-            is GameMode.Translate -> MODE_TRANSLATE
-            GameMode.Review -> MODE_REVIEW
-            GameMode.Bridge -> MODE_BRIDGE
-            is GameMode.Ladder -> MODE_LADDER
-        },
+        mode = modeNameOf(mode),
         dailyDate = (mode as? GameMode.Daily)?.date?.toEpochDay(),
         level = levelOf(mode)?.code,
         solution = Alphabet.of(language).keyForm(solution),
@@ -221,6 +212,7 @@ class BackupRepository @Inject constructor(
         practice = practice,
         bridge = bridge,
         ladder = ladder,
+        grids = grids,
     )
 
     /** The day a file's name is dated by: today, here. */

@@ -26,11 +26,11 @@ data class GameEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     /** The language's tag: `it`, `en`, `es`. */
     val language: String,
-    /** `daily`, `free`, `guided`, `translate`, `review`, `bridge` or `ladder`. */
+    /** `daily`, `free`, `guided`, `translate`, `review`, `bridge`, `ladder`, `two_grids` or `four_grids`. */
     val mode: String,
     /** A daily's date, as an epoch day. */
     @ColumnInfo(name = "daily_date") val dailyDate: Long?,
-    /** Free play's level, its code: free play's, Translate's and a ladder's. */
+    /** Free play's level, its code: free play's, Translate's, a ladder's and a set of grids'. */
     val level: Int?,
     /** The key form, in the keys' lower case (`citta`). */
     val solution: String,
@@ -48,6 +48,8 @@ data class GameEntity(
     val bridge: Long? = null,
     /** A Ladder's rung (PLANNING.md §4.13): the id of its ladder's first rung; null otherwise. Version 4. */
     val ladder: Long? = null,
+    /** A grid of Several grids (PLANNING.md §4.14): the id of its set's first grid; null otherwise. Version 5. */
+    val grids: Long? = null,
 )
 
 /** A guess of a game, at its [position] among the game's moves (guesses and hints share one sequence). */

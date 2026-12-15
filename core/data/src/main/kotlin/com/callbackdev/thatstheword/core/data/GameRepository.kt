@@ -10,6 +10,8 @@ import com.callbackdev.thatstheword.core.domain.game.BridgePlay
 import com.callbackdev.thatstheword.core.domain.game.Concept
 import com.callbackdev.thatstheword.core.domain.game.FreePlay
 import com.callbackdev.thatstheword.core.domain.game.Game
+import com.callbackdev.thatstheword.core.domain.game.GridSet
+import com.callbackdev.thatstheword.core.domain.game.GridsPlay
 import com.callbackdev.thatstheword.core.domain.game.GuidedGame
 import com.callbackdev.thatstheword.core.domain.game.LadderPlay
 import com.callbackdev.thatstheword.core.domain.game.Move
@@ -57,6 +59,8 @@ data class SavedGame(
     val bridge: Long? = null,
     /** A Ladder's rung: the ladder's id, its first rung's (PLANNING.md §4.13); null otherwise. */
     val ladder: Long? = null,
+    /** A grid of Several grids: the set's id, its first grid's (PLANNING.md §4.14); null otherwise. */
+    val grids: Long? = null,
 )
 
 /**
@@ -386,6 +390,102 @@ class GameRepository @Inject constructor(
     }
 
     /**
+     * A set of Several grids in [language] (PLANNING.md §4.14): the set under way taken up, whatever
+     * its kind and level (one set a language); otherwise a new set of [count] grids, its words drawn
+     * at [level] by free play's rules over the language's past grids, each grid a game of its own
+     * held by the first's id. Returns the set's id, its first grid's. Never Hard, never with hints.
+     */
+    suspend fun gridSetGame(
+        language: Language,
+        count: Int,
+        level: Level,
+        interfaceLanguage: Language,
+        random: Random = Random.Default,
+    ): Long = database.withTransaction {
+        val history = dao.gridGames(language.tag)
+        setUnderWay(history)?.let { return@withTransaction it }
+        val alphabet = Alphabet.of(language)
+        val played = history.filter { it.status != STATUS_PLAYING }
+            .map { FreePlay.Played(alphabet.parseStored(it.solution), it.status == STATUS_WON) }
+        val words = GridsPlay.draw(lexicons.of(language).solutions.at(level), count, played, random)
+        val now = clock.get()
+        var first: Long? = null
+        for (setup in GridsPlay.setups(language, level, interfaceLanguage, words)) {
+            val id = dao.insertGame(
+                GameEntity(
+                    language = language.tag,
+                    mode = modeNameOf(setup.mode),
+                    dailyDate = null,
+                    level = level.code,
+                    solution = alphabet.keyForm(setup.solution),
+                    length = setup.length,
+                    attempts = setup.attempts,
+                    hard = false,
+                    uiLanguage = interfaceLanguage.tag,
+                    status = STATUS_PLAYING,
+                    startedAt = Instant.now(now).toEpochMilli(),
+                    startedOn = LocalDate.now(now).toEpochDay(),
+                    finishedAt = null,
+                    practice = 0,
+                    grids = first,
+                ),
+            )
+            if (first == null) {
+                first = id
+                dao.setGrids(id, id)
+            }
+        }
+        checkNotNull(first)
+    }
+
+    /**
+     * A new set asked for in [language] (PLANNING.md §4.14, as free play's §4.7): a set under way
+     * and tried is not left here, its id returned for the question asked over it ([NewFree.Tried]);
+     * a set never tried gives way without a trace; then a new set of [count] grids is started at
+     * [level] ([NewFree.Drawn]).
+     */
+    suspend fun newGridSet(
+        language: Language,
+        count: Int,
+        level: Level,
+        interfaceLanguage: Language,
+        random: Random = Random.Default,
+    ): NewFree = database.withTransaction {
+        setUnderWay(dao.gridGames(language.tag))?.let { set ->
+            val grids = dao.gridSet(set)
+            if (grids.any { dao.moveCount(it.id) > 0 }) return@withTransaction NewFree.Tried(set)
+            grids.forEach { dao.deleteGame(it.id) }
+        }
+        NewFree.Drawn(gridSetGame(language, count, level, interfaceLanguage, random))
+    }
+
+    /** The language's set of grids under way, its id; null when none is. */
+    suspend fun gridSetUnderWay(language: Language): Long? = setUnderWay(dao.gridGames(language.tag))
+
+    private fun setUnderWay(history: List<GameEntity>): Long? =
+        history.firstOrNull { it.status == STATUS_PLAYING }?.grids
+
+    /** A set's grids, replayed, as they change: the first's id is the set's. */
+    fun gridSet(grids: Long): Flow<List<SavedGame>> = dao.observeGridSet(grids)
+        .distinctUntilChanged()
+        .map { rows -> rows.map { load(it) } }
+
+    /**
+     * Saves a set's grids, [ids] in its order, as [set] has them now, in one transaction: a word
+     * typed is in every grid it was played in, or in none (PLANNING.md §4.14). The move that ends
+     * the set writes every grid's word in the notebook, each with its own result, and asks the
+     * milestones; those reached are returned, for the end card to say once.
+     */
+    suspend fun saveSet(ids: List<Long>, set: GridSet): Set<Milestone> {
+        require(ids.size == set.count) { "a set saved with ${ids.size} ids for ${set.count} grids" }
+        return database.withTransaction {
+            val before = ids.zip(set.grids).map { (id, game) -> writeMoves(id, game) }
+            val grids = checkNotNull(before.first().grids) { "no set to save" }
+            if (before.any { it.status == STATUS_PLAYING } && set.over) afterGridSet(grids) else emptySet()
+        }
+    }
+
+    /**
      * The id of a review in [language] (PLANNING.md §4.11): the one under way taken up; otherwise
      * the first word due today, by [dueReviews]. Four attempts, never Hard, never with hints. Null
      * when nothing is due: the day's reviews are done, or there is nothing to review.
@@ -552,6 +652,7 @@ class GameRepository @Inject constructor(
             practice = entity.practice > 0,
             bridge = entity.bridge,
             ladder = entity.ladder,
+            grids = entity.grids,
         )
     }
 
@@ -563,32 +664,63 @@ class GameRepository @Inject constructor(
      * A ladder's word found starts its next rung at once, in the same transaction (§4.13), its word
      * drawn with [random], so a ladder is never found between two rungs.
      */
-    suspend fun save(id: Long, game: Game, random: Random = Random.Default): Set<Milestone> {
-        val alphabet = Alphabet.of(game.setup.language)
-        return database.withTransaction {
-            val entity = checkNotNull(dao.game(id)) { "no game $id to save" }
-            val saved = dao.guesses(id).size + dao.hints(id).size
-            for (position in saved until game.moves.size) {
-                when (val move = game.moves[position]) {
-                    is Move.Guessed -> dao.insertGuess(GuessEntity(id, position, alphabet.keyForm(move.word)))
-                    is Move.Hinted -> dao.insertHint(HintEntity(id, position, move.kind.name.lowercase()))
-                }
+    suspend fun save(id: Long, game: Game, random: Random = Random.Default): Set<Milestone> = database.withTransaction {
+        val entity = writeMoves(id, game)
+        if (entity.status == STATUS_PLAYING && game.state.finished) {
+            val record = GameRecord.of(game, LocalDate.ofEpochDay(entity.startedOn), entity.practice > 0)
+            // A review moves its word's interval, and nothing else (PLANNING.md §4.11).
+            if (game.setup.mode == GameMode.Review) {
+                notebook.afterReview(game.setup.language, game.setup.solution, game.state == GameState.WON)
             }
-            val finishedAt = if (game.state.finished) Instant.now(clock.get()).toEpochMilli() else null
-            dao.updateStatus(id, statusOf(game.state), finishedAt)
-            if (entity.status == STATUS_PLAYING && game.state.finished) {
-                val record = GameRecord.of(game, LocalDate.ofEpochDay(entity.startedOn), entity.practice > 0)
-                // A review moves its word's interval, and nothing else (PLANNING.md §4.11).
-                if (game.setup.mode == GameMode.Review) {
-                    notebook.afterReview(game.setup.language, game.setup.solution, game.state == GameState.WON)
-                }
-                entity.ladder?.let { ladder -> climbOn(entity, ladder, game, random) }
-                val bridge = entity.bridge
-                if (bridge == null) notebook.afterGame(record) else afterBridgeGrid(bridge)
-            } else {
-                emptySet()
+            entity.ladder?.let { ladder -> climbOn(entity, ladder, game, random) }
+            val bridge = entity.bridge
+            val grids = entity.grids
+            when {
+                bridge != null -> afterBridgeGrid(bridge)
+                grids != null -> afterGridSet(grids)
+                else -> notebook.afterGame(record)
+            }
+        } else {
+            emptySet()
+        }
+    }
+
+    /**
+     * [game]'s moves not saved yet, and where it stands (inside a transaction); returns its row as it
+     * was before.
+     */
+    private suspend fun writeMoves(id: Long, game: Game): GameEntity {
+        val alphabet = Alphabet.of(game.setup.language)
+        val entity = checkNotNull(dao.game(id)) { "no game $id to save" }
+        val saved = dao.guesses(id).size + dao.hints(id).size
+        for (position in saved until game.moves.size) {
+            when (val move = game.moves[position]) {
+                is Move.Guessed -> dao.insertGuess(GuessEntity(id, position, alphabet.keyForm(move.word)))
+                is Move.Hinted -> dao.insertHint(HintEntity(id, position, move.kind.name.lowercase()))
             }
         }
+        // A grid found keeps the time it was found: a set's later words leave it as it was.
+        if (entity.status == STATUS_PLAYING || !game.state.finished) {
+            val finishedAt = if (game.state.finished) Instant.now(clock.get()).toEpochMilli() else null
+            dao.updateStatus(id, statusOf(game.state), finishedAt)
+        }
+        return entity
+    }
+
+    /**
+     * A set of grids over (inside its transaction): its words go into the notebook only once every
+     * grid is over, each with its own game's result (PLANNING.md §4.14), as a Bridge's do; the
+     * milestones are asked then.
+     */
+    private suspend fun afterGridSet(grids: Long): Set<Milestone> {
+        val set = dao.gridSet(grids)
+        if (set.any { it.status == STATUS_PLAYING }) return emptySet()
+        val reached = LinkedHashSet<Milestone>()
+        for (grid in set) {
+            val saved = load(grid)
+            reached += notebook.afterGame(GameRecord.of(saved.game, saved.startedOn))
+        }
+        return reached
     }
 
     /**
@@ -655,6 +787,8 @@ class GameRepository @Inject constructor(
         const val MODE_REVIEW = "review"
         const val MODE_BRIDGE = "bridge"
         const val MODE_LADDER = "ladder"
+        const val MODE_TWO_GRIDS = "two_grids"
+        const val MODE_FOUR_GRIDS = "four_grids"
         const val STATUS_PLAYING = "playing"
         const val STATUS_WON = "won"
         const val STATUS_LOST = "lost"

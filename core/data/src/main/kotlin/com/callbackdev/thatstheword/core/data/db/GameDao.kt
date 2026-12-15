@@ -76,6 +76,20 @@ interface GameDao {
     @Query("UPDATE games SET ladder = :ladder WHERE id = :id")
     suspend fun setLadder(id: Long, ladder: Long)
 
+    /** A language's sets of grids, two and four, oldest first, each set's together (PLANNING.md §4.14). */
+    @Query("SELECT * FROM games WHERE language = :language AND mode IN ('two_grids', 'four_grids') ORDER BY grids, id")
+    suspend fun gridGames(language: String): List<GameEntity>
+
+    /** A set's grids, in their order, as they change. */
+    @Query("SELECT * FROM games WHERE grids = :grids ORDER BY id")
+    fun observeGridSet(grids: Long): Flow<List<GameEntity>>
+
+    @Query("SELECT * FROM games WHERE grids = :grids ORDER BY id")
+    suspend fun gridSet(grids: Long): List<GameEntity>
+
+    @Query("UPDATE games SET grids = :grids WHERE id = :id")
+    suspend fun setGrids(id: Long, grids: Long)
+
     /** A language's reviews, oldest first (PLANNING.md §4.11). */
     @Query("SELECT * FROM games WHERE language = :language AND mode = 'review' ORDER BY id")
     suspend fun reviewGames(language: String): List<GameEntity>

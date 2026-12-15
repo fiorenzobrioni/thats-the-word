@@ -24,6 +24,75 @@
     <string name="bridge_word_missed">%1$s, se escapó: %2$s</string>
     <string name="end_next_grid">La siguiente palabra</string>
     <string name="end_another_bridge">Otro puente</string>
+    <!-- La Escalera (PLANNING.md §4.13): cinco palabras con una sola reserva de intentos, cada una encontrada la primera fila de la siguiente. -->
+    <string name="game_ladder">Escalera</string>
+    <string name="ladder_rung">Peldaño %1$d de %2$d</string>
+    <plurals name="ladder_pool">
+        <item quantity="one">Queda %d intento</item>
+        <item quantity="many">Quedan %d intentos</item>
+        <item quantity="other">Quedan %d intentos</item>
+    </plurals>
+    <string name="row_given">Fila dada, de la palabra anterior: %1$s</string>
+    <string name="ladder_tip">La palabra encontrada es la primera fila de esta. No cuesta intentos.</string>
+    <string name="end_next_rung">El peldaño siguiente</string>
+    <string name="end_another_ladder">Otra escalera</string>
+    <plurals name="end_ladder_climbs">
+        <item quantity="one">Peldaño %1$d de %2$d subido. Queda %3$d intento.</item>
+        <item quantity="many">Peldaño %1$d de %2$d subido. Quedan %3$d intentos.</item>
+        <item quantity="other">Peldaño %1$d de %2$d subido. Quedan %3$d intentos.</item>
+    </plurals>
+    <plurals name="end_ladder_top">
+        <item quantity="one">Escalera subida, con %1$d intento de sobra.</item>
+        <item quantity="many">Escalera subida, con %1$d intentos de sobra.</item>
+        <item quantity="other">Escalera subida, con %1$d intentos de sobra.</item>
+    </plurals>
+    <string name="end_ladder_top_last">Escalera subida, en el último intento.</string>
+    <plurals name="end_ladder_over">
+        <item quantity="one">La escalera acaba aquí: %1$d palabra encontrada de %2$d.</item>
+        <item quantity="many">La escalera acaba aquí: %1$d palabras encontradas de %2$d.</item>
+        <item quantity="other">La escalera acaba aquí: %1$d palabras encontradas de %2$d.</item>
+    </plurals>
+    <string name="leave_ladder_title">¿Dejar esta escalera?</string>
+    <string name="leave_ladder_text">Acaba en los peldaños subidos, y este cuenta como fallado. Verás su palabra, y una escalera nueva estará a un toque.</string>
+    <plurals name="share_pool">
+        <item quantity="one">%1$d intento de %2$d</item>
+        <item quantity="many">%1$d intentos de %2$d</item>
+        <item quantity="other">%1$d intentos de %2$d</item>
+    </plurals>
+    <string name="game_two_grids">Dos cuadrículas</string>
+    <string name="game_four_grids">Cuatro cuadrículas</string>
+    <plurals name="grids_attempts_left">
+        <item quantity="one">Queda %d intento</item>
+        <item quantity="many">Quedan %d intentos</item>
+        <item quantity="other">Quedan %d intentos</item>
+    </plurals>
+    <string name="grids_tip">Una palabra, jugada en cada cuadrícula aún por encontrar.</string>
+    <string name="grid_row_revealed">Cuadrícula %1$d, fila %2$d: %3$s</string>
+    <string name="grid_found_rest">Cuadrícula %1$d, encontrada</string>
+    <string name="key_in_grids">%1$s: %2$s</string>
+    <string name="mark_in_grid">%1$s en la cuadrícula %2$d</string>
+    <plurals name="end_grids_won">
+        <item quantity="one">Todas las cuadrículas encontradas, en %1$d intento de %2$d.</item>
+        <item quantity="many">Todas las cuadrículas encontradas, en %1$d intentos de %2$d.</item>
+        <item quantity="other">Todas las cuadrículas encontradas, en %1$d intentos de %2$d.</item>
+    </plurals>
+    <plurals name="end_grids_found">
+        <item quantity="one">Encontrada: %1$d cuadrícula de %2$d.</item>
+        <item quantity="many">Encontradas: %1$d cuadrículas de %2$d.</item>
+        <item quantity="other">Encontradas: %1$d cuadrículas de %2$d.</item>
+    </plurals>
+    <string name="end_the_words">Las palabras</string>
+    <string name="grid_word_found">Encontrada en el intento %1$d</string>
+    <string name="grid_word_missed">Sin encontrar</string>
+    <string name="end_two_more_grids">Otras dos cuadrículas</string>
+    <string name="end_four_more_grids">Otras cuatro cuadrículas</string>
+    <string name="leave_grids_title">¿Dejar estas cuadrículas?</string>
+    <string name="leave_grids_text">Las cuadrículas sin encontrar cuentan como falladas. Verás sus palabras, y unas nuevas estarán a un toque.</string>
+    <plurals name="share_grids_found">
+        <item quantity="one">%1$d cuadrícula encontrada de %2$d</item>
+        <item quantity="many">%1$d cuadrículas encontradas de %2$d</item>
+        <item quantity="other">%1$d cuadrículas encontradas de %2$d</item>
+    </plurals>
     <string name="game_back">Atrás</string>
     <string name="game_eyebrow_hard">%1$s · difícil</string>
     <string name="key_right_place">En su sitio</string>

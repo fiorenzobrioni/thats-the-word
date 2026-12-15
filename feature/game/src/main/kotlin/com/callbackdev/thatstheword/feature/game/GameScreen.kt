@@ -11,6 +11,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -29,6 +30,8 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -88,6 +91,7 @@ import com.callbackdev.thatstheword.core.designsystem.theme.markStyle
 import com.callbackdev.thatstheword.core.designsystem.theme.padding
 import com.callbackdev.thatstheword.core.designsystem.theme.pageGutter
 import com.callbackdev.thatstheword.core.designsystem.theme.reducedMotion
+import com.callbackdev.thatstheword.core.domain.game.LadderPlay
 import com.callbackdev.thatstheword.core.model.GameMode
 import com.callbackdev.thatstheword.core.model.GameState
 import com.callbackdev.thatstheword.core.model.HintKind
@@ -157,7 +161,7 @@ fun GameScreen(
     var announcement by remember { mutableStateOf("") }
     val lastRowSentence = state.rows.lastOrNull()?.let { rowSentence(state.rows.size, it) }
     val hintAnnouncement = state.takenHints.lastOrNull()?.let { hint ->
-        hintSentence(state.attempts - state.takenHints.size + 1, hint)
+        hintSentence(state.gridRows - state.takenHints.size + 1, hint)
     } ?: ""
     LaunchedEffect(state.rows.size) {
         if (state.rows.size > rowsAtStart && lastRowSentence != null) {
@@ -220,19 +224,24 @@ fun GameScreen(
                 val keyboard = if (ending) KEYBOARD_HEIGHT else 0.dp
                 // The guided game keeps a lesson's room under the grid, so the grid does not move
                 // when one is said.
-                val under = if (state.guided) COACH else MARKS_KEY
+                val under = when {
+                    state.guided -> COACH
+                    state.ladderTip -> LADDER_TIP
+                    else -> MARKS_KEY
+                }
                 // Translate's word shown stands above the grid, its room counted the same way.
                 val above = when {
                     state.promptMeaning != null -> PROMPT_WITH_MEANING
                     state.prompt != null -> PROMPT
                     state.bridge != null -> BRIDGE_HEADER + BRIDGE_WORD * state.bridge.words.size
+                    state.mode is GameMode.Ladder -> LADDER_HEADER + if (state.given != null) GIVEN_GAP else 0.dp
                     else -> 0.dp
                 }
                 val tile = tileSize(
                     maxWidth,
                     maxHeight - keyboard - REFUSAL_LINE - under - above,
                     state.length,
-                    state.attempts,
+                    state.gridRows + if (state.given != null) 1 else 0,
                 )
                 // While the game is played the grid stands in the middle of the room above the
                 // keyboard; once it is over, the end card follows it down the page.
@@ -252,11 +261,17 @@ fun GameScreen(
                         Prompt(state.language, state.prompt, state.promptMeaning, state.promptLanguage)
                     }
                     state.bridge?.let { BridgeHeader(it, onOpenGrid) }
+                    if (state.mode is GameMode.Ladder) LadderHeader(state.ladder, reduced)
+                    state.given?.let { given ->
+                        // A rung opened before any move: the word found climbs into its first row.
+                        val climbing = remember { state.rows.isEmpty() && state.spentOnHints == 0 && !state.finished }
+                        GivenRow(given, tile, climbing, reduced)
+                    }
                     Grid(state, tile, rowsAtStart, hintsAtStart, endedHere, revealMillis, reduced)
-                    if (state.guided) {
-                        Coach(state.lessons, visible = !ending)
-                    } else {
-                        MarksKey(visible = !ending)
+                    when {
+                        state.guided -> Coach(state.lessons, visible = !ending)
+                        state.ladderTip -> LadderTip(visible = !ending)
+                        else -> MarksKey(visible = !ending)
                     }
                     RefusalLine(state)
                     Box(
@@ -344,7 +359,9 @@ fun GameScreen(
         }
     }
     // Only a word under way is left: one that ended meanwhile has nothing to ask.
-    if (askToLeave && !state.finished) LeaveWordDialog(onLeave = onLeave, onKeep = onKeep)
+    if (askToLeave && !state.finished) {
+        LeaveWordDialog(onLeave = onLeave, onKeep = onKeep, ladder = state.mode is GameMode.Ladder)
+    }
 }
 
 /** The page's top: back, and what this game is (its language and number, its date). */
@@ -427,9 +444,10 @@ private fun Grid(
     reduced: Boolean,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(TILE_GAP), modifier = Modifier.padding(vertical = 8.dp)) {
-        for (row in 0 until state.attempts) {
+        val rows = state.gridRows
+        for (row in 0 until rows) {
             val revealed = state.rows.getOrNull(row)
-            val spent = row >= state.attempts - state.spentOnHints
+            val spent = row >= rows - state.spentOnHints
             when {
                 revealed != null -> {
                     val sentence = rowSentence(row + 1, revealed)
@@ -458,8 +476,8 @@ private fun Grid(
 
                 // A row spent on a hint: the first hint the last row, the next the row above, so
                 // a hint stays where it was drawn (PLANNING.md §7.3).
-                spent && state.takenHints.getOrNull(state.attempts - 1 - row) != null -> {
-                    val index = state.attempts - 1 - row
+                spent && state.takenHints.getOrNull(rows - 1 - row) != null -> {
+                    val index = rows - 1 - row
                     androidx.compose.runtime.key(row, "hint") {
                         HintRow(
                             hint = state.takenHints[index],
@@ -499,6 +517,11 @@ private fun TypingRow(state: GameUiState, row: Int, tile: Dp, reduced: Boolean) 
             shake.animateTo(0f, spring(dampingRatio = 0.22f, stiffness = 1400f), initialVelocity = velocity)
         }
     }
+    // A Ladder's grid may outgrow the page (PLANNING.md §4.13): the row being typed stays in sight.
+    val inSight = remember { BringIntoViewRequester() }
+    if (state.mode is GameMode.Ladder) {
+        LaunchedEffect(row) { runCatching { inSight.bringIntoView() } }
+    }
     // TalkBack: where the player stands ("Row 3 of 6"), and each letter typed or deleted heard as
     // the row reads back, as a text field reads back what is typed in it (a polite live region).
     val sentence = if (state.typed.isEmpty()) {
@@ -509,6 +532,7 @@ private fun TypingRow(state: GameUiState, row: Int, tile: Dp, reduced: Boolean) 
     Row(
         horizontalArrangement = Arrangement.spacedBy(TILE_GAP),
         modifier = Modifier
+            .bringIntoViewRequester(inSight)
             .graphicsLayer { translationX = shake.value }
             .clearAndSetSemantics {
                 contentDescription = sentence
@@ -518,6 +542,137 @@ private fun TypingRow(state: GameUiState, row: Int, tile: Dp, reduced: Boolean) 
         repeat(state.length) { i ->
             GameTile(letter = state.typed.getOrNull(i), mark = null, size = tile, active = i == state.typed.size)
         }
+    }
+}
+
+/**
+ * A Ladder above its rung (PLANNING.md §4.13): a step for each rung, found, missed, this one, or
+ * still above; which rung this is; and the attempts the pool still holds, the count turning as it
+ * goes down. Read by TalkBack as one sentence.
+ */
+@Composable
+private fun LadderHeader(ladder: LadderUi?, reduced: Boolean) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = LADDER_HEADER - 8.dp)
+            .padding(bottom = 8.dp)
+            .testTag(GameTags.LADDER)
+            .semantics(mergeDescendants = true) {},
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        if (ladder == null) return@Column
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.clearAndSetSemantics {}) {
+            ladder.steps.forEachIndexed { i, step -> LadderStep(step, current = i == ladder.number - 1) }
+        }
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = stringResource(R.string.ladder_rung, ladder.number, LadderPlay.RUNGS),
+            style = MaterialTheme.typography.titleMedium.balanced(),
+            textAlign = TextAlign.Center,
+        )
+        AnimatedContent(
+            targetState = ladder.poolLeft,
+            transitionSpec = {
+                if (reduced) {
+                    fadeIn(ThatsTheWordMotion.fade()) togetherWith fadeOut(ThatsTheWordMotion.fade())
+                } else {
+                    (
+                        fadeIn(ThatsTheWordMotion.effects()) + slideInVertically(ThatsTheWordMotion.playful()) {
+                            it / 2
+                        }
+                        ) togetherWith
+                        (
+                            fadeOut(ThatsTheWordMotion.effects()) +
+                                slideOutVertically(ThatsTheWordMotion.spatial()) { -it / 2 }
+                            )
+                }
+            },
+            label = "pool",
+        ) { left ->
+            Text(
+                text = pluralStringResource(R.plurals.ladder_pool, left, left),
+                style = MaterialTheme.typography.bodyMedium.balanced(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+        }
+    }
+}
+
+/**
+ * A rung's step above the grid: the right place's tile for a word found, the absent one for a word
+ * missed, an outline for a rung still to play, this one's in ink. By shape as well as colour.
+ */
+@Composable
+private fun LadderStep(state: GameState?, current: Boolean) {
+    when (state) {
+        GameState.WON -> MarkSample(Mark.RIGHT_PLACE, LADDER_STEP)
+
+        GameState.LOST -> MarkSample(Mark.ABSENT, LADDER_STEP)
+
+        else -> Box(
+            Modifier
+                .size(LADDER_STEP)
+                .border(
+                    width = if (current) 2.dp else 1.dp,
+                    color = if (current) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline,
+                    shape = RoundedCornerShape(CornerSize(LADDER_STEP_CORNER)),
+                ),
+        )
+    }
+}
+
+/**
+ * A Ladder's row given (PLANNING.md §4.13): the word the rung before found, marked against this
+ * rung's word, above the grid and apart from it, for it costs no attempt. Opened before any move,
+ * it climbs in from below, a fade under reduced motion.
+ */
+@Composable
+private fun GivenRow(row: RowUi, tile: Dp, climbing: Boolean, reduced: Boolean) {
+    val sentence = stringResource(R.string.row_given, marksSentence(row))
+    val rise = remember { Animatable(if (climbing) 1f else 0f) }
+    val distance = with(LocalDensity.current) { (tile * 2).toPx() }
+    LaunchedEffect(Unit) {
+        if (climbing) rise.animateTo(0f, ThatsTheWordMotion.playful(reduced))
+    }
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(TILE_GAP),
+        modifier = Modifier
+            .padding(top = 8.dp, bottom = GIVEN_GAP - 8.dp)
+            .graphicsLayer {
+                val left = rise.value.coerceIn(0f, 1f)
+                if (!reduced) translationY = rise.value * distance
+                alpha = 1f - left
+            }
+            .testTag(GameTags.GIVEN)
+            .clearAndSetSemantics { contentDescription = sentence },
+    ) {
+        row.letters.forEachIndexed { i, letter -> GameTile(letter = letter, mark = row.marks[i], size = tile) }
+    }
+}
+
+/** The line under a rung's grid the first time a row is given: what the row is, said once. */
+@Composable
+private fun LadderTip(visible: Boolean) {
+    val reduced = reducedMotion()
+    AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn(ThatsTheWordMotion.effects(reduced)),
+        exit = fadeOut(ThatsTheWordMotion.effects(reduced)),
+    ) {
+        Text(
+            text = stringResource(R.string.ladder_tip),
+            style = MaterialTheme.typography.bodyMedium.balanced(),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = LADDER_TIP)
+                .padding(top = 4.dp)
+                .testTag(GameTags.LADDER_TIP),
+        )
     }
 }
 
@@ -625,7 +780,7 @@ private fun findIn(language: Language): Int = when (language) {
  * reads each row's marks in words already, so the key is a line of text to it.
  */
 @Composable
-private fun MarksKey(visible: Boolean) {
+internal fun MarksKey(visible: Boolean) {
     val reduced = reducedMotion()
     AnimatedVisibility(
         visible = visible,
@@ -707,6 +862,9 @@ object GameTags {
     const val MARKS_KEY = "game_marks_key"
     const val PROMPT = "game_translate_prompt"
     const val BRIDGE = "game_bridge"
+    const val LADDER = "game_ladder"
+    const val GIVEN = "game_given"
+    const val LADDER_TIP = "game_ladder_tip"
     const val MEANING = "game_meaning"
     const val MILESTONE = "game_milestone"
     const val HINTS = "game_hints"
@@ -729,19 +887,24 @@ object GameTags {
 private val MAX_TILE = 56.dp
 private val MIN_TILE = 44.dp
 internal val TILE_GAP = 6.dp
-private val REFUSAL_LINE = 40.dp
-private val MARKS_KEY = 32.dp
+internal val REFUSAL_LINE = 40.dp
+internal val MARKS_KEY = 32.dp
 private val PROMPT = 72.dp
 private val PROMPT_WITH_MEANING = 128.dp
 private val BRIDGE_HEADER = 96.dp
 private val BRIDGE_WORD = 28.dp
 private val COACH = 104.dp
+private val LADDER_HEADER = 88.dp
+private val LADDER_STEP = 16.dp
+private const val LADDER_STEP_CORNER = 22
+private val LADDER_TIP = 48.dp
+private val GIVEN_GAP = 20.dp
 private val MARK_SAMPLE = 12.dp
-private val SHAKE_VELOCITY = 900.dp
+internal val SHAKE_VELOCITY = 900.dp
 internal const val SPENT_ALPHA = 0.4f
 
 /** After the last tile of a row starts, the time its spring takes to settle. */
-private const val REVEAL_SETTLE_MILLIS = 420L
+internal const val REVEAL_SETTLE_MILLIS = 420L
 
 /** A word found: the wave across its row, before the end card rises. */
-private const val WAVE_MILLIS = 650L
+internal const val WAVE_MILLIS = 650L

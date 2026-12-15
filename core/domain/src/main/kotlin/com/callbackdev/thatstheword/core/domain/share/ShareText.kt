@@ -1,6 +1,9 @@
 package com.callbackdev.thatstheword.core.domain.share
 
 import com.callbackdev.thatstheword.core.domain.game.Game
+import com.callbackdev.thatstheword.core.domain.game.GridSet
+import com.callbackdev.thatstheword.core.domain.game.LadderClimb
+import com.callbackdev.thatstheword.core.domain.game.LadderPlay
 import com.callbackdev.thatstheword.core.model.GameMode
 import com.callbackdev.thatstheword.core.model.GameState
 import com.callbackdev.thatstheword.core.model.Mark
@@ -51,6 +54,51 @@ object ShareText {
             if (extras.isNotEmpty()) add(extras.joinToString(SEPARATOR))
             add("")
             addAll(rows)
+        }.joinToString("\n")
+    }
+
+    /**
+     * A ladder's result (PLANNING.md §4.13), once it is over, without its words: a line that says it
+     * ("That's The Word · Ladder · Italian · 4/5 · 16/18": the rungs climbed, then the attempts
+     * spent of the pool), a line for the hints when there are any, then the attempts each rung took,
+     * an [LOST] for the rung that was not found ("3 · 4 · 2 · 5 · X").
+     */
+    fun of(ladder: LadderClimb, labels: Labels): String {
+        require(ladder.over) { "a ladder is shared once it is over" }
+        val first = ladder.rungs.first()
+        val title = listOf(
+            labels.appName,
+            labels.modeName,
+            labels.languageName,
+            "${ladder.climbed}/${LadderPlay.RUNGS}",
+            "${ladder.attemptsUsed}/${first.setup.attempts}",
+        )
+        val rungs = ladder.rungs.map { rung ->
+            if (rung.state == GameState.WON) rung.attemptsUsed.toString() else LOST
+        }
+        return buildList {
+            add(title.joinToString(SEPARATOR))
+            if (ladder.hints > 0) add(labels.hints(ladder.hints))
+            add("")
+            add(rungs.joinToString(SEPARATOR))
+        }.joinToString("\n")
+    }
+
+    /**
+     * A set of Several grids' result (PLANNING.md §4.14), once it is over, without its words: a line
+     * that says it ("That's The Word · Four grids · Italian · 8/9": the attempts the set took, an
+     * [LOST] for a set not found), then the attempt each grid was found on, an [LOST] for a grid not
+     * found ("5 · 8 · 3 · X").
+     */
+    fun of(set: GridSet, labels: Labels): String {
+        require(set.over) { "a set is shared once it is over" }
+        val score = if (set.won) set.attemptsUsed.toString() else LOST
+        val title = listOf(labels.appName, labels.modeName, labels.languageName, "$score/${set.attempts}")
+        val grids = set.foundOn.map { it?.toString() ?: LOST }
+        return buildList {
+            add(title.joinToString(SEPARATOR))
+            add("")
+            add(grids.joinToString(SEPARATOR))
         }.joinToString("\n")
     }
 

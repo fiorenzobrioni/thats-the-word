@@ -13,6 +13,12 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.callbackdev.thatstheword.core.designsystem.theme.FeedbackColors
 import com.callbackdev.thatstheword.core.designsystem.theme.PictureColors
 import com.callbackdev.thatstheword.core.designsystem.theme.ThatsTheWordTheme
+import com.callbackdev.thatstheword.core.domain.game.Game
+import com.callbackdev.thatstheword.core.domain.game.GridSet
+import com.callbackdev.thatstheword.core.domain.game.GridsPlay
+import com.callbackdev.thatstheword.core.domain.game.GridsSubmission
+import com.callbackdev.thatstheword.core.domain.game.WordList
+import com.callbackdev.thatstheword.core.domain.words.Alphabet
 import com.callbackdev.thatstheword.core.model.GameMode
 import com.callbackdev.thatstheword.core.model.Language
 import com.callbackdev.thatstheword.core.model.Level
@@ -152,6 +158,51 @@ class ResultPictureTest {
     @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi")
     fun `in Spanish`() {
         write(picture(won.copy(language = Language.ENGLISH)), "share-picture-es")
+    }
+
+    /** A set in English on [solutions], played to [guesses]. */
+    private fun gridSet(solutions: List<String>, vararg guesses: String): GridSet {
+        val alphabet = Alphabet.of(Language.ENGLISH)
+        var set = GridSet(
+            GridsPlay.setups(Language.ENGLISH, Level.BASE, Language.ENGLISH, solutions.map { alphabet.parse(it)!! })
+                .map { Game.start(it) },
+        )
+        for (guess in guesses) {
+            set = (set.submit(alphabet.parse(guess)!!, WordList { true }) as GridsSubmission.Accepted).set
+        }
+        return set
+    }
+
+    @Test
+    fun `four grids in two pairs, one not found, say how many were`() {
+        val set = gridSet(
+            listOf("crane", "house", "lemon", "audio"),
+            "slate", "crane", "house", "lemon", "pious", "radio", "mouse", "cloud", "bring",
+        )
+        assertThat(set.over).isTrue()
+        var spec: PictureSpec? = null
+        compose.setContent { ThatsTheWordTheme { spec = pictureSpec(ResultFacts.of(set, LocalDate.of(2026, 12, 15))) } }
+        compose.waitForIdle()
+        assertThat(spec?.score).isEqualTo("X/9")
+        assertThat(spec?.eyebrow).isEqualTo("ENGLISH · FOUR GRIDS")
+        assertThat(spec?.extras).isEqualTo("3 of 4 grids found")
+        assertThat(spec?.grids?.map { it.found }).containsExactly(true, true, true, false).inOrder()
+        write(ResultPicture.draw(context, checkNotNull(spec)), "share-picture-four-grids")
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `two grids found, side by side, in Italian`() {
+        var spec: PictureSpec? = null
+        val facts = ResultFacts.of(
+            gridSet(listOf("crane", "house"), "slate", "house", "crane"),
+            LocalDate.of(2026, 12, 15),
+        )
+        compose.setContent { ThatsTheWordTheme { spec = pictureSpec(facts) } }
+        compose.waitForIdle()
+        assertThat(spec?.score).isEqualTo("3/7")
+        assertThat(spec?.extras).isNull()
+        write(ResultPicture.draw(context, checkNotNull(spec)), "share-picture-two-grids-it")
     }
 
     @Test

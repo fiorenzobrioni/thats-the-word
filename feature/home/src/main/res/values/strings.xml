@@ -119,6 +119,32 @@
     <string name="home_free_take_up">Take up your word</string>
     <!-- Beside "Take up your word": the word under way left, a new one drawn at the level chosen. -->
     <string name="home_free_new">A new word, at %1$s</string>
+    <!-- The Ladder (PLANNING.md §4.13): five words at free play's level on one pool of attempts. -->
+    <string name="home_ladder_eyebrow">Ladder</string>
+    <plurals name="home_ladder_line">
+        <item quantity="one">%1$d words at your level, %2$d attempts for all of them. Each word found is the next one’s first row.</item>
+        <item quantity="other">%1$d words at your level, %2$d attempts for all of them. Each word found is the next one’s first row.</item>
+    </plurals>
+    <plurals name="home_ladder_under_way">
+        <item quantity="one">Rung %1$d of %2$d, %3$d attempt left.</item>
+        <item quantity="other">Rung %1$d of %2$d, %3$d attempts left.</item>
+    </plurals>
+    <string name="home_ladder_play">Climb a ladder</string>
+    <string name="home_ladder_take_up">Take up your ladder</string>
+    <string name="home_ladder_new">A new ladder</string>
+    <!-- Several grids (PLANNING.md §4.14): seven attempts for two grids, nine for four,
+         GridsPlay.attempts. -->
+    <string name="home_grids_eyebrow">Several grids</string>
+    <string name="home_grids_line">One word typed, played in every grid. Two grids in seven attempts, or four in nine.</string>
+    <plurals name="home_grids_under_way">
+        <item quantity="one">Grids found: %1$d of %2$d. %3$d attempt left.</item>
+        <item quantity="other">Grids found: %1$d of %2$d. %3$d attempts left.</item>
+    </plurals>
+    <string name="home_grids_two">Two grids</string>
+    <string name="home_grids_four">Four grids</string>
+    <string name="home_grids_take_up">Take up your grids</string>
+    <string name="home_grids_new_two">Two new grids</string>
+    <string name="home_grids_new_four">Four new grids</string>
     <!-- Translate (PLANNING.md §4.10), where the game language is not the interface's: a word in the
          interface's language, its translation to find in the game language's, by the game language.
          Four attempts: GameSetup.TRANSLATE_ATTEMPTS. -->

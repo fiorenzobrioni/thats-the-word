@@ -11,6 +11,8 @@ import com.callbackdev.thatstheword.core.data.NotebookRepository
 import com.callbackdev.thatstheword.core.data.SettingsRepository
 import com.callbackdev.thatstheword.core.domain.daily.DailyCalendar
 import com.callbackdev.thatstheword.core.domain.game.BridgePlay
+import com.callbackdev.thatstheword.core.domain.game.GridsPlay
+import com.callbackdev.thatstheword.core.model.GameMode
 import com.callbackdev.thatstheword.core.model.Language
 import com.callbackdev.thatstheword.core.model.Level
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -120,6 +122,77 @@ class HomeViewModel @Inject constructor(
                     current.levelOf(current.gameLanguage),
                     interfaceLanguage.current(),
                     current.hard,
+                )
+            ) {
+                is NewFree.Drawn -> onOpened(next.id)
+                is NewFree.Tried -> onAsk(next.id)
+            }
+        }
+    }
+
+    /**
+     * The game language's ladder under way, at its rung, or a new one at free play's level
+     * (PLANNING.md §4.13).
+     */
+    fun openLadder(onOpened: (Long) -> Unit) = open(onOpened) {
+        val current = settings.current()
+        games.ladderGame(current.gameLanguage, current.levelOf(current.gameLanguage), interfaceLanguage.current())
+    }
+
+    /**
+     * A new ladder (PLANNING.md §4.13, as a new free word): started, the ladder under way giving way
+     * if it was never tried; or, if it was, its rung opened with the question whether to leave it
+     * ([onAsk]).
+     */
+    fun newLadder(onOpened: (Long) -> Unit, onAsk: (Long) -> Unit) {
+        if (opening?.isActive == true) return
+        opening = viewModelScope.launch {
+            val current = settings.current()
+            when (
+                val next = games.newLadder(
+                    current.gameLanguage,
+                    current.levelOf(current.gameLanguage),
+                    interfaceLanguage.current(),
+                )
+            ) {
+                is NewFree.Drawn -> onOpened(next.id)
+                is NewFree.Tried -> onAsk(next.id)
+            }
+        }
+    }
+
+    /** The game language's set of grids under way (PLANNING.md §4.14), taken up as it stands. */
+    fun openGrids(onOpened: (Long) -> Unit) = open(onOpened) {
+        val current = settings.current()
+        games.gridSetGame(
+            current.gameLanguage,
+            // The count is the set's under way; were it gone, a set of two in its place.
+            state.value?.grids?.count?.takeIf { it in GridsPlay.COUNTS } ?: GameMode.Grids.TWO,
+            current.levelOf(current.gameLanguage),
+            interfaceLanguage.current(),
+        )
+    }
+
+    /**
+     * A set of [count] grids asked for (PLANNING.md §4.14, as a new free word): a set never tried of
+     * the same count is taken up; otherwise a new one is drawn, the set under way giving way if it
+     * was never tried, or, if it was, opened with the question whether to leave it ([onAsk]).
+     */
+    fun newGrids(count: Int, onOpened: (Long) -> Unit, onAsk: (Long) -> Unit) {
+        if (opening?.isActive == true) return
+        val standing = state.value?.grids
+        if (standing != null && standing.underWay && !standing.begun && standing.count == count) {
+            openGrids(onOpened)
+            return
+        }
+        opening = viewModelScope.launch {
+            val current = settings.current()
+            when (
+                val next = games.newGridSet(
+                    current.gameLanguage,
+                    count,
+                    current.levelOf(current.gameLanguage),
+                    interfaceLanguage.current(),
                 )
             ) {
                 is NewFree.Drawn -> onOpened(next.id)

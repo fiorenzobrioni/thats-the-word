@@ -12,6 +12,7 @@ import com.callbackdev.thatstheword.core.data.SettingsRepository
 import com.callbackdev.thatstheword.core.domain.game.BridgePlay
 import com.callbackdev.thatstheword.core.domain.game.Game
 import com.callbackdev.thatstheword.core.domain.game.GuidedLessons
+import com.callbackdev.thatstheword.core.domain.game.LadderPlay
 import com.callbackdev.thatstheword.core.domain.game.Lesson
 import com.callbackdev.thatstheword.core.domain.game.Refusal
 import com.callbackdev.thatstheword.core.domain.game.Submission
@@ -36,6 +37,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
@@ -105,6 +107,17 @@ class GameViewModel @AssistedInject constructor(
         }
     }
 
+    /** The Ladder this rung is one of, its rungs as saved (PLANNING.md §4.13); none for any other game. */
+    private val ladderRungs: StateFlow<List<SavedGame>?> =
+        saved.map { it?.ladder }.distinctUntilChanged().flatMapLatest { id ->
+            if (id == null) flowOf(null) else games.ladderRungs(id)
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    /** Whether this rung says what its row given is: the first rung given a row, once on this phone. */
+    private val ladderTip = MutableStateFlow(savedState.get<Boolean>(LADDER_TIP) ?: false)
+
+    private val ladder = combine(ladderRungs, ladderTip, ::LadderExtras)
+
     /** The interface's language, read once a page: the end card's meanings speak it. */
     private val speaks = interfaceLanguage.current()
 
@@ -125,14 +138,14 @@ class GameViewModel @AssistedInject constructor(
     }
 
     val state: StateFlow<GameUiState?> =
-        combine(saved, typed, refusal, kept, combine(reached, lessons, reviewsLeft, bridge, ::Extras)) {
+        combine(saved, typed, refusal, kept, combine(reached, lessons, reviewsLeft, bridge, ladder, ::Extras)) {
                 saved,
                 typed,
                 refusal,
                 kept,
                 extras,
             ->
-            val (reached, lessons, reviewsLeft, bridge) = extras
+            val (reached, lessons, reviewsLeft, bridge, ladder) = extras
             saved?.let {
                 GameUiState.of(
                     game = it.game,
@@ -146,6 +159,10 @@ class GameViewModel @AssistedInject constructor(
                     lessons = lessons,
                     reviewsLeft = reviewsLeft,
                     bridge = bridge,
+                    ladder = ladder.rungs?.let { rungs ->
+                        LadderUi.of(it.id, rungs.map { r -> r.id to r.game }, it.game)
+                    },
+                    ladderTip = ladder.tip,
                 )
             }
         }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -165,6 +182,14 @@ class GameViewModel @AssistedInject constructor(
                 // A guided game taken up has taught what its rows showed already.
                 say(GuidedLessons.taught(game).toList(), show = false)
                 say(GuidedLessons.atStart(game, said))
+            }
+            if (loaded?.game?.given != null && savedState.get<Boolean>(LADDER_TIP) == null) {
+                // The row given explained once, the first time one is given (the owner, PLANNING
+                // §15, Open 31): kept for this page, never said on another.
+                val tip = !settings.current().ladderTipSeen
+                savedState[LADDER_TIP] = tip
+                ladderTip.value = tip
+                if (tip) settings.setLadderTipSeen()
             }
             saved.value = loaded
         }
@@ -235,14 +260,15 @@ class GameViewModel @AssistedInject constructor(
     }
 
     /**
-     * The free word left for a new one (PLANNING.md §4.7; the owner, §15, 13 Nov 2026): lost now,
-     * saved as any move that ends a game, so its end card says it, with the milestones it reached.
-     * Only a free word under way with a move made; anything else is left as it is.
+     * The free word left for a new one (PLANNING.md §4.7; the owner, §15, 13 Nov 2026), or the
+     * Ladder's rung (§4.13): lost now, saved as any move that ends a game, so its end card says it,
+     * with the milestones it reached. Only a game the domain lets go (a free word with a move made,
+     * a ladder past its start); anything else is left as it is.
      */
     fun leave() {
         val current = saved.value ?: return
         val game = current.game
-        if (game.state != GameState.PLAYING || game.setup.mode !is GameMode.Free || game.moves.isEmpty()) return
+        if (game.state != GameState.PLAYING || !game.concedable) return
         typed.value = emptyList()
         savedState[TYPED] = IntArray(0)
         refusal.value = null
@@ -315,19 +341,49 @@ class GameViewModel @AssistedInject constructor(
                     start = current.gameLanguage,
                 ) ?: return@launch
 
-                GameMode.Guided -> return@launch
+                is GameMode.Ladder -> nextRung(game) ?: games.ladderGame(
+                    language,
+                    current.levelOf(language),
+                    interfaceLanguage.current(),
+                )
+
+                GameMode.Guided, is GameMode.Grids -> return@launch
             }
             onOpened(id)
         }
     }
 
-    /** What the shared picture is drawn from (PLANNING.md §7.6), once the game is over; never a replay's. */
-    fun resultFacts(): ResultFacts? =
-        saved.value?.takeIf { it.game.state.finished && !it.practice }?.let { ResultFacts.of(it.game, it.startedOn) }
+    /**
+     * The rung after this one, once the move that found its word is saved (the next rung is
+     * written in that move's transaction); null when the ladder does not climb on from here.
+     */
+    private suspend fun nextRung(game: Game): Long? {
+        val ladder = saved.value?.ladder ?: return null
+        saving.withLock {}
+        val rungs = games.ladderRungs(ladder).first()
+        val at = rungs.indexOfFirst { it.id == gameId }
+        if (!LadderPlay.climbsOn(game, at + 1)) return null
+        return rungs.getOrNull(at + 1)?.id
+    }
 
-    /** The result as text, without the word (PLANNING.md §7.6), once the game is over. */
-    fun shareText(labels: ShareText.Labels): String? =
-        saved.value?.takeIf { it.game.state.finished && !it.practice }?.let { ShareText.of(it.game, labels) }
+    /** What the shared picture is drawn from (PLANNING.md §7.6), once the game is over; never a replay's. */
+    fun resultFacts(): ResultFacts? {
+        val current = saved.value?.takeIf { it.game.state.finished && !it.practice } ?: return null
+        if (current.game.setup.mode !is GameMode.Ladder) return ResultFacts.of(current.game, current.startedOn)
+        val climb = ladderClimb(current)?.takeIf { it.over } ?: return null
+        // A ladder's date is the day it was started on, as a free word's.
+        return ResultFacts.of(climb, ladderRungs.value?.firstOrNull()?.startedOn ?: current.startedOn)
+    }
+
+    /** The result as text, without the word (PLANNING.md §7.6), once the game is over; a Ladder's once it is. */
+    fun shareText(labels: ShareText.Labels): String? {
+        val current = saved.value?.takeIf { it.game.state.finished && !it.practice } ?: return null
+        if (current.game.setup.mode !is GameMode.Ladder) return ShareText.of(current.game, labels)
+        return ladderClimb(current)?.takeIf { it.over }?.let { ShareText.of(it, labels) }
+    }
+
+    private fun ladderClimb(current: SavedGame) =
+        ladderRungs.value?.let { rungs -> LadderUi.climbOf(current.id, rungs.map { it.id to it.game }, current.game) }
 
     private fun refusalOf(reason: Refusal, current: SavedGame): RefusalUi {
         val letter = when (reason) {
@@ -344,16 +400,20 @@ class GameViewModel @AssistedInject constructor(
         savedState[TYPED] = letters.map { it.index }.toIntArray()
     }
 
-    /** What the page's state is drawn from besides the game: said once, a review's count, the Bridge. */
+    /** What the page's state is drawn from besides the game: said once, a review's count, the Bridge, the Ladder. */
     private data class Extras(
         val reached: List<Milestone>,
         val lessons: List<Lesson>,
         val reviewsLeft: Int,
         val bridge: BridgeUi?,
+        val ladder: LadderExtras,
     )
+
+    private data class LadderExtras(val rungs: List<SavedGame>?, val tip: Boolean)
 
     private companion object {
         const val TYPED = "typed"
         const val SAID = "lessons_said"
+        const val LADDER_TIP = "ladder_tip"
     }
 }

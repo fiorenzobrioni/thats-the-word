@@ -94,6 +94,68 @@ fun GameKey(letter: Char, mark: Mark?, label: String, onClick: () -> Unit, modif
     }
 }
 
+/**
+ * A key of Several grids' keyboard (PLANNING.md §4.14): its letter's mark in each grid still open,
+ * each in the grid's own corner ([marks] in the grids' order: the first top left, the second top
+ * right, the third bottom left, the fourth bottom right), the right place a small square in its ink,
+ * elsewhere a small disc in amber with a dark ring, so each reads by shape on the key's ground. A
+ * corner says nothing where the letter is absent, or not yet tried, or the grid is found. The key
+ * sinks, as an absent letter's, only when [sunk]: its letter is in no grid still open.
+ *
+ * @param label what TalkBack reads: the letter and its mark in each grid.
+ */
+@Composable
+fun GridsKey(
+    letter: Char,
+    marks: List<Mark?>,
+    sunk: Boolean,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val reduced = reducedMotion()
+    val colors = MaterialTheme.colorScheme
+    val ground = if (sunk) colors.surfaceContainerLow else colors.surfaceContainerHighest
+    val ink = if (sunk) colors.onSurfaceVariant else colors.onSurface
+    val animatedGround by animateColorAsState(ground, ThatsTheWordMotion.effects(reduced), label = "key")
+    val animatedInk by animateColorAsState(ink, ThatsTheWordMotion.effects(reduced), label = "keyInk")
+    val rim = rightPlaceRim()
+    KeySurface(label = label, onClick = onClick, ground = animatedGround, modifier = modifier) {
+        val textSize = with(LocalDensity.current) { KEY_LETTER.toSp() }
+        Text(
+            text = letter.toString(),
+            style = ThatsTheWordTheme.type.tileLetter.copy(
+                fontSize = textSize,
+                lineHeight = textSize,
+                fontWeight = FontWeight.SemiBold,
+            ),
+            color = animatedInk,
+        )
+        marks.forEachIndexed { grid, mark ->
+            val corner = CORNERS.getOrNull(grid) ?: return@forEachIndexed
+            when (mark) {
+                Mark.RIGHT_PLACE -> Box(
+                    Modifier
+                        .align(corner)
+                        .padding(CORNER_INSET)
+                        .size(CORNER_MARK)
+                        .markGround(FeedbackColors.RightPlace, RectangleShape, rim, 1.dp),
+                )
+
+                Mark.ELSEWHERE -> Box(
+                    Modifier
+                        .align(corner)
+                        .padding(CORNER_INSET)
+                        .size(CORNER_MARK)
+                        .markGround(FeedbackColors.Elsewhere, CircleShape, FeedbackColors.OnElsewhere, 1.dp),
+                )
+
+                else -> Unit
+            }
+        }
+    }
+}
+
 /** Enter or Delete: an icon, read by its [label]. */
 @Composable
 fun GameActionKey(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
@@ -147,3 +209,8 @@ val KeyGap: Dp = 6.dp
 private val KEY_CORNER = 8.dp
 private val KEY_LETTER = 20.dp
 private val MARK_SIZE = 6.dp
+private val CORNER_MARK = 7.dp
+private val CORNER_INSET = 4.dp
+
+/** Each grid's corner of a key, in the grids' order: left to right, then the second pair. */
+private val CORNERS = listOf(Alignment.TopStart, Alignment.TopEnd, Alignment.BottomStart, Alignment.BottomEnd)

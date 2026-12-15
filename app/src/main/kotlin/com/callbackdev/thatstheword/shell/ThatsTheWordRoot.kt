@@ -24,6 +24,7 @@ import com.callbackdev.thatstheword.core.designsystem.theme.ThatsTheWordMotion
 import com.callbackdev.thatstheword.core.designsystem.theme.reducedMotion
 import com.callbackdev.thatstheword.core.model.Language
 import com.callbackdev.thatstheword.feature.game.GameRoute
+import com.callbackdev.thatstheword.feature.game.GridsRoute
 import com.callbackdev.thatstheword.feature.home.HomeRoute
 import com.callbackdev.thatstheword.feature.notebook.NotebookRoute
 import com.callbackdev.thatstheword.feature.onboarding.OnboardingRoute
@@ -46,6 +47,10 @@ data object StartKey : NavKey
 
 @Serializable
 data class GameKey(val gameId: Long, val askToLeave: Boolean = false) : NavKey
+
+/** A set of Several grids, by its first grid's id (PLANNING.md §4.14). */
+@Serializable
+data class GridsKey(val setId: Long, val askToLeave: Boolean = false) : NavKey
 
 @Serializable
 data object NotebookKey : NavKey
@@ -123,6 +128,8 @@ fun ThatsTheWordRoot(
                         onOpenProgress = { backStack.add(ProgressKey) },
                         onOpenSettings = { backStack.add(SettingsKey) },
                         onAskToLeave = { backStack.add(GameKey(it, askToLeave = true)) },
+                        onOpenGrids = { backStack.add(GridsKey(it)) },
+                        onAskToLeaveGrids = { backStack.add(GridsKey(it, askToLeave = true)) },
                     )
                 }
                 entry<SettingsKey> {
@@ -147,6 +154,14 @@ fun ThatsTheWordRoot(
                         gameId = key.gameId,
                         onBack = { backStack.removeLastOrNull() },
                         onOpenGame = { backStack.replaceTop(GameKey(it)) },
+                        askToLeave = key.askToLeave,
+                    )
+                }
+                entry<GridsKey> { key ->
+                    GridsRoute(
+                        setId = key.setId,
+                        onBack = { backStack.removeLastOrNull() },
+                        onOpenSet = { backStack.replaceTop(GridsKey(it)) },
                         askToLeave = key.askToLeave,
                     )
                 }

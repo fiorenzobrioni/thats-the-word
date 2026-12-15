@@ -54,6 +54,7 @@ import com.callbackdev.thatstheword.core.designsystem.theme.ThatsTheWordMotion
 import com.callbackdev.thatstheword.core.designsystem.theme.ThatsTheWordTheme
 import com.callbackdev.thatstheword.core.designsystem.theme.balanced
 import com.callbackdev.thatstheword.core.designsystem.theme.reducedMotion
+import com.callbackdev.thatstheword.core.domain.game.LadderPlay
 import com.callbackdev.thatstheword.core.model.GameState
 import com.callbackdev.thatstheword.core.model.Milestone
 
@@ -117,6 +118,7 @@ internal fun EndCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
+            state.ladder?.let { LadderLine(it) }
             state.solutionMeaning?.let { SolutionMeaning(it) }
             if (state.solutionKept && !state.practice) {
                 KeptLine()
@@ -175,6 +177,8 @@ internal fun EndCard(
                                 NextGame.NEXT_REVIEW -> R.string.end_next_review
                                 NextGame.NEXT_GRID -> R.string.end_next_grid
                                 NextGame.ANOTHER_BRIDGE -> R.string.end_another_bridge
+                                NextGame.NEXT_RUNG -> R.string.end_next_rung
+                                NextGame.ANOTHER_LADDER -> R.string.end_another_ladder
                             },
                         ),
                         textAlign = TextAlign.Center,
@@ -194,9 +198,39 @@ internal fun EndCard(
     }
 }
 
+/**
+ * Where the Ladder stands once a rung is over (PLANNING.md §4.13): the rung climbed and the attempts
+ * the pool still holds; the top reached; or the ladder ended, with the words it found.
+ */
+@Composable
+private fun LadderLine(ladder: LadderUi) {
+    val text = when {
+        ladder.climbsOn -> pluralStringResource(
+            R.plurals.end_ladder_climbs,
+            ladder.poolLeft,
+            ladder.number,
+            LadderPlay.RUNGS,
+            ladder.poolLeft,
+        )
+
+        ladder.top && ladder.poolLeft > 0 ->
+            pluralStringResource(R.plurals.end_ladder_top, ladder.poolLeft, ladder.poolLeft)
+
+        ladder.top -> stringResource(R.string.end_ladder_top_last)
+
+        else -> pluralStringResource(R.plurals.end_ladder_over, ladder.climbed, ladder.climbed, LadderPlay.RUNGS)
+    }
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleMedium.balanced(),
+        textAlign = TextAlign.Center,
+        modifier = Modifier.padding(top = 4.dp),
+    )
+}
+
 /** The end's line: it rises a little and settles, as on the start page; a fade under reduced motion. */
 @Composable
-private fun Headline(text: String) {
+internal fun Headline(text: String) {
     val reduced = reducedMotion()
     val progress = remember { Animatable(0f) }
     LaunchedEffect(Unit) { progress.animateTo(1f, ThatsTheWordMotion.playful(reduced)) }
@@ -218,7 +252,7 @@ private fun Headline(text: String) {
  * reliable about says nothing here.
  */
 @Composable
-private fun SolutionMeaning(meaning: MeaningUi) {
+internal fun SolutionMeaning(meaning: MeaningUi) {
     if (!meaning.known) return
     Column(
         Modifier
@@ -359,7 +393,7 @@ private fun TriedWord(word: TriedWordUi, onToggle: (Int) -> Unit) {
  * never a key: nothing is unlocked by it.
  */
 @Composable
-private fun MilestoneNote(milestone: Milestone, onSound: (GameSound) -> Unit) {
+internal fun MilestoneNote(milestone: Milestone, onSound: (GameSound) -> Unit) {
     val reduced = reducedMotion()
     val locale = LocalConfiguration.current.locales[0]
     val light = remember { Animatable(0f) }

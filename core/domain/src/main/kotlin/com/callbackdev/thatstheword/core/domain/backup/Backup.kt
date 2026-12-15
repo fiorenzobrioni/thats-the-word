@@ -23,6 +23,12 @@ import java.time.LocalDate
  *   left, the one fact its moves cannot say. The file says it as a `lost` that replays under way.
  * @property bridge a Bridge's grid (PLANNING.md §4.12): the place, in the backup's games, of its
  *   Bridge's first grid; null for any other game.
+ * @property ladder a Ladder's rung (PLANNING.md §4.13): the place, in the backup's games, of its
+ *   ladder's first rung; null for any other game.
+ * @property grids a grid of Several grids (PLANNING.md §4.14): the place, in the backup's games, of
+ *   its set's first grid; null for any other game.
+ * @property given a rung's row given, the rung before it's solution: not in the file, which says it
+ *   by the rungs' order, but read from it before the rung is replayed.
  */
 data class BackupGame(
     val language: Language,
@@ -38,6 +44,9 @@ data class BackupGame(
     val practice: Int,
     val conceded: Boolean = false,
     val bridge: Int? = null,
+    val ladder: Int? = null,
+    val grids: Int? = null,
+    val given: Word? = null,
 ) {
     /** Where the game stands, by replaying its moves: never read from the file as it says it. */
     val state: GameState get() = replay(moves).state
@@ -53,6 +62,7 @@ data class BackupGame(
             attempts = attempts,
             hard = hard,
             interfaceLanguage = interfaceLanguage,
+            given = given,
         ),
         moves,
         conceded,

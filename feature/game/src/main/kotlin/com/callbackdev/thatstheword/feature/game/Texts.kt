@@ -18,6 +18,8 @@ internal fun modeName(mode: GameMode): Int = when (mode) {
     GameMode.Review -> R.string.game_review
     GameMode.Bridge -> R.string.game_bridge
     GameMode.Guided -> R.string.game_guided
+    is GameMode.Ladder -> R.string.game_ladder
+    is GameMode.Grids -> if (mode.count == GameMode.Grids.TWO) R.string.game_two_grids else R.string.game_four_grids
     else -> R.string.game_free
 }
 
@@ -45,16 +47,20 @@ internal fun markName(mark: Mark): Int = when (mark) {
 
 /** A revealed row as TalkBack reads it, one sentence (PLANNING.md §7.7): "Row 2: C, elsewhere; A, right place; …". */
 @Composable
-internal fun rowSentence(number: Int, row: RowUi): String {
+internal fun rowSentence(number: Int, row: RowUi): String =
+    stringResource(R.string.row_revealed, number, marksSentence(row))
+
+/** A row's letters with their marks, as TalkBack reads them: "C, elsewhere; A, right place; …". */
+@Composable
+internal fun marksSentence(row: RowUi): String {
     val resources = LocalResources.current
-    val letters = row.letters.indices.joinToString("; ") { i ->
+    return row.letters.indices.joinToString("; ") { i ->
         resources.getString(
             R.string.letter_mark,
             row.letters[i].toString(),
             resources.getString(markName(row.marks[i])),
         )
     }
-    return stringResource(R.string.row_revealed, number, letters)
 }
 
 /** The line above the keyboard: why the word was refused (PLANNING.md §7.3). */

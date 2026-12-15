@@ -75,7 +75,7 @@ internal fun Keyboard(
 }
 
 /** Three rows of keys and the gaps between them. */
-private val KEYBOARD_KEYS_HEIGHT = KeyHeight * 3 + KeyGap * 2
+internal val KEYBOARD_KEYS_HEIGHT = KeyHeight * 3 + KeyGap * 2
 
 /** The keyboard with its padding, as the page lays it out: what the grid gives back when it leaves. */
 internal val KEYBOARD_HEIGHT = KEYBOARD_KEYS_HEIGHT + 16.dp

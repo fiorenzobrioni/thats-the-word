@@ -60,6 +60,7 @@ import com.callbackdev.thatstheword.core.designsystem.theme.markStyle
 import com.callbackdev.thatstheword.core.designsystem.theme.reducedMotion
 import com.callbackdev.thatstheword.core.designsystem.theme.rightPlaceRim
 import com.callbackdev.thatstheword.core.designsystem.theme.tabular
+import com.callbackdev.thatstheword.core.domain.game.LadderPlay
 import com.callbackdev.thatstheword.core.domain.progress.Statistics
 import com.callbackdev.thatstheword.core.model.Mark
 import com.callbackdev.thatstheword.core.model.Milestone
@@ -97,7 +98,40 @@ internal fun Distribution(
     }
 }
 
-private data class DistributionRow(val label: String, val count: Int, val latest: Boolean, val attempts: Int?)
+/**
+ * The ladders by the rungs they climbed (PLANNING.md §4.13), none to the top: the rows read up the
+ * ladder, from the bottom. A rung climbed is the right place's bar, a ladder that climbed none the
+ * absent tile's ground; the latest ladder's row filled as in [Distribution].
+ *
+ * Each row is one sentence for TalkBack: "3 rungs climbed: 2 ladders."
+ */
+@Composable
+internal fun LadderDistribution(statistics: Statistics, latestClimbed: Int?, modifier: Modifier = Modifier) {
+    val resources = LocalResources.current
+    val rows = (LadderPlay.RUNGS downTo 0).map { n ->
+        DistributionRow(
+            label = n.toString(),
+            count = statistics.distribution[n] ?: 0,
+            latest = latestClimbed == n,
+            attempts = n.takeIf { it > 0 },
+            heading = resources.getQuantityString(R.plurals.progress_row_rungs, n, n),
+            ladder = true,
+        )
+    }
+    val most = rows.maxOf { it.count }.coerceAtLeast(1)
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        rows.forEachIndexed { index, row -> DistributionBar(row, row.count.toFloat() / most, index) }
+    }
+}
+
+private data class DistributionRow(
+    val label: String,
+    val count: Int,
+    val latest: Boolean,
+    val attempts: Int?,
+    val heading: String? = null,
+    val ladder: Boolean = false,
+)
 
 @Composable
 private fun DistributionBar(row: DistributionRow, fraction: Float, index: Int) {
@@ -117,11 +151,20 @@ private fun DistributionBar(row: DistributionRow, fraction: Float, index: Int) {
             length.animateTo(fraction, ThatsTheWordMotion.spatial())
         }
     }
-    val heading = row.attempts?.let { resources.getQuantityString(R.plurals.progress_row_attempts, it, it) }
+    val heading = row.heading
+        ?: row.attempts?.let { resources.getQuantityString(R.plurals.progress_row_attempts, it, it) }
         ?: stringResource(R.string.progress_row_not_found)
-    val games = resources.getQuantityString(R.plurals.progress_row_games, row.count, row.count)
+    val games = resources.getQuantityString(
+        if (row.ladder) R.plurals.progress_row_ladders else R.plurals.progress_row_games,
+        row.count,
+        row.count,
+    )
     val sentence = stringResource(R.string.progress_row, heading, games).let {
-        if (row.latest) stringResource(R.string.progress_row_latest, it) else it
+        when {
+            !row.latest -> it
+            row.ladder -> stringResource(R.string.progress_row_latest_ladder, it)
+            else -> stringResource(R.string.progress_row_latest, it)
+        }
     }
     Row(
         Modifier

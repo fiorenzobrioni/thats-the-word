@@ -2,6 +2,9 @@ package com.callbackdev.thatstheword.core.domain.backup
 
 import com.callbackdev.thatstheword.core.domain.daily.DailyCalendar
 import com.callbackdev.thatstheword.core.domain.game.BridgePlay
+import com.callbackdev.thatstheword.core.domain.game.GridSet
+import com.callbackdev.thatstheword.core.domain.game.LadderClimb
+import com.callbackdev.thatstheword.core.domain.game.LadderPlay
 import com.callbackdev.thatstheword.core.domain.game.Move
 import com.callbackdev.thatstheword.core.domain.notebook.Review
 import com.callbackdev.thatstheword.core.domain.reminder.ReminderSchedule
@@ -66,7 +69,10 @@ sealed interface BackupRead {
 object BackupCodec {
     const val FORMAT: String = "thatstheword-backup"
 
-    /** 2: Translate's games and the reviews (PLANNING §15, 14 Dec 2026), modes a version 1 reader would refuse. */
+    /**
+     * 2: Translate's games and the reviews (PLANNING §15, 14 Dec 2026), modes a version 1 reader would
+     * refuse; the Bridges and the ladders came while no release had written a file, so they are 2's too.
+     */
     const val VERSION: Int = 2
 
     private val json = Json {
@@ -120,6 +126,9 @@ private const val MODE_GUIDED = "guided"
 private const val MODE_TRANSLATE = "translate"
 private const val MODE_REVIEW = "review"
 private const val MODE_BRIDGE = "bridge"
+private const val MODE_LADDER = "ladder"
+private const val MODE_TWO_GRIDS = "two_grids"
+private const val MODE_FOUR_GRIDS = "four_grids"
 
 private fun name(value: Enum<*>): String = value.name.lowercase(Locale.ROOT)
 
@@ -167,11 +176,15 @@ private fun Backup.toFile() = BackupFile(
                 is GameMode.Translate -> MODE_TRANSLATE
                 GameMode.Review -> MODE_REVIEW
                 GameMode.Bridge -> MODE_BRIDGE
+                is GameMode.Ladder -> MODE_LADDER
+                is GameMode.Grids -> if (game.mode.count == GameMode.Grids.TWO) MODE_TWO_GRIDS else MODE_FOUR_GRIDS
             },
             date = (game.mode as? GameMode.Daily)?.date?.toString(),
             level = when (val mode = game.mode) {
                 is GameMode.Free -> name(mode.level)
                 is GameMode.Translate -> name(mode.level)
+                is GameMode.Ladder -> name(mode.level)
+                is GameMode.Grids -> name(mode.level)
                 else -> null
             },
             solution = keyOf(game.language, game.solution),
@@ -189,6 +202,8 @@ private fun Backup.toFile() = BackupFile(
                 }
             },
             bridge = game.bridge,
+            ladder = game.ladder,
+            grids = game.grids,
         )
     },
     notebook = notebook.map {
@@ -240,7 +255,8 @@ private fun BackupFile.toBackup(): Backup {
             .takeIf { it.size >= 2 }
             .orEmpty(),
     )
-    val games = games.map { it.toGame() }
+    val givens = givensOf(games)
+    val games = games.mapIndexed { index, game -> game.toGame(givens[index]) }
     checkDays(games)
     val notebook = notebook.map { it.toEntry() }
     require(notebook.map { it.language to it.word }.toSet().size == notebook.size) { "A word kept twice" }
@@ -258,7 +274,21 @@ private fun BackupFile.toBackup(): Backup {
     )
 }
 
-private fun GameDto.toGame(): BackupGame {
+/**
+ * Each game's row given (PLANNING.md §4.13): a Ladder's rung after the first has the solution of the
+ * rung before it in the file; every other game has none.
+ */
+private fun givensOf(games: List<GameDto>): List<Word?> = games.mapIndexed { index, game ->
+    val ladder = game.ladder ?: return@mapIndexed null
+    if (ladder == index) return@mapIndexed null
+    val before = (index - 1 downTo 0).firstOrNull { games[it].ladder == ladder }
+        ?: throw IllegalArgumentException("A ladder's rung before its first")
+    val previous = games[before]
+    require(previous.language == game.language) { "A ladder in two languages" }
+    wordOf(languageOf(previous.language), previous.solution)
+}
+
+private fun GameDto.toGame(given: Word?): BackupGame {
     val language = languageOf(language)
     val solution = wordOf(language, solution)
     val startedOn = LocalDate.parse(startedOn)
@@ -295,6 +325,26 @@ private fun GameDto.toGame(): BackupGame {
             require(moves.none { it.hint != null }) { "A hint in a Bridge" }
             require(bridge != null) { "A Bridge's grid without its Bridge" }
             GameMode.Bridge
+        }
+
+        MODE_LADDER -> {
+            require(practice == 0) { "A ladder replayed as practice" }
+            // A Ladder has no Hard (PLANNING.md §4.13); its hints are free play's.
+            require(!hard) { "A ladder in Hard" }
+            require(ladder != null) { "A ladder's rung without its ladder" }
+            GameMode.Ladder(requireNotNull(enumOf<Level>(level)) { "A ladder without its level" })
+        }
+
+        MODE_TWO_GRIDS, MODE_FOUR_GRIDS -> {
+            require(practice == 0) { "A set of grids replayed as practice" }
+            // Several grids have neither (PLANNING.md §4.14).
+            require(!hard) { "A set of grids in Hard" }
+            require(moves.none { it.hint != null }) { "A hint in a set of grids" }
+            require(grids != null) { "A grid without its set" }
+            GameMode.Grids(
+                if (mode == MODE_TWO_GRIDS) GameMode.Grids.TWO else GameMode.Grids.FOUR,
+                requireNotNull(enumOf<Level>(level)) { "A set of grids without its level" },
+            )
         }
 
         MODE_REVIEW -> {
@@ -346,16 +396,23 @@ private fun GameDto.toGame(): BackupGame {
         finishedAt = finishedAtMillis?.let(Instant::ofEpochMilli),
         practice = practice,
         bridge = bridge,
+        ladder = ladder,
+        grids = grids,
+        given = given,
     )
     require(bridge == null || mode == GameMode.Bridge) { "A game in a Bridge that is not its grid" }
+    require(ladder == null || mode is GameMode.Ladder) { "A game in a ladder that is not its rung" }
+    require(grids == null || mode is GameMode.Grids) { "A game in a set of grids that is not its grid" }
+    require(given == null || given != solution) { "A rung whose row given is its word" }
     // Hints are only in a language that is not the interface's (VISION §5).
     require(hints.isEmpty() || game.language != game.interfaceLanguage) { "A hint in the interface's language" }
     // No move after the game was over: every shorter replay is still under way.
     require((0 until moves.size).none { game.replay(moves.take(it)).state.finished }) { "A move after the end" }
     // A free word left for another says lost and replays under way: the one state the moves do not
-    // say (PLANNING.md §4.7). Only free play's, and only a word tried.
+    // say (PLANNING.md §4.7). Only free play's, a word tried, a ladder's, begun (§4.13), and a set's
+    // grid, tried (§4.14).
     val conceded = status == name(GameState.LOST) && game.state == GameState.PLAYING
-    require(!conceded || (mode is GameMode.Free && moves.isNotEmpty())) { "A game left that cannot be" }
+    require(!conceded || game.replay(moves).concedable) { "A game left that cannot be" }
     val read = game.copy(conceded = conceded)
     val state = read.state
     require(name(state) == status) { "A game that says $status and replays as $state" }
@@ -386,6 +443,64 @@ private fun checkDays(games: List<BackupGame>) {
         require(reviewing <= 1) { "Two reviews under way in $language" }
     }
     checkBridges(games)
+    checkLadders(games)
+    checkGridSets(games)
+}
+
+/**
+ * A set of Several grids (PLANNING.md §4.14): each grid names the set's first, which names itself;
+ * as many grids as its kind, in one language at one level, each another word, on the same
+ * attempts (a set keeps those it was started on, should the kind's change); the same words typed in each until it was found, a set left with every grid still open
+ * left with it; one set under way a language.
+ */
+private fun checkGridSets(games: List<BackupGame>) {
+    val sets = games.withIndex()
+        .mapNotNull { (index, game) -> game.grids?.let { it to index } }
+        .groupBy({ it.first }, { it.second })
+    val underWay = HashMap<Language, Int>()
+    for ((first, indices) in sets) {
+        require(indices.first() == first) { "A set whose first grid is not its own" }
+        val those = indices.map { games[it] }
+        val mode = those.first().mode as GameMode.Grids
+        require(those.size == mode.count) { "A set of ${mode.count} grids with ${those.size}" }
+        require(those.all { it.mode == mode && it.language == those.first().language }) { "A set of two kinds" }
+        require(those.map { it.solution }.toSet().size == those.size) { "A set with a word twice" }
+        // Replayed as the file says it, a grid left lost: grids that do not agree are no set.
+        val set = GridSet(those.map { it.replay(it.moves) })
+        require(those.none { it.conceded } || set.over) { "A set left with a grid still open" }
+        if (!set.over) underWay.merge(those.first().language, 1, Int::plus)
+    }
+    require(underWay.values.all { it <= 1 }) { "Two sets of grids under way in a language" }
+}
+
+/**
+ * A Ladder's rungs (PLANNING.md §4.13): each names its first rung, which names itself; at most five,
+ * in one language at one level; the first on the whole pool, each after it on what the one before
+ * left, and only after a word found; every rung but the last over, and the last a ladder over or
+ * under way, never one that climbs on with no next rung; one ladder under way a language.
+ */
+private fun checkLadders(games: List<BackupGame>) {
+    val ladders = games.withIndex()
+        .mapNotNull { (index, game) -> game.ladder?.let { it to index } }
+        .groupBy({ it.first }, { it.second })
+    val underWay = HashMap<Language, Int>()
+    for ((first, rungs) in ladders) {
+        require(rungs.first() == first) { "A ladder whose first rung is not its own" }
+        val those = rungs.map { games[it] }
+        require(those.size <= LadderPlay.RUNGS) { "A ladder of ${those.size} rungs" }
+        require(those.map { it.mode }.toSet().size == 1) { "A ladder at two levels" }
+        require(those.first().attempts == LadderPlay.POOL) { "A ladder's pool of ${those.first().attempts}" }
+        val climb = those.map { it.replay(it.moves) }
+        for (i in 1 until climb.size) {
+            require(LadderPlay.climbsOn(climb[i - 1], i)) { "A rung after a word not found" }
+            require(those[i].attempts == climb[i - 1].attemptsLeft) { "A rung on a pool it was not left" }
+        }
+        val ladder = LadderClimb(climb)
+        require(climb.dropLast(1).all { it.state.finished }) { "A rung under way below another" }
+        require(!climb.last().state.finished || ladder.over) { "A ladder that climbs on with no next rung" }
+        if (!ladder.over) underWay.merge(those.first().language, 1, Int::plus)
+    }
+    require(underWay.values.all { it <= 1 }) { "Two ladders under way in a language" }
 }
 
 /**
@@ -485,6 +600,10 @@ internal data class GameDto(
     val moves: List<MoveDto> = emptyList(),
     /** A Bridge's grid: the place of its Bridge's first grid among the games (PLANNING.md §4.12). */
     val bridge: Int? = null,
+    /** A Ladder's rung: the place of its ladder's first rung among the games (PLANNING.md §4.13). */
+    val ladder: Int? = null,
+    /** A grid of Several grids: the place of its set's first grid among the games (PLANNING.md §4.14). */
+    val grids: Int? = null,
 )
 
 /** A move: a guess's key form, or a hint's kind; never both. */

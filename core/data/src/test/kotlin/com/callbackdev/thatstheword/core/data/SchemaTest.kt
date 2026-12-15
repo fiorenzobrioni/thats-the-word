@@ -21,8 +21,8 @@ class SchemaTest {
 
     @Test
     fun `the last schema is the code's`() {
-        helper.createDatabase(NAME, 3).close()
-        helper.runMigrationsAndValidate(NAME, 3, true).close()
+        helper.createDatabase(NAME, 5).close()
+        helper.runMigrationsAndValidate(NAME, 5, true).close()
     }
 
     @Test
@@ -34,11 +34,49 @@ class SchemaTest {
                     "NULL, 0, 'cuore', 5, 6, 0, 'en', 'won', 0, 20410, 1, 0)",
             )
         }
-        helper.runMigrationsAndValidate(NAME, 3, true, *ThatsTheWordDatabase.MIGRATIONS).use { db ->
+        helper.runMigrationsAndValidate(NAME, 5, true, *ThatsTheWordDatabase.MIGRATIONS).use { db ->
             db.query("SELECT bridge, solution FROM games").use { row ->
                 assertThat(row.moveToFirst()).isTrue()
                 assertThat(row.isNull(0)).isTrue()
                 assertThat(row.getString(1)).isEqualTo("cuore")
+            }
+        }
+    }
+
+    @Test
+    fun `from the third schema, every game kept is no ladder's`() {
+        helper.createDatabase(NAME, 3).use { db ->
+            db.execSQL(
+                "INSERT INTO games (language, mode, daily_date, level, solution, length, attempts, hard, " +
+                    "ui_language, status, started_at, started_on, finished_at, practice, bridge) VALUES ('es', " +
+                    "'bridge', NULL, NULL, 'gato', 4, 6, 0, 'it', 'playing', 0, 20430, NULL, 0, 1)",
+            )
+        }
+        helper.runMigrationsAndValidate(NAME, 5, true, *ThatsTheWordDatabase.MIGRATIONS).use { db ->
+            db.query("SELECT ladder, bridge, solution FROM games").use { row ->
+                assertThat(row.moveToFirst()).isTrue()
+                assertThat(row.isNull(0)).isTrue()
+                assertThat(row.getLong(1)).isEqualTo(1)
+                assertThat(row.getString(2)).isEqualTo("gato")
+            }
+        }
+    }
+
+    @Test
+    fun `from the fourth schema, every game kept is no set of grids'`() {
+        helper.createDatabase(NAME, 4).use { db ->
+            db.execSQL(
+                "INSERT INTO games (language, mode, daily_date, level, solution, length, attempts, hard, " +
+                    "ui_language, status, started_at, started_on, finished_at, practice, bridge, ladder) VALUES " +
+                    "('en', 'ladder', NULL, 0, 'crane', 5, 18, 0, 'it', 'playing', 0, 20435, NULL, 0, NULL, 1)",
+            )
+        }
+        helper.runMigrationsAndValidate(NAME, 5, true, *ThatsTheWordDatabase.MIGRATIONS).use { db ->
+            db.query("SELECT grids, ladder, solution FROM games").use { row ->
+                assertThat(row.moveToFirst()).isTrue()
+                assertThat(row.isNull(0)).isTrue()
+                assertThat(row.getLong(1)).isEqualTo(1)
+                assertThat(row.getString(2)).isEqualTo("crane")
             }
         }
     }
@@ -56,7 +94,7 @@ class SchemaTest {
                     "20410, NULL, 'cuore', 5, 6, 0, 'en', 'won', 0, 20410, 1, 0)",
             )
         }
-        helper.runMigrationsAndValidate(NAME, 3, true, *ThatsTheWordDatabase.MIGRATIONS).use { db ->
+        helper.runMigrationsAndValidate(NAME, 5, true, *ThatsTheWordDatabase.MIGRATIONS).use { db ->
             db.query("SELECT review_step, review_due, times_met FROM notebook WHERE word = 'cuore'").use { row ->
                 assertThat(row.moveToFirst()).isTrue()
                 assertThat(row.getInt(0)).isEqualTo(0)

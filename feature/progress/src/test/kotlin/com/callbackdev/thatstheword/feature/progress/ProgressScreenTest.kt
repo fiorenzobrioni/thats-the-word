@@ -215,6 +215,99 @@ class ProgressScreenTest {
         compose.writeScreenshot("progress-bridge-it")
     }
 
+    /** A ladder [id]'s rungs: [climbed] words found, then one missed unless the top is reached. */
+    private fun ladder(id: Long, climbed: Int, hints: Int = 0): List<GameRecord> {
+        val rung = translated(attempts = 3).copy(mode = GameMode.Ladder(Level.BASE), attempts = 18, ladder = id)
+        return List(climbed) { rung.copy(hints = if (it == 0) hints else 0) } +
+            if (climbed < 5) listOf(rung.copy(state = GameState.LOST, attemptsUsed = 18)) else emptyList()
+    }
+
+    @Test
+    fun `the ladders are counted whole, by the rungs each climbed`() {
+        val with = records + ladder(30, 5, hints = 1) + ladder(40, 2) + ladder(50, 5)
+        val shown = state(records = with, mode = ProgressMode.LADDER)
+        assertThat(shown.modes).containsExactly(ProgressMode.DAILY, ProgressMode.FREE, ProgressMode.LADDER).inOrder()
+        draw(shown)
+        compose.onNodeWithText("Ladders climbed to the top: 2 of 3.").assertIsDisplayed()
+        compose.onNodeWithContentDescription("67%, of the ladders climbed to the top").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Rungs climbed").assertExists()
+        compose.onNodeWithContentDescription("5 rungs climbed: 2 ladders. Your latest ladder.").assertExists()
+        compose.onNodeWithContentDescription("2 rungs climbed: 1 ladder.").assertExists()
+        compose.onNodeWithContentDescription("0 rungs climbed: 0 ladders.").assertExists()
+        compose.onNodeWithContentDescription("1, with hints").assertExists()
+        compose.onNodeWithContentDescription("0, in Hard").assertDoesNotExist()
+        compose.onNodeWithTag(ProgressTags.mode(ProgressMode.LADDER)).assertIsSelected()
+        compose.assertAccessible()
+        compose.walkPage(hasTestTag(ProgressTags.PAGE), "progress-ladder")
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `the ladders in Italian, five modes`() {
+        val grid = translated(attempts = 3).copy(mode = GameMode.Bridge, attempts = 6, bridge = 9)
+        val with = records + translated(attempts = 2) + grid + ladder(30, 5) + ladder(40, 3)
+        draw(state(records = with, mode = ProgressMode.LADDER))
+        compose.onNodeWithText("Scale salite fino in cima: 1 su 2.").assertIsDisplayed()
+        compose.assertAccessible()
+        compose.writeScreenshot("progress-ladder-it")
+    }
+
+    /** A set [id] of [count] grids, each found on its word in [foundOn] or not (null). */
+    private fun gridSet(id: Long, count: Int, vararg foundOn: Int?): List<GameRecord> {
+        val attempts = if (count == 2) 7 else 9
+        val used = if (foundOn.all { it != null }) foundOn.maxOf { checkNotNull(it) } else attempts
+        return foundOn.map { found ->
+            translated(attempts = 3).copy(
+                mode = GameMode.Grids(count, Level.BASE),
+                state = if (found == null) GameState.LOST else GameState.WON,
+                attemptsUsed = found ?: used,
+                attempts = attempts,
+                grids = id,
+            )
+        }
+    }
+
+    @Test
+    fun `two grids and four are two modes, each counted by its sets found whole`() {
+        val with = records + gridSet(30, 2, 3, 5) + gridSet(40, 2, 4, null) + gridSet(50, 4, 5, 6, 8, 7)
+        val shown = state(records = with, mode = ProgressMode.TWO_GRIDS)
+        assertThat(shown.modes)
+            .containsExactly(ProgressMode.DAILY, ProgressMode.FREE, ProgressMode.TWO_GRIDS, ProgressMode.FOUR_GRIDS)
+            .inOrder()
+        assertThat(shown.attempts).isEqualTo(7)
+        draw(shown)
+        compose.onNodeWithText("Games with both grids found: 1 of 2.").assertIsDisplayed()
+        compose.onNodeWithContentDescription("50%, of the games with both grids found").assertIsDisplayed()
+        compose.onNodeWithContentDescription("In 5 attempts: 1 game.").assertExists()
+        compose.onNodeWithContentDescription("In 7 attempts: 0 games.").assertExists()
+        compose.onNodeWithContentDescription("Not found: 1 game. Your latest game.").assertExists()
+        compose.onNodeWithContentDescription("0, with hints").assertDoesNotExist()
+        compose.onNodeWithTag(ProgressTags.mode(ProgressMode.TWO_GRIDS)).assertIsSelected()
+        compose.assertAccessible()
+        compose.walkPage(hasTestTag(ProgressTags.PAGE), "progress-two-grids")
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `four grids on nine attempts, in Italian`() {
+        val with = records + gridSet(50, 4, 5, 6, 8, 7) + gridSet(60, 4, 2, null, 9, 4)
+        val shown = state(records = with, mode = ProgressMode.FOUR_GRIDS)
+        assertThat(shown.attempts).isEqualTo(9)
+        draw(shown)
+        compose.onNodeWithText("Partite con le quattro griglie trovate: 1 su 2.").assertIsDisplayed()
+        compose.onNodeWithTag(ProgressTags.mode(ProgressMode.FOUR_GRIDS)).assertIsSelected()
+        compose.assertAccessible()
+        compose.walkPage(hasTestTag(ProgressTags.PAGE), "progress-four-grids-it")
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi", fontScale = 2f)
+    fun `the ladders in Spanish, at twice the text size`() {
+        draw(state(records = records + ladder(30, 4), mode = ProgressMode.LADDER))
+        compose.onNodeWithContentDescription("Peldaños subidos").assertExists()
+        compose.walkPage(hasTestTag(ProgressTags.PAGE), "progress-ladder-large-text-es")
+    }
+
     @Test
     fun `a language of dailies alone has no choice of mode`() {
         val shown = state(language = Language.ENGLISH)

@@ -33,6 +33,76 @@
     <string name="bridge_word_missed">%1$s, missed: %2$s</string>
     <string name="end_next_grid">The next word</string>
     <string name="end_another_bridge">Another Bridge</string>
+    <!-- The Ladder (PLANNING.md §4.13): five words on one pool of attempts, each found the next one's first row. -->
+    <string name="game_ladder">Ladder</string>
+    <string name="ladder_rung">Rung %1$d of %2$d</string>
+    <plurals name="ladder_pool">
+        <item quantity="one">%d attempt left</item>
+        <item quantity="other">%d attempts left</item>
+    </plurals>
+    <!-- The row given, as TalkBack reads it: "Given, from the word before: C, elsewhere; …". -->
+    <string name="row_given">Given, from the word before: %1$s</string>
+    <!-- Under the grid, the first time a row is given: said once. -->
+    <string name="ladder_tip">The word you found is this one’s first row. It costs no attempt.</string>
+    <string name="end_next_rung">The next rung</string>
+    <string name="end_another_ladder">Another ladder</string>
+    <plurals name="end_ladder_climbs">
+        <item quantity="one">Rung %1$d of %2$d climbed. %3$d attempt left.</item>
+        <item quantity="other">Rung %1$d of %2$d climbed. %3$d attempts left.</item>
+    </plurals>
+    <plurals name="end_ladder_top">
+        <item quantity="one">The ladder is climbed, with %1$d attempt to spare.</item>
+        <item quantity="other">The ladder is climbed, with %1$d attempts to spare.</item>
+    </plurals>
+    <string name="end_ladder_top_last">The ladder is climbed, on its last attempt.</string>
+    <plurals name="end_ladder_over">
+        <item quantity="one">The ladder ends here: %1$d word of %2$d found.</item>
+        <item quantity="other">The ladder ends here: %1$d words of %2$d found.</item>
+    </plurals>
+    <!-- Over a ladder under way, from the start page's "A new ladder": it ends where it stands. -->
+    <string name="leave_ladder_title">Leave this ladder?</string>
+    <string name="leave_ladder_text">It ends at the rungs climbed, this one missed. You will see its word, and a new ladder is one touch away.</string>
+    <!-- A Ladder's attempts spent from its pool, under the shared picture's score: "16 of 18 attempts". -->
+    <plurals name="share_pool">
+        <item quantity="one">%1$d of %2$d attempts</item>
+        <item quantity="other">%1$d of %2$d attempts</item>
+    </plurals>
+    <!-- Several grids (PLANNING.md §4.14): two or four words, one word typed played in every grid. -->
+    <string name="game_two_grids">Two grids</string>
+    <string name="game_four_grids">Four grids</string>
+    <plurals name="grids_attempts_left">
+        <item quantity="one">%d attempt left</item>
+        <item quantity="other">%d attempts left</item>
+    </plurals>
+    <!-- Said once, under a first set of grids. -->
+    <string name="grids_tip">One word, played in every grid not yet found.</string>
+    <!-- A grid's row read as one sentence: "Grid 2, row 3: C, elsewhere; A, right place; …". -->
+    <string name="grid_row_revealed">Grid %1$d, row %2$d: %3$s</string>
+    <string name="grid_found_rest">Grid %1$d, found</string>
+    <!-- A key read with its mark in each grid: "E: right place in grid 1, elsewhere in grid 3". -->
+    <string name="key_in_grids">%1$s: %2$s</string>
+    <string name="mark_in_grid">%1$s in grid %2$d</string>
+    <plurals name="end_grids_won">
+        <item quantity="one">Every grid found, in %1$d attempt of %2$d.</item>
+        <item quantity="other">Every grid found, in %1$d attempts of %2$d.</item>
+    </plurals>
+    <plurals name="end_grids_found">
+        <item quantity="one">Found: %1$d grid of %2$d.</item>
+        <item quantity="other">Found: %1$d grids of %2$d.</item>
+    </plurals>
+    <string name="end_the_words">The words</string>
+    <string name="grid_word_found">Found on attempt %1$d</string>
+    <string name="grid_word_missed">Not found</string>
+    <string name="end_two_more_grids">Two more grids</string>
+    <string name="end_four_more_grids">Four more grids</string>
+    <!-- Over a set under way, from the start page's "New grids": the grids not found count as missed. -->
+    <string name="leave_grids_title">Leave these grids?</string>
+    <string name="leave_grids_text">The grids not found count as missed. You will see their words, and new grids are one touch away.</string>
+    <!-- Under a set's shared picture when not every grid was found: "3 of 4 grids found". -->
+    <plurals name="share_grids_found">
+        <item quantity="one">%1$d of %2$d grids found</item>
+        <item quantity="other">%1$d of %2$d grids found</item>
+    </plurals>
     <string name="game_back">Back</string>
     <!-- Above the title of a game played in Hard: "English · #20 · Hard". -->
     <string name="game_eyebrow_hard">%1$s · Hard</string>

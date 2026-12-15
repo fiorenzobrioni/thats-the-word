@@ -25,6 +25,8 @@ import java.time.LocalDate
  *   Bridge's first grid; null for any other game.
  * @property ladder a Ladder's rung (PLANNING.md §4.13): the place, in the backup's games, of its
  *   ladder's first rung; null for any other game.
+ * @property grids a grid of Several grids (PLANNING.md §4.14): the place, in the backup's games, of
+ *   its set's first grid; null for any other game.
  * @property given a rung's row given, the rung before it's solution: not in the file, which says it
  *   by the rungs' order, but read from it before the rung is replayed.
  */
@@ -43,6 +45,7 @@ data class BackupGame(
     val conceded: Boolean = false,
     val bridge: Int? = null,
     val ladder: Int? = null,
+    val grids: Int? = null,
     val given: Word? = null,
 ) {
     /** Where the game stands, by replaying its moves: never read from the file as it says it. */

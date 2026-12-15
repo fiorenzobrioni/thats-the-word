@@ -9,8 +9,9 @@ import java.time.LocalDate
  * The modes the progress counts apart (PLANNING.md §4.8, VISION §11): the daily, the same word for
  * everyone; free play, a word at the player's level; Translate, a word shown in the interface
  * language (§4.10), four attempts where the others have six; a Bridge's grids in the language,
- * each a word found or not (§4.12); and the ladders, each climbed to some rung (§4.13). The guided first game is a lesson, not a result, and a review
- * is study: they are counted in none.
+ * each a word found or not (§4.12); the ladders, each climbed to some rung (§4.13); and the sets of
+ * two grids and of four, each counted whole, apart (§4.14). The guided first game is a lesson, not a
+ * result, and a review is study: they are counted in none.
  */
 enum class ProgressMode {
     DAILY,
@@ -18,6 +19,8 @@ enum class ProgressMode {
     TRANSLATE,
     BRIDGE,
     LADDER,
+    TWO_GRIDS,
+    FOUR_GRIDS,
     ;
 
     fun holds(mode: GameMode): Boolean = when (this) {
@@ -26,6 +29,8 @@ enum class ProgressMode {
         TRANSLATE -> mode is GameMode.Translate
         BRIDGE -> mode == GameMode.Bridge
         LADDER -> mode is GameMode.Ladder
+        TWO_GRIDS -> mode is GameMode.Grids && mode.count == GameMode.Grids.TWO
+        FOUR_GRIDS -> mode is GameMode.Grids && mode.count == GameMode.Grids.FOUR
     }
 }
 
@@ -68,8 +73,12 @@ data class LanguageProgress(
                 language = language,
                 modes = ProgressMode.entries.associateWith { mode ->
                     val those = own.filter { mode.holds(it.mode) }
-                    // A ladder is counted whole, not by its rungs (PLANNING.md §4.13).
-                    if (mode == ProgressMode.LADDER) Ladders.progress(those) else ModeProgress.of(those)
+                    // A ladder is counted whole, not by its rungs (PLANNING.md §4.13), a set not by its grids (§4.14).
+                    when (mode) {
+                        ProgressMode.LADDER -> Ladders.progress(those)
+                        ProgressMode.TWO_GRIDS, ProgressMode.FOUR_GRIDS -> GridSets.progress(those)
+                        else -> ModeProgress.of(those)
+                    }
                 },
                 streak = Streaks.current(records, language, today),
                 longestStreak = Streaks.longest(records, language),

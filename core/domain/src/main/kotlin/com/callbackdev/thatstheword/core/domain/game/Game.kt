@@ -166,11 +166,12 @@ class Game private constructor(val setup: GameSetup, val moves: List<Move>, val 
         return Game(setup, moves, conceded = true)
     }
 
-    /** Whether [concede] may leave this game: a free word tried, a ladder begun. */
+    /** Whether [concede] may leave this game: a free word tried, a ladder begun, a grid of a set tried (§4.14). */
     val concedable: Boolean
         get() = when (setup.mode) {
             is GameMode.Free -> moves.isNotEmpty()
             is GameMode.Ladder -> moves.isNotEmpty() || given != null
+            is GameMode.Grids -> moves.isNotEmpty()
             else -> false
         }
 

@@ -56,12 +56,14 @@ object Milestones {
         Milestone.SEVEN_DAILIES_IN_A_ROW ->
             Language.entries.any { Streaks.longest(facts.games, it) >= STREAK }
 
-        // A ladder's word found is a win once its ladder reaches the top (the owner, PLANNING §15, Open 31).
+        // A ladder's word found is a win once its ladder reaches the top (the owner, PLANNING §15,
+        // Open 31), a grid's once its whole set is found (Open 32).
         Milestone.FIRST_FOREIGN_WIN -> {
             val top = Ladders.top(facts.games)
+            val found = GridSets.won(facts.games)
             facts.games.any {
                 it.counted && it.state == GameState.WON && it.language != it.interfaceLanguage &&
-                    (it.ladder == null || it.ladder in top)
+                    (it.ladder == null || it.ladder in top) && (it.grids == null || it.grids in found)
             }
         }
 

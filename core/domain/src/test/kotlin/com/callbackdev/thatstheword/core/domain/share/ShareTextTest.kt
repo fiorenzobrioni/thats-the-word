@@ -1,6 +1,9 @@
 package com.callbackdev.thatstheword.core.domain.share
 
 import com.callbackdev.thatstheword.core.domain.game.Game
+import com.callbackdev.thatstheword.core.domain.game.GridSet
+import com.callbackdev.thatstheword.core.domain.game.GridsPlay
+import com.callbackdev.thatstheword.core.domain.game.GridsSubmission
 import com.callbackdev.thatstheword.core.domain.game.LadderClimb
 import com.callbackdev.thatstheword.core.domain.game.LadderPlay
 import com.callbackdev.thatstheword.core.domain.game.Submission
@@ -112,5 +115,44 @@ class ShareTextTest {
         assertThrows(IllegalArgumentException::class.java) {
             ShareText.of(LadderClimb(listOf(first)), ladderLabels)
         }
+    }
+
+    @Test
+    fun `a set says its kind and the attempts it took, each grid's attempt, never a word`() {
+        val gridsLabels = labels.copy(modeName = "Four grids")
+        var set = GridSet(
+            GridsPlay.setups(
+                Language.ENGLISH,
+                Level.BASE,
+                Language.ITALIAN,
+                listOf("crane", "slate", "react", "trace").map {
+                    word(it)
+                },
+            )
+                .map { Game.start(it) },
+        )
+        fun type(vararg keys: String) = keys.forEach { key ->
+            set = (set.submit(word(key), words) as GridsSubmission.Accepted).set
+        }
+        type("stale", "crane", "slate", "react")
+        assertThrows(IllegalArgumentException::class.java) { ShareText.of(set, gridsLabels) }
+        val left = set.concede()
+        assertThat(ShareText.of(left, gridsLabels)).isEqualTo(
+            """
+            That’s The Word · Four grids · English · X/9
+
+            2 · 3 · 4 · X
+            """.trimIndent(),
+        )
+        type("trace")
+        val text = ShareText.of(set, gridsLabels)
+        assertThat(text).isEqualTo(
+            """
+            That’s The Word · Four grids · English · 5/9
+
+            2 · 3 · 4 · 5
+            """.trimIndent(),
+        )
+        assertThat(text).doesNotContain("CRANE")
     }
 }

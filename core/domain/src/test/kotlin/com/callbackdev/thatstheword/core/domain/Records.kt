@@ -103,3 +103,39 @@ fun ladder(
         ).also { pool -= spent }
     }
 }
+
+/**
+ * A set of grids' records (PLANNING.md §4.14), one per entry of [foundOn]: the attempt each grid
+ * was found on, a null for one not found; the set's id is [id], on seven attempts for two grids and
+ * nine for four. Under way when [typed] says fewer words than the set took.
+ */
+fun grids(
+    id: Long,
+    vararg foundOn: Int?,
+    language: Language = Language.ITALIAN,
+    interfaceLanguage: Language = Language.ITALIAN,
+    typed: Int? = null,
+): List<GameRecord> {
+    val attempts = if (foundOn.size == 2) 7 else 9
+    val words = typed ?: if (foundOn.all { it != null }) foundOn.maxOf { checkNotNull(it) } else attempts
+    return foundOn.map { found ->
+        val state = when {
+            found != null && found <= words -> GameState.WON
+            typed != null && words < attempts -> GameState.PLAYING
+            else -> GameState.LOST
+        }
+        GameRecord(
+            language = language,
+            interfaceLanguage = interfaceLanguage,
+            mode = GameMode.Grids(foundOn.size, Level.BASE),
+            solution = word("cuore", Language.ITALIAN),
+            state = state,
+            attemptsUsed = if (state == GameState.WON) checkNotNull(found) else words,
+            attempts = attempts,
+            hints = 0,
+            hard = false,
+            startedOn = LocalDate.of(2026, 12, 4),
+            grids = id,
+        )
+    }
+}

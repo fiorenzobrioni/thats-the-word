@@ -388,6 +388,80 @@ class BackupCodecTest {
         damaged(six)
     }
 
+    /**
+     * A set of grids appended to [backup]'s games (PLANNING.md §4.14): its words, and the words
+     * typed, each grid taking them until it is found.
+     */
+    private fun grids(
+        solutions: List<String>,
+        typed: List<String>,
+        first: Int = backup.games.size,
+        left: Boolean = false,
+    ): List<BackupGame> = solutions.map { key ->
+        val found = typed.indexOf(key)
+        val moves = (if (found >= 0) typed.take(found + 1) else typed).map { Move.Guessed(word(it)) }
+        val game = BackupGame(
+            language = Language.ENGLISH,
+            interfaceLanguage = Language.ITALIAN,
+            mode = GameMode.Grids(solutions.size, Level.BASE),
+            solution = word(key),
+            attempts = if (solutions.size == 2) 7 else 9,
+            hard = false,
+            moves = moves,
+            startedAt = at,
+            startedOn = day,
+            finishedAt = null,
+            practice = 0,
+            grids = first,
+        ).let { if (left && !it.state.finished) it.copy(conceded = true) else it }
+        if (game.state.finished) game.copy(finishedAt = at.plusSeconds(60)) else game
+    }
+
+    @Test
+    fun `a set of grids comes back, each grid with the words it took`() {
+        val set = grids(listOf("crane", "react", "lemon", "house"), listOf("slate", "react", "crane"))
+        val with = backup.copy(games = backup.games + set)
+        val text = BackupCodec.encode(with)
+        assertThat(text).contains("\"mode\": \"four_grids\"")
+        assertThat(text).contains("\"grids\": 5")
+        val back = ok(text)
+        assertThat(back).isEqualTo(with)
+        assertThat(back.games.map { it.state }.takeLast(4)).containsExactly(
+            GameState.WON,
+            GameState.WON,
+            GameState.PLAYING,
+            GameState.PLAYING,
+        ).inOrder()
+        val two = grids(listOf("crane", "react"), listOf("slate", "react"), left = true)
+        val left = ok(BackupCodec.encode(backup.copy(games = backup.games + two)))
+        // CRANE left with the set, REACT found before it was.
+        assertThat(left.games.takeLast(2).map { it.conceded }).containsExactly(true, false).inOrder()
+        assertThat(left.games.last().mode).isEqualTo(GameMode.Grids(2, Level.BASE))
+    }
+
+    @Test
+    fun `a set of grids that could not have been is damaged`() {
+        fun damaged(games: List<BackupGame>) = assertThat(
+            read(BackupCodec.encode(backup.copy(games = backup.games + games))),
+        ).isEqualTo(BackupRead.Damaged)
+        val set = grids(listOf("crane", "react"), listOf("slate"))
+        // Three grids in a set of two.
+        damaged(set + set.first().copy(solution = word("lemon")))
+        // A word twice.
+        damaged(set.map { it.copy(solution = word("crane")) })
+        // A grid that took a word the other did not.
+        damaged(listOf(set.first(), set.last().copy(moves = listOf(Move.Guessed(word("house"))))))
+        // A grid behind the other, not found.
+        damaged(listOf(set.first(), set.last().copy(moves = emptyList())))
+        // In Hard, or with a hint.
+        damaged(set.map { it.copy(hard = true) })
+        damaged(set.map { it.copy(moves = listOf(Move.Hinted(HintKind.LETTER))) })
+        // Left with a grid still open.
+        damaged(listOf(set.first().copy(conceded = true, finishedAt = at), set.last()))
+        // Two under way in a language.
+        damaged(set + grids(listOf("lemon", "house"), emptyList(), first = backup.games.size + 2))
+    }
+
     @Test
     fun `Translate in Hard, with a hint, or two under way is damaged`() {
         fun damaged(vararg games: BackupGame) = assertThat(

@@ -2,6 +2,7 @@ package com.callbackdev.thatstheword.core.domain.backup
 
 import com.callbackdev.thatstheword.core.domain.daily.DailyCalendar
 import com.callbackdev.thatstheword.core.domain.game.BridgePlay
+import com.callbackdev.thatstheword.core.domain.game.GridSet
 import com.callbackdev.thatstheword.core.domain.game.LadderClimb
 import com.callbackdev.thatstheword.core.domain.game.LadderPlay
 import com.callbackdev.thatstheword.core.domain.game.Move
@@ -126,6 +127,8 @@ private const val MODE_TRANSLATE = "translate"
 private const val MODE_REVIEW = "review"
 private const val MODE_BRIDGE = "bridge"
 private const val MODE_LADDER = "ladder"
+private const val MODE_TWO_GRIDS = "two_grids"
+private const val MODE_FOUR_GRIDS = "four_grids"
 
 private fun name(value: Enum<*>): String = value.name.lowercase(Locale.ROOT)
 
@@ -174,12 +177,14 @@ private fun Backup.toFile() = BackupFile(
                 GameMode.Review -> MODE_REVIEW
                 GameMode.Bridge -> MODE_BRIDGE
                 is GameMode.Ladder -> MODE_LADDER
+                is GameMode.Grids -> if (game.mode.count == GameMode.Grids.TWO) MODE_TWO_GRIDS else MODE_FOUR_GRIDS
             },
             date = (game.mode as? GameMode.Daily)?.date?.toString(),
             level = when (val mode = game.mode) {
                 is GameMode.Free -> name(mode.level)
                 is GameMode.Translate -> name(mode.level)
                 is GameMode.Ladder -> name(mode.level)
+                is GameMode.Grids -> name(mode.level)
                 else -> null
             },
             solution = keyOf(game.language, game.solution),
@@ -198,6 +203,7 @@ private fun Backup.toFile() = BackupFile(
             },
             bridge = game.bridge,
             ladder = game.ladder,
+            grids = game.grids,
         )
     },
     notebook = notebook.map {
@@ -329,6 +335,18 @@ private fun GameDto.toGame(given: Word?): BackupGame {
             GameMode.Ladder(requireNotNull(enumOf<Level>(level)) { "A ladder without its level" })
         }
 
+        MODE_TWO_GRIDS, MODE_FOUR_GRIDS -> {
+            require(practice == 0) { "A set of grids replayed as practice" }
+            // Several grids have neither (PLANNING.md §4.14).
+            require(!hard) { "A set of grids in Hard" }
+            require(moves.none { it.hint != null }) { "A hint in a set of grids" }
+            require(grids != null) { "A grid without its set" }
+            GameMode.Grids(
+                if (mode == MODE_TWO_GRIDS) GameMode.Grids.TWO else GameMode.Grids.FOUR,
+                requireNotNull(enumOf<Level>(level)) { "A set of grids without its level" },
+            )
+        }
+
         MODE_REVIEW -> {
             require(practice == 0) { "A review replayed as practice" }
             require(!hard) { "A review in Hard" }
@@ -379,17 +397,20 @@ private fun GameDto.toGame(given: Word?): BackupGame {
         practice = practice,
         bridge = bridge,
         ladder = ladder,
+        grids = grids,
         given = given,
     )
     require(bridge == null || mode == GameMode.Bridge) { "A game in a Bridge that is not its grid" }
     require(ladder == null || mode is GameMode.Ladder) { "A game in a ladder that is not its rung" }
+    require(grids == null || mode is GameMode.Grids) { "A game in a set of grids that is not its grid" }
     require(given == null || given != solution) { "A rung whose row given is its word" }
     // Hints are only in a language that is not the interface's (VISION §5).
     require(hints.isEmpty() || game.language != game.interfaceLanguage) { "A hint in the interface's language" }
     // No move after the game was over: every shorter replay is still under way.
     require((0 until moves.size).none { game.replay(moves.take(it)).state.finished }) { "A move after the end" }
     // A free word left for another says lost and replays under way: the one state the moves do not
-    // say (PLANNING.md §4.7). Only free play's, a word tried, and a ladder's, begun (§4.13).
+    // say (PLANNING.md §4.7). Only free play's, a word tried, a ladder's, begun (§4.13), and a set's
+    // grid, tried (§4.14).
     val conceded = status == name(GameState.LOST) && game.state == GameState.PLAYING
     require(!conceded || game.replay(moves).concedable) { "A game left that cannot be" }
     val read = game.copy(conceded = conceded)
@@ -423,6 +444,33 @@ private fun checkDays(games: List<BackupGame>) {
     }
     checkBridges(games)
     checkLadders(games)
+    checkGridSets(games)
+}
+
+/**
+ * A set of Several grids (PLANNING.md §4.14): each grid names the set's first, which names itself;
+ * as many grids as its kind, in one language at one level, each another word, on the same
+ * attempts (a set keeps those it was started on, should the kind's change); the same words typed in each until it was found, a set left with every grid still open
+ * left with it; one set under way a language.
+ */
+private fun checkGridSets(games: List<BackupGame>) {
+    val sets = games.withIndex()
+        .mapNotNull { (index, game) -> game.grids?.let { it to index } }
+        .groupBy({ it.first }, { it.second })
+    val underWay = HashMap<Language, Int>()
+    for ((first, indices) in sets) {
+        require(indices.first() == first) { "A set whose first grid is not its own" }
+        val those = indices.map { games[it] }
+        val mode = those.first().mode as GameMode.Grids
+        require(those.size == mode.count) { "A set of ${mode.count} grids with ${those.size}" }
+        require(those.all { it.mode == mode && it.language == those.first().language }) { "A set of two kinds" }
+        require(those.map { it.solution }.toSet().size == those.size) { "A set with a word twice" }
+        // Replayed as the file says it, a grid left lost: grids that do not agree are no set.
+        val set = GridSet(those.map { it.replay(it.moves) })
+        require(those.none { it.conceded } || set.over) { "A set left with a grid still open" }
+        if (!set.over) underWay.merge(those.first().language, 1, Int::plus)
+    }
+    require(underWay.values.all { it <= 1 }) { "Two sets of grids under way in a language" }
 }
 
 /**
@@ -554,6 +602,8 @@ internal data class GameDto(
     val bridge: Int? = null,
     /** A Ladder's rung: the place of its ladder's first rung among the games (PLANNING.md §4.13). */
     val ladder: Int? = null,
+    /** A grid of Several grids: the place of its set's first grid among the games (PLANNING.md §4.14). */
+    val grids: Int? = null,
 )
 
 /** A move: a guess's key form, or a hint's kind; never both. */

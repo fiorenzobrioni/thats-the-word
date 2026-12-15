@@ -20,7 +20,8 @@ import java.time.LocalTime
  * until the player chooses, the game language and the interface's then.
  *
  * [ladderTipSeen] says whether the line that explains a Ladder's row given was said (PLANNING.md
- * §4.13): once, the first time a row is given. This phone's, as [tipsSeen].
+ * §4.13): once, the first time a row is given. This phone's, as [tipsSeen]. [gridsTipSeen] says the
+ * same of the line under a first set of Several grids (§4.14): one word, played in every grid.
  */
 data class UserSettings(
     val gameLanguage: Language,
@@ -40,6 +41,7 @@ data class UserSettings(
     val askedNotifications: Boolean,
     val bridgeLanguages: Set<Language> = emptySet(),
     val ladderTipSeen: Boolean = false,
+    val gridsTipSeen: Boolean = false,
 ) {
     fun levelOf(language: Language): Level = levels[language] ?: Level.BASE
 }

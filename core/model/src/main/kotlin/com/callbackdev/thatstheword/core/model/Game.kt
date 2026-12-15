@@ -43,6 +43,23 @@ sealed interface GameMode {
      * [level]; free play only, in every language.
      */
     data class Ladder(val level: Level) : GameMode
+
+    /**
+     * One grid of a set of Several grids (VISION §8, PLANNING.md §4.14; the owner, PLANNING §15,
+     * Open 32): [count] words, two or four, found in parallel with the same attempts, every word
+     * typed played in every grid not yet found. Drawn at free play's [level]; free play only, in
+     * every language.
+     */
+    data class Grids(val count: Int, val level: Level) : GameMode {
+        init {
+            require(count == TWO || count == FOUR) { "two grids or four" }
+        }
+
+        companion object {
+            const val TWO = 2
+            const val FOUR = 4
+        }
+    }
 }
 
 /** The three hints, each once a game, each at the cost of one attempt (PLANNING.md §4.5). */
@@ -79,12 +96,13 @@ data class GameSetup(
 ) {
     val length: Int get() = solution.length
 
-    /** Whether this game can have hints at all (PLANNING.md §4.5, §4.10). */
+    /** Whether this game can have hints at all (PLANNING.md §4.5, §4.10, §4.12, §4.14). */
     val hintsAllowed: Boolean
         get() = interfaceLanguage != language &&
             mode !is GameMode.Translate &&
             mode != GameMode.Review &&
-            mode != GameMode.Bridge
+            mode != GameMode.Bridge &&
+            mode !is GameMode.Grids
 
     init {
         require(attempts >= 1) { "a game needs an attempt" }

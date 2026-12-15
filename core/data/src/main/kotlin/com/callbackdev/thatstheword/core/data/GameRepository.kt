@@ -11,6 +11,7 @@ import com.callbackdev.thatstheword.core.domain.game.Concept
 import com.callbackdev.thatstheword.core.domain.game.FreePlay
 import com.callbackdev.thatstheword.core.domain.game.Game
 import com.callbackdev.thatstheword.core.domain.game.GuidedGame
+import com.callbackdev.thatstheword.core.domain.game.LadderPlay
 import com.callbackdev.thatstheword.core.domain.game.Move
 import com.callbackdev.thatstheword.core.domain.game.TranslatePlay
 import com.callbackdev.thatstheword.core.domain.notebook.Review
@@ -54,6 +55,8 @@ data class SavedGame(
     val practice: Boolean,
     /** A Bridge's grid: the Bridge's id, its first grid's (PLANNING.md §4.12); null otherwise. */
     val bridge: Long? = null,
+    /** A Ladder's rung: the ladder's id, its first rung's (PLANNING.md §4.13); null otherwise. */
+    val ladder: Long? = null,
 )
 
 /**
@@ -289,6 +292,100 @@ class GameRepository @Inject constructor(
         .map { rows -> rows.map { load(it) } }
 
     /**
+     * The id of a ladder's rung in [language] (PLANNING.md §4.13): the rung under way taken up,
+     * wherever it was, whatever its level (one ladder a language); otherwise the first rung of a new
+     * ladder, its word drawn at [level] by free play's rules over the language's past rungs, on the
+     * whole pool. Never Hard; hints as free play's, in a language not the interface's.
+     */
+    suspend fun ladderGame(
+        language: Language,
+        level: Level,
+        interfaceLanguage: Language,
+        random: Random = Random.Default,
+    ): Long = database.withTransaction {
+        val history = dao.ladderGames(language.tag)
+        history.lastOrNull { it.status == STATUS_PLAYING }?.let { return@withTransaction it.id }
+        val solution = drawRung(language, level, previous = null, history = history, random = random)
+        val id = insertRung(language, level, interfaceLanguage, solution, LadderPlay.POOL, ladder = null)
+        dao.setLadder(id, id)
+        id
+    }
+
+    /**
+     * A new ladder asked for in [language] (PLANNING.md §4.13, as free play's §4.7): a ladder under
+     * way and begun (a word tried, or a rung climbed) is not left here, its rung's id returned for
+     * the question asked over it ([NewFree.Tried]); a first rung never tried gives way without a
+     * trace; then a new ladder is started at [level] ([NewFree.Drawn]).
+     */
+    suspend fun newLadder(
+        language: Language,
+        level: Level,
+        interfaceLanguage: Language,
+        random: Random = Random.Default,
+    ): NewFree = database.withTransaction {
+        dao.ladderGames(language.tag).lastOrNull { it.status == STATUS_PLAYING }?.let { underWay ->
+            if (underWay.ladder != underWay.id || dao.moveCount(underWay.id) > 0) {
+                return@withTransaction NewFree.Tried(underWay.id)
+            }
+            dao.deleteGame(underWay.id)
+        }
+        NewFree.Drawn(ladderGame(language, level, interfaceLanguage, random))
+    }
+
+    /** The language's ladder under way, its rung's id; null when none is. */
+    suspend fun ladderUnderWay(language: Language): Long? =
+        dao.ladderGames(language.tag).lastOrNull { it.status == STATUS_PLAYING }?.id
+
+    /** A ladder's rungs, replayed, as they change: the first's id is the ladder's. */
+    fun ladderRungs(ladder: Long): Flow<List<SavedGame>> = dao.observeLadder(ladder)
+        .distinctUntilChanged()
+        .map { rows -> rows.map { load(it) } }
+
+    /** A rung's word: one of [level] that fits the [previous] rung's, by free play's rules over [history]. */
+    private fun drawRung(
+        language: Language,
+        level: Level,
+        previous: Word?,
+        history: List<GameEntity>,
+        random: Random,
+    ): Word {
+        val alphabet = Alphabet.of(language)
+        val played = history.filter { it.status != STATUS_PLAYING }
+            .map { FreePlay.Played(alphabet.parseStored(it.solution), it.status == STATUS_WON) }
+        return LadderPlay.draw(lexicons.of(language).solutions.at(level), previous, played, random)
+    }
+
+    private suspend fun insertRung(
+        language: Language,
+        level: Level,
+        interfaceLanguage: Language,
+        solution: Word,
+        attempts: Int,
+        ladder: Long?,
+    ): Long {
+        val now = clock.get()
+        return dao.insertGame(
+            GameEntity(
+                language = language.tag,
+                mode = MODE_LADDER,
+                dailyDate = null,
+                level = level.code,
+                solution = Alphabet.of(language).keyForm(solution),
+                length = solution.length,
+                attempts = attempts,
+                hard = false,
+                uiLanguage = interfaceLanguage.tag,
+                status = STATUS_PLAYING,
+                startedAt = Instant.now(now).toEpochMilli(),
+                startedOn = LocalDate.now(now).toEpochDay(),
+                finishedAt = null,
+                practice = 0,
+                ladder = ladder,
+            ),
+        )
+    }
+
+    /**
      * The id of a review in [language] (PLANNING.md §4.11): the one under way taken up; otherwise
      * the first word due today, by [dueReviews]. Four attempts, never Hard, never with hints. Null
      * when nothing is due: the day's reviews are done, or there is nothing to review.
@@ -439,6 +536,10 @@ class GameRepository @Inject constructor(
     private suspend fun load(entity: GameEntity): SavedGame {
         val language = languageOf(entity.language)
         val alphabet = Alphabet.of(language)
+        // A ladder's rung after the first starts from the word the one before found (§4.13).
+        val given = entity.ladder?.takeIf { it != entity.id }?.let { ladder ->
+            givenOf(entity, dao.ladder(ladder))?.let { alphabet.parseStored(it) }
+        }
         val moves = (
             dao.guesses(entity.id).map { it.position to Move.Guessed(alphabet.parseStored(it.word)) } +
                 dao.hints(entity.id).map { it.position to Move.Hinted(hintOf(it.kind)) }
@@ -446,10 +547,11 @@ class GameRepository @Inject constructor(
         return SavedGame(
             id = entity.id,
             // Lost with attempts left: a free word left for another (PLANNING.md §4.7).
-            game = Game.restore(setupOf(entity), moves, conceded = entity.status == STATUS_LOST),
+            game = Game.restore(setupOf(entity, given), moves, conceded = entity.status == STATUS_LOST),
             startedOn = LocalDate.ofEpochDay(entity.startedOn),
             practice = entity.practice > 0,
             bridge = entity.bridge,
+            ladder = entity.ladder,
         )
     }
 
@@ -458,8 +560,10 @@ class GameRepository @Inject constructor(
      * crash between two moves loses nothing that was played. The move that ends the game writes
      * its solution in the notebook (not a replay's: PLANNING.md §4.6) and asks the milestones, in
      * the same transaction; the milestones it reached are returned, for the end card to say once.
+     * A ladder's word found starts its next rung at once, in the same transaction (§4.13), its word
+     * drawn with [random], so a ladder is never found between two rungs.
      */
-    suspend fun save(id: Long, game: Game): Set<Milestone> {
+    suspend fun save(id: Long, game: Game, random: Random = Random.Default): Set<Milestone> {
         val alphabet = Alphabet.of(game.setup.language)
         return database.withTransaction {
             val entity = checkNotNull(dao.game(id)) { "no game $id to save" }
@@ -478,6 +582,7 @@ class GameRepository @Inject constructor(
                 if (game.setup.mode == GameMode.Review) {
                     notebook.afterReview(game.setup.language, game.setup.solution, game.state == GameState.WON)
                 }
+                entity.ladder?.let { ladder -> climbOn(entity, ladder, game, random) }
                 val bridge = entity.bridge
                 if (bridge == null) notebook.afterGame(record) else afterBridgeGrid(bridge)
             } else {
@@ -502,12 +607,26 @@ class GameRepository @Inject constructor(
         return reached
     }
 
+    /**
+     * A ladder's rung over (inside its transaction): a word found below the top, with an attempt
+     * left, starts the next rung on the pool it left, its word fitting the one found (§4.13).
+     */
+    private suspend fun climbOn(entity: GameEntity, ladder: Long, game: Game, random: Random) {
+        val rungs = dao.ladder(ladder)
+        if (!LadderPlay.climbsOn(game, rungs.indexOfFirst { it.id == entity.id } + 1)) return
+        if (rungs.last().id != entity.id) return
+        val language = game.setup.language
+        val mode = game.setup.mode as GameMode.Ladder
+        val solution = drawRung(language, mode.level, game.setup.solution, dao.ladderGames(language.tag), random)
+        insertRung(language, mode.level, game.setup.interfaceLanguage, solution, game.attemptsLeft, ladder)
+    }
+
     /** Every game as the progress reads it (PLANNING.md §4.8), in the order they were started. */
     fun records(): Flow<List<GameRecord>> = dao.observeSummaries().map { rows ->
         rows.map { recordOf(it, clock.get()) }
     }
 
-    private fun setupOf(entity: GameEntity): GameSetup {
+    private fun setupOf(entity: GameEntity, given: Word? = null): GameSetup {
         val language = languageOf(entity.language)
         val interfaceLanguage = languageOf(entity.uiLanguage)
         val solution = Alphabet.of(language).parseStored(entity.solution)
@@ -518,6 +637,7 @@ class GameRepository @Inject constructor(
             attempts = entity.attempts,
             hard = entity.hard,
             interfaceLanguage = interfaceLanguage,
+            given = given,
         )
         // Translate's word shown is its hint already, and a review's (PLANNING.md §4.10, §4.11).
         return if (setup.hintsAllowed) {
@@ -534,6 +654,7 @@ class GameRepository @Inject constructor(
         const val MODE_TRANSLATE = "translate"
         const val MODE_REVIEW = "review"
         const val MODE_BRIDGE = "bridge"
+        const val MODE_LADDER = "ladder"
         const val STATUS_PLAYING = "playing"
         const val STATUS_WON = "won"
         const val STATUS_LOST = "lost"

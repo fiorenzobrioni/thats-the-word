@@ -205,6 +205,31 @@ class BackupRepositoryTest {
     }
 
     @Test
+    fun `a ladder's rungs come back held together, each with its row given`() = runTest {
+        val old = Phone(this, "old").apply { play() }
+        val id = old.games.ladderGame(Language.SPANISH, Level.BASE, Language.ITALIAN, kotlin.random.Random(2))
+        val first = old.games.load(id)!!.game
+        val found = (
+            first.submit(first.setup.solution, lexicons.of(Language.SPANISH).accepted) as
+                com.callbackdev.thatstheword.core.domain.game.Submission.Accepted
+            ).game
+        old.games.save(id, found, kotlin.random.Random(3))
+        val backup = old.backups.backup("1.2.0")
+        val file = (BackupCodec.decode(BackupCodec.encode(backup)) as BackupRead.Ok).backup
+        assertThat(file.games).isEqualTo(backup.games)
+        val new = Phone(this, "new")
+        assertThat(new.backups.fits(file)).isTrue()
+        new.backups.restore(file)
+        assertThat(new.backups.backup("1.2.0").games).isEqualTo(backup.games)
+        // Taken up where it was: the second rung, from the first rung's word.
+        val again = new.games.ladderGame(Language.SPANISH, Level.BASE, Language.ITALIAN)
+        val rung = new.games.load(again)!!
+        assertThat(rung.game.given?.word).isEqualTo(first.setup.solution)
+        assertThat(new.games.ladderRungs(rung.ladder!!).first().map { it.game.state })
+            .containsExactly(GameState.WON, GameState.PLAYING).inOrder()
+    }
+
+    @Test
     fun `a daily that is not the schedule's word does not fit`() = runTest {
         val old = Phone(this, "old").apply { play() }
         val backup = old.backups.backup("1.0.0")

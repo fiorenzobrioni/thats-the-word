@@ -62,6 +62,20 @@ interface GameDao {
     @Query("UPDATE games SET bridge = :bridge WHERE id = :id")
     suspend fun setBridge(id: Long, bridge: Long)
 
+    /** A language's ladders' rungs, oldest first, each ladder's together (PLANNING.md §4.13). */
+    @Query("SELECT * FROM games WHERE language = :language AND mode = 'ladder' ORDER BY id")
+    suspend fun ladderGames(language: String): List<GameEntity>
+
+    /** A ladder's rungs, in the order they were climbed, as they change. */
+    @Query("SELECT * FROM games WHERE ladder = :ladder ORDER BY id")
+    fun observeLadder(ladder: Long): Flow<List<GameEntity>>
+
+    @Query("SELECT * FROM games WHERE ladder = :ladder ORDER BY id")
+    suspend fun ladder(ladder: Long): List<GameEntity>
+
+    @Query("UPDATE games SET ladder = :ladder WHERE id = :id")
+    suspend fun setLadder(id: Long, ladder: Long)
+
     /** A language's reviews, oldest first (PLANNING.md §4.11). */
     @Query("SELECT * FROM games WHERE language = :language AND mode = 'review' ORDER BY id")
     suspend fun reviewGames(language: String): List<GameEntity>

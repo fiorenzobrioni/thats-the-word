@@ -8,7 +8,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.callbackdev.thatstheword.core.data.db.GameEntity
 import com.callbackdev.thatstheword.core.data.db.ThatsTheWordDatabase
 import com.callbackdev.thatstheword.core.domain.daily.DailyCalendar
+import com.callbackdev.thatstheword.core.domain.game.Game
 import com.callbackdev.thatstheword.core.domain.game.GuidedGame
+import com.callbackdev.thatstheword.core.domain.game.LadderClimb
+import com.callbackdev.thatstheword.core.domain.game.LadderPlay
 import com.callbackdev.thatstheword.core.domain.game.Submission
 import com.callbackdev.thatstheword.core.model.GameMode
 import com.callbackdev.thatstheword.core.model.GameState
@@ -460,6 +463,82 @@ class GameRepositoryTest {
         val third = repository().newFreeGame(Language.ENGLISH, Level.BASE, Language.ITALIAN, hard = false)
         assertThat(third).isInstanceOf(NewFree.Drawn::class.java)
         assertThat(third.id).isNotEqualTo(second.id)
+    }
+
+    /** [game] with [word] guessed, as the game page submits it. */
+    private fun guessed(game: Game, word: Word) =
+        (game.submit(word, lexicons.of(game.setup.language).accepted) as Submission.Accepted).game
+
+    @Test
+    fun `a ladder climbs rung by rung, each from the word found, on the pool left, its words in the notebook`() =
+        runTest {
+            val id = repository().ladderGame(Language.ENGLISH, Level.BASE, Language.ITALIAN, Random(4))
+            val first = repository().load(id)!!
+            assertThat(first.ladder).isEqualTo(id)
+            assertThat(first.game.setup.mode).isEqualTo(GameMode.Ladder(Level.BASE))
+            assertThat(first.game.setup.attempts).isEqualTo(LadderPlay.POOL)
+            assertThat(first.game.given).isNull()
+            assertThat(first.game.setup.hintKinds).isNotEmpty()
+            // Taken up, not drawn again.
+            assertThat(repository().ladderGame(Language.ENGLISH, Level.ADVANCED, Language.ITALIAN)).isEqualTo(id)
+
+            // A word tried, then found: the next rung starts at once from it, on what is left.
+            val other = lexicons.of(Language.ENGLISH).solutions.at(Level.BASE).first { it != first.game.setup.solution }
+            val found = guessed(guessed(first.game, other), first.game.setup.solution)
+            repository().save(id, found, Random(5))
+            val rungs = repository().ladderRungs(id).first()
+            assertThat(rungs).hasSize(2)
+            val second = rungs.last()
+            assertThat(second.ladder).isEqualTo(id)
+            assertThat(second.game.given?.word).isEqualTo(first.game.setup.solution)
+            assertThat(second.game.setup.attempts).isEqualTo(LadderPlay.POOL - 2)
+            assertThat(LadderPlay.fits(first.game.setup.solution, second.game.setup.solution)).isTrue()
+            assertThat(repository().ladderUnderWay(Language.ENGLISH)).isEqualTo(second.id)
+            assertThat(repository().ladderGame(Language.ENGLISH, Level.BASE, Language.ITALIAN)).isEqualTo(second.id)
+            // The word found is in the notebook, the rung counted; the ladder is not over yet.
+            assertThat(NotebookRepository(database) { clock }.size().first()).isEqualTo(1)
+            val records = repository().records().first()
+            assertThat(records.map { it.ladder }).containsExactly(id, id)
+            assertThat(LadderClimb(rungs.map { it.game }).over).isFalse()
+
+            // Left at a rung never tried: the ladder is over at one rung, its word in the notebook as missed.
+            assertThat(repository().newLadder(Language.ENGLISH, Level.BASE, Language.ITALIAN))
+                .isEqualTo(NewFree.Tried(second.id))
+            repository().save(second.id, second.game.concede())
+            val left = repository().ladderRungs(id).first()
+            assertThat(left).hasSize(2)
+            assertThat(left.last().game.state).isEqualTo(GameState.LOST)
+            assertThat(LadderClimb(left.map { it.game }).over).isTrue()
+            assertThat(LadderClimb(left.map { it.game }).climbed).isEqualTo(1)
+            assertThat(NotebookRepository(database) { clock }.size().first()).isEqualTo(2)
+            assertThat(repository().ladderUnderWay(Language.ENGLISH)).isNull()
+
+            // Another ladder: a first rung never tried gives way without a trace.
+            val next = repository().newLadder(Language.ENGLISH, Level.BASE, Language.ITALIAN, Random(6))
+            assertThat(next).isInstanceOf(NewFree.Drawn::class.java)
+            val again = repository().newLadder(Language.ENGLISH, Level.BASE, Language.ITALIAN, Random(7))
+            assertThat(again).isInstanceOf(NewFree.Drawn::class.java)
+            assertThat(repository().load(next.id)).isNull()
+            assertThat(repository().load(again.id)!!.ladder).isEqualTo(again.id)
+        }
+
+    @Test
+    fun `a ladder ends at the top, and on a pool emptied on a word found`() = runTest {
+        val id = repository().ladderGame(Language.ITALIAN, Level.BASE, Language.ITALIAN, Random(8))
+        var rung = repository().load(id)!!
+        repeat(LadderPlay.RUNGS) { step ->
+            repository().save(rung.id, guessed(rung.game, rung.game.setup.solution), Random(step))
+            val rungs = repository().ladderRungs(id).first()
+            rung = rungs.last()
+        }
+        val rungs = repository().ladderRungs(id).first()
+        assertThat(rungs).hasSize(LadderPlay.RUNGS)
+        val climb = LadderClimb(rungs.map { it.game })
+        assertThat(climb.top).isTrue()
+        assertThat(climb.poolLeft).isEqualTo(LadderPlay.POOL - LadderPlay.RUNGS)
+        assertThat(repository().ladderUnderWay(Language.ITALIAN)).isNull()
+        // Their words are drawn from the level, none twice.
+        assertThat(rungs.map { it.game.setup.solution }.toSet()).hasSize(LadderPlay.RUNGS)
     }
 
     @Test

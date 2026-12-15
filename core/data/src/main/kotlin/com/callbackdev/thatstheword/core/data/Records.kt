@@ -4,6 +4,7 @@ import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_BRID
 import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_DAILY
 import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_FREE
 import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_GUIDED
+import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_LADDER
 import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_REVIEW
 import com.callbackdev.thatstheword.core.data.GameRepository.Companion.MODE_TRANSLATE
 import com.callbackdev.thatstheword.core.data.GameRepository.Companion.languageOf
@@ -36,6 +37,7 @@ internal fun recordOf(summary: GameSummary, clock: Clock): GameRecord {
         startedOn = LocalDate.ofEpochDay(entity.startedOn),
         practice = entity.practice > 0,
         bridge = entity.bridge,
+        ladder = entity.ladder,
     )
 }
 
@@ -55,12 +57,25 @@ internal fun modeOf(entity: GameEntity, clock: Clock): GameMode = when (entity.m
 
     MODE_TRANSLATE -> GameMode.Translate(Level.ofCode(checkNotNull(entity.level) { "Translate without its level" }))
 
+    MODE_LADDER -> GameMode.Ladder(Level.ofCode(checkNotNull(entity.level) { "A ladder without its level" }))
+
     else -> error("no mode is called ${entity.mode}")
 }
 
-/** The level a game was drawn at: free play's and Translate's; none for the others. */
+/** The level a game was drawn at: free play's, Translate's and a ladder's; none for the others. */
 internal fun levelOf(mode: GameMode): Level? = when (mode) {
     is GameMode.Free -> mode.level
     is GameMode.Translate -> mode.level
+    is GameMode.Ladder -> mode.level
     else -> null
+}
+
+/**
+ * A ladder's rung's row given (PLANNING.md §4.13), as the games table keeps it: the solution of the
+ * rung before it in its ladder, among [games]; null for a first rung and for any other game.
+ */
+internal fun givenOf(entity: GameEntity, games: List<GameEntity>): String? {
+    val ladder = entity.ladder ?: return null
+    if (ladder == entity.id) return null
+    return games.filter { it.ladder == ladder && it.id < entity.id }.maxByOrNull { it.id }?.solution
 }

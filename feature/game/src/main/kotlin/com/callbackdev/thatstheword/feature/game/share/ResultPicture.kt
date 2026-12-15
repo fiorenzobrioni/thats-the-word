@@ -30,7 +30,7 @@ data class PictureSpec(
     val name: String,
     val eyebrow: String,
     val date: String,
-    val rows: List<List<Mark>>,
+    val rows: List<List<Mark>?>,
     val hintRows: Int,
     val length: Int,
     val attempts: Int,

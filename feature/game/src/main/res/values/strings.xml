@@ -33,6 +33,40 @@
     <string name="bridge_word_missed">%1$s, missed: %2$s</string>
     <string name="end_next_grid">The next word</string>
     <string name="end_another_bridge">Another Bridge</string>
+    <!-- The Ladder (PLANNING.md §4.13): five words on one pool of attempts, each found the next one's first row. -->
+    <string name="game_ladder">Ladder</string>
+    <string name="ladder_rung">Rung %1$d of %2$d</string>
+    <plurals name="ladder_pool">
+        <item quantity="one">%d attempt left</item>
+        <item quantity="other">%d attempts left</item>
+    </plurals>
+    <!-- The row given, as TalkBack reads it: "Given, from the word before: C, elsewhere; …". -->
+    <string name="row_given">Given, from the word before: %1$s</string>
+    <!-- Under the grid, the first time a row is given: said once. -->
+    <string name="ladder_tip">The word you found is this one’s first row. It costs no attempt.</string>
+    <string name="end_next_rung">The next rung</string>
+    <string name="end_another_ladder">Another ladder</string>
+    <plurals name="end_ladder_climbs">
+        <item quantity="one">Rung %1$d of %2$d climbed. %3$d attempt left.</item>
+        <item quantity="other">Rung %1$d of %2$d climbed. %3$d attempts left.</item>
+    </plurals>
+    <plurals name="end_ladder_top">
+        <item quantity="one">The ladder is climbed, with %1$d attempt to spare.</item>
+        <item quantity="other">The ladder is climbed, with %1$d attempts to spare.</item>
+    </plurals>
+    <string name="end_ladder_top_last">The ladder is climbed, on its last attempt.</string>
+    <plurals name="end_ladder_over">
+        <item quantity="one">The ladder ends here: %1$d word of %2$d found.</item>
+        <item quantity="other">The ladder ends here: %1$d words of %2$d found.</item>
+    </plurals>
+    <!-- Over a ladder under way, from the start page's "A new ladder": it ends where it stands. -->
+    <string name="leave_ladder_title">Leave this ladder?</string>
+    <string name="leave_ladder_text">It ends at the rungs climbed, this one missed. You will see its word, and a new ladder is one touch away.</string>
+    <!-- A Ladder's attempts spent from its pool, under the shared picture's score: "16 of 18 attempts". -->
+    <plurals name="share_pool">
+        <item quantity="one">%1$d of %2$d attempts</item>
+        <item quantity="other">%1$d of %2$d attempts</item>
+    </plurals>
     <string name="game_back">Back</string>
     <!-- Above the title of a game played in Hard: "English · #20 · Hard". -->
     <string name="game_eyebrow_hard">%1$s · Hard</string>

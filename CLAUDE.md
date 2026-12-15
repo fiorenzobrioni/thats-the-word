@@ -18,7 +18,7 @@ same build and release setup, and the same visual language, from which a game de
 it must (more motion, tiles, sound). Its build and structure are Tetto's (itself Tempo's and
 Passo's).
 
-**State (15 Dec 2026): Phases 0, 1, 1b and 2 are done, Phases 3, 4, 5, 6, 7, 7b, 8 and 10 are built**: the words (`tools/words/`,
+**State (15 Dec 2026): Phases 0, 1, 1b and 2 are done, Phases 3, 4, 5, 6, 7, 7b, 8, 10 and 11 are built**: the words (`tools/words/`,
 their files in `core/words/src/main/assets/words/`, their report `docs/words/README.md`) were
 rebuilt in Phase 1b with no list of words kept anywhere (the editions' labels decide,
 `tools/words/pipeline/register.py`, ADR 0005) and a whole meaning of two lines in the three
@@ -49,7 +49,9 @@ nine pictures. Phases 3 to 8 wait for a look on a phone (the reveal with the pro
 language modes, was built before the release at the owner's wish (PLANNING §15, 14 Dec 2026):
 Translate, Review (the notebook's words at growing intervals, the database's version 2) and Bridge
 (one meaning in two or three languages, a grid each, version 3); Phase 11, 1.2's
-Ladder, is planned, its details asked (PLANNING §15, Open 31) and nothing built; Phase 9 (the
+Ladder, was built the same way on Open 31's proposals, which the owner took (PLANNING §4.13, §15,
+15 Dec 2026): five words on one pool of eighteen attempts, each found the next one's first row
+(`LadderPlay`, the database's version 4), its pool still to be felt on a phone; Phase 9 (the
 1.0.0 release) waits for the owner. The modules in the build are `:app`, `:core:model`, `:core:domain`, `:core:words`,
 `:core:data`, `:core:reminder`, `:core:designsystem`, `:core:testing`, `:feature:game`,
 `:feature:home`, `:feature:notebook`, `:feature:onboarding`, `:feature:progress`,
@@ -134,7 +136,7 @@ that does not match it.
 | Module | Kind | Holds |
 |---|---|---|
 | `:core:model` | pure Kotlin/JVM | data classes shared by everything: the appearance's enums (Phase 0); `Language`, `Letter`, `Word`, `Mark`, `Guess`, `GameMode`, `GameSetup`, `GameState`, `Level`, `HintKind`, `NotebookEntry`, `Milestone`, `UserSettings` (Phase 2); the card's look (`WidgetLook`, `WidgetGround`, `WidgetCardColor`, Phase 7b) |
-| `:core:domain` | pure Kotlin/JVM (Phase 2) | the game engine: alphabets and folding, the feedback, `Game` (guesses, refusals, Hard, hints, the end), the guided first game (`GuidedGame`, `GuidedLessons`), the reminder's hour (`ReminderSchedule`), the daily's number and word, the calendar's month (`ArchiveMonth`), free play's draw, streaks, statistics, milestones, the share text, the words' decoder and what a word means (`Lexicon.meaning`), 1.1's modes (`TranslatePlay`, `Review`, `BridgePlay`), the notebook's rules and search (`Notebook`), a language's progress (`LanguageProgress`, `ProgressMode`, `Milestones.progress`), the backup file (`BackupCodec`, `Backup`); today in each language (`TodayWords`, `DayStanding`) and the card's arithmetic (`CardFit`, `WidgetType`) |
+| `:core:domain` | pure Kotlin/JVM (Phase 2) | the game engine: alphabets and folding, the feedback, `Game` (guesses, refusals, Hard, hints, the end), the guided first game (`GuidedGame`, `GuidedLessons`), the reminder's hour (`ReminderSchedule`), the daily's number and word, the calendar's month (`ArchiveMonth`), free play's draw, streaks, statistics, milestones, the share text, the words' decoder and what a word means (`Lexicon.meaning`), 1.1's modes (`TranslatePlay`, `Review`, `BridgePlay`), 1.2's Ladder (`LadderPlay`, `LadderClimb`, `Ladders`), the notebook's rules and search (`Notebook`), a language's progress (`LanguageProgress`, `ProgressMode`, `Milestones.progress`), the backup file (`BackupCodec`, `Backup`); today in each language (`TodayWords`, `DayStanding`) and the card's arithmetic (`CardFit`, `WidgetType`) |
 | `:core:words` | Android library (Phase 2) | the word files in assets, written by `tools/words/`, mapped (`AssetWordFiles`, stored uncompressed: `noCompress` in `:app`) and handed to the decoder |
 | `:core:data` | Android library (Phase 3) | Room (`ThatsTheWordDatabase`: games, guesses, hints, notebook, milestones; schema exported to `core/data/schemas/`), DataStore (`settings`), the repositories (a daily, its practice replays, free play's game; `NotebookRepository`: the words met and the milestones, written in the move's transaction), `DayTicker` (the change of day, while a page collects it), `BackupRepository` (a copy out, a copy checked against the schedule and brought back), `TodayDoor` (the one door into a language's word of today: the shortcuts, the reminder, the card), `HomeScreenCards` (the card's pin request, bound by `:widget`) |
 | `:core:reminder` | Android library (Phase 7) | the daily reminder's Android half: `DailyReminder` (started by the application), its inexact alarm, `ReminderReceiver` (the alarm, boot, update, time and zone, the notifications' block states), the `reminder` channel and its notification (`ic_stat_word`, drawn by the icon script), `ReminderAccess` (whether it can show, and the page that fixes it) |

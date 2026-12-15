@@ -1,6 +1,7 @@
 package com.callbackdev.thatstheword.feature.progress
 
 import androidx.compose.runtime.Immutable
+import com.callbackdev.thatstheword.core.domain.game.LadderPlay
 import com.callbackdev.thatstheword.core.domain.progress.GameRecord
 import com.callbackdev.thatstheword.core.domain.progress.LanguageProgress
 import com.callbackdev.thatstheword.core.domain.progress.Milestones
@@ -44,7 +45,14 @@ data class ProgressUiState(
 
     /** The attempts a game of the mode shown has, so the distribution has a row for each. */
     val attempts: Int
-        get() = if (mode == ProgressMode.TRANSLATE) GameSetup.TRANSLATE_ATTEMPTS else GameSetup.ATTEMPTS
+        get() = when (mode) {
+            ProgressMode.TRANSLATE -> GameSetup.TRANSLATE_ATTEMPTS
+
+            // A ladder's rows are the rungs it climbed (PLANNING.md §4.13).
+            ProgressMode.LADDER -> LadderPlay.RUNGS
+
+            else -> GameSetup.ATTEMPTS
+        }
 
     /** Nothing counted in any language yet: the page says so, and shows only the milestones and your data. */
     val nothingPlayed: Boolean get() = languages.isEmpty()

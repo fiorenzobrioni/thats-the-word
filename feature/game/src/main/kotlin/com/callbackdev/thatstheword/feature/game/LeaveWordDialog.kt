@@ -14,16 +14,26 @@ import androidx.compose.ui.text.style.TextAlign
 /**
  * The question before a free word tried is left for a new one (PLANNING.md §4.7; the owner, §15,
  * 13 Nov 2026): asked over the word itself, its rows in sight, since leaving it counts as missed.
- * Keeping it is staying in the game.
+ * Keeping it is staying in the game. A Ladder left (§4.13) ends at the rungs it climbed.
  */
 @Composable
-internal fun LeaveWordDialog(onLeave: () -> Unit, onKeep: () -> Unit) {
+internal fun LeaveWordDialog(onLeave: () -> Unit, onKeep: () -> Unit, ladder: Boolean = false) {
     // In the dress's ink, as the app's buttons: its primary would stand beside the marks' colours.
     val ink = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface)
     AlertDialog(
         onDismissRequest = onKeep,
-        title = { Text(stringResource(R.string.leave_title), textAlign = TextAlign.Center) },
-        text = { Text(stringResource(R.string.leave_text), style = MaterialTheme.typography.bodyMedium) },
+        title = {
+            Text(
+                stringResource(if (ladder) R.string.leave_ladder_title else R.string.leave_title),
+                textAlign = TextAlign.Center,
+            )
+        },
+        text = {
+            Text(
+                stringResource(if (ladder) R.string.leave_ladder_text else R.string.leave_text),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        },
         confirmButton = {
             TextButton(onClick = onLeave, colors = ink, modifier = Modifier.testTag(GameTags.LEAVE_YES)) {
                 Text(stringResource(R.string.leave_yes))

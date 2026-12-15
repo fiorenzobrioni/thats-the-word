@@ -332,6 +332,101 @@ class GameViewModelTest {
         assertThat(again.conceded).isTrue()
     }
 
+    private val ladderLabels = ShareText.Labels("That’s The Word", "English", "Ladder", "Hard") { "$it hints" }
+
+    /** A word of the English five letters that is not [solution]: a guess that misses. */
+    private fun missOf(solution: Word): Word {
+        val daily = lexicons.of(Language.ENGLISH).daily
+        return (1..daily.size).asSequence().map { daily.word(it) }.first { it != solution }
+    }
+
+    @Test
+    fun `a ladder climbs, the word found the next rung's row given, its line said once`() {
+        val id = runBlocking {
+            games().ladderGame(Language.ENGLISH, com.callbackdev.thatstheword.core.model.Level.BASE, Language.ENGLISH)
+        }
+        val solution = runBlocking { games().load(id)!!.game.setup.solution }
+        val first = viewModel(id)
+        val start = first.awaitState { it.ladder != null }
+        assertThat(start.ladder?.number).isEqualTo(1)
+        assertThat(start.ladder?.poolLeft).isEqualTo(18)
+        assertThat(start.given).isNull()
+        assertThat(start.ladderTip).isFalse()
+        first.type(missOf(solution))
+        first.submit()
+        first.type(solution)
+        first.submit()
+        val found = first.awaitState { it.finished && it.ladder?.climbsOn == true }
+        assertThat(found.next).isEqualTo(NextGame.NEXT_RUNG)
+        assertThat(found.shareable).isFalse()
+        assertThat(first.shareText(ladderLabels)).isNull()
+        settle(id, 2)
+        val next = first.awaitNext()
+        assertThat(next).isNotEqualTo(id)
+
+        val second = viewModel(next)
+        val rung = second.awaitState { it.ladder != null }
+        assertThat(
+            rung.given?.letters?.joinToString(""),
+        ).isEqualTo(Alphabet.of(Language.ENGLISH).keyForm(solution).uppercase())
+        assertThat(rung.ladder?.number).isEqualTo(2)
+        assertThat(rung.ladder?.poolLeft).isEqualTo(16)
+        assertThat(rung.ladderTip).isTrue()
+        // Said once on this phone: a page opened again says it no more.
+        assertThat(viewModel(next).awaitState { it.ladder != null }.ladderTip).isFalse()
+        // A page the system took away and gave back keeps it.
+        val kept = SavedStateHandle(mapOf("ladder_tip" to true))
+        assertThat(viewModel(next, savedState = kept).awaitState { it.ladder != null }.ladderTip).isTrue()
+    }
+
+    @Test
+    fun `a ladder left ends where it stands, is shared whole and offers another`() {
+        val id = runBlocking {
+            games().ladderGame(Language.ENGLISH, com.callbackdev.thatstheword.core.model.Level.BASE, Language.ENGLISH)
+        }
+        val solution = runBlocking { games().load(id)!!.game.setup.solution }
+        val first = viewModel(id)
+        first.awaitState()
+        first.type(solution)
+        first.submit()
+        first.awaitState { it.finished }
+        settle(id, 1)
+        val next = first.awaitNext()
+        val second = viewModel(next)
+        second.awaitState { it.ladder != null }
+        // A rung after the first is left without a move: the ladder past its start.
+        second.leave()
+        val end = second.awaitState { it.finished && it.ladder?.over == true }
+        assertThat(end.conceded).isTrue()
+        assertThat(end.next).isEqualTo(NextGame.ANOTHER_LADDER)
+        assertThat(end.shareable).isTrue()
+        // Left is no move: the rung is saved over.
+        runBlocking {
+            withTimeout(10_000) {
+                while (games().load(next)?.game?.state?.finished != true) kotlinx.coroutines.delay(10)
+            }
+        }
+        val text = checkNotNull(second.shareText(ladderLabels))
+        assertThat(text).startsWith("That’s The Word · Ladder · English · 1/5 · 1/18")
+        assertThat(text).endsWith("1 · X")
+        val facts = checkNotNull(second.resultFacts())
+        assertThat(facts.rows.take(3)).containsExactly(null, null, null)
+        assertThat(facts.rows[3]).containsExactlyElementsIn(
+            List(5) {
+                com.callbackdev.thatstheword.core.model.Mark.ABSENT
+            },
+        )
+        assertThat(facts.rows[4]).containsExactlyElementsIn(
+            List(5) {
+                com.callbackdev.thatstheword.core.model.Mark.RIGHT_PLACE
+            },
+        )
+        val another = second.awaitNext()
+        assertThat(another).isNotEqualTo(id)
+        assertThat(another).isNotEqualTo(next)
+        assertThat(viewModel(another).awaitState { it.ladder != null }.ladder?.number).isEqualTo(1)
+    }
+
     @Test
     fun `a daily is never left`() {
         val id = runBlocking { games().dailyGame(Language.ENGLISH, today, Language.ENGLISH, hard = false) }

@@ -106,6 +106,12 @@ enum class NextGame {
 
     /** A Bridge over: another meaning. */
     ANOTHER_BRIDGE,
+
+    /** A Ladder's next rung (PLANNING.md §4.13): the word found is its first row. */
+    NEXT_RUNG,
+
+    /** A Ladder over: another one. */
+    ANOTHER_LADDER,
 }
 
 /**
@@ -174,6 +180,12 @@ data class GameUiState(
     val reviewsLeft: Int = 0,
     /** The Bridge this grid is one of (PLANNING.md §4.12); null for any other game. */
     val bridge: BridgeUi? = null,
+    /** A Ladder's row given (PLANNING.md §4.13): the word the rung before found, marked against this one's. */
+    val given: RowUi? = null,
+    /** The Ladder this rung is one of; null for any other game, and while its rungs are read. */
+    val ladder: LadderUi? = null,
+    /** Whether the line that explains the row given is said: once, the first time a row is given. */
+    val ladderTip: Boolean = false,
 ) {
     val review: Boolean get() = mode == GameMode.Review
 
@@ -184,25 +196,55 @@ data class GameUiState(
 
     val guided: Boolean get() = mode == GameMode.Guided
 
+    /**
+     * The rows the grid draws, the row given apart: a game's attempts; a Ladder's rung, whose pool
+     * may hold up to eighteen, a grid's six with the row given, more as they are needed (the
+     * owner, PLANNING §15, Open 31), never more than its attempts.
+     */
+    val gridRows: Int
+        get() = if (mode !is GameMode.Ladder) {
+            attempts
+        } else {
+            val least = LADDER_ROWS - if (given != null) 1 else 0
+            val needed = rows.size + spentOnHints + if (finished) 0 else 1
+            minOf(attempts, maxOf(least, needed))
+        }
+
     val next: NextGame?
         get() = when (mode) {
             is GameMode.Daily -> NextGame.PRACTICE
+
             is GameMode.Free, is GameMode.Translate -> NextGame.ANOTHER_WORD
+
             GameMode.Guided -> NextGame.START_PLAYING
+
             GameMode.Review -> NextGame.NEXT_REVIEW.takeIf { reviewsLeft > 0 }
+
             GameMode.Bridge -> if (bridge?.nextGrid != null) NextGame.NEXT_GRID else NextGame.ANOTHER_BRIDGE
+
+            is GameMode.Ladder -> when {
+                ladder == null -> null
+                ladder.climbsOn -> NextGame.NEXT_RUNG
+                else -> NextGame.ANOTHER_LADDER
+            }
         }
 
     /**
      * A day's result is shared, a replay's is not: it is no day's result; nor the guided game's, a
-     * lesson, nor a review's, study, nor a Bridge's grid, one part of a game.
+     * lesson, nor a review's, study, nor a Bridge's grid, one part of a game; a Ladder's, once it
+     * is over, the whole climb.
      */
-    val shareable: Boolean get() = !practice && !guided && !review && mode != GameMode.Bridge
+    val shareable: Boolean
+        get() = !practice && !guided && !review && mode != GameMode.Bridge &&
+            (mode !is GameMode.Ladder || ladder?.over == true)
     val finished: Boolean get() = state.finished
 
     companion object {
         /** The keyboard's rows (PLANNING.md §7.3): QWERTY in every language, Spanish's Ñ beside L. */
         private val ROWS = listOf("qwertyuiop", "asdfghjkl", "zxcvbnm")
+
+        /** A Ladder's grid, the row given counted: a grid's usual six. */
+        const val LADDER_ROWS = 6
 
         fun keyboardOf(language: Language): List<List<KeyUi>> {
             val alphabet = Alphabet.of(language)
@@ -237,6 +279,8 @@ data class GameUiState(
             lessons: List<Lesson> = emptyList(),
             reviewsLeft: Int = 0,
             bridge: BridgeUi? = null,
+            ladder: LadderUi? = null,
+            ladderTip: Boolean = false,
         ): GameUiState {
             val language = game.setup.language
             val alphabet = Alphabet.of(language)
@@ -310,6 +354,9 @@ data class GameUiState(
                 },
                 reviewsLeft = reviewsLeft,
                 bridge = bridge,
+                given = game.given?.let { RowUi(capitals(it.word, language), it.marks) },
+                ladder = ladder,
+                ladderTip = ladderTip && game.given != null,
             )
         }
 

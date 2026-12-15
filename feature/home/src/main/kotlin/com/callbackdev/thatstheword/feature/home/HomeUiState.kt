@@ -8,6 +8,7 @@ import com.callbackdev.thatstheword.core.domain.daily.DayStatus
 import com.callbackdev.thatstheword.core.domain.game.BridgePlay
 import com.callbackdev.thatstheword.core.domain.notebook.Review
 import com.callbackdev.thatstheword.core.domain.progress.GameRecord
+import com.callbackdev.thatstheword.core.domain.progress.Ladders
 import com.callbackdev.thatstheword.core.domain.progress.Streaks
 import com.callbackdev.thatstheword.core.model.GameMode
 import com.callbackdev.thatstheword.core.model.GameState
@@ -109,6 +110,36 @@ data class BridgeStanding(
 }
 
 /**
+ * The Ladder on the start page (PLANNING.md §4.13): the game language's ladder under way, if one
+ * is, with its rung, the words found and the attempts its pool still holds; [begun] once a move is
+ * made on it, when a new ladder asks first whether to leave it.
+ */
+@Immutable
+data class LadderStanding(
+    val underWay: Boolean = false,
+    val rung: Int = 0,
+    val climbed: Int = 0,
+    val poolLeft: Int = 0,
+    val begun: Boolean = false,
+) {
+    companion object {
+        fun of(records: List<GameRecord>, language: Language): LadderStanding {
+            val ladder = Ladders.of(records.filter { it.language == language })
+                .lastOrNull { ladder -> ladder.rungs.last().state == GameState.PLAYING }
+                ?: return LadderStanding()
+            val rung = ladder.rungs.last()
+            return LadderStanding(
+                underWay = true,
+                rung = ladder.rungs.size,
+                climbed = ladder.climbed,
+                poolLeft = rung.attempts - rung.attemptsUsed,
+                begun = ladder.rungs.size > 1 || rung.attemptsUsed > 0,
+            )
+        }
+    }
+}
+
+/**
  * Where Hard stands for the game language's two games the page opens (PLANNING.md §4.4), said on
  * their cards: Settings' switch applies to every word not yet begun, and a word begun keeps the
  * rule it started with.
@@ -164,6 +195,8 @@ data class HomeUiState(
     val review: ReviewStanding? = null,
     /** Bridge's card: always there, in two languages at least. */
     val bridge: BridgeStanding = BridgeStanding(listOf(gameLanguage)),
+    /** The Ladder's card: always there, in every game language. */
+    val ladder: LadderStanding = LadderStanding(),
 ) {
     val gameLanguageToday: LanguageToday get() = languages.first { it.language == gameLanguage }
 
@@ -220,6 +253,7 @@ data class HomeUiState(
                 },
                 review = review,
                 bridge = BridgeStanding.of(settings, interfaceLanguage ?: language, records),
+                ladder = LadderStanding.of(records, language),
             )
         }
 

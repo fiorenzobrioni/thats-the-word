@@ -140,6 +140,8 @@ class HomeScreenTest {
     private var translate = 0
     private var reviews = 0
     private var bridges = 0
+    private var ladders = 0
+    private var newLadders = 0
     private val bridgeLanguages = mutableListOf<Language>()
     private var notebook = 0
     private var progress = 0
@@ -162,6 +164,8 @@ class HomeScreenTest {
                     onReview = { reviews++ },
                     onBridge = { bridges++ },
                     onBridgeLanguage = { bridgeLanguages += it },
+                    onLadder = { ladders++ },
+                    onNewLadder = { newLadders++ },
                     onNotebook = { notebook++ },
                     onProgress = { progress++ },
                     onSettings = { settingsOpened++ },
@@ -661,6 +665,69 @@ class HomeScreenTest {
         draw(state(interfaceLanguage = Language.ITALIAN))
         compose.onNodeWithText("Cruza un puente").performScrollTo().assertIsDisplayed()
         compose.walkPage(hasTestTag(HomeTags.PAGE), "home-bridge-large-text-es")
+    }
+
+    /** A rung of the game language's ladder [id]: found, or [state], with [attemptsUsed] of [attempts]. */
+    private fun rung(id: Long, state: GameState, attemptsUsed: Int, attempts: Int) = GameRecord(
+        language = settings.gameLanguage,
+        interfaceLanguage = settings.gameLanguage,
+        mode = GameMode.Ladder(Level.INTERMEDIATE),
+        solution = Alphabet.of(settings.gameLanguage).parse("gatto")!!,
+        state = state,
+        attemptsUsed = attemptsUsed,
+        attempts = attempts,
+        hints = 0,
+        hard = false,
+        startedOn = today,
+        ladder = id,
+    )
+
+    @Test
+    fun `the Ladder's card offers a ladder under free play's, in every language`() {
+        val state = state()
+        assertThat(state.ladder.underWay).isFalse()
+        draw(state)
+        compose.onNodeWithTag(HomeTags.LADDER_UNDER_WAY).assertDoesNotExist()
+        compose.onNodeWithTag(HomeTags.NEW_LADDER).assertDoesNotExist()
+        compose.onNodeWithTag(HomeTags.PLAY_LADDER).performScrollTo().assertTextEquals("Climb a ladder").performClick()
+        assertThat(ladders).isEqualTo(1)
+        compose.assertAccessible()
+        compose.writeScreenshot("home-ladder")
+    }
+
+    @Test
+    fun `a ladder opened and never tried is taken up, and no question is asked`() {
+        val state = state(records = records + rung(50, GameState.PLAYING, 0, 18))
+        assertThat(state.ladder.underWay).isTrue()
+        assertThat(state.ladder.begun).isFalse()
+        draw(state)
+        compose.onNodeWithTag(HomeTags.PLAY_LADDER).performScrollTo().assertTextEquals("Take up your ladder")
+        compose.onNodeWithTag(HomeTags.NEW_LADDER).assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `a ladder under way says its rung and its pool, and a new one is a touch away, in Italian`() {
+        val with = records + rung(50, GameState.WON, 4, 18) + rung(50, GameState.PLAYING, 1, 14)
+        val state = state(records = with, interfaceLanguage = Language.ITALIAN)
+        assertThat(
+            state.ladder,
+        ).isEqualTo(LadderStanding(underWay = true, rung = 2, climbed = 1, poolLeft = 13, begun = true))
+        draw(state)
+        compose.onNodeWithText("Gradino 2 di 5, restano 13 tentativi.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Riprendi la tua scala").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag(HomeTags.NEW_LADDER).performScrollTo().performClick()
+        assertThat(newLadders).isEqualTo(1)
+        compose.writeScreenshot("home-ladder-it")
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi", fontScale = 2f)
+    fun `the Ladder's card in Spanish, at twice the text size`() {
+        val with = records + rung(50, GameState.WON, 4, 18) + rung(50, GameState.PLAYING, 1, 14)
+        draw(state(records = with, interfaceLanguage = Language.SPANISH))
+        compose.onNodeWithText("Sigue con tu escalera").performScrollTo().assertIsDisplayed()
+        compose.walkPage(hasTestTag(HomeTags.PAGE), "home-ladder-large-text-es")
     }
 
     @Test

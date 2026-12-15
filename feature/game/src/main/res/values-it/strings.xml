@@ -24,6 +24,41 @@
     <string name="bridge_word_missed">%1$s, sfuggita: %2$s</string>
     <string name="end_next_grid">La prossima parola</string>
     <string name="end_another_bridge">Un altro ponte</string>
+    <!-- La Scala (PLANNING.md §4.13): cinque parole su una sola riserva di tentativi, ognuna trovata la prima riga della successiva. -->
+    <string name="game_ladder">Scala</string>
+    <string name="ladder_rung">Gradino %1$d di %2$d</string>
+    <plurals name="ladder_pool">
+        <item quantity="one">Resta %d tentativo</item>
+        <item quantity="many">Restano %d tentativi</item>
+        <item quantity="other">Restano %d tentativi</item>
+    </plurals>
+    <string name="row_given">Riga data, dalla parola di prima: %1$s</string>
+    <string name="ladder_tip">La parola trovata è la prima riga di questa. Non costa tentativi.</string>
+    <string name="end_next_rung">Il gradino dopo</string>
+    <string name="end_another_ladder">Un’altra scala</string>
+    <plurals name="end_ladder_climbs">
+        <item quantity="one">Gradino %1$d di %2$d salito. Resta %3$d tentativo.</item>
+        <item quantity="many">Gradino %1$d di %2$d salito. Restano %3$d tentativi.</item>
+        <item quantity="other">Gradino %1$d di %2$d salito. Restano %3$d tentativi.</item>
+    </plurals>
+    <plurals name="end_ladder_top">
+        <item quantity="one">Scala salita, con %1$d tentativo d’avanzo.</item>
+        <item quantity="many">Scala salita, con %1$d tentativi d’avanzo.</item>
+        <item quantity="other">Scala salita, con %1$d tentativi d’avanzo.</item>
+    </plurals>
+    <string name="end_ladder_top_last">Scala salita, all’ultimo tentativo.</string>
+    <plurals name="end_ladder_over">
+        <item quantity="one">La scala finisce qui: %1$d parola trovata su %2$d.</item>
+        <item quantity="many">La scala finisce qui: %1$d parole trovate su %2$d.</item>
+        <item quantity="other">La scala finisce qui: %1$d parole trovate su %2$d.</item>
+    </plurals>
+    <string name="leave_ladder_title">Lasciare questa scala?</string>
+    <string name="leave_ladder_text">Finisce ai gradini saliti, e questo conta come sfuggito. Vedrai la sua parola, e una scala nuova sarà a un tocco.</string>
+    <plurals name="share_pool">
+        <item quantity="one">%1$d tentativo su %2$d</item>
+        <item quantity="many">%1$d tentativi su %2$d</item>
+        <item quantity="other">%1$d tentativi su %2$d</item>
+    </plurals>
     <string name="game_back">Indietro</string>
     <string name="game_eyebrow_hard">%1$s · difficile</string>
     <string name="key_right_place">Al posto giusto</string>

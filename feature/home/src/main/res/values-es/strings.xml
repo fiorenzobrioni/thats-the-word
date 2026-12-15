@@ -112,6 +112,21 @@
     <string name="home_free_play">Juega una palabra</string>
     <string name="home_free_take_up">Sigue con tu palabra</string>
     <string name="home_free_new">Una palabra nueva, nivel %1$s</string>
+    <!-- La Escalera (PLANNING.md §4.13): cinco palabras al nivel del juego libre, con una sola reserva de intentos. -->
+    <string name="home_ladder_eyebrow">Escalera</string>
+    <plurals name="home_ladder_line">
+        <item quantity="one">%1$d palabras a tu nivel, %2$d intentos para todas. Cada palabra encontrada es la primera fila de la siguiente.</item>
+        <item quantity="many">%1$d palabras a tu nivel, %2$d intentos para todas. Cada palabra encontrada es la primera fila de la siguiente.</item>
+        <item quantity="other">%1$d palabras a tu nivel, %2$d intentos para todas. Cada palabra encontrada es la primera fila de la siguiente.</item>
+    </plurals>
+    <plurals name="home_ladder_under_way">
+        <item quantity="one">Peldaño %1$d de %2$d, queda %3$d intento.</item>
+        <item quantity="many">Peldaño %1$d de %2$d, quedan %3$d intentos.</item>
+        <item quantity="other">Peldaño %1$d de %2$d, quedan %3$d intentos.</item>
+    </plurals>
+    <string name="home_ladder_play">Sube una escalera</string>
+    <string name="home_ladder_take_up">Sigue con tu escalera</string>
+    <string name="home_ladder_new">Una escalera nueva</string>
     <string name="home_translate_eyebrow">Traduce</string>
     <string name="home_translate_line_it">Una palabra en español, para encontrarla en italiano a tu nivel. Cuatro intentos.</string>
     <string name="home_translate_line_en">Una palabra en español, para encontrarla en inglés a tu nivel. Cuatro intentos.</string>

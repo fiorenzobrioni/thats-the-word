@@ -6,7 +6,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -82,12 +82,9 @@ fun GameRoute(
     }
 }
 
-/** "1 hint", "2 hints", in the interface's plural, for any count. */
+/** "1 hint", "2 hints", in the interface's plural, for any count: a Ladder's may pass three (§4.13). */
 @Composable
 private fun hintsLabel(): (Int) -> String {
-    val one = pluralStringResource(R.plurals.share_hints, 1, 1)
-    val two = pluralStringResource(R.plurals.share_hints, 2, 2)
-    val three = pluralStringResource(R.plurals.share_hints, 3, 3)
-    // A game has three hints at most (PLANNING.md §4.5).
-    return { n -> listOf(one, two, three).getOrElse(n - 1) { three } }
+    val resources = LocalResources.current
+    return { n -> resources.getQuantityString(R.plurals.share_hints, n, n) }
 }

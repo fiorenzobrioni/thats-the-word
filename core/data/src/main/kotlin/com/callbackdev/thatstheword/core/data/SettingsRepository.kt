@@ -64,6 +64,7 @@ class SettingsRepository @Inject constructor(
             ?: ReminderSchedule.DEFAULT_TIME,
         askedNotifications = p[ASKED_NOTIFICATIONS] ?: false,
         bridgeLanguages = p[BRIDGE_LANGUAGES].orEmpty().mapNotNullTo(HashSet()) { Language.ofTag(it) },
+        ladderTipSeen = p[LADDER_TIP_SEEN] ?: false,
     )
 
     /** A Bridge's languages (PLANNING.md §4.12): two or three, else the choice is not kept. */
@@ -143,6 +144,11 @@ class SettingsRepository @Inject constructor(
         store.edit { it[TIPS_SEEN] = true }
     }
 
+    /** The line on a Ladder's row given said (PLANNING.md §4.13): never again on this phone. */
+    suspend fun setLadderTipSeen() {
+        store.edit { it[LADDER_TIP_SEEN] = true }
+    }
+
     suspend fun setReminder(on: Boolean) {
         store.edit { it[REMINDER] = on }
     }
@@ -159,8 +165,8 @@ class SettingsRepository @Inject constructor(
     /**
      * The player's choices from a backup (PLANNING.md §5), in one edit: every choice the file holds
      * replaces this phone's, a level the file has none for goes back to Base, and the first run reads
-     * as done. Whether the first-day tips were seen, and whether the phone was asked for
-     * notifications, are the phone's, not the player's, and stay.
+     * as done. Whether the first-day tips and the Ladder's line were seen, and whether the phone was
+     * asked for notifications, are the phone's, not the player's, and stay.
      */
     suspend fun restore(settings: UserSettings) {
         store.edit { p ->
@@ -203,6 +209,7 @@ class SettingsRepository @Inject constructor(
         val WALLPAPER_COLORS = booleanPreferencesKey("wallpaper_colors")
         val FIRST_RUN_DONE = booleanPreferencesKey("first_run_done")
         val TIPS_SEEN = booleanPreferencesKey("tips_seen")
+        val LADDER_TIP_SEEN = booleanPreferencesKey("ladder_tip_seen")
         val REMINDER = booleanPreferencesKey("reminder")
         val REMINDER_MINUTE = intPreferencesKey("reminder_minute")
         val ASKED_NOTIFICATIONS = booleanPreferencesKey("asked_notifications")

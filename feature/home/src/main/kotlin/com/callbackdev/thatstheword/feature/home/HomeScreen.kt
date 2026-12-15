@@ -79,6 +79,7 @@ import com.callbackdev.thatstheword.core.designsystem.theme.padding
 import com.callbackdev.thatstheword.core.designsystem.theme.pageGutter
 import com.callbackdev.thatstheword.core.designsystem.theme.reducedMotion
 import com.callbackdev.thatstheword.core.domain.daily.DayStatus
+import com.callbackdev.thatstheword.core.domain.game.LadderPlay
 import com.callbackdev.thatstheword.core.model.GameSetup
 import com.callbackdev.thatstheword.core.model.Language
 import com.callbackdev.thatstheword.core.model.Level
@@ -91,7 +92,7 @@ import java.time.format.DateTimeFormatter
  * The start page (VISION §7, PLANNING.md §11 Phase 4), drawn from its state alone: the name; the
  * three game languages, each with how its word of today stands, one touch to play in another; the
  * game language's word of today, to play, take up or see; the streak; the calendar of the dailies,
- * where a past day is played from the archive; free play at a level; Translate, where the game
+ * where a past day is played from the archive; free play at a level, and the Ladder at it; Translate, where the game
  * language is not the interface's, and Review, once the notebook holds its words; Bridge, in the
  * languages chosen; and the notebook, once it holds a word. Hard is Settings' (the owner, PLANNING
  * §15, 14 Dec 2026); the cards of today's word and free play say when it holds for them.
@@ -114,6 +115,8 @@ fun HomeScreen(
     onReview: () -> Unit = {},
     onBridge: () -> Unit = {},
     onBridgeLanguage: (Language) -> Unit = {},
+    onLadder: () -> Unit = {},
+    onNewLadder: () -> Unit = {},
     onNotebook: () -> Unit = {},
     onProgress: () -> Unit = {},
     onSettings: () -> Unit = {},
@@ -143,10 +146,11 @@ fun HomeScreen(
                 Calendar(state.month, onMonth, onDay)
             }
             FreePlayCard(state, onLevel, onPlayFree, onNewFree, Modifier.arrive(5, arrived))
-            state.translate?.let { TranslateCard(state.gameLanguage, it, onTranslate, Modifier.arrive(6, arrived)) }
-            state.review?.let { ReviewCard(it, onReview, Modifier.arrive(7, arrived)) }
-            BridgeCard(state.bridge, onBridge, onBridgeLanguage, Modifier.arrive(8, arrived))
-            if (state.notebookSize > 0) NotebookCard(state.notebookSize, onNotebook, Modifier.arrive(9, arrived))
+            LadderCard(state.ladder, onLadder, onNewLadder, Modifier.arrive(6, arrived))
+            state.translate?.let { TranslateCard(state.gameLanguage, it, onTranslate, Modifier.arrive(7, arrived)) }
+            state.review?.let { ReviewCard(it, onReview, Modifier.arrive(8, arrived)) }
+            BridgeCard(state.bridge, onBridge, onBridgeLanguage, Modifier.arrive(9, arrived))
+            if (state.notebookSize > 0) NotebookCard(state.notebookSize, onNotebook, Modifier.arrive(10, arrived))
         }
     }
 }
@@ -565,6 +569,73 @@ private fun FreePlayCard(
 }
 
 /**
+ * The Ladder (VISION §8, PLANNING.md §4.13): five words at free play's level on one pool of
+ * attempts, each found the next one's first row. A ladder under way says its rung and its pool,
+ * and is taken up; or left for a new one, asked first once it is tried, as a free word.
+ */
+@Composable
+private fun LadderCard(
+    standing: LadderStanding,
+    onPlay: () -> Unit,
+    onNew: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    PageGroup(modifier.testTag(HomeTags.LADDER)) {
+        Eyebrow(stringResource(R.string.home_ladder_eyebrow))
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = pluralStringResource(R.plurals.home_ladder_line, LadderPlay.POOL, LadderPlay.RUNGS, LadderPlay.POOL),
+            style = MaterialTheme.typography.bodyLarge.balanced(),
+            textAlign = TextAlign.Center,
+        )
+        if (standing.underWay && standing.begun) {
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = pluralStringResource(
+                    R.plurals.home_ladder_under_way,
+                    standing.poolLeft,
+                    standing.rung,
+                    LadderPlay.RUNGS,
+                    standing.poolLeft,
+                ),
+                style = MaterialTheme.typography.bodyMedium.balanced(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.testTag(HomeTags.LADDER_UNDER_WAY),
+            )
+        }
+        Spacer(Modifier.height(16.dp))
+        Button(
+            onClick = onPlay,
+            colors = inkButtonColors(),
+            modifier = Modifier
+                .heightIn(min = 56.dp)
+                .testTag(HomeTags.PLAY_LADDER),
+        ) {
+            Text(
+                text = stringResource(
+                    if (standing.underWay) R.string.home_ladder_take_up else R.string.home_ladder_play,
+                ),
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center,
+            )
+        }
+        if (standing.underWay && standing.begun) {
+            Spacer(Modifier.height(8.dp))
+            // Outlined: the ladder under way is the first offer; leaving it is the second.
+            OutlinedButton(
+                onClick = onNew,
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .testTag(HomeTags.NEW_LADDER),
+            ) {
+                Text(text = stringResource(R.string.home_ladder_new), textAlign = TextAlign.Center)
+            }
+        }
+    }
+}
+
+/**
  * Translate (VISION §8, PLANNING.md §4.10), only where the game language is not the interface's: a
  * word in the interface's language, to find in the game language, at free play's level, in four
  * attempts. A word under way is taken up; it is never left for another.
@@ -840,6 +911,10 @@ object HomeTags {
     const val PLAY_REVIEW = "home_play_review"
     const val BRIDGE = "home_bridge"
     const val PLAY_BRIDGE = "home_play_bridge"
+    const val LADDER = "home_ladder"
+    const val LADDER_UNDER_WAY = "home_ladder_under_way"
+    const val PLAY_LADDER = "home_play_ladder"
+    const val NEW_LADDER = "home_new_ladder"
 
     fun bridgeLanguage(language: Language) = "home_bridge_${language.tag}"
     const val MONTH = "home_month"

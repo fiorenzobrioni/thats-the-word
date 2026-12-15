@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -19,10 +20,14 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -47,6 +52,7 @@ import com.callbackdev.thatstheword.core.designsystem.components.PageGroup
 import com.callbackdev.thatstheword.core.designsystem.components.PageTopBar
 import com.callbackdev.thatstheword.core.designsystem.components.arrive
 import com.callbackdev.thatstheword.core.designsystem.components.inkButtonColors
+import com.callbackdev.thatstheword.core.designsystem.icons.GameIcons
 import com.callbackdev.thatstheword.core.designsystem.theme.ScreenMargin
 import com.callbackdev.thatstheword.core.designsystem.theme.ThatsTheWordMotion
 import com.callbackdev.thatstheword.core.designsystem.theme.ThatsTheWordTheme
@@ -144,7 +150,10 @@ private fun StatisticsCard(state: ProgressUiState, onMode: (ProgressMode) -> Uni
             return@PageGroup
         }
         val language = stringResource(languageName(state.language))
-        if (state.modes.size > 1) {
+        if (state.modes.size > MAX_SEGMENTS) {
+            ModeChips(state, onMode)
+            Spacer(Modifier.height(20.dp))
+        } else if (state.modes.size > 1) {
             ChoiceSegments(
                 options = state.modes,
                 selected = state.mode,
@@ -184,6 +193,7 @@ private fun ModeStatistics(state: ProgressUiState) {
                     ProgressMode.FREE -> R.plurals.progress_free_sentence
                     ProgressMode.TRANSLATE -> R.plurals.progress_translate_sentence
                     ProgressMode.BRIDGE -> R.plurals.progress_bridge_sentence
+                    ProgressMode.LADDER -> R.plurals.progress_ladder_sentence
                 },
                 statistics.won,
                 statistics.won,
@@ -203,6 +213,7 @@ private fun ModeStatistics(state: ProgressUiState) {
                 ProgressMode.FREE -> R.string.progress_share_free
                 ProgressMode.TRANSLATE -> R.string.progress_share_translate
                 ProgressMode.BRIDGE -> R.string.progress_share_bridge
+                ProgressMode.LADDER -> R.string.progress_share_ladder
             },
         )
         Column(
@@ -227,22 +238,70 @@ private fun ModeStatistics(state: ProgressUiState) {
             )
         }
         Spacer(Modifier.height(24.dp))
-        Eyebrow(stringResource(R.string.progress_found_in))
+        val ladder = state.mode == ProgressMode.LADDER
+        Eyebrow(stringResource(if (ladder) R.string.progress_rungs_climbed else R.string.progress_found_in))
         Spacer(Modifier.height(12.dp))
-        Distribution(
-            statistics = statistics,
-            attempts = state.attempts,
-            latestWon = state.shown.latestWon,
-            latestAttempts = state.shown.latestAttempts,
-            modifier = Modifier.testTag(ProgressTags.DISTRIBUTION),
-        )
+        if (ladder) {
+            LadderDistribution(
+                statistics = statistics,
+                latestClimbed = state.shown.latestAttempts,
+                modifier = Modifier.testTag(ProgressTags.DISTRIBUTION),
+            )
+        } else {
+            Distribution(
+                statistics = statistics,
+                attempts = state.attempts,
+                latestWon = state.shown.latestWon,
+                latestAttempts = state.shown.latestAttempts,
+                modifier = Modifier.testTag(ProgressTags.DISTRIBUTION),
+            )
+        }
         if (statistics.withHints > 0 || statistics.withHard > 0) {
             Spacer(Modifier.height(24.dp))
             Eyebrow(stringResource(R.string.progress_apart))
             Spacer(Modifier.height(12.dp))
-            FigureRow(
-                Figure(statistics.withHints, stringResource(R.string.progress_with_hints)),
-                Figure(statistics.withHard, stringResource(R.string.progress_in_hard)),
+            // A ladder is never played in Hard (PLANNING.md §4.13): its hints alone.
+            val hints = Figure(statistics.withHints, stringResource(R.string.progress_with_hints))
+            if (ladder) {
+                FigureRow(hints)
+            } else {
+                FigureRow(hints, Figure(statistics.withHard, stringResource(R.string.progress_in_hard)))
+            }
+        }
+    }
+}
+
+/**
+ * The modes as chips that wrap, once there are more than [MAX_SEGMENTS]: five names side by side
+ * would break a word in two. The one shown says so by its check as well as its colour.
+ */
+@Composable
+private fun ModeChips(state: ProgressUiState, onMode: (ProgressMode) -> Unit) {
+    FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        state.modes.forEach { mode ->
+            val on = mode == state.mode
+            FilterChip(
+                selected = on,
+                onClick = { if (!on) onMode(mode) },
+                label = { Text(stringResource(modeName(mode))) },
+                // In the ink the segments use: the dress's own colour would sit beside the marks'.
+                colors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.inverseSurface,
+                    selectedLabelColor = MaterialTheme.colorScheme.inverseOnSurface,
+                    selectedLeadingIconColor = MaterialTheme.colorScheme.inverseOnSurface,
+                ),
+                leadingIcon = if (on) {
+                    { Icon(GameIcons.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }
+                } else {
+                    null
+                },
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .testTag(ProgressTags.mode(mode)),
             )
         }
     }
@@ -342,6 +401,7 @@ private fun modeName(mode: ProgressMode): Int = when (mode) {
     ProgressMode.FREE -> R.string.progress_mode_free
     ProgressMode.TRANSLATE -> R.string.progress_mode_translate
     ProgressMode.BRIDGE -> R.string.progress_mode_bridge
+    ProgressMode.LADDER -> R.string.progress_mode_ladder
 }
 
 /** "13 November", "13 novembre", "13 de noviembre", with the year when it is not this one's. */
@@ -375,3 +435,6 @@ object ProgressTags {
 
 private val SECTION_GAP = 16.dp
 private val EMPTY_TILE = 36.dp
+
+/** The most modes the segments hold: past it a name would break in two. */
+private const val MAX_SEGMENTS = 4

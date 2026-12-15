@@ -112,6 +112,8 @@ class GameScreenTest {
         lessons: List<Lesson> = emptyList(),
         reviewsLeft: Int = 0,
         bridge: BridgeUi? = null,
+        ladder: LadderUi? = null,
+        ladderTip: Boolean = false,
     ): GameUiState {
         val alphabet = Alphabet.of(game.setup.language)
         return GameUiState.of(
@@ -125,6 +127,8 @@ class GameScreenTest {
             lessons = lessons,
             reviewsLeft = reviewsLeft,
             bridge = bridge,
+            ladder = ladder,
+            ladderTip = ladderTip,
         )
     }
 
@@ -416,6 +420,161 @@ class GameScreenTest {
         compose.walkPage(hasTestTag(GameTags.PAGE), "game-bridge-large-text-es")
     }
 
+    /**
+     * A Ladder's rung in [language] on [solution]: [attempts] from the pool, the word before
+     * [given] as its first row, played to [guesses].
+     */
+    private fun rung(
+        language: Language,
+        solution: String,
+        given: String?,
+        attempts: Int,
+        vararg guesses: String,
+        ui: Language = language,
+    ): Game {
+        val alphabet = Alphabet.of(language)
+        val word = alphabet.parse(solution)!!
+        return guesses.fold(
+            Game.start(
+                GameSetup(
+                    language = language,
+                    mode = GameMode.Ladder(com.callbackdev.thatstheword.core.model.Level.INTERMEDIATE),
+                    solution = word,
+                    attempts = attempts,
+                    given = given?.let { alphabet.parse(it)!! },
+                    interfaceLanguage = ui,
+                    hintKinds = Lexicon(files, language).hintKinds(word, ui),
+                ),
+            ),
+        ) { game, guess -> (game.submit(alphabet.parse(guess)!!, anyWord) as Submission.Accepted).game }
+    }
+
+    /** The ladder of its [rungs] in order, the last shown. */
+    private fun ladderOf(vararg rungs: Game): LadderUi =
+        checkNotNull(LadderUi.of(rungs.size.toLong(), rungs.mapIndexed { i, rung -> (i + 1L) to rung }, rungs.last()))
+
+    @Test
+    fun `a ladder's first rung shows its steps and its pool, and no row given`() {
+        val first = rung(Language.ENGLISH, "crane", null, 18, "slate")
+        val state = state(first, typed = "tr", ladder = ladderOf(first))
+        assertThat(state.gridRows).isEqualTo(6)
+        draw(state)
+        compose.onNodeWithText("Ladder").assertIsDisplayed()
+        compose.onNodeWithText("Rung 1 of 5").assertIsDisplayed()
+        compose.onNodeWithText("17 attempts left").assertIsDisplayed()
+        compose.onNodeWithTag(GameTags.GIVEN).assertDoesNotExist()
+        compose.onNodeWithContentDescription("Row 2 of 18, typing: T R").assertIsDisplayed()
+        compose.onNodeWithTag(GameTags.MARKS_KEY).assertIsDisplayed()
+        compose.assertAccessible()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "game-ladder")
+    }
+
+    @Test
+    fun `a rung after the first starts from the word found, the line said under the grid`() {
+        val first = rung(Language.ENGLISH, "crane", null, 18, "slate", "crane")
+        val second = rung(Language.ENGLISH, "react", "crane", 16)
+        val state = state(second, ladder = ladderOf(first, second), ladderTip = true)
+        // The row given and five rows: a grid's six.
+        assertThat(state.gridRows).isEqualTo(5)
+        draw(state)
+        compose.onNodeWithText("Rung 2 of 5").assertIsDisplayed()
+        compose.onNodeWithText("16 attempts left").assertIsDisplayed()
+        compose.onNodeWithContentDescription(
+            "Given, from the word before: C, elsewhere; R, elsewhere; A, right place; N, absent; E, elsewhere",
+        ).assertIsDisplayed()
+        compose.onNodeWithTag(GameTags.LADDER_TIP).assertIsDisplayed()
+        compose.onNodeWithTag(GameTags.MARKS_KEY).assertDoesNotExist()
+        compose.onNodeWithContentDescription("Row 1 of 16: type a word").assertIsDisplayed()
+        compose.assertAccessible()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "game-ladder-given")
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `a rung given its row, in Italian`() {
+        val first = rung(Language.ITALIAN, "carte", null, 18, "porte", "carte")
+        val second = rung(Language.ITALIAN, "cuore", "carte", 16, "torre")
+        draw(state(second, ladder = ladderOf(first, second), ladderTip = true))
+        compose.onNodeWithText("Gradino 2 di 5").assertIsDisplayed()
+        compose.onNodeWithText("Restano 15 tentativi").assertIsDisplayed()
+        compose.onNodeWithText("La parola trovata è la prima riga di questa. Non costa tentativi.").assertIsDisplayed()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "game-ladder-given-it")
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi", fontScale = 2f)
+    fun `a rung given its row at twice the text size, in Spanish`() {
+        val first = rung(Language.SPANISH, "carta", null, 18, "nubes", "carta")
+        val second = rung(Language.SPANISH, "arbol", "carta", 16)
+        draw(state(second, ladder = ladderOf(first, second), ladderTip = true))
+        compose.onNodeWithText("Peldaño 2 de 5").assertExists()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "game-ladder-given-large-text-es")
+    }
+
+    @Test
+    fun `a rung that needs more rows grows its grid, the row typed in sight`() {
+        val first =
+            rung(Language.ENGLISH, "crane", null, 18, "slate", "plate", "train", "steam", "plant", "brain", "grain")
+        val state = state(first, typed = "c", ladder = ladderOf(first))
+        assertThat(state.gridRows).isEqualTo(8)
+        draw(state)
+        compose.onNodeWithContentDescription("Row 8 of 18, typing: C").assertIsDisplayed()
+        compose.writeScreenshot("game-ladder-long")
+    }
+
+    @Test
+    fun `a rung found below the top offers the next, and nothing to share`() {
+        val first = rung(Language.ENGLISH, "crane", null, 18, "slate", "crane")
+        val second = rung(Language.ENGLISH, "react", "crane", 16, "trace", "react")
+        draw(state(second, ladder = ladderOf(first, second)))
+        compose.onNodeWithText("That’s the word.").assertExists()
+        compose.onNodeWithText("Rung 2 of 5 climbed. 14 attempts left.").assertExists()
+        compose.onNodeWithText("The next rung").assertExists()
+        compose.onNodeWithText("Share the result").assertDoesNotExist()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "game-ladder-climbed")
+    }
+
+    @Test
+    fun `a ladder climbed to the top says so, shares and offers another`() {
+        val words = listOf("crane", "react", "trace", "train", "plant")
+        var attempts = 18
+        val rungs = words.mapIndexed { i, word ->
+            val guesses = if (i % 2 == 0) arrayOf("steam", word) else arrayOf(word)
+            rung(Language.ENGLISH, word, words.getOrNull(i - 1), attempts, *guesses).also { attempts = it.attemptsLeft }
+        }
+        draw(state(rungs.last(), ladder = ladderOf(*rungs.toTypedArray())))
+        compose.onNodeWithText("The ladder is climbed, with 10 attempts to spare.").assertExists()
+        compose.onNodeWithText("Another ladder").assertExists()
+        compose.onNodeWithText("Share the result").assertExists()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "game-ladder-top")
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `a ladder that ends on a word not found says the words it found, in Italian`() {
+        val first = rung(Language.ITALIAN, "carte", null, 18, "porte", "torre", "carte")
+        val second = rung(Language.ITALIAN, "cuore", "carte", 15, "torre", "cuore")
+        val third = rung(Language.ITALIAN, "porte", "cuore", 13, "carte", "torre")
+            .let { game ->
+                (1..11).fold(game) { g, _ ->
+                    (g.submit(Alphabet.of(Language.ITALIAN).parse("torre")!!, anyWord) as Submission.Accepted).game
+                }
+            }
+        draw(state(third, ladder = ladderOf(first, second, third)))
+        compose.onNodeWithText("La scala finisce qui: 2 parole trovate su 5.").assertExists()
+        compose.onNodeWithText("Un’altra scala").assertExists()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "game-ladder-over-it")
+    }
+
+    @Test
+    fun `a ladder past its start is asked about before it is left`() {
+        val first = rung(Language.ENGLISH, "crane", null, 18, "slate", "crane")
+        val second = rung(Language.ENGLISH, "react", "crane", 16)
+        drawAsking(second, {}, {}, ladder = ladderOf(first, second))
+        compose.onNodeWithText("Leave this ladder?").assertIsDisplayed()
+        compose.writeScreenshot("game-leave-ladder")
+    }
+
     @Test
     fun `a word not found shows it`() {
         draw(state(game(Language.ENGLISH, "train", "steam", "plant", "brain", "grain", "drain", "crane")))
@@ -459,11 +618,11 @@ class GameScreenTest {
         ) { game, guess -> (game.submit(alphabet.parse(guess)!!, anyWord) as Submission.Accepted).game }
     }
 
-    private fun drawAsking(game: Game, onLeave: () -> Unit, onKeep: () -> Unit) {
+    private fun drawAsking(game: Game, onLeave: () -> Unit, onKeep: () -> Unit, ladder: LadderUi? = null) {
         compose.setContent {
             ThatsTheWordTheme {
                 GameScreen(
-                    state = state(game),
+                    state = state(game, ladder = ladder),
                     onBack = {},
                     onLetter = {},
                     onDelete = {},

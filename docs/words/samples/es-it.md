@@ -8,52 +8,52 @@ Read each line and mark what is wrong; the owner's go on their quality closes PL
 | Word | Level | Translation | Meaning |
 |---|---|---|---|
 | *abuso* | Intermediate | abuso | (abuso) *sostantivo* · Uso esagerato di qualcosa |
-| *bajar* | Base | abbassare, scendere, scaricare | (abbassare) *verbo* · Portare in basso |
-| *barba* | Intermediate | barba | (barba) *sostantivo* · Il complesso dei peli presenti sul mento e sulle guance dell'uomo |
-| *boxeo* | Intermediate | pugilato | (pugilato) *sostantivo* · Sport da combattimento nato nell'antica Grecia nel settimo secolo avanti Cristo |
-| *buque* | Intermediate | nave | (nave) *sostantivo* · Mezzo di trasporto marittimo di notevoli dimensioni |
-| *campo* | Base | campagna, campo | (campagna) *sostantivo* · Territorio agricolo al di fuori dei centri abitati |
-| *dañar* | Intermediate | dannare *(single)* | (dannare) *verbo* · Condannare all'inferno |
-| *falda* | Intermediate | gonna | (gonna) *sostantivo* · Indumento femminile che copre il corpo dalla cintura in giù |
-| *fatal* | Intermediate | fatale *(single)* | (fatale) *aggettivo* · Che é frutto del destino |
-| *feroz* | Intermediate | feroce | (feroce) *aggettivo* · Molto aggressivo |
-| *garza* | Intermediate | airone | (airone) *sostantivo* · Grosso uccello acquatico dell'ordine dei Pelecaniformi |
+| *bahía* | Intermediate | baia | (baia) *sostantivo* · Insenatura della costa con entrata relativamente ristretta, dove le barche trovano riparo |
+| *banco* | Base | banco, banca, panca | (banco) *sostantivo* · Tavola generalmente in legno che viene usata come sedile per una o più persone |
+| *borde* | Intermediate | bordo | (bordo) *sostantivo* · Estremità di un oggetto |
+| *broma* | Intermediate | scherzo, battuta, celia | (scherzo) *sostantivo* · Azione dello scherzare |
+| *cajón* | Intermediate | cassetto | (cassetto) *sostantivo* · Parte di mobile che si inserisce e si estrae per scorrimento, atto a riporre cose e oggetti |
+| *cuota* | Intermediate | rata *(single)* | (rata) *sostantivo* · Pagamento periodico da effettuare per estinguere un debito |
+| *débil* | Intermediate | debole | (debole) *aggettivo* · Che ha scarsa energia |
+| *enero* | Base | gennaio | (gennaio) *sostantivo* · Nel calendario primo mese dell'anno che dura trentun giorni |
+| *extra* | Intermediate | addizionale *(single)* | (addizionale) *aggettivo* · Che si aggiunge a qualcosa per cambiarne le caratteristiche |
+| *frito* | Intermediate | fritto *(single)* | (fritto) *aggettivo* · Di alimento cotto per immersione in un grasso bollente, solitamente olio, burro o strutto |
+| *grave* | Base | grave, piano | (grave) *aggettivo* · Molto pesante |
+| *habla* | Base | parlata | (parlata) *sostantivo* · Caratteristica maniera di parlare di un individuo o di una collettività |
 | *hacha* | Intermediate | ascia, scure, accetta | (ascia) *sostantivo* · Attrezzo dei carpentieri per sgrossare il legname |
-| *honor* | Base | onore | (onore) *sostantivo* · Identità morale di un individuo |
 | *huida* | Intermediate | fuga | (fuga) *sostantivo* · Partenza improvvisa e rapida da un luogo per timore di un evento sfavorevole, dannoso o letale |
-| *junio* | Base | giugno | (giugno) *sostantivo* · Sesto mese dell'anno nel calendario giuliano e gregoriano, lungo trenta giorni |
-| *lavar* | Intermediate | lavare | (lavare) *verbo* · Pulire qualcosa utilizzando l' acqua ed anche il sapone |
+| *ideal* | Base | ideale *(single)* | (ideale) *aggettivo* · Concepito dal pensiero |
+| *lento* | Intermediate | lento | (lento) *aggettivo* · Impiegando molto tempo |
+| *llano* | Intermediate | piano, piatto | (piatto) *aggettivo* · Che ha un'estensione senza incavi o protuberanze |
 | *local* | Base | locale | (locale) *aggettivo* · Proprio e particolare di una zona |
-| *manda* | Intermediate | voto *(single)* | (voto) *sostantivo* · Scelta espressa in un'elezione di chi deve ricoprire un incarico |
-| *manto* | Intermediate | mantello, gousset | (mantello) *sostantivo* · Soprabito da indossare sulle spalle |
-| *meter* | Intermediate | mettere | (mettere) *verbo* · Posizionare oggetti, animali o persone in un luogo |
-| *mismo* | Base | stesso | (stesso) *aggettivo* · Tale e quale |
+| *manía* | Intermediate | mania | (mania) *sostantivo* · Disturbo mentale caratterizzato da eccesso di ottimismo e di autostima |
+| *matar* | Base | ammazzare, uccidere | (ammazzare) *verbo* · Uccidere con la mazza o con mezzi violenti |
+| *milla* | Intermediate | miglio | (miglio) *sostantivo* · Unità di misura della lunghezza indicante, a seconda dell'epoca e del luogo, valori molto differenti |
 | *mixto* | Intermediate | misto *(single)* | (misto) *aggettivo* · Di ciò che è mescolato con altri elementi |
-| *móvil* | Base | mobile, telefonino | (mobile) *aggettivo* · In grado di muoversi |
-| *ninja* | Intermediate | ninja *(single)* | (ninja) *sostantivo* · Spia del Giappone feudale |
-| *oeste* | Base | ovest, occidente, ponente | (ovest) *sostantivo* · Il punto cardinale opposto a est, verso occidente |
-| *rango* | Intermediate | rango | (rango) *sostantivo* · Posizione sociale di un individuo all'interno di una società |
-| *recto* | Intermediate | diritto | (diritto) *aggettivo* · Che procede in linea retta |
-| *resta* | Intermediate | sottrazione | (sottrazione) *sostantivo* · Furto di qualcosa |
-| *rural* | Base | rurale *(single)* | (rurale) *aggettivo* · Relativo alla campagna |
-| *salto* | Intermediate | salto | (salto) *sostantivo* · Movimento per cui il corpo si solleva rapidamente da terra per poi ricadervi |
-| *santo* | Base | santo | (santo) *aggettivo* · Che merita di essere venerato |
-| *sitio* | Base | posto, sito, assedio | (posto) *sostantivo* · Luogo geografico delimitato artificialmente, naturalmente o solo idealmente |
-| *tener* | Base | avere, tenere | (avere) *verbo* · Linguaggio commerciale |
-| *tesis* | Intermediate | tema *(single)* | (tema) *sostantivo* · Argomento meritevole di approfondimento e dibattito |
-| *torno* | Base | tornio | (tornio) *sostantivo* · Macchina meccanica o elettromeccanica per la lavorazione di tondini in legno o metallo |
-| *axila* | Advanced | ascella *(single)* | (ascella) *sostantivo* · Regione anatomica situata in corrispondenza della radice dell’arto superiore |
-| *bosón* | Complete | bosone *(single)* | (bosone) *sostantivo* · Particella formante uno stato quantico composito totalmente simmetrico |
-| *cieno* | Complete | fango *(single)* | (fango) *sostantivo* · Poltiglia formata da un miscuglio di terra e acqua |
-| *curia* | Advanced | curia *(single)* | (curia) *sostantivo* · Il complesso di organi ed autorità che costituiscono l'apparato amministrativo della Santa Sede |
-| *feraz* | Complete | fertile *(single)* | (fertile) *aggettivo* · Pianta o terreno in grado di produrre molti frutti |
-| *lijar* | Complete | scartavetrare *(single)* | (scartavetrare) *verbo* · Levigare una superficie usando la carta vetrata |
-| *moler* | Advanced | macinare | (macinare) *verbo* · Frantumare in farina |
-| *motón* | Complete | carrucola *(single)* | (carrucola) *sostantivo* · Macchina rotante semplice che solleva carichi |
-| *nafta* | Advanced | gasolio *(single)* | (gasolio) *sostantivo* · Miscela di idrocarburi ottenuta dalla raffinazione del petrolio |
+| *mosca* | Intermediate | mosca | (mosca) *sostantivo* · Insetto dell'ordine Ditteri |
+| *plano* | Base | carta *(single)* | (carta) *sostantivo* · Materiale fibroso ottenuto da un impasto di cellulosa |
+| *plazo* | Base | limite *(single)* | (limite) *sostantivo* · Linea di confine |
+| *polar* | Intermediate | polare *(single)* | (polare) *aggettivo* · Che riguarda un polo |
+| *renta* | Base | reddito | (reddito) *sostantivo* · Flusso di ricchezza in un determinato periodo di tempo |
+| *sexto* | Intermediate | sesto | (sesto) *aggettivo* · Corrisponde al numero cardinale 6, è preceduto dal quinto e precede il settimo |
+| *sordo* | Intermediate | sordo | (sordo) *aggettivo* · Privo del senso dell'udito |
+| *valle* | Base | valle | (valle) *sostantivo* · Depressione nella orografia del terreno originata da preesistenza di ghiacciai |
+| *viola* | Intermediate | viola *(single)* | (viola) *sostantivo* · Colore secondario dato dall'unione di rosso e blu |
+| *vuelo* | Base | volo | (volo) *sostantivo* · Capacità di alcuni animali e degli aeromobili di muoversi e librarsi in aria |
+| *ácido* | Intermediate | acido | (acido) *aggettivo* · Che ha sapore aspro, acre |
+| *ídolo* | Intermediate | idolo *(single)* | (idolo) *sostantivo* · Oggetto di culto |
+| *brujo* | Advanced | stregone | (stregone) *sostantivo* · Nella mitologia popolare, uomo cui si attribuisce attività di magia nera |
+| *cisma* | Advanced | scisma | (scisma) *sostantivo* · Distacco di un gruppo di fedeli da una comunità religiosa che per discordanza con la dottrina |
+| *cuajo* | Advanced | caglio | (caglio) *sostantivo* · Sostanza acida ricavata dal ventricolo degli animali poppanti con cui si fa cagliare il latte |
+| *gocho* | Complete | maiale *(single)* | (maiale) *sostantivo* · Suino domestico |
+| *istmo* | Advanced | istmo | (istmo) *sostantivo* · Lingua di terra tra due mari che unisce due continenti o due porzioni di terre emerse |
+| *luche* | Advanced | campana *(single)* | (campana) *sostantivo* · Strumento musicale |
+| *miaja* | Complete | briciola *(single)* | (briciola) *sostantivo* · Minuzzolo di cibo, specialmente pane |
+| *muela* | Advanced | molare | (molare) *sostantivo* · Ciascuno dei dodici denti posteriori a quattro cuspidi presenti nei mammiferi |
 | *penar* | Complete | patire *(single)* | (patire) *verbo* · Provare dolore per qualcosa che non si riesce a soddisfare |
-| *rapto* | Advanced | rapimento | (rapimento) *sostantivo* · Sequestro di persona |
-| *sidra* | Advanced | sidro | (sidro) *sostantivo* · Liquore o bevanda alcolica ricavata dalla fermentazione del succo di mela o di altra frutta |
-| *tanda* | Advanced | attività *(single)* | (attività) *sostantivo* · Caratteristica, condizione di chi o di ciò che è attivo |
-| *tilde* | Advanced | tilde | (tilde) *sostantivo* · Segno che indica un valore approssimato |
-| *tinte* | Advanced | tintura *(single)* | (tintura) *sostantivo* · Conferimento di un colore diverso ad un oggetto, per mezzo di soluzioni coloranti |
+| *salar* | Advanced | salare | (salare) Aggiungere il sale ad un cibo |
+| *segar* | Complete | falciare | (falciare) *verbo* · Recidere con la falce erba o grano |
+| *símil* | Advanced | similitudine | (similitudine) Paragone dichiarato tra due elementi che vengono messi a confronto |
+| *tenue* | Advanced | tenue | (tenue) *aggettivo* · Di poco spessore |
+| *testa* | Advanced | testa | (testa) *sostantivo* · Parte superiore del corpo umano unita al resto del medesimo tramite il collo |
+| *yerro* | Complete | errore | (errore) *sostantivo* · Opinione non combaciante con la realtà dei fatti, lontana dal vero, dalla realtà effettiva |

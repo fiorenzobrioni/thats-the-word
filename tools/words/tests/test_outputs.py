@@ -42,14 +42,25 @@ class OutputsTest(unittest.TestCase):
             left = schedule.years_left(count, config.EPOCH, today)
             self.assertGreaterEqual(left, 3, f"{g}: {left:.1f} years of dailies left")
 
-    def test_every_daily_is_a_solution_of_the_daily_levels_and_accepted(self):
+    def test_every_daily_can_be_typed(self):
+        # The schedule is append-only (PLANNING.md §6.5): a word that left the solutions or the
+        # daily's levels after its day was written keeps its day, so a day's word is not asked to
+        # be a solution still. It is asked to be a guess: a day whose word is refused cannot be won.
         for g in config.LANGUAGES:
-            sols = solutions(g)
             acc = accepted(g)
             for i, key in enumerate(pack.read_daily(read(g, "daily.bin"), g)):
-                value = folding.pack(key, g)
-                self.assertIn(value, acc, f"{g} daily {i + 1}: {key}")
-                self.assertIn(sols.get(value), config.DAILY_LEVELS, f"{g} daily {i + 1}: {key}")
+                self.assertIn(folding.pack(key, g), acc, f"{g} daily {i + 1}: {key}")
+
+    def test_a_schedule_draws_every_word_of_the_daily_levels_before_any_comes_twice(self):
+        # What the schedule is drawn from, read where it shows: a daily that is a solution of
+        # another level, or of none, is one that left after its day was written, and the report
+        # names it. Most of a schedule is its pool.
+        for g in config.LANGUAGES:
+            pool = {folding.unpack(v, config.LENGTH, g) for v, level in solutions(g).items() if level in config.DAILY_LEVELS}
+            daily = pack.read_daily(read(g, "daily.bin"), g)
+            self.assertLessEqual(pool, set(daily), g)
+            left = [key for key in daily if key not in pool]
+            self.assertLess(len(left), len(daily) // 10, f"{g}: {len(set(left))} words of the schedule left the daily's levels")
 
     def test_every_solution_is_accepted_and_italian_ones_keep_to_its_alphabet(self):
         for g in config.LANGUAGES:

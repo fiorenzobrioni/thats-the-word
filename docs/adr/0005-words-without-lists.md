@@ -2,7 +2,8 @@
 
 - Status: accepted by the owner's answers (PLANNING §15, 14 Nov 2026, «Phase 1b: the words
   again»); the samples and the daily pool's size wait for the owner's go (§15, Open 23, 24).
-  Amends ADR 0003's decisions 4 (what keeps a word out) and 7 (the meanings).
+  Amends ADR 0003's decisions 4 (what keeps a word out) and 7 (the meanings). Its decisions 1,
+  2, 3, 8 and 9 are amended by ADR 0006 (the rules reviewed, 15 Dec 2026).
 - Date: 2026-11-14
 
 ## Context

@@ -11,7 +11,7 @@ import dataclasses
 import pathlib
 import random
 
-from . import config, folding, glossary, lexicon, pack, report, schedule, sources
+from . import config, folding, frequency, glossary, lexicon, pack, register, report, schedule, scowl, sources
 
 
 @dataclasses.dataclass
@@ -41,22 +41,126 @@ class Glosses:
         self.cache: dict = {}
 
     def get(self, g: str, u: str, display: str, pos: tuple = ()) -> glossary.Gloss:
-        key = (g, u, display)
+        key = (g, u, display, pos)
         if key not in self.cache:
             self.cache[key] = self.gl.gloss(g, u, display, pos)
         return self.cache[key]
 
 
+def keep_plain(lw: lexicon.LanguageWords, glosses: Glosses, wikt) -> None:
+    """Takes out of the solutions the words of a topic a daily does not open that no label of
+    their own says (§6.2).
+
+    A word whose meaning says the topic of sex itself, in any of the three languages: the word,
+    its translations and its definitions are what the end card shows, and the editions leave
+    whole words of the topic with no category (`register.of_sex`).
+
+    And an Italian or a Spanish word whose English translation is a word of such a topic, or a
+    coarse one. The topics are the English edition's alone: the Italian and Spanish ones file a
+    body's part under anatomy and no further, so an Italian word's topic is read where its
+    translation has it. The first translation two sources agree on is the word's first sense; a
+    later one is another sense (a cat is not what its second translation is slang for).
+
+    Counted with the labels' other words, never listed.
+    """
+    out = set()
+    for s in lw.solutions:
+        shown = [s.display]
+        for u in config.LANGUAGES:
+            x = glosses.get(lw.language, u, s.display, (s.pos,))
+            shown += [*x.translations, x.meaning or ""]
+        if any(register.of_sex(text) for text in shown):
+            out.add(s.key)
+            continue
+        if lw.language == "en":
+            continue
+        x = glosses.get(lw.language, "en", s.display, (s.pos,))
+        agreed = {c["word"] for c in x.candidates if len(c["sources"]) >= 2}
+        first = next((t for t in x.translations if t in agreed and t.isalpha()), None)
+        if first is None:
+            continue
+        entries = wikt.entries("en.en", "en", first)
+        if lexicon.verdict(wikt, "en", first) == "C" or lexicon.delicate_first(entries):
+            out.add(s.key)
+    lw.solutions = [s for s in lw.solutions if s.key not in out]
+    lw.unlisted += len(out)
+
+
+def weigh(lw: lexicon.LanguageWords, glosses: Glosses, wikt) -> None:
+    """Sets right the frequency of a solution whose letters spell something else too (§6.3).
+
+    wordfreq counts letters, not words: *corea*, a dance of ancient Greece, has Korea's frequency;
+    *tenia*, the tapeworm, that of a verb form typed without its accent; *henry*, the unit, Henry's.
+    A level cut on such a number puts a word no one knows among the first a learner meets, and in
+    the daily. For a word that shares its spelling (`lexicon.name_twin`, `form_twins`), its
+    translations say how common the thing is: when the most frequent of them is more than
+    `config.SHARED_GAP` below the word (ten times rarer), the word takes its frequency and its
+    level. A common word keeps its own: *rosa* is read against *rose*, *porto* against *port*.
+
+    The translations read are every one two sources agree on, in both other languages; in a
+    language with none, those one source gives for the word's first sense. Languages do not
+    count a thing alike (*sharp* is ten times *affilato*), so one rare translation lowers nothing
+    while another is common. A translation wordfreq's list does not hold says nothing, nor does
+    a name (a capital). One spelled as the word says nothing of a name when it is a name there
+    too (*corea*, in Spanish), or when SCOWL lists the English name as the more common
+    (*henry*); else it is the same word (*bonus*, *bikini*). With no translation to read, English
+    asks SCOWL: where the name is the more common the word is Advanced at least, never a daily.
+    """
+    g = lw.language
+    for s in lw.solutions:
+        if not s.shares:
+            continue
+        named = "a name" in s.shares
+        by_name = named and g == "en" and scowl.name_outranks(s.display)
+        best = None
+        for u in config.LANGUAGES:
+            if u == g:
+                continue
+            x = glosses.get(g, u, s.display, (s.pos,))
+            table = frequency.zipf_table(u)
+
+            def read(c):
+                word = c["word"]
+                if not word.isalpha() or not word.islower():
+                    return None
+                same = glossary._fold(word) == glossary._fold(s.display)
+                if named and same and (by_name or lexicon.name_twin(wikt, u, word)):
+                    return None
+                return table.get(word)
+
+            agreed = [read(c) for c in x.candidates if len(c["sources"]) >= 2]
+            given = [z for z in agreed if z is not None] or [
+                z for z in (read(c) for c in x.candidates if c.get("first")) if z is not None
+            ]
+            if given:
+                best = max(given + ([] if best is None else [best]))
+        if best is not None and s.zipf - best > config.SHARED_GAP:
+            s.counted, s.zipf = s.zipf, best
+            s.level = config.level_of(g, s.zipf)
+        elif best is None and by_name:
+            s.level = max(s.level, 2)
+            s.name_homograph = True
+
+
 def keep_described(lw: lexicon.LanguageWords, glosses: Glosses) -> None:
-    """Keeps as solutions only the words with a meaning in every interface language (§6.4), and
-    of them the most frequent `config.MAX_SOLUTIONS` of the length."""
+    """Keeps as solutions only the words with a meaning in every interface language (§6.4).
+
+    A word of several parts of speech is described as one of them in the three languages: its
+    first, or the next that has the three meanings (*técnico*, an adjective first in the English
+    edition's order, has its three definitions as one; as a noun it lacks the Spanish one)."""
     missing = set()
     for s in lw.solutions:
-        for u in config.LANGUAGES:
-            if not glosses.get(lw.language, u, s.display, (s.pos,)).meaning:
-                missing.add(s.key)
+        for kind in s.kinds or (s.pos,):
+            if all(glosses.get(lw.language, u, s.display, (kind,)).meaning for u in config.LANGUAGES):
+                s.pos = kind
                 break
+        else:
+            missing.add(s.key)
     lexicon.without(lw, missing, NO_MEANING)
+
+
+def keep_most_frequent(lw: lexicon.LanguageWords) -> None:
+    """Keeps the most frequent `config.MAX_SOLUTIONS` of a length."""
     cap = config.MAX_SOLUTIONS.get(lw.length)
     if cap is not None and len(lw.solutions) > cap:
         ranked = sorted(lw.solutions, key=lambda s: (-s.zipf, s.key))
@@ -133,6 +237,9 @@ def run(log=print, wikt=None) -> Built:
         for length in config.LENGTHS:
             lw = lexicon.build(g, wikt, length, log)
             keep_described(lw, glosses)
+            keep_plain(lw, glosses, wikt)
+            weigh(lw, glosses, wikt)
+            keep_most_frequent(lw)
             lengths[(g, length)] = lw
             kept_out = [
                 (z, d) for d, (z, kind) in lw.set_aside.items()
@@ -167,6 +274,14 @@ def run(log=print, wikt=None) -> Built:
         schedule.check_append_only(existing, planned)
         schedules[g] = planned
         dropped[g] = sorted({k for k in planned if k not in {s.key for s in lw.solutions}})
+        # A day's word that left the solutions stays where it was, with its meaning. One that no
+        # guess may be any more could not be typed on its day: no rule settles that, a person does.
+        unplayable = [k for k in dropped[g] if k not in lw.accepted]
+        if unplayable:
+            raise SystemExit(
+                f"{g}: {len(unplayable)} words of the daily schedule are no longer accepted as guesses. "
+                "The schedule is append-only and the day could not be won: see tools/words/README.md."
+            )
         files[daily_path] = pack.daily(g, config.LENGTH, planned)
 
         # Every shipped length's words, and one glossary for all of them: it is read by written
@@ -192,7 +307,7 @@ def run(log=print, wikt=None) -> Built:
                 x = glosses.get(g, u, d, pos_of.get(d, ()))
                 table[d] = x
                 if x.translations or x.meaning:
-                    records[d] = record(g, u, x, lexicon.word_kind(wikt, g, d))
+                    records[d] = record(g, u, x, pos_of[d][0] if d in pos_of else lexicon.word_kind(wikt, g, d))
             tables[(g, u)] = table
             files[asset(g, f"gloss-{u}.bin")] = pack.table("glossary", g, 0, records, folding.LANGUAGE_CODE[u])
             log(f"{g}->{u}: {len(records)} of {len(described)} words described")

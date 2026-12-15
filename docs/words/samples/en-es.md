@@ -7,53 +7,53 @@ Read each line and mark what is wrong; the owner's go on their quality closes PL
 
 | Word | Level | Translation | Meaning |
 |---|---|---|---|
-| *alive* | Base | vivo | (vivo) *adjetivo* · Se dice de lo que tiene vida, en oposición a lo que está muerto |
-| *anger* | Intermediate | enfado, enfadar, enojar | (enfado) *sustantivo* · Acción o efecto de enfadar o enfadarse |
-| *arise* | Intermediate | surgir | (surgir) *verbo* · Manar hacia arriba (el agua) |
-| *awake* | Intermediate | despierto, despertar | (despierto) *adjetivo* · En estado de vigilia, no durmiendo |
-| *belly* | Intermediate | barriga, panza, vientre | (barriga) *sustantivo* · Sección inferior y anterior del tronco de los vertebrados, por debajo del pecho |
-| *blast* | Intermediate | — | (ráfaga) *sustantivo* · El movimiento violento del aire que hiere repentinamente y que por lo común tiene poca duración |
-| *caste* | Intermediate | casta | (casta) *sustantivo* · Grupo unido por una ascendencia común |
-| *chest* | Base | pecho, cofre, cómoda | (cofre) *sustantivo* · Caja para guardar objetos de valor |
-| *coral* | Intermediate | coral | (coral) *sustantivo* · Género de pólipos que viven aglomerados formando poliperos, que en algunas especies son arborizados |
-| *decay* | Intermediate | descomposición, decadencia, decaimiento | (descomposición) *sustantivo* · División de algo en sus partes constituyentes |
-| *dread* | Intermediate | temer, terror | (temer) *verbo* · Tener de algo la sensación de que es dañoso de hecho o potencialmente |
-| *dummy* | Intermediate | maniquí | (maniquí) *sustantivo* · Modelo parcial o total del cuerpo humano |
-| *fifth* | Base | quinto | (quinto) Que ocupa el puesto siguiente al cuarto en una serie ordenada |
-| *focal* | Intermediate | focal | (focal) *adjetivo* · Que pertenece o concierne al foco |
-| *homer* | Intermediate | homer *(single)* | (homer) *sustantivo* · Antigua medida bíblica de capacidad equivalente a unos 10 u 11 celemines, es decir, unos 220 l |
-| *leave* | Base | irse, dejar, salir | (irse) *verbo* · Alejarse de un lugar |
-| *nexus* | Intermediate | nexo | (nexo) *sustantivo* · Vínculo y unión entre una cosa y otra |
-| *notch* | Intermediate | escotadura *(single)* | (escotadura) *sustantivo* · Abertura en la ropa por la parte del cuello |
-| *ocean* | Base | océano | (océano) *sustantivo* · Masa de agua salada que ocupa en torno a las tres cuartas partes de la superficie terrestre |
-| *pants* | Intermediate | pantalón, pantalones | (pantalón) *sustantivo* · Prenda de vestir que tipicamente cubre desde la cintura hasta los tobillos |
-| *piano* | Intermediate | piano | (piano) *sustantivo* · Instrumento musical de cuerda |
-| *rapid* | Intermediate | rápido | (rápido) *adjetivo* · Adjetivo: que se mueve con velocidad |
-| *salon* | Intermediate | salón *(single)* | (salón) *sustantivo* · Sala grande |
-| *slave* | Intermediate | esclavo | (esclavo) *sustantivo* · Persona cuya libertad está sujeta a algún compromiso, deuda, promesa, relación, etc |
-| *snake* | Intermediate | serpiente, víbora, culebra | (serpiente) *sustantivo* · Cualquiera de varios miles de especies de reptiles diápsidos |
-| *south* | Base | sur, sud, al sur | (sur) *sustantivo* · Punto cardinal del horizonte |
-| *steer* | Intermediate | conducir, guiar, dirigir | (conducir) *verbo* · Llevar, transportar de una parte a otra |
-| *sugar* | Base | azúcar, azucarar | (azúcar) *sustantivo* · Sustancia sólida cristalina |
-| *suite* | Intermediate | séquito, suite | (séquito) *sustantivo* · Grupo de personas que son seguidores o empleados de un rey, monarca o soberano |
-| *swear* | Base | jurar | (jurar) *verbo* · Afirmar o negar alguna cosa poniendo a Dios por testigo, o invocando alguna cosa sagrada |
-| *table* | Base | mesa, tabla, tabular | (mesa) *sustantivo* · Mueble que consta de una superficie plana y horizontal sostenida por patas |
-| *tally* | Intermediate | tarja *(single)* | (tarja) *sustantivo* · Género de escudo o rodela que usaban los romanos |
-| *unfit* | Intermediate | impropio *(single)* | (impropio) *adjetivo* · Lo que está falto de las cualidades que le convendrían, según las circunstancias |
-| *venom* | Intermediate | veneno *(single)* | (veneno) *sustantivo* · Sustancia que, introducida en el organismo, altera o incluso destruye las funciones vitales |
-| *youth* | Base | juventud | (juventud) *sustantivo* · Etapa de la vida situada entre la niñez y la edad adulta |
-| *cutis* | Complete | cutis *(single)* | (cutis) *sustantivo* · Piel, sobre todo la del rostro humano |
-| *dandy* | Advanced | dandi, gomoso | (gomoso) Se dice de alguien que presume y gusta de cuidar meticulosamente su apariencia |
-| *fatwa* | Advanced | fatua | (fatua) *sustantivo* · Dictamen sobre algún punto de la sharia |
-| *feral* | Advanced | ferino, cimarrón | (ferino) *adjetivo* · Que pertenece o concierne a las fieras |
-| *fleck* | Complete | mota *(single)* | (mota) *sustantivo* · Conjunto pequeño de partículas, usualmente aplicado al polvo o similares |
-| *grist* | Complete | grano *(single)* | (grano) *sustantivo* · Cariópside, fruto unicarpelar |
-| *grunt* | Advanced | gruñir *(single)* | (gruñir) Emitir su voz el cerdo |
-| *gully* | Advanced | barranco *(single)* | (barranco) *sustantivo* · Despeñadero o precipicio |
-| *heave* | Advanced | levantar, tirar | (levantar) *verbo* · Mover algo incrementando su altura |
-| *maven* | Advanced | perito *(single)* | (perito) *sustantivo* · Persona que por poseer conocimientos técnicos en una ciencia |
-| *porgy* | Complete | pargo *(single)* | (pargo) *sustantivo* · Pez muy semejante al pagel, de doble largo y con el hocico obtuso |
-| *posit* | Advanced | deparar *(single)* | (deparar) Suministrar, proporcionar, conceder |
-| *quell* | Advanced | subyugar *(single)* | (subyugar) *verbo* · Forzar a la obediencia |
-| *talon* | Advanced | garra | (garra) *sustantivo* · Uñas largas, fuertes y curvadas que poseen algunos animales, especialmente carnívoros |
-| *untie* | Complete | desatar | (desatar) *verbo* · Quitar ligaduras o nudos |
+| *align* | Intermediate | alinearse *(single)* | (alinearse) *verbo* · Incluirse en una línea o una fila con otras personas |
+| *alpha* | Intermediate | alfa | (alfa) *sustantivo* · Primera letra del alfabeto griego, a la que le correponde la letra a en el alfabeto latino |
+| *ankle* | Intermediate | tobillo | (tobillo) *sustantivo* · Porción inferior de la pierna que se articula con el pie |
+| *asset* | Intermediate | activo, recurso | (activo) *sustantivo* · Bien con valor contable de los que se puede disponer inmediata o diferidamente |
+| *batch* | Intermediate | lote | (lote) *sustantivo* · Conjunto de cosas con características en común |
+| *berry* | Intermediate | baya | (baya) *sustantivo* · Fruto pequeño y dulce, habitualmente comestible y con muchas semillas |
+| *broad* | Base | pava *(single)* | (pava) Vasija de metal, dotada de asa superior y pico, usada para calentar el agua |
+| *cache* | Intermediate | cachear *(single)* | (cachear) Registrar manualmente a una persona por sobre sus vestidos para determinar si porta objetos ilegales |
+| *chuck* | Intermediate | mandril, portabrocas | (mandril) *sustantivo* · Primate cercopitécido habitante del África ecuatorial.^( ) |
+| *count* | Base | contar, conde, cómite | (contar) *verbo* · Enumerar un grupo de cosas pertenecientes a la misma clase |
+| *cubic* | Intermediate | cúbico *(single)* | (cúbico) *adjetivo* · Perteneciente al cubo |
+| *drove* | Intermediate | manada, legión | (manada) *sustantivo* · Grupo de animales salvajes de carácter social que conviven o se desplazan juntos |
+| *exact* | Base | exacto | (exacto) *adjetivo* · Puntual, fiel y cabal |
+| *genre* | Intermediate | género | (género) *sustantivo* · Cada una de las formas convencionales que adoptan las obras literarias o artísticas |
+| *grove* | Intermediate | arboleda *(single)* | (arboleda) *sustantivo* · Grupo de árboles o lugar con muchos de ellos |
+| *lobby* | Intermediate | lobby | (lobby) *sustantivo* · Atrio muy grande de un hotel, o de otros edificios como teatros, restaurantes o cines |
+| *lunch* | Base | lonche, almuerzo, comida | (lonche) *sustantivo* · Comida ligera que se toma al mediodía o a media tarde |
+| *manga* | Intermediate | manga *(single)* | (manga) *sustantivo* · Parte de una prenda que cubre el brazo total o parcialmente |
+| *means* | Base | medios *(single)* | *sustantivo* · Un instrumento o condición para lograr un resultado |
+| *milky* | Intermediate | lechoso | (lechoso) *adjetivo* · Que es similar a la leche |
+| *plant* | Base | planta, plantar, sembrar | (planta) *sustantivo* · Forma de vida vegetal, generalmente con raíces que la sujetan al suelo y con clorofila |
+| *rally* | Intermediate | mitin | (mitin) *sustantivo* · Reunión pública donde se discuten temas políticos y sociales |
+| *refer* | Intermediate | referir, remitir | (referir) *verbo* · Dirigir o encaminar hacia un destino u objetivo |
+| *renew* | Intermediate | renovar | (renovar) *verbo* · Hacer que algo quede como nuevo, recuperar su estado o condición inicial |
+| *scary* | Intermediate | temible *(single)* | (temible) *adjetivo* · Digno o susceptible de ser temido |
+| *sheep* | Intermediate | oveja | (oveja) *sustantivo* · Mamífero rumiante ungulado, generalmente criado por su carne, leche y lana |
+| *shoot* | Base | disparar, brotar, caramba | (disparar) *verbo* · Hacer que una máquina o arma despida su carga |
+| *skull* | Intermediate | cráneo, calavera | (cráneo) *sustantivo* · Conjunto de huesos ubicados en la cabeza del animal y que contienen y protegen al encéfalo |
+| *slack* | Intermediate | flojo | (flojo) *adjetivo* · Poco tenso, poco estirado, desajustado |
+| *stamp* | Intermediate | timbre, sello | (timbre) *sustantivo* · En particular, timbre que indica el franqueo de una carta o paquete |
+| *stint* | Intermediate | escatimar, lapso | (escatimar) *verbo* · Dar o usar lo menos posible, o solo lo imprescindible, algún recurso |
+| *theft* | Intermediate | robo, hurto | (robo) *sustantivo* · Efecto y acto de robar |
+| *trace* | Intermediate | rastro, huella, rastrear | (rastro) *sustantivo* · Señal que deja impresa en la tierra cualquier objeto que ha pasado por ella |
+| *upset* | Base | molesto | (molesto) *adjetivo* · Que causa molestia |
+| *widow* | Intermediate | viuda | (viuda) *sustantivo* · Flor de Scabiosa atropurpurea |
+| *crepe* | Advanced | crep | (crep) *sustantivo* · Lámina discoidal de pasta de harina y huevo frita en manteca o aceite |
+| *croft* | Advanced | coto *(single)* | (coto) *sustantivo* · Terreno acotado |
+| *epoch* | Advanced | época *(single)* | (época) *sustantivo* · Fecha especial de algún suceso en el cual se comienzan a contar los años |
+| *exult* | Complete | exultar | (exultar) *verbo* · Mostrar euforia o júbilo |
+| *farad* | Complete | faradio | (faradio) *sustantivo* · Unidad de capacidad eléctrica del Sistema Internacional de Unidades |
+| *glean* | Advanced | espigar | *verbo* · Espigar, recoger los restos de la cosecha que queda tras la siega |
+| *gorse* | Complete | tojo *(single)* | (tojo) *sustantivo* · Nombre común de diversas leguminosas de la familia de las papilionáceas |
+| *graze* | Advanced | pacer | (pacer) Alimentarse el ganado en los campos |
+| *grope* | Complete | manosear, meter mano | (manosear) *verbo* · Tocar con las manos repetidas veces una cosa o a una persona |
+| *ledge* | Advanced | cornisa *(single)* | (cornisa) *sustantivo* · Parte superior y sobresaliente de un entablamento de un pedestal, edificio o habitación |
+| *retch* | Complete | arcada *(single)* | (arcada) *sustantivo* · Pasaje o galería cubierta por arcos |
+| *sleek* | Advanced | liso *(single)* | (liso) *adjetivo* · Que no tiene relieve o irregularidades en su superficie |
+| *stalk* | Advanced | tallo, acechar | (tallo) *sustantivo* · Parte de las plantas que sostiene las hojas, flores y frutos |
+| *thump* | Advanced | golpear *(single)* | (golpear) Impactar con fuerza una cosa en otra |
+| *ulcer* | Advanced | llaga, úlcera | (úlcera) *sustantivo* · Lesión en la piel o en las mucosas |

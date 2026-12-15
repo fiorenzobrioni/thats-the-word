@@ -21,7 +21,10 @@ from . import sources
 
 ACCEPTED_SIZE = 70
 _ACCEPTED_LISTS = ("english", "american", "british", "british_z", "canadian", "australian", "variant_1")
-_NAME = re.compile(r"final/([a-z_0-9]+)-(words|proper-names)\.(\d+)$")
+# A word's lists, and the two that hold what is written with a capital: `proper-names` (*Trump*,
+# *Nick*) and `upper`, where most names are (*Henry*, *Lewis*, *Smith*), with the titles and the
+# peoples (*Doctor*, *English*).
+_NAME = re.compile(r"final/([a-z_0-9]+)-(words|proper-names|upper)\.(\d+)$")
 
 
 def _lists():
@@ -66,11 +69,17 @@ def _sizes() -> tuple[dict, dict]:
     return words, names
 
 
-def name_outranks(word: str) -> bool:
-    """Whether SCOWL lists the word as a name at a more common size than as a word.
+def is_name(word: str) -> bool:
+    """Whether SCOWL lists the word with a capital too, at any size."""
+    return word.lower() in _sizes()[1]
 
-    wordfreq folds case, so *lewis* has Lewis's frequency; SCOWL lists *Lewis* at size 10 and
-    *lewis* at 70.
+
+def name_outranks(word: str) -> bool:
+    """Whether SCOWL lists the word with a capital at a more common size than without.
+
+    wordfreq folds case, so *lewis* has Lewis's frequency; SCOWL lists *Lewis* at size 50 and
+    *lewis* at 70. A title is listed so too (*Doctor* at 10, *doctor* at 20), so this is read only
+    when nothing better says how common the word is (`build.weigh`).
     """
     words, names = _sizes()
     return names.get(word, 999) < words.get(word, 999)

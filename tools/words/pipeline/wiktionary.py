@@ -18,6 +18,7 @@ Five extracts, three editions:
 import gzip
 import json
 import pathlib
+import re
 
 from . import register, sources
 
@@ -34,22 +35,45 @@ EDITION = {"en.it": "en", "en.es": "en", "en.en": "en", "it": "it", "es": "es"}
 
 GAME_LANGUAGES = ("it", "en", "es")
 
+# The labels an unsure category can still give the whole entry.
+_WORDS_OWN = frozenset({register.COARSE, register.MILD, register.DEROGATORY})
+
 # A reduced entry's version: a change here invalidates the cache.
-REDUCED_VERSION = 5
+REDUCED_VERSION = 9
+
+# A sense's line of labels, as the English edition writes it before the gloss: «(slang, mildly
+# vulgar) …».
+_LABEL_LINE = re.compile(r"^\s*\(([^)]*)\)")
 
 
 def reduced_path(name: str) -> pathlib.Path:
     return sources.cache_dir() / "reduced" / f"v{REDUCED_VERSION}" / f"{name}.jsonl.gz"
 
 
-def _category_names(obj) -> list[str]:
+def _category_names(obj, guessed: bool | None = None, sure: bool | None = None) -> list[str]:
+    """An entry's or a sense's categories; with `guessed`, only those the extract filed under the
+    sense by guessing, or only the others; with `sure`, only those it is sure of (`register.sure`)."""
     names = []
     for c in obj.get("categories", ()) or ():
+        if guessed is not None and register.guessed(c) != guessed:
+            continue
+        if sure is not None and register.sure(c) != sure:
+            continue
         if isinstance(c, dict):
             names.append(c.get("name", ""))
         elif isinstance(c, str):
             names.append(c)
     return names
+
+
+def _label_lines(sense: dict) -> str:
+    """The lines of labels of a sense and of the senses it is under, when the extract kept them."""
+    lines = []
+    for raw in sense.get("raw_glosses") or ():
+        match = _LABEL_LINE.match(raw)
+        if match:
+            lines.append(match.group(1))
+    return "; ".join(lines)
 
 
 def _translation(t, edition, sense_no=-1):
@@ -87,9 +111,14 @@ def reduce_entry(d: dict, extract: str) -> dict | None:
         gloss = glosses[-1] if glosses else ""
         tags = sorted(set((s.get("tags") or []) + (s.get("raw_tags") or [])))
         sense = {"g": gloss}
-        labels = register.of_tags(tags) | register.of_categories(_category_names(s))
+        labels = register.of_tags(tags, _label_lines(s)) | register.of_categories(_category_names(s, guessed=False))
+        # A category the extract guessed this sense for: a topic is the sense's when the guess is
+        # sure, and nobody's otherwise; a register says something of the word, never of the sense
+        # (a page's «swear words» under a verb's plain first sense), and is the entry's.
+        labels |= register.of_categories(_category_names(s, guessed=True, sure=True)) & register.TOPICS
         if labels:
             sense["r"] = register.code(labels)
+        entry_register |= register.of_categories(_category_names(s, guessed=True)) & _WORDS_OWN
         if len(glosses) > 1:
             sense["h"] = glosses[0]
         if tags:

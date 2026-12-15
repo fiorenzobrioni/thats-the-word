@@ -10,50 +10,50 @@ Read each line and mark what is wrong; the owner's go on their quality closes PL
 | *aceto* | Intermediate | vinegar | (vinegar) *noun* · A sour liquid formed by the fermentation of alcohol used as a condiment or preservative |
 | *aglio* | Intermediate | garlic | (garlic) *noun* · A plant, Allium sativum, related to the onion, having a pungent bulb much used in cooking |
 | *aiuto* | Base | help, aid | (help) *noun* · Action given to provide assistance |
-| *amaro* | Intermediate | bitter | (bitter) *adjective* · Having an acrid taste |
-| *animo* | Intermediate | — | (mind) *noun* · The capability for rational thought |
-| *busto* | Intermediate | bust, torso, girdle | (bust) *noun* · A sculptural portrayal of a person's head and shoulders |
-| *clima* | Base | climate | (climate) *noun* · The long-term manifestations of weather and other atmospheric conditions in a given area or country |
-| *cocco* | Intermediate | pet, coccus, darling | (pet) *noun* · Any person or animal especially cherished and indulged |
-| *conto* | Base | calculation, account, bill | (calculation) *noun* · The act or process of calculating |
-| *dente* | Intermediate | tooth, prong | (tooth) *noun* · A projection on the edge of a gear that meshes with similar projections on adjacent gears |
-| *fango* | Intermediate | mud, mire | (mud) *noun* · A mixture of water and soil or fine grained sediment |
-| *felpa* | Intermediate | plush, sweatshirt | (plush) *noun* · A textile fabric with a nap or shag on one side, longer and softer than the nap of velvet |
-| *fermo* | Base | still, firm, steady | (still) *adjective* · Not moving; calm |
-| *forma* | Base | form, shape, mould | (form) *noun* · The shape or visible structure of a thing or person |
-| *leone* | Base | lion | (lion) *noun* · A big cat, Panthera leo, native to Africa, India and formerly much of Europe |
-| *lotto* | Intermediate | batch, plot, stock | (batch) *noun* · A quantity of anything produced at one operation |
-| *luogo* | Base | place | (place) *noun* · The area one occupies, particularly somewhere to sit |
-| *morso* | Intermediate | bite, bit, nibble | (bite) *noun* · The act of biting |
-| *nuoto* | Intermediate | swimming | (swimming) *noun* · The act or art of sustaining and propelling the body in water |
+| *amato* | Intermediate | beloved, loved, favourite | (beloved) *adjective* · Much loved, dearly loved |
+| *annuo* | Intermediate | annual, yearly | (annual) *adjective* · Happening once every year |
+| *buono* | Base | good, nice, suitable | (good) *adjective* · Acting in the interest of what is beneficial, ethical, or moral |
+| *cielo* | Base | sky, heaven | (sky) *noun* · The atmosphere above a given point |
+| *cifra* | Intermediate | figure, numeral, cipher | (figure) *noun* · A drawing or diagram conveying information |
+| *colmo* | Intermediate | full, top, summit | (full) *adjective* · Containing the maximum possible amount that can fit in the space available |
+| *cuore* | Base | heart, core, essence | (heart) *noun* · A muscular organ that pumps blood through the body, traditionally thought to be the seat of emotion |
+| *esame* | Base | examination, test, inspection | (examination) *noun* · The act of examining |
+| *esodo* | Intermediate | exodus | (exodus) *noun* · A sudden departure of a large number of people |
+| *falla* | Intermediate | hole, leak | (hole) *noun* · A weakness; a flaw or ambiguity |
+| *fiume* | Base | river | (river) *noun* · A large and often winding stream which drains a land mass |
+| *idolo* | Intermediate | idol | (idol) *noun* · A graven image or representation of anything that is revered, or believed to convey spiritual power |
+| *leale* | Intermediate | loyal, faithful, honest | (loyal) *adjective* · Firm in allegiance to a person or institution |
+| *legna* | Intermediate | firewood | (firewood) *noun* · Wood intended to be burned, typically for heat |
+| *media* | Base | average, mean, media | (average) *noun* · The arithmetic mean |
+| *molle* | Intermediate | soft, flabby | (soft) *adjective* · Easily giving way under pressure |
+| *mutuo* | Intermediate | mutual, reciprocal, loan | (mutual) *adjective* · Having the same relationship, each to each other |
+| *odore* | Intermediate | smell, odor, odour | (odor) *noun* · Any smell, whether fragrant or offensive |
 | *padre* | Base | father | (father) *noun* · A male parent, especially of a human |
-| *pasta* | Base | paste, dough, pasta | (paste) *noun* · One used as an adhesive, especially for putting up wallpapers, etc |
-| *pezzo* | Base | piece, chunk, hunk | (piece) *noun* · A part of a larger whole, usually in such a form that it is able to be separated from other parts |
-| *piede* | Base | foot | (foot) *noun* · A unit of measure equal to twelve inches or one third of a yard, equal to exactly 30.48 centimetres |
-| *rotta* | Intermediate | course, route, defeat | (course) *noun* · The direction of movement of a vessel at any given moment |
-| *sacro* | Intermediate | sacred, holy | (sacred) *adjective* · Characterized by solemn religious ceremony or religious use, especially, in a positive sense |
-| *scemo* | Intermediate | stupid, daft, fool | (stupid) *adjective* · Lacking in intelligence |
-| *serio* | Base | serious, earnest | (serious) *adjective* · Without humor or expression of happiness |
-| *siero* | Intermediate | serum | (serum) *noun* · Blood serum used as a blood product |
+| *palco* | Intermediate | stage, antler | (stage) *noun* · Short for stagecoach |
+| *prova* | Base | test, trial, experiment | (test) *noun* · A challenge, trial |
+| *quota* | Base | part, share, fee | (part) *noun* · A fraction of a whole |
+| *santo* | Base | holy, saint | (holy) *adjective* · Revered in a religion |
+| *scala* | Base | ladder, scale, straight | (ladder) *noun* · Climbing tool |
 | *soldo* | Intermediate | coin *(single)* | (coin) *noun* · A piece of currency |
-| *suolo* | Intermediate | ground, earth, soil | (ground) *noun* · The surface of the Earth, as opposed to the sky or water or underground |
-| *tango* | Intermediate | tango | (tango) *noun* · A standard ballroom dance in 4/4 time |
-| *tardo* | Intermediate | dull, slow, slow-witted | (dull) *adjective* · Not bright or intelligent |
-| *utile* | Base | useful | (useful) *adjective* · Having a practical or beneficial use |
-| *valle* | Base | valley, dale | (valley) *noun* · An elongated depression cast between hills or mountains, often with a river flowing through it |
-| *villa* | Base | villa, mansion | (villa) *noun* · A house used as a retreat |
+| *sordo* | Intermediate | deaf, muffled, dull | (deaf) *adjective* · Unable (or partially able) to hear |
+| *terzo* | Base | third | (third) *adjective* · The ordinal form of the cardinal number three |
+| *testa* | Base | head, obverse | (head) *noun* · The part of the body of an animal or human which contains the brain, mouth, and main sense organs |
+| *torre* | Base | tower, rook | (tower) *noun* · A very tall open-framed structure on which communications devices are installed |
+| *utero* | Intermediate | womb, metra, uterus | (womb) *noun* · In female mammals, the organ in which the young are conceived and grow until birth |
+| *vizio* | Intermediate | vice, habit, error | (vice) *noun* · Bad or immoral behaviour |
+| *zitto* | Intermediate | shh *(single)* | (shh) Demanding silence |
 | *afoso* | Complete | sultry, muggy | (sultry) *adjective* · Hot and humid; sweltering |
-| *brado* | Advanced | wild, untamed, free | (wild) *adjective* · Being in the wild, by any pathway |
-| *bruco* | Advanced | caterpillar, grub | (caterpillar) *noun* · The larva of a butterfly or moth |
-| *bullo* | Advanced | bully, tough, tough guy | (bully) *noun* · A person who is intentionally physically or emotionally cruel to others |
-| *cachi* | Advanced | khaki, persimmon, kaki | (khaki) *noun* · A dull, yellowish-brown colour, the colour of dust |
+| *boero* | Complete | Boer | (Boer) A Dutch colonist in South Africa during the colonial era, especially a farmer |
+| *bonzo* | Complete | bonze | (bonze) *noun* · A Buddhist monk or priest in East Asia |
+| *bosso* | Advanced | box, boxwood | (box) *noun* · An evergreen tree of the genus Lophostemon |
+| *coevo* | Complete | contemporary | (contemporary) *adjective* · From the same time period, coexistent in time |
 | *dalia* | Advanced | dahlia | (dahlia) *noun* · Any plant of the genus Dahlia, tuberous perennial flowering plants native to Mexico |
-| *ernia* | Advanced | hernia | (hernia) *noun* · Part of the body protruding abnormally through a tear or opening in an adjacent part |
-| *germe* | Advanced | germ | (germ) *noun* · The small mass of cells from which a part of an organism develops |
-| *melma* | Advanced | slime | (slime) *noun* · Soft, moist earth or clay, having an adhesive quality |
-| *peplo* | Complete | peplos | (peplos) *noun* · An Ancient Greek garment |
-| *salmo* | Advanced | psalm | (psalm) *noun* · A sacred song; a poetical composition for use in the praise or worship of God |
-| *spiga* | Advanced | ear, spike | (ear) *noun* · The fruiting body of a grain plant |
-| *sputo* | Advanced | spit, spittle | (spit) *noun* · Saliva, especially when expectorated |
-| *tibia* | Advanced | shinbone, tibia | (shinbone) *noun* · The inner and usually the larger of the two bones of the leg or hind limb below the knee |
-| *zuffa* | Advanced | fight, scuffle, brawl | (fight) *noun* · An occasion of fighting |
+| *fante* | Advanced | infantryman, knave | (infantryman) *noun* · A soldier employed in an infantry role |
+| *lacca* | Advanced | lacquer | (lacquer) *noun* · A glossy, resinous material used as a surface coating |
+| *obice* | Complete | howitzer | (howitzer) *noun* · A cannon that combines certain characteristics of field guns and mortars |
+| *polpa* | Advanced | pulp | (pulp) *noun* · The soft center of a fruit |
+| *rombo* | Advanced | roar, rhombus, turbot | (roar) *noun* · A loud resounding noise |
+| *rupia* | Complete | rupee | (rupee) *noun* · Any of the monetary currencies used in modern India |
+| *spora* | Complete | spore | (spore) *noun* · Reproductive particle |
+| *torba* | Advanced | peat | (peat) *noun* · Soil formed of dead but not fully decayed plants found in bog areas, often burned as fuel |
+| *ugola* | Complete | uvula | (uvula) *noun* · Appendage that hangs from the palate |

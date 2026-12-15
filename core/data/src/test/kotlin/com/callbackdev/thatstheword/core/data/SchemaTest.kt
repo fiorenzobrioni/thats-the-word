@@ -4,6 +4,7 @@ import androidx.room.testing.MigrationTestHelper
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.callbackdev.thatstheword.core.data.db.ThatsTheWordDatabase
+import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -19,9 +20,55 @@ class SchemaTest {
     val helper = MigrationTestHelper(InstrumentationRegistry.getInstrumentation(), ThatsTheWordDatabase::class.java)
 
     @Test
-    fun `the first schema is the code's`() {
-        helper.createDatabase(NAME, 1).close()
-        helper.runMigrationsAndValidate(NAME, 1, true).close()
+    fun `the last schema is the code's`() {
+        helper.createDatabase(NAME, 3).close()
+        helper.runMigrationsAndValidate(NAME, 3, true).close()
+    }
+
+    @Test
+    fun `from the second schema, every game kept is no Bridge's`() {
+        helper.createDatabase(NAME, 2).use { db ->
+            db.execSQL(
+                "INSERT INTO games (language, mode, daily_date, level, solution, length, attempts, hard, " +
+                    "ui_language, status, started_at, started_on, finished_at, practice) VALUES ('it', 'free', " +
+                    "NULL, 0, 'cuore', 5, 6, 0, 'en', 'won', 0, 20410, 1, 0)",
+            )
+        }
+        helper.runMigrationsAndValidate(NAME, 3, true, *ThatsTheWordDatabase.MIGRATIONS).use { db ->
+            db.query("SELECT bridge, solution FROM games").use { row ->
+                assertThat(row.moveToFirst()).isTrue()
+                assertThat(row.isNull(0)).isTrue()
+                assertThat(row.getString(1)).isEqualTo("cuore")
+            }
+        }
+    }
+
+    @Test
+    fun `from the first schema, the notebook's words come back the day after they were last met`() {
+        helper.createDatabase(NAME, 1).use { db ->
+            db.execSQL(
+                "INSERT INTO notebook (language, word, first_met, last_met, times_met, solved, missed, " +
+                    "with_hints, saved_by_hand) VALUES ('it', 'cuore', 20400, 20410, 2, 1, 1, 0, 0)",
+            )
+            db.execSQL(
+                "INSERT INTO games (language, mode, daily_date, level, solution, length, attempts, hard, " +
+                    "ui_language, status, started_at, started_on, finished_at, practice) VALUES ('it', 'daily', " +
+                    "20410, NULL, 'cuore', 5, 6, 0, 'en', 'won', 0, 20410, 1, 0)",
+            )
+        }
+        helper.runMigrationsAndValidate(NAME, 3, true, *ThatsTheWordDatabase.MIGRATIONS).use { db ->
+            db.query("SELECT review_step, review_due, times_met FROM notebook WHERE word = 'cuore'").use { row ->
+                assertThat(row.moveToFirst()).isTrue()
+                assertThat(row.getInt(0)).isEqualTo(0)
+                assertThat(row.getLong(1)).isEqualTo(20411)
+                // Nothing else of the word, nor of the games, changes.
+                assertThat(row.getInt(2)).isEqualTo(2)
+            }
+            db.query("SELECT COUNT(*) FROM games").use { row ->
+                row.moveToFirst()
+                assertThat(row.getInt(0)).isEqualTo(1)
+            }
+        }
     }
 
     private companion object {

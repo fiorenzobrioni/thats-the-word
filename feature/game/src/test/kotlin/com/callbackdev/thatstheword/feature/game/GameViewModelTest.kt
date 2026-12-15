@@ -368,7 +368,9 @@ class GameViewModelTest {
         // EARTH against HEART: every letter elsewhere.
         model.type(word(Language.ENGLISH, "earth"))
         model.submit()
-        assertThat(model.awaitState { it.rows.size == 1 }.lessons).containsExactly(Lesson.ELSEWHERE)
+        // The row and its lesson come in one state or two: wait for both.
+        assertThat(model.awaitState { it.rows.size == 1 && it.lessons.isNotEmpty() }.lessons)
+            .containsExactly(Lesson.ELSEWHERE)
         settle(id, 1)
 
         // The page closed and opened again: what was said is not said again.
@@ -376,7 +378,7 @@ class GameViewModelTest {
         assertThat(again.awaitState().lessons).isEmpty()
         again.type(word(Language.ENGLISH, "board"))
         again.submit()
-        assertThat(again.awaitState { it.rows.size == 2 }.lessons)
+        assertThat(again.awaitState { it.rows.size == 2 && it.lessons.isNotEmpty() }.lessons)
             .containsExactly(Lesson.RIGHT_PLACE, Lesson.ABSENT).inOrder()
 
         again.type(GuidedGame.solution(Language.ENGLISH))

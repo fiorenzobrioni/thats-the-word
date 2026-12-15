@@ -158,15 +158,174 @@ class BackupCodecTest {
 
     @Test
     fun `a newer backup asks for an update`() {
-        assertThat(read(edited("\"version\": 1", "\"version\": 2"))).isEqualTo(BackupRead.TooNew(2))
+        assertThat(read(edited("\"version\": 2", "\"version\": 3"))).isEqualTo(BackupRead.TooNew(3))
+    }
+
+    @Test
+    fun `a backup written before Translate reads as it was written`() {
+        assertThat(ok(edited("\"version\": 2", "\"version\": 1"))).isEqualTo(backup)
+    }
+
+    private fun translate(
+        moves: List<Move> = listOf(Move.Guessed(word("crane"))),
+        hard: Boolean = false,
+        interfaceLanguage: Language = Language.ITALIAN,
+    ): BackupGame {
+        val game = BackupGame(
+            language = Language.ENGLISH,
+            interfaceLanguage = interfaceLanguage,
+            mode = GameMode.Translate(Level.INTERMEDIATE),
+            solution = word("crane"),
+            attempts = 4,
+            hard = hard,
+            moves = moves,
+            startedAt = at,
+            startedOn = day,
+            finishedAt = null,
+            practice = 0,
+        )
+        return if (game.state.finished) game.copy(finishedAt = at.plusSeconds(40)) else game
+    }
+
+    @Test
+    fun `a Translate word comes back with its level and its four attempts`() {
+        val with = backup.copy(games = backup.games + translate())
+        val text = BackupCodec.encode(with)
+        assertThat(text).contains("\"mode\": \"translate\"")
+        val back = ok(text)
+        assertThat(back).isEqualTo(with)
+        assertThat(back.games.last().mode).isEqualTo(GameMode.Translate(Level.INTERMEDIATE))
+        assertThat(back.countedGames).isEqualTo(3)
+    }
+
+    @Test
+    fun `a review comes back, counted nowhere, and each word's interval with it`() {
+        val review = translate().copy(mode = GameMode.Review)
+        val notebook = backup.notebook.map { it.copy(reviewStep = 3, reviewDue = day.plusDays(14)) }
+        val with = backup.copy(games = backup.games + review, notebook = notebook)
+        val text = BackupCodec.encode(with)
+        assertThat(text).contains("\"mode\": \"review\"")
+        assertThat(text).contains("\"reviewDue\": \"2026-11-27\"")
+        val back = ok(text)
+        assertThat(back).isEqualTo(with)
+        assertThat(back.countedGames).isEqualTo(2)
+        // Two under way in one language, or in Hard, is damaged.
+        val underWay = review.copy(moves = listOf(Move.Guessed(word("cream"))))
+        assertThat(read(BackupCodec.encode(backup.copy(games = backup.games + underWay + underWay))))
+            .isEqualTo(BackupRead.Damaged)
+        assertThat(read(BackupCodec.encode(backup.copy(games = backup.games + review.copy(hard = true)))))
+            .isEqualTo(BackupRead.Damaged)
+    }
+
+    @Test
+    fun `a word of a length the files do not hold is damaged, not a crash`() {
+        // A review of nine letters, a notebook word of nine, a daily of four.
+        val review = translate(moves = emptyList()).copy(mode = GameMode.Review, solution = word("crocodile"))
+        assertThat(read(BackupCodec.encode(backup.copy(games = backup.games + review)))).isEqualTo(BackupRead.Damaged)
+        val long = backup.notebook.first().copy(word = word("brillanti", Language.ITALIAN))
+        assertThat(read(BackupCodec.encode(backup.copy(notebook = backup.notebook + long))))
+            .isEqualTo(BackupRead.Damaged)
+        val short = daily(Language.ITALIAN, "cane", emptyList(), date = day.minusDays(5))
+        assertThat(read(BackupCodec.encode(backup.copy(games = backup.games + short)))).isEqualTo(BackupRead.Damaged)
+        // A review of three letters is a word the files hold.
+        val three = translate(moves = emptyList()).copy(mode = GameMode.Review, solution = word("cat"))
+        assertThat(ok(BackupCodec.encode(backup.copy(games = backup.games + three))).games).hasSize(6)
+    }
+
+    @Test
+    fun `a word due the day it was first met is read, as a phone carried west can write it`() {
+        val due = backup.notebook.map { it.copy(reviewDue = it.firstMet) }
+        assertThat(ok(BackupCodec.encode(backup.copy(notebook = due))).notebook).isEqualTo(due)
+    }
+
+    @Test
+    fun `a word written before the reviews comes back the day after it was last met`() {
+        val text = BackupCodec.encode(
+            backup,
+        ).replace(Regex(",\\s*\"reviewStep\": 0,\\s*\"reviewDue\": \"[0-9-]+\""), "")
+        assertThat(text).doesNotContain("reviewDue")
+        val back = ok(text)
+        assertThat(back.notebook.map { it.reviewDue }).containsExactly(day.plusDays(1), day.plusDays(1))
+        // An interval there is not is damaged.
+        assertThat(read(BackupCodec.encode(backup).replace("\"reviewStep\": 0", "\"reviewStep\": 9")))
+            .isEqualTo(BackupRead.Damaged)
+    }
+
+    /** A Bridge's grids appended to [backup]'s games: the first's place in the list is the Bridge's. */
+    private fun bridge(vararg grids: Pair<Language, String>, guesses: Boolean = true): List<BackupGame> {
+        val first = backup.games.size
+        return grids.map { (language, key) ->
+            val solution = word(key, language)
+            val game = BackupGame(
+                language = language,
+                interfaceLanguage = Language.ENGLISH,
+                mode = GameMode.Bridge,
+                solution = solution,
+                attempts = 6,
+                hard = false,
+                moves = if (guesses) listOf(Move.Guessed(solution)) else emptyList(),
+                startedAt = at,
+                startedOn = day,
+                finishedAt = null,
+                practice = 0,
+                bridge = first,
+            )
+            if (game.state.finished) game.copy(finishedAt = at.plusSeconds(30)) else game
+        }
+    }
+
+    @Test
+    fun `a Bridge's grids come back together, and its languages with the choices`() {
+        val with = backup.copy(
+            games = backup.games + bridge(Language.ITALIAN to "gatto", Language.SPANISH to "gato"),
+            settings = settings.copy(bridgeLanguages = setOf(Language.ITALIAN, Language.SPANISH)),
+        )
+        val text = BackupCodec.encode(with)
+        assertThat(text).contains("\"mode\": \"bridge\"")
+        assertThat(text).contains("\"bridge\": 5")
+        val back = ok(text)
+        assertThat(back).isEqualTo(with)
+        assertThat(back.countedGames).isEqualTo(4)
+    }
+
+    @Test
+    fun `a Bridge of one grid, a language twice, or two under way is damaged`() {
+        fun damaged(grids: List<BackupGame>) = assertThat(
+            read(BackupCodec.encode(backup.copy(games = backup.games + grids))),
+        ).isEqualTo(BackupRead.Damaged)
+        damaged(bridge(Language.ITALIAN to "gatto"))
+        damaged(bridge(Language.ITALIAN to "gatto", Language.ITALIAN to "cuore"))
+        // A grid that names a Bridge that is not one.
+        damaged(bridge(Language.ITALIAN to "gatto", Language.SPANISH to "gato").map { it.copy(bridge = 0) })
+        val one = bridge(Language.ITALIAN to "gatto", Language.SPANISH to "gato", guesses = false)
+        val two = one.map { it.copy(bridge = backup.games.size + 2) }
+        damaged(one + two)
+    }
+
+    @Test
+    fun `Translate in Hard, with a hint, or two under way is damaged`() {
+        fun damaged(vararg games: BackupGame) = assertThat(
+            read(BackupCodec.encode(backup.copy(games = backup.games + games))),
+        ).isEqualTo(BackupRead.Damaged)
+        damaged(translate(hard = true))
+        damaged(translate(moves = listOf(Move.Hinted(HintKind.LETTER))))
+        val underWay = translate(moves = listOf(Move.Guessed(word("cream"))))
+        damaged(underWay, underWay)
+        // Two under way in two languages are two words.
+        val other = underWay.copy(
+            language = Language.SPANISH,
+            solution = word("nubes", Language.SPANISH),
+            moves = emptyList(),
+        )
+        assertThat(ok(BackupCodec.encode(backup.copy(games = backup.games + underWay + other))).games).hasSize(7)
     }
 
     @Test
     fun `a file cut short is damaged`() {
         val text = BackupCodec.encode(backup)
         assertThat(read(text.substring(0, text.length / 2))).isEqualTo(BackupRead.Damaged)
-        assertThat(read(edited("\"version\": 1", "\"version\": \"one\""))).isEqualTo(BackupRead.Damaged)
-        assertThat(read(edited("\"version\": 1", "\"version\": 0"))).isEqualTo(BackupRead.Damaged)
+        assertThat(read(edited("\"version\": 2", "\"version\": \"one\""))).isEqualTo(BackupRead.Damaged)
+        assertThat(read(edited("\"version\": 2", "\"version\": 0"))).isEqualTo(BackupRead.Damaged)
     }
 
     @Test

@@ -7,8 +7,19 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import com.callbackdev.thatstheword.core.domain.game.Refusal
+import com.callbackdev.thatstheword.core.model.GameMode
 import com.callbackdev.thatstheword.core.model.Language
 import com.callbackdev.thatstheword.core.model.Mark
+
+/** The name of a game that is not a daily, as its title and its shared result say it. */
+@StringRes
+internal fun modeName(mode: GameMode): Int = when (mode) {
+    is GameMode.Translate -> R.string.game_translate
+    GameMode.Review -> R.string.game_review
+    GameMode.Bridge -> R.string.game_bridge
+    GameMode.Guided -> R.string.game_guided
+    else -> R.string.game_free
+}
 
 @StringRes
 internal fun languageName(language: Language): Int = when (language) {

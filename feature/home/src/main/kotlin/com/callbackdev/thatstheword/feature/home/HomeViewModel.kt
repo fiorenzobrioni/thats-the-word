@@ -10,13 +10,16 @@ import com.callbackdev.thatstheword.core.data.NewFree
 import com.callbackdev.thatstheword.core.data.NotebookRepository
 import com.callbackdev.thatstheword.core.data.SettingsRepository
 import com.callbackdev.thatstheword.core.domain.daily.DailyCalendar
+import com.callbackdev.thatstheword.core.domain.game.BridgePlay
 import com.callbackdev.thatstheword.core.model.Language
 import com.callbackdev.thatstheword.core.model.Level
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Clock
@@ -52,26 +55,37 @@ class HomeViewModel @Inject constructor(
             games.records(),
             ticker.dates,
             month,
-            notebook.size(),
-        ) { settings, records, _, month, notebookSize ->
+            notebook.entries(),
+        ) { settings, records, _, month, entries ->
+            val speaks = interfaceLanguage.current()
+            val language = settings.gameLanguage
             HomeUiState.of(
                 settings = settings,
                 records = records,
                 calendar = DailyCalendar(clock.get()),
                 month = month?.let(YearMonth::parse),
-                scheduleLength = games.scheduleLength(settings.gameLanguage),
-                notebookSize = notebookSize,
+                scheduleLength = games.scheduleLength(language),
+                notebookSize = entries.size,
+                interfaceLanguage = speaks,
+                review = ReviewStanding.of(
+                    language = language,
+                    interfaceLanguage = speaks,
+                    entries = entries,
+                    records = records,
+                    due = games.dueReviews(entries, records, language, speaks),
+                    today = LocalDate.now(clock.get()),
+                    reviewable = games.reviewable(language, speaks),
+                ),
             )
-        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), null)
+        }
+            // The reviews read the words' files: off the main thread.
+            .flowOn(Dispatchers.Default)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), null)
 
     private var opening: Job? = null
 
     fun selectLanguage(language: Language) {
         viewModelScope.launch { settings.setGameLanguage(language) }
-    }
-
-    fun setHard(hard: Boolean) {
-        viewModelScope.launch { settings.setHard(hard) }
     }
 
     fun setLevel(level: Level) {
@@ -111,6 +125,50 @@ class HomeViewModel @Inject constructor(
                 is NewFree.Drawn -> onOpened(next.id)
                 is NewFree.Tried -> onAsk(next.id)
             }
+        }
+    }
+
+    /**
+     * The game language's Translate word under way, or a new one at free play's level (PLANNING.md
+     * §4.10); nothing when there is none to draw.
+     */
+    fun openTranslate(onOpened: (Long) -> Unit) {
+        if (opening?.isActive == true) return
+        opening = viewModelScope.launch {
+            val current = settings.current()
+            games.translateGame(
+                current.gameLanguage,
+                current.levelOf(current.gameLanguage),
+                interfaceLanguage.current(),
+            )
+                ?.let(onOpened)
+        }
+    }
+
+    /**
+     * A Bridge's language turned on or off (PLANNING.md §4.12): two at least stay; a third is added or
+     * taken away. Read and written in one edit, so two touches in a row both count.
+     */
+    fun toggleBridgeLanguage(language: Language) {
+        viewModelScope.launch { settings.toggleBridgeLanguage(language) }
+    }
+
+    /** A Bridge under way, at its grid not finished, or a new one in the languages chosen (PLANNING.md §4.12). */
+    fun openBridge(onOpened: (Long) -> Unit) {
+        if (opening?.isActive == true) return
+        opening = viewModelScope.launch {
+            val current = settings.current()
+            val speaks = interfaceLanguage.current()
+            val languages = BridgePlay.languagesOf(current.bridgeLanguages, current.gameLanguage, speaks)
+            games.bridgeGame(languages, speaks, start = current.gameLanguage)?.let(onOpened)
+        }
+    }
+
+    /** The game language's review under way, or the first word due today (PLANNING.md §4.11). */
+    fun openReview(onOpened: (Long) -> Unit) {
+        if (opening?.isActive == true) return
+        opening = viewModelScope.launch {
+            games.reviewGame(settings.current().gameLanguage, interfaceLanguage.current())?.let(onOpened)
         }
     }
 

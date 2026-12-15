@@ -91,4 +91,18 @@ class SettingsRepositoryTest {
         assertThat(settings.reminderTime).isEqualTo(LocalTime.of(18, 30))
         assertThat(settings.askedNotifications).isTrue()
     }
+
+    @Test
+    fun `a Bridge's languages - each touch from the one before, and two stay`() = runTest {
+        val repository = repository(interfaceLanguage = Language.ITALIAN)
+        repository.setGameLanguage(Language.ITALIAN)
+        // The game language is the interface's: all three, by default; a touch takes one away.
+        repository.toggleBridgeLanguage(Language.ITALIAN)
+        assertThat(repository.current().bridgeLanguages).containsExactly(Language.ENGLISH, Language.SPANISH)
+        // The last two stay.
+        repository.toggleBridgeLanguage(Language.SPANISH)
+        assertThat(repository.current().bridgeLanguages).containsExactly(Language.ENGLISH, Language.SPANISH)
+        repository.toggleBridgeLanguage(Language.ITALIAN)
+        assertThat(repository.current().bridgeLanguages).hasSize(3)
+    }
 }

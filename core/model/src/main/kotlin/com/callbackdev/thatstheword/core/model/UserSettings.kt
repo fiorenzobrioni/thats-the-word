@@ -15,6 +15,9 @@ import java.time.LocalTime
  * notification permission: Android says "no need to explain first" both before the first question
  * and after a refusal it will not let the app repeat, and only this tells the two apart. A fact
  * about this phone, so a backup does not carry it.
+ *
+ * [bridgeLanguages] are the languages a Bridge is played in (PLANNING.md §4.12), two or three; empty
+ * until the player chooses, the game language and the interface's then.
  */
 data class UserSettings(
     val gameLanguage: Language,
@@ -32,6 +35,7 @@ data class UserSettings(
     val reminder: Boolean,
     val reminderTime: LocalTime,
     val askedNotifications: Boolean,
+    val bridgeLanguages: Set<Language> = emptySet(),
 ) {
     fun levelOf(language: Language): Level = levels[language] ?: Level.BASE
 }

@@ -36,7 +36,8 @@ All notable changes to That's The Word are documented here. The format follows
   archive. Days caught up later carry a dot, and count everywhere but in the streak.
 - Free play, at the level you choose: Base, Intermediate, Advanced or Complete, each language its
   own. A word left halfway is waiting for you when you come back.
-- Hard, from the start page, for the next game.
+- Hard, from Settings, for today's word and free play; their cards on the start page say when it
+  holds for them.
 - When a day's word is over, play it again as practice: the day keeps its first result. When a
   free word is over, another one.
 - The start page sees midnight come while it is open, and shows the new day's word.
@@ -98,3 +99,13 @@ All notable changes to That's The Word are documented here. The format follows
   game keeps no list of such words: the dictionaries' own labels decide.
 - The word to find is always a noun, an adjective or a verb, and its meaning says which, as a
   dictionary does.
+- Translate: when you play in a language that is not the app's, a word in your own language to
+  find in the one you are learning, at your level, in four attempts. It has its own card on the
+  start page and its own statistics, and every word you translate joins your notebook.
+- Review: the words of your notebook come back to you, the day after you met them, then after
+  three days, a week, two weeks, a month, two months and four. Each is shown by what it means, to
+  find again in four attempts; one missed starts again from the next day. Twenty at most a day, a
+  quiet count on the start page, no reminder, and nothing counted against you.
+- Bridge: one meaning, a word in each of your languages (*zio*, *uncle*, *tío*), each in its own
+  grid, of its own length. Play them in any order: every word found is shown above the others.
+  Choose two languages or all three on its card; its meanings are told once the Bridge is over.

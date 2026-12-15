@@ -37,7 +37,7 @@ class NotebookViewModel @Inject constructor(
 
     private val words = notebook.entries().map { entries ->
         val speaks = interfaceLanguage.current()
-        entries.map { NotebookWordUi.of(it, lexicons.of(it.language), speaks) }
+        entries.map { NotebookWordUi.of(it, lexicons.of(it.language, it.word.length), speaks) }
     }.flowOn(Dispatchers.Default)
 
     val state: StateFlow<NotebookUiState?> = combine(words, query, filter) { words, query, filter ->

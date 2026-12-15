@@ -6,6 +6,8 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
+import com.callbackdev.thatstheword.core.domain.game.BridgePlay
 import com.callbackdev.thatstheword.core.domain.reminder.ReminderSchedule
 import com.callbackdev.thatstheword.core.model.AppFont
 import com.callbackdev.thatstheword.core.model.AppPalette
@@ -61,7 +63,36 @@ class SettingsRepository @Inject constructor(
         reminderTime = p[REMINDER_MINUTE]?.let { LocalTime.ofSecondOfDay(it.coerceIn(0, MINUTES_A_DAY - 1) * 60L) }
             ?: ReminderSchedule.DEFAULT_TIME,
         askedNotifications = p[ASKED_NOTIFICATIONS] ?: false,
+        bridgeLanguages = p[BRIDGE_LANGUAGES].orEmpty().mapNotNullTo(HashSet()) { Language.ofTag(it) },
     )
+
+    /** A Bridge's languages (PLANNING.md §4.12): two or three, else the choice is not kept. */
+    suspend fun setBridgeLanguages(languages: Set<Language>) {
+        store.edit { p ->
+            if (languages.size >=
+                2
+            ) {
+                p[BRIDGE_LANGUAGES] = languages.mapTo(HashSet()) { it.tag }
+            } else {
+                p.remove(BRIDGE_LANGUAGES)
+            }
+        }
+    }
+
+    /**
+     * A Bridge's [language] turned on or off, from the languages played now (the choice, else its
+     * default: [BridgePlay.languagesOf]), read in the same edit that writes it: a second touch before
+     * the first is seen starts from the first. Two at least stay.
+     */
+    suspend fun toggleBridgeLanguage(language: Language) {
+        store.edit { p ->
+            val now = settingsOf(p)
+            val shown =
+                BridgePlay.languagesOf(now.bridgeLanguages, now.gameLanguage, interfaceLanguage.current()).toSet()
+            val next = if (language in shown) shown - language else shown + language
+            if (next.size >= 2) p[BRIDGE_LANGUAGES] = next.mapTo(HashSet()) { it.tag }
+        }
+    }
 
     suspend fun setGameLanguage(language: Language) {
         store.edit { it[GAME_LANGUAGE] = language.tag }
@@ -150,12 +181,18 @@ class SettingsRepository @Inject constructor(
             p[REMINDER] = settings.reminder
             p[REMINDER_MINUTE] = settings.reminderTime.hour * 60 + settings.reminderTime.minute
             p[FIRST_RUN_DONE] = true
+            if (settings.bridgeLanguages.size >= 2) {
+                p[BRIDGE_LANGUAGES] = settings.bridgeLanguages.mapTo(HashSet()) { it.tag }
+            } else {
+                p.remove(BRIDGE_LANGUAGES)
+            }
         }
     }
 
     private companion object {
         // The keys are the file's format, read back after an update and from a backup: never renamed.
         val GAME_LANGUAGE = stringPreferencesKey("game_language")
+        val BRIDGE_LANGUAGES = stringSetPreferencesKey("bridge_languages")
         val HARD = booleanPreferencesKey("hard")
         val SOUND = booleanPreferencesKey("sound")
         val HAPTICS = booleanPreferencesKey("haptics")

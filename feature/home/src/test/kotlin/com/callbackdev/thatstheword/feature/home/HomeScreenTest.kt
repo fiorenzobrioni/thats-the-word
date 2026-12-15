@@ -1,7 +1,10 @@
 package com.callbackdev.thatstheword.feature.home
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -20,6 +23,7 @@ import com.callbackdev.thatstheword.core.model.GameMode
 import com.callbackdev.thatstheword.core.model.GameState
 import com.callbackdev.thatstheword.core.model.Language
 import com.callbackdev.thatstheword.core.model.Level
+import com.callbackdev.thatstheword.core.model.NotebookEntry
 import com.callbackdev.thatstheword.core.model.ThemeMode
 import com.callbackdev.thatstheword.core.model.UserSettings
 import com.callbackdev.thatstheword.core.testing.assertAccessible
@@ -116,13 +120,27 @@ class HomeScreenTest {
         records: List<GameRecord> = this.records,
         month: YearMonth? = null,
         notebookSize: Int = 12,
-    ) = HomeUiState.of(settings, records, calendar, month, scheduleLength = 3_654, notebookSize = notebookSize)
+        interfaceLanguage: Language? = null,
+        review: ReviewStanding? = null,
+    ) = HomeUiState.of(
+        settings,
+        records,
+        calendar,
+        month,
+        scheduleLength = 3_654,
+        notebookSize = notebookSize,
+        interfaceLanguage = interfaceLanguage,
+        review = review,
+    )
 
     private val opened = mutableListOf<LocalDate>()
     private val languages = mutableListOf<Language>()
     private var free = 0
     private var newFree = 0
-    private var hard: Boolean? = null
+    private var translate = 0
+    private var reviews = 0
+    private var bridges = 0
+    private val bridgeLanguages = mutableListOf<Language>()
     private var notebook = 0
     private var progress = 0
 
@@ -140,7 +158,10 @@ class HomeScreenTest {
                     onLevel = {},
                     onPlayFree = { free++ },
                     onNewFree = { newFree++ },
-                    onHard = { hard = it },
+                    onTranslate = { translate++ },
+                    onReview = { reviews++ },
+                    onBridge = { bridges++ },
+                    onBridgeLanguage = { bridgeLanguages += it },
                     onNotebook = { notebook++ },
                     onProgress = { progress++ },
                     onSettings = { settingsOpened++ },
@@ -260,13 +281,13 @@ class HomeScreenTest {
     }
 
     @Test
-    fun `free play at a level, and Hard for the next game`() {
+    fun `free play at a level, and no switch for Hard on the page`() {
         draw()
         compose.onNodeWithText("Intermediate").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Play a word").performScrollTo().performClick()
         assertThat(free).isEqualTo(1)
-        compose.onNodeWithTag(HomeTags.HARD).performScrollTo().performClick()
-        assertThat(hard).isTrue()
+        // Hard is Settings' (the owner, PLANNING §15, 14 Dec 2026).
+        compose.onNodeWithText("Hard").assertDoesNotExist()
         compose.assertAccessible()
         compose.writeScreenshot("home-free")
     }
@@ -317,14 +338,12 @@ class HomeScreenTest {
     }
 
     @Test
-    fun `Hard on says which words it holds for, and a word begun keeps its own`() {
+    fun `Hard on says on the cards which words it holds for, and a word begun keeps its own`() {
         // Today's Italian word not played, and a free word tried without Hard: the switch turned on.
         val noToday = records.filterNot { it.language == Language.ITALIAN && it.daily?.date == today }
         draw(state(settings = settings.copy(hard = true), records = noToday + freeUnderWay(attemptsUsed = 2)))
         compose.onNodeWithContentDescription("Today’s word · #28 · Hard").assertIsDisplayed()
         compose.onNodeWithContentDescription("Free play").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Your free word, already begun, keeps the rule it began with.").performScrollTo()
-            .assertIsDisplayed()
         compose.writeScreenshot("home-hard-kept")
     }
 
@@ -332,7 +351,6 @@ class HomeScreenTest {
     fun `Hard on, nothing begun - it holds for every word`() {
         draw(state(settings = settings.copy(hard = true)))
         compose.onNodeWithContentDescription("Free play · Hard").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("It holds for every word not yet begun.").performScrollTo().assertIsDisplayed()
         compose.writeScreenshot("home-hard")
     }
 
@@ -415,6 +433,234 @@ class HomeScreenTest {
         compose.onNodeWithTag(HomeTags.OPEN_PROGRESS).performScrollTo().assertIsDisplayed().performClick()
         assertThat(progress).isEqualTo(1)
         compose.writeScreenshot("home-streak")
+    }
+
+    private fun translateUnderWay(attemptsUsed: Int) = GameRecord(
+        language = Language.ITALIAN,
+        interfaceLanguage = Language.ENGLISH,
+        mode = GameMode.Translate(Level.BASE),
+        solution = Alphabet.of(Language.ITALIAN).parse("cuore")!!,
+        state = GameState.PLAYING,
+        attemptsUsed = attemptsUsed,
+        attempts = 4,
+        hints = 0,
+        hard = false,
+        startedOn = today,
+    )
+
+    @Test
+    fun `Translate's card, where the game language is not the interface's, plays a word`() {
+        draw(state(interfaceLanguage = Language.ENGLISH))
+        compose.onNodeWithText("A word in English, to find in Italian at your level. Four attempts.").performScrollTo()
+            .assertIsDisplayed()
+        compose.onNodeWithTag(HomeTags.PLAY_TRANSLATE).performScrollTo().assertTextEquals("Translate a word")
+            .performClick()
+        assertThat(translate).isEqualTo(1)
+        compose.assertAccessible()
+        compose.writeScreenshot("home-translate")
+    }
+
+    @Test
+    fun `no Translate in the interface's own language`() {
+        draw(state(interfaceLanguage = Language.ITALIAN))
+        compose.onNodeWithTag(HomeTags.TRANSLATE).assertDoesNotExist()
+        // Nor when the page was not told: a page that cannot say has nothing to offer.
+        assertThat(state().translate).isNull()
+    }
+
+    @Test
+    fun `a Translate word under way is taken up, its attempts said`() {
+        draw(state(records = records + translateUnderWay(attemptsUsed = 1), interfaceLanguage = Language.ENGLISH))
+        compose.onNodeWithText("A word is under way: 1 attempt of 4 used.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag(HomeTags.PLAY_TRANSLATE).performScrollTo().assertTextEquals("Take up your word")
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `Translate's card in Italian`() {
+        val english = settings.copy(gameLanguage = Language.ENGLISH)
+        draw(state(settings = english, interfaceLanguage = Language.ITALIAN))
+        compose.onNodeWithText("Traduci una parola").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag(HomeTags.TRANSLATE).performScrollTo()
+        compose.writeScreenshot("home-translate-it")
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi", fontScale = 2f)
+    fun `Translate's card in Spanish, at twice the text size`() {
+        draw(state(interfaceLanguage = Language.SPANISH))
+        compose.onNodeWithText("Traduce una palabra").performScrollTo().assertIsDisplayed()
+        compose.walkPage(hasTestTag(HomeTags.PAGE), "home-translate-large-text-es")
+    }
+
+    private fun entry(key: String, due: LocalDate, language: Language = Language.ITALIAN) = NotebookEntry(
+        language = language,
+        word = Alphabet.of(language).parse(key)!!,
+        firstMet = today.minusDays(10),
+        lastMet = today.minusDays(10),
+        timesMet = 1,
+        solved = 1,
+        missed = 0,
+        withHints = 0,
+        savedByHand = false,
+        reviewDue = due,
+    )
+
+    @Test
+    fun `Review's card says how many words come back today, and opens the first`() {
+        val entries = listOf(entry("cuore", today), entry("gatto", today.minusDays(2)), entry("verde", today))
+        val words = entries.map { it.word }
+        val review = ReviewStanding.of(Language.ITALIAN, Language.ENGLISH, entries, records, words, today, all)
+        assertThat(review).isEqualTo(ReviewStanding(due = 3, underWay = false, next = null))
+        draw(state(interfaceLanguage = Language.ENGLISH, review = review))
+        compose.onNodeWithText("3 words from your notebook come back today.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag(HomeTags.PLAY_REVIEW).performScrollTo().assertTextEquals("Review a word").performClick()
+        assertThat(reviews).isEqualTo(1)
+        compose.assertAccessible()
+        compose.writeScreenshot("home-review")
+    }
+
+    @Test
+    fun `Review's card is there only for a language the notebook holds, not the interface's`() {
+        val entries = listOf(entry("cuore", today))
+        val words = entries.map { it.word }
+        assertThat(ReviewStanding.of(Language.ITALIAN, Language.ITALIAN, entries, records, words, today, all)).isNull()
+        assertThat(
+            ReviewStanding.of(Language.SPANISH, Language.ENGLISH, entries, records, emptyList(), today, all),
+        ).isNull()
+        draw(state(interfaceLanguage = Language.ENGLISH))
+        compose.onNodeWithTag(HomeTags.REVIEW).assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `nothing due says when the next word comes back, and draws no button, in Italian`() {
+        val entries = listOf(entry("cuore", LocalDate.of(2026, 12, 4)), entry("gatto", LocalDate.of(2026, 12, 9)))
+        val review = ReviewStanding.of(Language.ITALIAN, Language.ENGLISH, entries, records, emptyList(), today, all)
+        assertThat(review?.next).isEqualTo(LocalDate.of(2026, 12, 4))
+        // The card alone: the page's Translate card would want its interface to be Italian's.
+        draw(state(review = review))
+        compose.onNodeWithText("Niente da ripassare oggi. La prossima parola torna venerdì 4 dicembre.")
+            .performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag(HomeTags.PLAY_REVIEW).assertDoesNotExist()
+        compose.writeScreenshot("home-review-none-it")
+    }
+
+    private val all: (com.callbackdev.thatstheword.core.model.Word) -> Boolean = { true }
+
+    @Test
+    fun `a word with nothing to show is never waited for`() {
+        val entries = listOf(entry("cuore", today), entry("gatto", LocalDate.of(2026, 12, 9)))
+        val cuore = entries.first().word
+        val review =
+            ReviewStanding.of(Language.ITALIAN, Language.ENGLISH, entries, records, emptyList(), today) { it != cuore }
+        // Not tomorrow, again and again: the next word that can come back.
+        assertThat(review?.next).isEqualTo(LocalDate.of(2026, 12, 9))
+    }
+
+    @Test
+    fun `a review under way is always a touch away, even with nothing due`() {
+        val underWay = GameRecord(
+            language = Language.ITALIAN,
+            interfaceLanguage = Language.ENGLISH,
+            mode = GameMode.Review,
+            solution = Alphabet.of(Language.ITALIAN).parse("cuore")!!,
+            state = GameState.PLAYING,
+            attemptsUsed = 1,
+            attempts = 4,
+            hints = 0,
+            hard = false,
+            startedOn = today,
+        )
+        // Its word taken out of the notebook, and the interface now Italian too.
+        val review =
+            ReviewStanding.of(
+                Language.ITALIAN,
+                Language.ITALIAN,
+                emptyList(),
+                records + underWay,
+                emptyList(),
+                today,
+                all,
+            )
+        assertThat(review).isEqualTo(ReviewStanding(due = 1, underWay = true, next = null))
+        draw(state(review = review))
+        compose.onNodeWithTag(HomeTags.PLAY_REVIEW).performScrollTo().assertTextEquals("Take up your word")
+    }
+
+    @Test
+    fun `words held back by the day's limit come back tomorrow`() {
+        val entries = listOf(entry("cuore", today))
+        val review = ReviewStanding.of(Language.ITALIAN, Language.ENGLISH, entries, records, emptyList(), today, all)
+        assertThat(review).isEqualTo(ReviewStanding(due = 0, underWay = false, next = today.plusDays(1)))
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi", fontScale = 2f)
+    fun `Review's card in Spanish, at twice the text size`() {
+        val review = ReviewStanding(due = 1, underWay = true, next = null)
+        draw(state(interfaceLanguage = Language.ENGLISH, review = review))
+        compose.onNodeWithText("1 palabra de tu cuaderno vuelve hoy.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Sigue con tu palabra").performScrollTo().assertIsDisplayed()
+        compose.walkPage(hasTestTag(HomeTags.PAGE), "home-review-large-text-es")
+    }
+
+    @Test
+    fun `Bridge's card - the game language and the interface's at first, a third a touch away`() {
+        val state = state(interfaceLanguage = Language.ENGLISH)
+        assertThat(state.bridge.languages).containsExactly(Language.ITALIAN, Language.ENGLISH).inOrder()
+        draw(state)
+        compose.onNodeWithTag(HomeTags.bridgeLanguage(Language.SPANISH)).performScrollTo().assertIsNotSelected()
+            .performClick()
+        // The last two stay: a Bridge needs two languages.
+        compose.onNodeWithTag(HomeTags.bridgeLanguage(Language.ITALIAN)).assertIsSelected().assertIsNotEnabled()
+        assertThat(bridgeLanguages).containsExactly(Language.SPANISH)
+        compose.onNodeWithTag(HomeTags.PLAY_BRIDGE).performScrollTo().assertTextEquals("Cross a Bridge").performClick()
+        assertThat(bridges).isEqualTo(1)
+        compose.assertAccessible()
+        compose.writeScreenshot("home-bridge")
+    }
+
+    @Test
+    fun `in one language, a Bridge is in all three until the player chooses`() {
+        assertThat(state(interfaceLanguage = Language.ITALIAN).bridge.languages)
+            .containsExactly(Language.ITALIAN, Language.ENGLISH, Language.SPANISH).inOrder()
+        val chosen = settings.copy(bridgeLanguages = setOf(Language.SPANISH, Language.ENGLISH))
+        assertThat(state(settings = chosen, interfaceLanguage = Language.ITALIAN).bridge.languages)
+            .containsExactly(Language.ENGLISH, Language.SPANISH).inOrder()
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `a Bridge under way says its words found, in Italian`() {
+        val grid = { language: Language, state: GameState ->
+            GameRecord(
+                language = language,
+                interfaceLanguage = Language.ITALIAN,
+                mode = GameMode.Bridge,
+                solution = Alphabet.of(language).parse("gatto")!!,
+                state = state,
+                attemptsUsed = 1,
+                attempts = 6,
+                hints = 0,
+                hard = false,
+                startedOn = today,
+                bridge = 40,
+            )
+        }
+        val with = records + grid(Language.ITALIAN, GameState.WON) + grid(Language.ENGLISH, GameState.PLAYING)
+        draw(state(records = with, interfaceLanguage = Language.ITALIAN))
+        compose.onNodeWithText("Un ponte è in corso: 1 parola trovata su 2.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Riprendi il tuo ponte").performScrollTo().assertIsDisplayed()
+        compose.writeScreenshot("home-bridge-it")
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi", fontScale = 2f)
+    fun `Bridge's card in Spanish, at twice the text size`() {
+        draw(state(interfaceLanguage = Language.ITALIAN))
+        compose.onNodeWithText("Cruza un puente").performScrollTo().assertIsDisplayed()
+        compose.walkPage(hasTestTag(HomeTags.PAGE), "home-bridge-large-text-es")
     }
 
     @Test

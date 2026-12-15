@@ -110,6 +110,8 @@ class GameScreenTest {
         notebook: Map<Word, NotebookEntry> = emptyMap(),
         milestones: List<Milestone> = emptyList(),
         lessons: List<Lesson> = emptyList(),
+        reviewsLeft: Int = 0,
+        bridge: BridgeUi? = null,
     ): GameUiState {
         val alphabet = Alphabet.of(game.setup.language)
         return GameUiState.of(
@@ -121,6 +123,8 @@ class GameScreenTest {
             notebook = notebook,
             milestones = milestones,
             lessons = lessons,
+            reviewsLeft = reviewsLeft,
+            bridge = bridge,
         )
     }
 
@@ -129,6 +133,7 @@ class GameScreenTest {
 
     private val hintsTaken = mutableListOf<HintKind>()
     private val toggled = mutableListOf<Int>()
+    private val gridsOpened = mutableListOf<Long>()
 
     private fun draw(state: GameUiState, dark: Boolean = false, hintsOpen: Boolean = false) {
         compose.setContent {
@@ -143,6 +148,7 @@ class GameScreenTest {
                     onTakeHint = { hintsTaken += it },
                     onToggleNotebook = { toggled += it },
                     hintsOpenAtStart = hintsOpen,
+                    onOpenGrid = { gridsOpened += it },
                 )
             }
         }
@@ -230,6 +236,184 @@ class GameScreenTest {
         compose.onNodeWithText("Otra palabra").assertExists()
         compose.onNodeWithText("Compartir el resultado").assertExists()
         compose.walkPage(hasTestTag(GameTags.PAGE), "game-free-es")
+    }
+
+    /** A Translate word (PLANNING.md §4.10) in [language], for a player speaking [ui], played to [guesses]. */
+    private fun translate(language: Language, solution: String, vararg guesses: String, ui: Language): Game {
+        val alphabet = Alphabet.of(language)
+        var game = Game.start(
+            GameSetup(
+                language = language,
+                mode = GameMode.Translate(com.callbackdev.thatstheword.core.model.Level.BASE),
+                solution = alphabet.parse(solution)!!,
+                attempts = GameSetup.TRANSLATE_ATTEMPTS,
+                interfaceLanguage = ui,
+            ),
+        )
+        for (guess in guesses) game = (game.submit(alphabet.parse(guess)!!, anyWord) as Submission.Accepted).game
+        return game
+    }
+
+    @Test
+    fun `Translate shows the word to find above four rows, and no hints`() {
+        draw(state(translate(Language.ITALIAN, "cuore", "fiore", ui = Language.ENGLISH), typed = "cu"))
+        compose.onNodeWithText("Find it in Italian").assertIsDisplayed()
+        compose.onNodeWithText("heart", substring = true).assertIsDisplayed()
+        compose.onNodeWithContentDescription("Italian", useUnmergedTree = true).assertExists()
+        compose.onNodeWithText("Translate").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Row 2 of 4, typing: C U").assertIsDisplayed()
+        compose.onNodeWithTag(GameTags.HINTS).assertDoesNotExist()
+        compose.assertAccessible()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "game-translate")
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `a Translate word found keeps the word asked, and offers another, in Italian`() {
+        draw(state(translate(Language.SPANISH, "arbol", "rubio", "arbol", ui = Language.ITALIAN)))
+        compose.onNodeWithText("Trovala in spagnolo").assertExists()
+        compose.onNodeWithTag(GameTags.PROMPT).assertExists()
+        compose.onNodeWithText("Trovata in 2 tentativi su 4.").assertExists()
+        compose.onNodeWithTag(GameTags.NEXT).assertExists()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "game-translate-won-it")
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi", fontScale = 2f)
+    fun `Translate at twice the text size, in Spanish`() {
+        draw(state(translate(Language.ENGLISH, "heart", "earth", ui = Language.SPANISH)))
+        compose.onNodeWithText("Encuéntrala en inglés").assertExists()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "game-translate-large-text-es")
+    }
+
+    /** A review (PLANNING.md §4.11) of [solution] in [language], for a player speaking [ui], played to [guesses]. */
+    private fun review(language: Language, solution: String, vararg guesses: String, ui: Language): Game {
+        val alphabet = Alphabet.of(language)
+        var game = Game.start(
+            GameSetup(
+                language = language,
+                mode = GameMode.Review,
+                solution = alphabet.parse(solution)!!,
+                attempts = GameSetup.TRANSLATE_ATTEMPTS,
+                interfaceLanguage = ui,
+            ),
+        )
+        for (guess in guesses) game = (game.submit(alphabet.parse(guess)!!, anyWord) as Submission.Accepted).game
+        return game
+    }
+
+    @Test
+    fun `a review shows the word's translations and meaning above four rows, and no hints`() {
+        draw(state(review(Language.ITALIAN, "cuore", "fiore", ui = Language.ENGLISH)))
+        compose.onNodeWithText("Review").assertIsDisplayed()
+        compose.onNodeWithText("Find it in Italian").assertIsDisplayed()
+        compose.onNodeWithText("heart", substring = true).assertIsDisplayed()
+        compose.onNodeWithTag(GameTags.HINTS).assertDoesNotExist()
+        compose.onNodeWithContentDescription("Row 2 of 4: type a word").assertExists()
+        compose.assertAccessible()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "game-review")
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `a review found offers the next while words are due, and nothing to share, in Italian`() {
+        draw(state(review(Language.SPANISH, "arbol", "arbol", ui = Language.ITALIAN), reviewsLeft = 3))
+        compose.onNodeWithText("La prossima da ripassare").assertExists()
+        compose.onNodeWithText("Condividi il risultato").assertDoesNotExist()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "game-review-won-it")
+    }
+
+    @Test
+    fun `the last review of the day offers nothing next`() {
+        draw(state(review(Language.ITALIAN, "cuore", "cuore", ui = Language.ENGLISH), reviewsLeft = 0))
+        compose.onNodeWithTag(GameTags.NEXT).assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi", fontScale = 2f)
+    fun `a review at twice the text size, in Spanish`() {
+        draw(state(review(Language.ENGLISH, "heart", "earth", ui = Language.SPANISH)))
+        compose.onNodeWithText("Repaso").assertExists()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "game-review-large-text-es")
+    }
+
+    /** A Bridge's grid in [language] of [solution], played to [guesses], for a player speaking [ui]. */
+    private fun grid(
+        language: Language,
+        solution: String,
+        vararg guesses: String,
+        ui: Language = Language.ENGLISH,
+    ): Game {
+        val alphabet = Alphabet.of(language)
+        var game = Game.start(
+            GameSetup(
+                language = language,
+                mode = GameMode.Bridge,
+                solution = alphabet.parse(solution)!!,
+                interfaceLanguage = ui,
+            ),
+        )
+        for (guess in guesses) game = (game.submit(alphabet.parse(guess)!!, anyWord) as Submission.Accepted).game
+        return game
+    }
+
+    private fun bridgeOf(shown: Long, vararg grids: Game): BridgeUi = BridgeUi.of(
+        shown,
+        grids.mapIndexed { i, game -> (i + 1L) to game },
+    ) { game -> Lexicon(files, game.setup.language, game.setup.length).forms.solutionDisplay(game.setup.solution) }
+
+    @Test
+    fun `a Bridge's grid shows its grids, a touch away, and the words already found`() {
+        val italian = grid(Language.ITALIAN, "zio", "zio")
+        val english = grid(Language.ENGLISH, "uncle", "under")
+        val spanish = grid(Language.SPANISH, "tio")
+        val bridge = bridgeOf(2, italian, english, spanish)
+        draw(state(english, typed = "un", bridge = bridge))
+        compose.onNodeWithText("Bridge").assertIsDisplayed()
+        compose.onNodeWithText("Words found: 1 of 3.").assertIsDisplayed()
+        compose.onNodeWithText("Italian: zio").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Row 2 of 6, typing: U N").assertIsDisplayed()
+        compose.onNodeWithTag(GameTags.HINTS).assertDoesNotExist()
+        compose.onNodeWithTag(GameTags.bridgeGrid(Language.SPANISH)).performClick()
+        assertThat(gridsOpened).containsExactly(3L)
+        compose.assertAccessible()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "game-bridge")
+    }
+
+    @Test
+    fun `a grid found while others are left says no meaning yet, and offers the next`() {
+        val italian = grid(Language.ITALIAN, "zio", "zio")
+        val english = grid(Language.ENGLISH, "uncle")
+        draw(state(italian, bridge = bridgeOf(1, italian, english)))
+        compose.onNodeWithText("The next word").assertExists()
+        compose.onNodeWithTag(GameTags.MEANING).assertDoesNotExist()
+        compose.onNodeWithText("Share the result").assertDoesNotExist()
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `a Bridge over explains its word and offers another, in Italian`() {
+        val italian = grid(Language.ITALIAN, "zio", "zio", ui = Language.ITALIAN)
+        val english = grid(Language.ENGLISH, "uncle", "under", "uncle", ui = Language.ITALIAN)
+        val spanish = grid(
+            Language.SPANISH, "tio", "rio", "mio", "pio", "lio", "dio", "fio", ui = Language.ITALIAN,
+        )
+        draw(state(english, bridge = bridgeOf(2, italian, english, spanish)))
+        compose.onNodeWithText("Parole trovate: 2 su 3.").assertExists()
+        compose.onNodeWithText("Spagnolo, sfuggita: tío").assertExists()
+        compose.onNodeWithText("Un altro ponte").assertExists()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "game-bridge-over-it")
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi", fontScale = 2f)
+    fun `a Bridge at twice the text size, in Spanish`() {
+        val italian = grid(Language.ITALIAN, "gatto", "gatto", ui = Language.SPANISH)
+        val english = grid(Language.ENGLISH, "cat", "car", ui = Language.SPANISH)
+        val spanish = grid(Language.SPANISH, "gato", ui = Language.SPANISH)
+        draw(state(spanish, bridge = bridgeOf(3, italian, english, spanish)))
+        compose.onNodeWithText("Puente").assertExists()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "game-bridge-large-text-es")
     }
 
     @Test

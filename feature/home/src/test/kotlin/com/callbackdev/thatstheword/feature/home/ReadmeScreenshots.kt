@@ -147,7 +147,6 @@ class ReadmeScreenshots {
                     onMonth = {},
                     onLevel = {},
                     onPlayFree = {},
-                    onHard = {},
                     onNotebook = {},
                     onProgress = {},
                     onSettings = {},

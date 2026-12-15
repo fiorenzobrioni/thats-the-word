@@ -6,18 +6,24 @@ import com.callbackdev.thatstheword.core.data.db.GuessEntity
 import com.callbackdev.thatstheword.core.data.db.HintEntity
 import com.callbackdev.thatstheword.core.data.db.ThatsTheWordDatabase
 import com.callbackdev.thatstheword.core.domain.daily.DailyCalendar
+import com.callbackdev.thatstheword.core.domain.game.BridgePlay
+import com.callbackdev.thatstheword.core.domain.game.Concept
 import com.callbackdev.thatstheword.core.domain.game.FreePlay
 import com.callbackdev.thatstheword.core.domain.game.Game
 import com.callbackdev.thatstheword.core.domain.game.GuidedGame
 import com.callbackdev.thatstheword.core.domain.game.Move
+import com.callbackdev.thatstheword.core.domain.game.TranslatePlay
+import com.callbackdev.thatstheword.core.domain.notebook.Review
 import com.callbackdev.thatstheword.core.domain.progress.GameRecord
 import com.callbackdev.thatstheword.core.domain.words.Alphabet
+import com.callbackdev.thatstheword.core.model.GameMode
 import com.callbackdev.thatstheword.core.model.GameSetup
 import com.callbackdev.thatstheword.core.model.GameState
 import com.callbackdev.thatstheword.core.model.HintKind
 import com.callbackdev.thatstheword.core.model.Language
 import com.callbackdev.thatstheword.core.model.Level
 import com.callbackdev.thatstheword.core.model.Milestone
+import com.callbackdev.thatstheword.core.model.NotebookEntry
 import com.callbackdev.thatstheword.core.model.Word
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -41,7 +47,14 @@ sealed interface NewFree {
 }
 
 /** A game as it is kept: its row's id, the game replayed from its moves, and the date it was started on. */
-data class SavedGame(val id: Long, val game: Game, val startedOn: LocalDate, val practice: Boolean)
+data class SavedGame(
+    val id: Long,
+    val game: Game,
+    val startedOn: LocalDate,
+    val practice: Boolean,
+    /** A Bridge's grid: the Bridge's id, its first grid's (PLANNING.md §4.12); null otherwise. */
+    val bridge: Long? = null,
+)
 
 /**
  * The games (PLANNING.md §4.3, §5): a game is saved after every move, guess or hint, and taken up
@@ -156,6 +169,186 @@ class GameRepository @Inject constructor(
     }
 
     /**
+     * The id of a Translate word in [language] (PLANNING.md §4.10): the one under way taken up,
+     * wherever it was, whatever its level (one a language, never left for another); otherwise a
+     * word drawn at [level] among those [interfaceLanguage] can be shown, by free play's rules over
+     * Translate's own history. Never Hard, never with hints. Null when the level has no such word,
+     * or the two languages are one: then there is nothing to translate.
+     */
+    suspend fun translateGame(
+        language: Language,
+        level: Level,
+        interfaceLanguage: Language,
+        random: Random = Random.Default,
+    ): Long? = database.withTransaction {
+        val history = dao.translateGames(language.tag)
+        history.lastOrNull { it.status == STATUS_PLAYING }?.let { return@withTransaction it.id }
+        if (language == interfaceLanguage) return@withTransaction null
+        val lexicon = lexicons.of(language)
+        val words = TranslatePlay.words(lexicon, level, interfaceLanguage)
+        if (words.isEmpty()) return@withTransaction null
+        val alphabet = Alphabet.of(language)
+        val played = history.map { FreePlay.Played(alphabet.parseStored(it.solution), it.status == STATUS_WON) }
+        val solution = TranslatePlay.draw(words, played, random)
+        val now = clock.get()
+        dao.insertGame(
+            GameEntity(
+                language = language.tag,
+                mode = MODE_TRANSLATE,
+                dailyDate = null,
+                level = level.code,
+                solution = alphabet.keyForm(solution),
+                length = solution.length,
+                attempts = GameSetup.TRANSLATE_ATTEMPTS,
+                hard = false,
+                uiLanguage = interfaceLanguage.tag,
+                status = STATUS_PLAYING,
+                startedAt = Instant.now(now).toEpochMilli(),
+                startedOn = LocalDate.now(now).toEpochDay(),
+                finishedAt = null,
+                practice = 0,
+            ),
+        )
+    }
+
+    /** Each set of languages' Bridge meanings, found once (PLANNING.md §4.12): the files do not change. */
+    private val concepts = java.util.concurrent.ConcurrentHashMap<List<Language>, List<Concept>>()
+
+    /** The meanings a Bridge in [languages] can ask, found in the words' files the first time. */
+    fun concepts(languages: List<Language>): List<Concept> = concepts.getOrPut(languages) {
+        BridgePlay.concepts(languages) { language, length -> lexicons.of(language, length) }
+    }
+
+    /**
+     * A Bridge (PLANNING.md §4.12): the one under way taken up, whatever its languages (one at a
+     * time); otherwise a meaning in [languages] drawn by free play's rules over the Bridges in the
+     * same languages, a grid a language, each a game of its own held by the first's id. Returns the
+     * id of the grid to open: [start]'s, if the Bridge has one not finished, else the first not
+     * finished. Null when [languages] have no meaning in common.
+     */
+    suspend fun bridgeGame(
+        languages: List<Language>,
+        interfaceLanguage: Language,
+        start: Language,
+        random: Random = Random.Default,
+    ): Long? = database.withTransaction {
+        val all = dao.bridgeGames()
+        val byBridge = all.groupBy { it.bridge }
+        byBridge.values.firstOrNull { grids -> grids.any { it.status == STATUS_PLAYING } }?.let { grids ->
+            return@withTransaction gridToOpen(grids, start)
+        }
+        val asked = concepts(languages)
+        if (asked.isEmpty()) return@withTransaction null
+        val history = byBridge.values.mapNotNull { grids ->
+            val words = grids.associate { grid ->
+                val language = languageOf(grid.language)
+                language to Alphabet.of(language).parseStored(grid.solution)
+            }
+            if (words.keys.toList() != languages) null else Concept(words) to grids.all { it.status == STATUS_WON }
+        }
+        val concept = BridgePlay.draw(asked, history, random)
+        val now = clock.get()
+        var first: Long? = null
+        val grids = concept.languages.map { language ->
+            val solution = concept.word(language)
+            val entity = GameEntity(
+                language = language.tag,
+                mode = MODE_BRIDGE,
+                dailyDate = null,
+                level = null,
+                solution = Alphabet.of(language).keyForm(solution),
+                length = solution.length,
+                attempts = BridgePlay.ATTEMPTS,
+                hard = false,
+                uiLanguage = interfaceLanguage.tag,
+                status = STATUS_PLAYING,
+                startedAt = Instant.now(now).toEpochMilli(),
+                startedOn = LocalDate.now(now).toEpochDay(),
+                finishedAt = null,
+                practice = 0,
+                bridge = first,
+            )
+            val id = dao.insertGame(entity)
+            if (first == null) {
+                first = id
+                dao.setBridge(id, id)
+            }
+            entity.copy(id = id)
+        }
+        gridToOpen(grids, start)
+    }
+
+    private fun gridToOpen(grids: List<GameEntity>, start: Language): Long {
+        val open = grids.filter { it.status == STATUS_PLAYING }.ifEmpty { grids }
+        return (open.firstOrNull { it.language == start.tag } ?: open.first()).id
+    }
+
+    /** A Bridge's grids, replayed, as they change: the first's id is the Bridge's. */
+    fun bridgeGrids(bridge: Long): Flow<List<SavedGame>> = dao.observeBridge(bridge)
+        .distinctUntilChanged()
+        .map { rows -> rows.map { load(it) } }
+
+    /**
+     * The id of a review in [language] (PLANNING.md §4.11): the one under way taken up; otherwise
+     * the first word due today, by [dueReviews]. Four attempts, never Hard, never with hints. Null
+     * when nothing is due: the day's reviews are done, or there is nothing to review.
+     */
+    suspend fun reviewGame(language: Language, interfaceLanguage: Language): Long? = database.withTransaction {
+        dao.reviewGames(language.tag).lastOrNull { it.status == STATUS_PLAYING }?.let { return@withTransaction it.id }
+        val entries = database.notebook().allEntries().map(NotebookRepository::entryOf)
+        val records = dao.summaries().map { recordOf(it, clock.get()) }
+        val solution = dueReviews(entries, records, language, interfaceLanguage).firstOrNull()
+            ?: return@withTransaction null
+        val now = clock.get()
+        dao.insertGame(
+            GameEntity(
+                language = language.tag,
+                mode = MODE_REVIEW,
+                dailyDate = null,
+                level = null,
+                solution = Alphabet.of(language).keyForm(solution),
+                length = solution.length,
+                attempts = GameSetup.TRANSLATE_ATTEMPTS,
+                hard = false,
+                uiLanguage = interfaceLanguage.tag,
+                status = STATUS_PLAYING,
+                startedAt = Instant.now(now).toEpochMilli(),
+                startedOn = LocalDate.now(now).toEpochDay(),
+                finishedAt = null,
+                practice = 0,
+            ),
+        )
+    }
+
+    /**
+     * [language]'s words due for review today, in the order they come (PLANNING.md §4.11): from the
+     * notebook's [entries] and every game's [records], the words of every length with something
+     * to show a player of [interfaceLanguage].
+     */
+    fun dueReviews(
+        entries: List<NotebookEntry>,
+        records: List<GameRecord>,
+        language: Language,
+        interfaceLanguage: Language,
+    ): List<Word> = Review.due(
+        entries,
+        records,
+        language,
+        interfaceLanguage,
+        LocalDate.now(clock.get()),
+        reviewable(language, interfaceLanguage),
+    )
+
+    /**
+     * Whether a word of [language] can be reviewed by a player of [interfaceLanguage]: of a length
+     * the files hold (a Bridge's words too, PLANNING.md §4.12) and with something to show (§4.11).
+     */
+    fun reviewable(language: Language, interfaceLanguage: Language): (Word) -> Boolean = { word ->
+        word.length in BridgePlay.LENGTHS &&
+            !Review.prompt(lexicons.of(language, word.length), word, interfaceLanguage).empty
+    }
+
+    /**
      * The id of the guided first game in [language] (PLANNING.md §11 Phase 7): the one under way
      * taken up, else a new one on the language's fixed word. Never Hard: it teaches the rules, not
      * the harder one. Started again from Settings ("How to play") as often as the player likes; a
@@ -256,6 +449,7 @@ class GameRepository @Inject constructor(
             game = Game.restore(setupOf(entity), moves, conceded = entity.status == STATUS_LOST),
             startedOn = LocalDate.ofEpochDay(entity.startedOn),
             practice = entity.practice > 0,
+            bridge = entity.bridge,
         )
     }
 
@@ -280,11 +474,32 @@ class GameRepository @Inject constructor(
             dao.updateStatus(id, statusOf(game.state), finishedAt)
             if (entity.status == STATUS_PLAYING && game.state.finished) {
                 val record = GameRecord.of(game, LocalDate.ofEpochDay(entity.startedOn), entity.practice > 0)
-                notebook.afterGame(record)
+                // A review moves its word's interval, and nothing else (PLANNING.md §4.11).
+                if (game.setup.mode == GameMode.Review) {
+                    notebook.afterReview(game.setup.language, game.setup.solution, game.state == GameState.WON)
+                }
+                val bridge = entity.bridge
+                if (bridge == null) notebook.afterGame(record) else afterBridgeGrid(bridge)
             } else {
                 emptySet()
             }
         }
+    }
+
+    /**
+     * A Bridge's grid over (inside its transaction): its words go into the notebook only once every
+     * grid is over, each with its own game's result. One written sooner, with its translations,
+     * would give the grids still played away (PLANNING.md §4.12). The milestones are asked then.
+     */
+    private suspend fun afterBridgeGrid(bridge: Long): Set<Milestone> {
+        val grids = dao.bridge(bridge)
+        if (grids.any { it.status == STATUS_PLAYING }) return emptySet()
+        val reached = LinkedHashSet<Milestone>()
+        for (grid in grids) {
+            val saved = load(grid)
+            reached += notebook.afterGame(GameRecord.of(saved.game, saved.startedOn))
+        }
+        return reached
     }
 
     /** Every game as the progress reads it (PLANNING.md §4.8), in the order they were started. */
@@ -296,21 +511,29 @@ class GameRepository @Inject constructor(
         val language = languageOf(entity.language)
         val interfaceLanguage = languageOf(entity.uiLanguage)
         val solution = Alphabet.of(language).parseStored(entity.solution)
-        return GameSetup(
+        val setup = GameSetup(
             language = language,
             mode = modeOf(entity, clock.get()),
             solution = solution,
             attempts = entity.attempts,
             hard = entity.hard,
             interfaceLanguage = interfaceLanguage,
-            hintKinds = lexicons.of(language).hintKinds(solution, interfaceLanguage),
         )
+        // Translate's word shown is its hint already, and a review's (PLANNING.md §4.10, §4.11).
+        return if (setup.hintsAllowed) {
+            setup.copy(hintKinds = lexicons.of(language).hintKinds(solution, interfaceLanguage))
+        } else {
+            setup
+        }
     }
 
     companion object {
         const val MODE_DAILY = "daily"
         const val MODE_FREE = "free"
         const val MODE_GUIDED = "guided"
+        const val MODE_TRANSLATE = "translate"
+        const val MODE_REVIEW = "review"
+        const val MODE_BRIDGE = "bridge"
         const val STATUS_PLAYING = "playing"
         const val STATUS_WON = "won"
         const val STATUS_LOST = "lost"

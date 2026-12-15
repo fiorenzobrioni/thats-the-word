@@ -44,6 +44,28 @@ interface GameDao {
     @Query("SELECT * FROM games WHERE language = :language AND mode = 'free' ORDER BY id")
     suspend fun freeGames(language: String): List<GameEntity>
 
+    /** A language's Translate words, oldest first: its history (PLANNING.md §4.10). */
+    @Query("SELECT * FROM games WHERE language = :language AND mode = 'translate' ORDER BY id")
+    suspend fun translateGames(language: String): List<GameEntity>
+
+    /** Every Bridge's grids, oldest first, each Bridge's together (PLANNING.md §4.12). */
+    @Query("SELECT * FROM games WHERE mode = 'bridge' ORDER BY bridge, id")
+    suspend fun bridgeGames(): List<GameEntity>
+
+    /** A Bridge's grids, as they change. */
+    @Query("SELECT * FROM games WHERE bridge = :bridge ORDER BY id")
+    fun observeBridge(bridge: Long): Flow<List<GameEntity>>
+
+    @Query("SELECT * FROM games WHERE bridge = :bridge ORDER BY id")
+    suspend fun bridge(bridge: Long): List<GameEntity>
+
+    @Query("UPDATE games SET bridge = :bridge WHERE id = :id")
+    suspend fun setBridge(id: Long, bridge: Long)
+
+    /** A language's reviews, oldest first (PLANNING.md §4.11). */
+    @Query("SELECT * FROM games WHERE language = :language AND mode = 'review' ORDER BY id")
+    suspend fun reviewGames(language: String): List<GameEntity>
+
     @Query(
         "SELECT (SELECT COUNT(*) FROM guesses WHERE game_id = :id) + (SELECT COUNT(*) FROM hints WHERE game_id = :id)",
     )
@@ -99,7 +121,9 @@ interface GameDao {
     @Query("DELETE FROM games")
     suspend fun deleteAllGames()
 
-    /** The games that count, finished, not practice, not the guided lesson: what Your data says the phone holds. */
-    @Query("SELECT COUNT(*) FROM games WHERE practice = 0 AND status != 'playing' AND mode != 'guided'")
+    /** The games that count, finished, not practice, not the guided lesson nor a review: what Your data says the phone holds. */
+    @Query(
+        "SELECT COUNT(*) FROM games WHERE practice = 0 AND status != 'playing' AND mode NOT IN ('guided', 'review')",
+    )
     fun observeCountedCount(): Flow<Int>
 }

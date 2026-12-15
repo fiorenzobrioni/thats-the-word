@@ -146,7 +146,7 @@ class HomeViewModelTest {
                     it.gameLanguage == Language.SPANISH
                 }.month.month,
             ).isEqualTo(YearMonth.of(2026, 12))
-            model.setHard(true)
+            runBlocking { settings.setHard(true) }
             assertThat(model.await { it.hard }.hard).isTrue()
             model.showMonth(YearMonth.of(2026, 11))
             val november = model.await { it.month.month == YearMonth.of(2026, 11) }
@@ -199,7 +199,7 @@ class HomeViewModelTest {
             assertThat(model.await().hardStanding).isEqualTo(HardStanding(today = false, free = false))
             // Today's word opened, not tried: the switch still decides it.
             val id = model.opened { openDaily(today, it) }
-            model.setHard(true)
+            runBlocking { settings.setHard(true) }
             assertThat(model.await { it.hard }.hardStanding).isEqualTo(HardStanding(today = true, free = true))
             // Taken up in Hard and tried, then the switch turned off: today's word keeps Hard, and says so.
             assertThat(model.opened { openDaily(today, it) }).isEqualTo(id)
@@ -209,9 +209,9 @@ class HomeViewModelTest {
             val guess = (1..daily.size).asSequence().map { daily.word(it) }.first { it != game.setup.solution }
             val accepted = game.submit(guess, lexicons.of(Language.ITALIAN).accepted) as Submission.Accepted
             runBlocking { games.save(id, accepted.game) }
-            model.setHard(false)
-            assertThat(model.await { !it.hard && it.hardStanding.todayKept }.hardStanding)
-                .isEqualTo(HardStanding(today = true, free = false, todayKept = true))
+            runBlocking { settings.setHard(false) }
+            // Today's word keeps Hard on its card; the free word to come does not.
+            assertThat(model.await { !it.hard }.hardStanding).isEqualTo(HardStanding(today = true, free = false))
         } finally {
             keep.cancel()
         }

@@ -9,6 +9,7 @@ import com.callbackdev.thatstheword.core.data.Lexicons
 import com.callbackdev.thatstheword.core.data.NotebookRepository
 import com.callbackdev.thatstheword.core.data.SavedGame
 import com.callbackdev.thatstheword.core.data.SettingsRepository
+import com.callbackdev.thatstheword.core.domain.game.BridgePlay
 import com.callbackdev.thatstheword.core.domain.game.Game
 import com.callbackdev.thatstheword.core.domain.game.GuidedLessons
 import com.callbackdev.thatstheword.core.domain.game.Lesson
@@ -27,12 +28,17 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -47,6 +53,7 @@ import kotlinx.coroutines.sync.withLock
  * The letters typed and not yet submitted live in [SavedStateHandle], so a page the system took
  * away comes back with them; so do the guided game's lessons already said, so none is said twice.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel(assistedFactory = GameViewModel.Factory::class)
 class GameViewModel @AssistedInject constructor(
     @Assisted private val gameId: Long,
@@ -83,23 +90,62 @@ class GameViewModel @AssistedInject constructor(
         entries.filter { it.language == language }.associateBy { it.word }
     }
 
+    /** The Bridge this grid is one of, its grids as they change (PLANNING.md §4.12); none for any other game. */
+    private val bridge = saved.map { it?.bridge }.distinctUntilChanged().flatMapLatest { id ->
+        if (id == null) {
+            flowOf(null)
+        } else {
+            // Only a Bridge reads the words' files for it, off the main thread; any other game's page
+            // keeps its state's order as it was.
+            games.bridgeGrids(id).map { grids ->
+                BridgeUi.of(gameId, grids.map { it.id to it.game }) { game ->
+                    lexicons.of(game.setup.language, game.setup.length).forms.solutionDisplay(game.setup.solution)
+                }
+            }.flowOn(Dispatchers.Default)
+        }
+    }
+
     /** The interface's language, read once a page: the end card's meanings speak it. */
     private val speaks = interfaceLanguage.current()
 
+    /**
+     * A review's words still due today in its language (PLANNING.md §4.11), for the end card's
+     * next one; none for any other game.
+     */
+    private val reviewsLeft = saved.map { it?.game?.setup }.distinctUntilChanged().flatMapLatest { setup ->
+        // Only a review reads the notebook and the games for it; the words' files are read off the
+        // main thread.
+        if (setup?.mode != GameMode.Review) {
+            flowOf(0)
+        } else {
+            combine(notebook.entries(), games.records()) { entries, records ->
+                games.dueReviews(entries, records, setup.language, speaks).size
+            }.flowOn(Dispatchers.Default)
+        }
+    }
+
     val state: StateFlow<GameUiState?> =
-        combine(saved, typed, refusal, kept, combine(reached, lessons, ::Pair)) { saved, typed, refusal, kept, said ->
-            val (reached, lessons) = said
+        combine(saved, typed, refusal, kept, combine(reached, lessons, reviewsLeft, bridge, ::Extras)) {
+                saved,
+                typed,
+                refusal,
+                kept,
+                extras,
+            ->
+            val (reached, lessons, reviewsLeft, bridge) = extras
             saved?.let {
                 GameUiState.of(
                     game = it.game,
                     typed = typed,
                     refusal = refusal,
-                    lexicon = lexicons.of(it.game.setup.language),
+                    lexicon = lexicons.of(it.game.setup.language, it.game.setup.length),
                     practice = it.practice,
                     interfaceLanguage = speaks,
                     notebook = kept,
                     milestones = reached,
                     lessons = lessons,
+                    reviewsLeft = reviewsLeft,
+                    bridge = bridge,
                 )
             }
         }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -159,7 +205,7 @@ class GameViewModel @AssistedInject constructor(
         val submission = if (word.length < game.setup.length) {
             Submission.Refused(Refusal.TooShort)
         } else {
-            game.submit(word, lexicons.of(game.setup.language).accepted)
+            game.submit(word, lexicons.of(game.setup.language, game.setup.length).accepted)
         }
         val guided = game.setup.mode == GameMode.Guided
         when (submission) {
@@ -237,7 +283,8 @@ class GameViewModel @AssistedInject constructor(
     /**
      * What the end card offers next, started or taken up, its id handed to [onOpened]: the day
      * again as practice (PLANNING.md §4.6), or another free word at the game language's level
-     * (PLANNING.md §4.7). Hard and the interface are read now, for the new game.
+     * (PLANNING.md §4.7), or another word to translate (§4.10). Hard and the interface are read
+     * now, for the new game.
      */
     fun next(onGuidedDone: () -> Unit = {}, onOpened: (Long) -> Unit) {
         val game = saved.value?.game?.takeIf { it.state.finished } ?: return
@@ -255,6 +302,18 @@ class GameViewModel @AssistedInject constructor(
                     interfaceLanguage.current(),
                     current.hard,
                 )
+
+                is GameMode.Translate ->
+                    games.translateGame(language, current.levelOf(language), interfaceLanguage.current())
+                        ?: return@launch
+
+                GameMode.Review -> games.reviewGame(language, interfaceLanguage.current()) ?: return@launch
+
+                GameMode.Bridge -> state.value?.bridge?.nextGrid ?: games.bridgeGame(
+                    BridgePlay.languagesOf(current.bridgeLanguages, current.gameLanguage, interfaceLanguage.current()),
+                    interfaceLanguage.current(),
+                    start = current.gameLanguage,
+                ) ?: return@launch
 
                 GameMode.Guided -> return@launch
             }
@@ -284,6 +343,14 @@ class GameViewModel @AssistedInject constructor(
         typed.value = letters
         savedState[TYPED] = letters.map { it.index }.toIntArray()
     }
+
+    /** What the page's state is drawn from besides the game: said once, a review's count, the Bridge. */
+    private data class Extras(
+        val reached: List<Milestone>,
+        val lessons: List<Lesson>,
+        val reviewsLeft: Int,
+        val bridge: BridgeUi?,
+    )
 
     private companion object {
         const val TYPED = "typed"

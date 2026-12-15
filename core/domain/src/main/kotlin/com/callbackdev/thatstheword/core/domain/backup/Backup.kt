@@ -21,6 +21,8 @@ import java.time.LocalDate
  * @property practice 0 for a game that counts, 1, 2… for a day's replays as practice (PLANNING.md §4.6).
  * @property conceded a free word left for another (PLANNING.md §4.7): lost with attempts still
  *   left, the one fact its moves cannot say. The file says it as a `lost` that replays under way.
+ * @property bridge a Bridge's grid (PLANNING.md §4.12): the place, in the backup's games, of its
+ *   Bridge's first grid; null for any other game.
  */
 data class BackupGame(
     val language: Language,
@@ -35,11 +37,13 @@ data class BackupGame(
     val finishedAt: Instant?,
     val practice: Int,
     val conceded: Boolean = false,
+    val bridge: Int? = null,
 ) {
     /** Where the game stands, by replaying its moves: never read from the file as it says it. */
     val state: GameState get() = replay(moves).state
 
-    val counted: Boolean get() = practice == 0 && state.finished && mode != GameMode.Guided
+    val counted: Boolean
+        get() = practice == 0 && state.finished && mode != GameMode.Guided && mode != GameMode.Review
 
     internal fun replay(moves: List<Move>): Game = Game.restore(
         GameSetup(

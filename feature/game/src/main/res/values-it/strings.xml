@@ -8,6 +8,22 @@
     <string name="game_free">Gioco libero</string>
     <string name="game_practice_eyebrow">%1$s · #%2$d · esercizio</string>
     <string name="game_guided">Prima partita</string>
+    <string name="game_translate">Traduci</string>
+    <string name="translate_find_in_it">Trovala in italiano</string>
+    <string name="translate_find_in_en">Trovala in inglese</string>
+    <string name="translate_find_in_es">Trovala in spagnolo</string>
+    <string name="game_review">Ripasso</string>
+    <string name="end_next_review">La prossima da ripassare</string>
+    <string name="game_bridge">Ponte</string>
+    <plurals name="bridge_found">
+        <item quantity="one">Parole trovate: %1$d su %2$d.</item>
+        <item quantity="many">Parole trovate: %1$d su %2$d.</item>
+        <item quantity="other">Parole trovate: %1$d su %2$d.</item>
+    </plurals>
+    <string name="bridge_word_found">%1$s: %2$s</string>
+    <string name="bridge_word_missed">%1$s, sfuggita: %2$s</string>
+    <string name="end_next_grid">La prossima parola</string>
+    <string name="end_another_bridge">Un altro ponte</string>
     <string name="game_back">Indietro</string>
     <string name="game_eyebrow_hard">%1$s · difficile</string>
     <string name="key_right_place">Al posto giusto</string>

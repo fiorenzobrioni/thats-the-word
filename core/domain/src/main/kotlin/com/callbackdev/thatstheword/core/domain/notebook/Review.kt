@@ -1,0 +1,105 @@
+package com.callbackdev.thatstheword.core.domain.notebook
+
+import com.callbackdev.thatstheword.core.domain.progress.GameRecord
+import com.callbackdev.thatstheword.core.domain.words.Alphabet
+import com.callbackdev.thatstheword.core.domain.words.Lexicon
+import com.callbackdev.thatstheword.core.domain.words.meaning
+import com.callbackdev.thatstheword.core.model.GameMode
+import com.callbackdev.thatstheword.core.model.Language
+import com.callbackdev.thatstheword.core.model.NotebookEntry
+import com.callbackdev.thatstheword.core.model.Word
+import java.time.LocalDate
+
+/**
+ * What a review shows (PLANNING.md §4.11): the word's translations into the interface language,
+ * none of which is the word itself, and its meaning there. A word with neither cannot be reviewed.
+ */
+data class ReviewPrompt(val translations: List<String>, val meaning: String?) {
+    val empty: Boolean get() = translations.isEmpty() && meaning == null
+}
+
+/**
+ * Review (VISION §8, PLANNING.md §4.11; the owner, PLANNING §15, 14 Dec 2026, Open 27): the
+ * notebook's words in a language that is not the interface's come back at growing intervals, each
+ * found again as Translate's words are, from what it means.
+ *
+ * A word enters at the first interval, due the day after it was met. A review won moves it one
+ * interval on, a review missed sends it back to the first; a word met again in a counted game
+ * moves the same way, by that game's result, and stays where it was when a hint found it. At most [DAILY_LIMIT] reviews a language a day, the
+ * longest overdue first. A review is counted in no statistics and no streak, and writes nothing in
+ * the notebook but its interval.
+ */
+object Review {
+    /** The intervals, in days (the owner's): after the last, the word stays at it. */
+    val INTERVALS: List<Int> = listOf(1, 3, 7, 14, 30, 60, 120)
+
+    const val DAILY_LIMIT = 20
+
+    /**
+     * [entry] after a review, or a counted game, that [won] or not, on [date]. Counted from the day
+     * it was last met when that is later: a phone carried west can read a date behind it, and a
+     * word must not come due before it was met.
+     */
+    fun after(entry: NotebookEntry, won: Boolean, date: LocalDate): NotebookEntry {
+        val step = if (won) minOf(entry.reviewStep + 1, INTERVALS.lastIndex) else 0
+        val from = maxOf(date, entry.lastMet)
+        return entry.copy(reviewStep = step, reviewDue = from.plusDays(INTERVALS[step].toLong()))
+    }
+
+    /** What a review of [word] shows a player of [interfaceLanguage], from [lexicon], the word's language. */
+    fun prompt(lexicon: Lexicon, word: Word, interfaceLanguage: Language): ReviewPrompt {
+        val meaning = lexicon.meaning(word, interfaceLanguage)
+        val alphabet = Alphabet.of(lexicon.language)
+        return ReviewPrompt(
+            // A translation that is the word itself (*radio*) would give it away.
+            translations = meaning.translations.filter { alphabet.fold(it) != word },
+            meaning = meaning.meaning,
+        )
+    }
+
+    /**
+     * [language]'s words due for review on [today], in the order they are offered: the longest
+     * overdue first, then the earliest met. None when [language] is [interfaceLanguage]. [records]
+     * are every game, so the reviews finished today count against the day's limit; [reviewable]
+     * says whether a word has a prompt to show (see [prompt]) and the game's length.
+     */
+    fun due(
+        entries: List<NotebookEntry>,
+        records: List<GameRecord>,
+        language: Language,
+        interfaceLanguage: Language,
+        today: LocalDate,
+        reviewable: (Word) -> Boolean,
+    ): List<Word> {
+        if (language == interfaceLanguage) return emptyList()
+        val finishedToday = records.count {
+            it.language == language && it.mode == GameMode.Review && it.state.finished && it.startedOn == today
+        }
+        val room = (DAILY_LIMIT - finishedToday).coerceAtLeast(0)
+        return entries.asSequence()
+            .filter { it.language == language && !it.reviewDue.isAfter(today) }
+            // The word last: two words met the same day come in the order of their letters, the same
+            // order at every reading.
+            .sortedWith(compareBy<NotebookEntry>({ it.reviewDue }, { it.firstMet }, { it.word.toString() }))
+            .map { it.word }
+            .filter(reviewable)
+            .take(room)
+            .toList()
+    }
+
+    /**
+     * The next date a word of [language] comes back after [due], today's words, were offered: tomorrow
+     * when the day's limit holds some back, else the first date after [today]; null when none does.
+     * A word with nothing to show ([reviewable] false) never comes back, so it is never waited for.
+     */
+    fun next(
+        entries: List<NotebookEntry>,
+        language: Language,
+        today: LocalDate,
+        reviewable: (Word) -> Boolean,
+    ): LocalDate? {
+        val its = entries.filter { it.language == language && reviewable(it.word) }
+        if (its.any { !it.reviewDue.isAfter(today) }) return today.plusDays(1)
+        return its.filter { it.reviewDue.isAfter(today) }.minOfOrNull { it.reviewDue }
+    }
+}

@@ -29,7 +29,6 @@ data class MilestoneUi(val milestone: Milestone, val reachedOn: LocalDate?, val 
  * @property modes the shown language's modes with a game counted: a choice when there are two.
  * @property mode the mode shown, one of [modes] (or the daily, when the language has none).
  * @property progress the shown language's statistics, streaks and latest games.
- * @property attempts the attempts a game has, so the distribution has a row for each.
  */
 @Immutable
 data class ProgressUiState(
@@ -40,9 +39,12 @@ data class ProgressUiState(
     val mode: ProgressMode,
     val progress: LanguageProgress,
     val milestones: List<MilestoneUi>,
-    val attempts: Int = GameSetup.ATTEMPTS,
 ) {
     val shown: ModeProgress get() = progress.of(mode)
+
+    /** The attempts a game of the mode shown has, so the distribution has a row for each. */
+    val attempts: Int
+        get() = if (mode == ProgressMode.TRANSLATE) GameSetup.TRANSLATE_ATTEMPTS else GameSetup.ATTEMPTS
 
     /** Nothing counted in any language yet: the page says so, and shows only the milestones and your data. */
     val nothingPlayed: Boolean get() = languages.isEmpty()

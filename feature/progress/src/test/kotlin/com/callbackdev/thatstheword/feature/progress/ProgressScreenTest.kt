@@ -161,6 +161,60 @@ class ProgressScreenTest {
         compose.writeScreenshot("progress-free")
     }
 
+    private fun translated(state: GameState = GameState.WON, attempts: Int = 2) = GameRecord(
+        language = Language.ITALIAN,
+        interfaceLanguage = Language.ENGLISH,
+        mode = GameMode.Translate(Level.BASE),
+        solution = Alphabet.of(Language.ITALIAN).parse("cuore")!!,
+        state = state,
+        attemptsUsed = if (state == GameState.LOST) 4 else attempts,
+        attempts = 4,
+        hints = 0,
+        hard = false,
+        startedOn = today,
+    )
+
+    @Test
+    fun `Translate is a mode of its own, on its four attempts`() {
+        val with = records + translated(attempts = 2) + translated(attempts = 3) + translated(GameState.LOST)
+        val shown = state(records = with, mode = ProgressMode.TRANSLATE)
+        assertThat(shown.modes).containsExactly(ProgressMode.DAILY, ProgressMode.FREE, ProgressMode.TRANSLATE).inOrder()
+        assertThat(shown.attempts).isEqualTo(4)
+        draw(shown)
+        compose.onNodeWithText("Words translated: 2 found out of 3.").assertIsDisplayed()
+        compose.onNodeWithContentDescription("67%, of the words to translate found").assertIsDisplayed()
+        compose.onNodeWithContentDescription("4, current streak").assertDoesNotExist()
+        compose.onNodeWithContentDescription("In 4 attempts: 0 games.").assertExists()
+        compose.onNodeWithContentDescription("In 5 attempts: 0 games.").assertDoesNotExist()
+        compose.onNodeWithTag(ProgressTags.mode(ProgressMode.TRANSLATE)).assertIsSelected()
+        compose.assertAccessible()
+        compose.writeScreenshot("progress-translate")
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi")
+    fun `three modes in Spanish`() {
+        val with = records + translated(attempts = 2)
+        draw(state(records = with, mode = ProgressMode.TRANSLATE))
+        compose.onNodeWithTag(ProgressTags.mode(ProgressMode.TRANSLATE)).assertIsSelected()
+        compose.assertAccessible()
+        compose.writeScreenshot("progress-translate-es")
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `a Bridge's words in the language, on six attempts, four modes in Italian`() {
+        val grid = translated(attempts = 3).copy(mode = GameMode.Bridge, attempts = 6, bridge = 9)
+        val with = records + translated(attempts = 2) + grid + grid.copy(state = GameState.LOST, attemptsUsed = 6)
+        val shown = state(records = with, mode = ProgressMode.BRIDGE)
+        assertThat(shown.attempts).isEqualTo(6)
+        draw(shown)
+        compose.onNodeWithText("Parole dei ponti: 1 trovata su 2.").assertIsDisplayed()
+        compose.onNodeWithTag(ProgressTags.mode(ProgressMode.BRIDGE)).assertIsSelected()
+        compose.assertAccessible()
+        compose.writeScreenshot("progress-bridge-it")
+    }
+
     @Test
     fun `a language of dailies alone has no choice of mode`() {
         val shown = state(language = Language.ENGLISH)

@@ -172,6 +172,9 @@ internal fun EndCard(
                                 NextGame.PRACTICE -> R.string.end_play_again
                                 NextGame.ANOTHER_WORD -> R.string.end_another_word
                                 NextGame.START_PLAYING -> R.string.end_start_playing
+                                NextGame.NEXT_REVIEW -> R.string.end_next_review
+                                NextGame.NEXT_GRID -> R.string.end_next_grid
+                                NextGame.ANOTHER_BRIDGE -> R.string.end_another_bridge
                             },
                         ),
                         textAlign = TextAlign.Center,

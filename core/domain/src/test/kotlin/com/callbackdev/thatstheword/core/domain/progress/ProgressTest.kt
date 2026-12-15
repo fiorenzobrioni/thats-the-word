@@ -3,6 +3,7 @@ package com.callbackdev.thatstheword.core.domain.progress
 import com.callbackdev.thatstheword.core.domain.DAY
 import com.callbackdev.thatstheword.core.domain.daily
 import com.callbackdev.thatstheword.core.domain.free
+import com.callbackdev.thatstheword.core.domain.translate
 import com.callbackdev.thatstheword.core.model.GameState
 import com.callbackdev.thatstheword.core.model.Language
 import com.google.common.truth.Truth.assertThat
@@ -36,6 +37,21 @@ class ProgressTest {
         assertThat(free.played).isEqualTo(2)
         assertThat(free.distribution).containsExactly(2, 1)
         assertThat(italian.played).isEqualTo(6)
+    }
+
+    @Test
+    fun `Translate is counted apart, on its four attempts, and in no streak`() {
+        val with = records + translate(attemptsUsed = 2) + translate(GameState.LOST)
+        val italian = LanguageProgress.of(with, Language.ITALIAN, DAY)
+        val translated = italian.of(ProgressMode.TRANSLATE)
+        assertThat(translated.statistics.played).isEqualTo(2)
+        assertThat(translated.statistics.distribution).containsExactly(2, 1)
+        assertThat(translated.latestWon).isFalse()
+        // The daily and free play are as they were.
+        assertThat(italian.of(ProgressMode.DAILY).statistics.played).isEqualTo(4)
+        assertThat(italian.of(ProgressMode.FREE).statistics.played).isEqualTo(2)
+        assertThat(italian.streak).isEqualTo(LanguageProgress.of(records, Language.ITALIAN, DAY).streak)
+        assertThat(italian.played).isEqualTo(8)
     }
 
     @Test

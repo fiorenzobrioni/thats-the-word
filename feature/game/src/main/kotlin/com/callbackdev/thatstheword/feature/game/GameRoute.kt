@@ -12,7 +12,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.callbackdev.thatstheword.core.designsystem.sound.rememberGameSounds
 import com.callbackdev.thatstheword.core.domain.share.ShareText
-import com.callbackdev.thatstheword.core.model.GameMode
 import com.callbackdev.thatstheword.feature.game.share.ShareSheet
 
 /**
@@ -46,7 +45,7 @@ fun GameRoute(
     val labels = ShareText.Labels(
         appName = stringResource(R.string.share_app_name),
         languageName = stringResource(languageName(current.language)),
-        modeName = stringResource(if (current.mode is GameMode.Guided) R.string.game_guided else R.string.game_free),
+        modeName = stringResource(modeName(current.mode)),
         hard = stringResource(R.string.share_hard),
         hints = hintsLabel(),
     )
@@ -73,6 +72,7 @@ fun GameRoute(
             viewModel.leave()
         },
         onKeep = { asking = false },
+        onOpenGrid = onOpenGame,
         modifier = modifier,
     )
     if (sharing) {

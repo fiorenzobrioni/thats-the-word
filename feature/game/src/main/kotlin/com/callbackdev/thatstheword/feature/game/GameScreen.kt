@@ -780,7 +780,7 @@ private fun findIn(language: Language): Int = when (language) {
  * reads each row's marks in words already, so the key is a line of text to it.
  */
 @Composable
-private fun MarksKey(visible: Boolean) {
+internal fun MarksKey(visible: Boolean) {
     val reduced = reducedMotion()
     AnimatedVisibility(
         visible = visible,
@@ -887,8 +887,8 @@ object GameTags {
 private val MAX_TILE = 56.dp
 private val MIN_TILE = 44.dp
 internal val TILE_GAP = 6.dp
-private val REFUSAL_LINE = 40.dp
-private val MARKS_KEY = 32.dp
+internal val REFUSAL_LINE = 40.dp
+internal val MARKS_KEY = 32.dp
 private val PROMPT = 72.dp
 private val PROMPT_WITH_MEANING = 128.dp
 private val BRIDGE_HEADER = 96.dp
@@ -900,11 +900,11 @@ private const val LADDER_STEP_CORNER = 22
 private val LADDER_TIP = 48.dp
 private val GIVEN_GAP = 20.dp
 private val MARK_SAMPLE = 12.dp
-private val SHAKE_VELOCITY = 900.dp
+internal val SHAKE_VELOCITY = 900.dp
 internal const val SPENT_ALPHA = 0.4f
 
 /** After the last tile of a row starts, the time its spring takes to settle. */
-private const val REVEAL_SETTLE_MILLIS = 420L
+internal const val REVEAL_SETTLE_MILLIS = 420L
 
 /** A word found: the wave across its row, before the end card rises. */
-private const val WAVE_MILLIS = 650L
+internal const val WAVE_MILLIS = 650L

@@ -230,7 +230,7 @@ private fun LadderLine(ladder: LadderUi) {
 
 /** The end's line: it rises a little and settles, as on the start page; a fade under reduced motion. */
 @Composable
-private fun Headline(text: String) {
+internal fun Headline(text: String) {
     val reduced = reducedMotion()
     val progress = remember { Animatable(0f) }
     LaunchedEffect(Unit) { progress.animateTo(1f, ThatsTheWordMotion.playful(reduced)) }
@@ -252,7 +252,7 @@ private fun Headline(text: String) {
  * reliable about says nothing here.
  */
 @Composable
-private fun SolutionMeaning(meaning: MeaningUi) {
+internal fun SolutionMeaning(meaning: MeaningUi) {
     if (!meaning.known) return
     Column(
         Modifier
@@ -393,7 +393,7 @@ private fun TriedWord(word: TriedWordUi, onToggle: (Int) -> Unit) {
  * never a key: nothing is unlocked by it.
  */
 @Composable
-private fun MilestoneNote(milestone: Milestone, onSound: (GameSound) -> Unit) {
+internal fun MilestoneNote(milestone: Milestone, onSound: (GameSound) -> Unit) {
     val reduced = reducedMotion()
     val locale = LocalConfiguration.current.locales[0]
     val light = remember { Animatable(0f) }

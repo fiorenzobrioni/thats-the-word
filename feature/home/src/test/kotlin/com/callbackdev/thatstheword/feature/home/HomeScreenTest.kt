@@ -142,6 +142,8 @@ class HomeScreenTest {
     private var bridges = 0
     private var ladders = 0
     private var newLadders = 0
+    private var gridsTakenUp = 0
+    private val newGrids = mutableListOf<Int>()
     private val bridgeLanguages = mutableListOf<Language>()
     private var notebook = 0
     private var progress = 0
@@ -166,6 +168,8 @@ class HomeScreenTest {
                     onBridgeLanguage = { bridgeLanguages += it },
                     onLadder = { ladders++ },
                     onNewLadder = { newLadders++ },
+                    onGrids = { gridsTakenUp++ },
+                    onNewGrids = { newGrids += it },
                     onNotebook = { notebook++ },
                     onProgress = { progress++ },
                     onSettings = { settingsOpened++ },
@@ -728,6 +732,80 @@ class HomeScreenTest {
         draw(state(records = with, interfaceLanguage = Language.SPANISH))
         compose.onNodeWithText("Sigue con tu escalera").performScrollTo().assertIsDisplayed()
         compose.walkPage(hasTestTag(HomeTags.PAGE), "home-ladder-large-text-es")
+    }
+
+    /** A grid of the game language's set [id]: [state], [attemptsUsed] of [attempts], on [word]. */
+    private fun grid(id: Long, word: String, state: GameState, attemptsUsed: Int, count: Int = 4) = GameRecord(
+        language = settings.gameLanguage,
+        interfaceLanguage = settings.gameLanguage,
+        mode = GameMode.Grids(count, Level.INTERMEDIATE),
+        solution = Alphabet.of(settings.gameLanguage).parse(word)!!,
+        state = state,
+        attemptsUsed = attemptsUsed,
+        attempts = if (count == 2) 7 else 9,
+        hints = 0,
+        hard = false,
+        startedOn = today,
+        grids = id,
+    )
+
+    @Test
+    fun `Several grids' card offers two grids or four, under the Ladder's`() {
+        val state = state()
+        assertThat(state.grids.underWay).isFalse()
+        draw(state)
+        compose.onNodeWithTag(HomeTags.GRIDS_UNDER_WAY).assertDoesNotExist()
+        compose.onNodeWithTag(HomeTags.TAKE_UP_GRIDS).assertDoesNotExist()
+        compose.onNodeWithTag(HomeTags.playGrids(2)).performScrollTo().assertTextEquals("Two grids").performClick()
+        compose.onNodeWithTag(HomeTags.playGrids(4)).performScrollTo().assertTextEquals("Four grids").performClick()
+        assertThat(newGrids).containsExactly(2, 4).inOrder()
+        compose.assertAccessible()
+        compose.writeScreenshot("home-grids")
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `a set under way says its grids found and its attempts, and new ones are a touch away, in Italian`() {
+        val with = records + grid(60, "gatto", GameState.WON, 2) + grid(60, "pasta", GameState.PLAYING, 3) +
+            grid(60, "porta", GameState.PLAYING, 3) + grid(60, "salto", GameState.PLAYING, 3)
+        val state = state(records = with, interfaceLanguage = Language.ITALIAN)
+        assertThat(
+            state.grids,
+        ).isEqualTo(GridsStanding(underWay = true, count = 4, found = 1, attemptsLeft = 6, begun = true))
+        draw(state)
+        compose.onNodeWithText("Griglie trovate: 1 di 4. Restano 6 tentativi.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag(
+            HomeTags.TAKE_UP_GRIDS,
+        ).performScrollTo().assertTextEquals("Riprendi le tue griglie").performClick()
+        assertThat(gridsTakenUp).isEqualTo(1)
+        compose.onNodeWithTag(
+            HomeTags.playGrids(2),
+        ).performScrollTo().assertTextEquals("Due griglie nuove").performClick()
+        assertThat(newGrids).containsExactly(2)
+        compose.writeScreenshot("home-grids-it")
+    }
+
+    @Test
+    fun `a set opened and never tried asks nothing, its counts offered as at first`() {
+        val with =
+            records + grid(60, "gatto", GameState.PLAYING, 0, count = 2) +
+                grid(60, "pasta", GameState.PLAYING, 0, count = 2)
+        val state = state(records = with)
+        assertThat(state.grids.underWay).isTrue()
+        assertThat(state.grids.begun).isFalse()
+        draw(state)
+        compose.onNodeWithTag(HomeTags.TAKE_UP_GRIDS).assertDoesNotExist()
+        compose.onNodeWithTag(HomeTags.playGrids(2)).performScrollTo().assertTextEquals("Two grids")
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi", fontScale = 2f)
+    fun `Several grids' card in Spanish, at twice the text size`() {
+        val with = records + grid(60, "gatto", GameState.WON, 2) + grid(60, "pasta", GameState.PLAYING, 3) +
+            grid(60, "porta", GameState.PLAYING, 3) + grid(60, "salto", GameState.PLAYING, 3)
+        draw(state(records = with, interfaceLanguage = Language.SPANISH))
+        compose.onNodeWithText("Cuatro cuadrículas nuevas").performScrollTo().assertIsDisplayed()
+        compose.walkPage(hasTestTag(HomeTags.PAGE), "home-grids-large-text-es")
     }
 
     @Test

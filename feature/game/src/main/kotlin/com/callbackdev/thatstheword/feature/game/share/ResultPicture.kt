@@ -25,6 +25,8 @@ import com.callbackdev.thatstheword.core.designsystem.R as DesignR
  * @property rows each guess's marks, in order.
  * @property hintRows the rows spent on hints: drawn at the grid's foot, as the game draws them.
  * @property attempts the grid's rows; those not played are drawn as empty tiles, so "4/6" is seen.
+ * @property grids a set of Several grids' grids (PLANNING.md §4.14), each its rows and whether it
+ *   was found, drawn side by side, four in two pairs; null for any other game, whose grid is [rows].
  */
 data class PictureSpec(
     val name: String,
@@ -36,7 +38,11 @@ data class PictureSpec(
     val attempts: Int,
     val score: String,
     val extras: String?,
+    val grids: List<PictureGrid>? = null,
 )
+
+/** A set's grid in the picture: its rows' marks, and whether it was found (its rows end there). */
+data class PictureGrid(val rows: List<List<Mark>>, val found: Boolean)
 
 /**
  * The shared picture (PLANNING.md §7.6): the grid's shapes and colours, the date and the language,
@@ -70,14 +76,26 @@ object ResultPicture {
         }
         val extras = text(face, weight = 500, size = 32f, color = PictureColors.QuietInk)
 
-        val tile = minOf(MAX_TILE, (WIDTH - 2 * MARGIN) / (spec.length + (spec.length - 1) * GAP_SHARE))
-        val gap = tile * GAP_SHARE
-        val gridWidth = spec.length * tile + (spec.length - 1) * gap
-        val gridHeight = spec.attempts * tile + (spec.attempts - 1) * gap
-
         // The block's height first, so it stands in the picture's middle whatever the grid's size.
         val header = lineHeight(name) + 28f + ACCENT_HEIGHT + 44f + lineHeight(eyebrow) + 12f + lineHeight(date)
         val footer = lineHeight(score) + if (spec.extras != null) 8f + lineHeight(extras) else 0f
+        val sets = spec.grids
+        // A set's grids: two side by side, four in two pairs, the tiles as large as both allow.
+        val across = if (sets == null) 1 else minOf(2, sets.size)
+        // A set is shared once over: each pair takes the rows it played, not the attempts it had.
+        val pairRows =
+            sets?.chunked(2)?.map { pair -> pair.maxOf { it.rows.size }.coerceAtLeast(1) } ?: listOf(spec.attempts)
+        val down = pairRows.size
+        val room = HEIGHT - header - footer - 2 * GRID_SPACE - MARGIN - (down - 1) * PAIR_GAP
+        val tile = minOf(
+            MAX_TILE,
+            (WIDTH - 2 * MARGIN - (across - 1) * PAIR_GAP) / (across * (spec.length + (spec.length - 1) * GAP_SHARE)),
+            if (sets == null) MAX_TILE else room / pairRows.sumOf { (it + (it - 1) * GAP_SHARE).toDouble() }.toFloat(),
+        )
+        val gap = tile * GAP_SHARE
+        val gridWidth = spec.length * tile + (spec.length - 1) * gap
+        val pairHeights = pairRows.map { it * tile + (it - 1) * gap }
+        val gridHeight = pairHeights.sum() + (down - 1) * PAIR_GAP
         val block = header + GRID_SPACE + gridHeight + GRID_SPACE + footer
         var y = ((HEIGHT - block) / 2f).coerceAtLeast(MARGIN / 2)
         val centre = WIDTH / 2f
@@ -92,8 +110,29 @@ object ResultPicture {
         y = line(canvas, spec.date, date, centre, y)
         y += GRID_SPACE
 
+        if (sets != null) {
+            val width = across * gridWidth + (across - 1) * PAIR_GAP
+            sets.forEachIndexed { i, grid ->
+                val left = centre - width / 2 + (i % 2) * (gridWidth + PAIR_GAP)
+                val top = y + pairHeights.take(i / 2).sum() + (i / 2) * PAIR_GAP
+                for (row in 0 until pairRows[i / 2]) {
+                    val rowTop = top + row * (tile + gap)
+                    val marks = grid.rows.getOrNull(row)
+                    when {
+                        marks != null -> marks.forEachIndexed { k, mark ->
+                            tile(canvas, mark, left + k * (tile + gap), rowTop, tile)
+                        }
+
+                        // A grid found took no more rows: the rest of its pair's room stays bare.
+                        grid.found -> Unit
+
+                        else -> repeat(spec.length) { k -> empty(canvas, left + k * (tile + gap), rowTop, tile) }
+                    }
+                }
+            }
+        }
         val left = centre - gridWidth / 2
-        for (row in 0 until spec.attempts) {
+        for (row in 0 until if (sets == null) spec.attempts else 0) {
             val top = y + row * (tile + gap)
             val marks = spec.rows.getOrNull(row)
             val hint = row >= spec.attempts - spec.hintRows
@@ -187,5 +226,6 @@ object ResultPicture {
     private const val ACCENT_WIDTH = 72f
     private const val ACCENT_HEIGHT = 8f
     private const val GRID_SPACE = 64f
+    private const val PAIR_GAP = 40f
     private const val MIN_TEXT = 18f
 }

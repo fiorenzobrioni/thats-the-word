@@ -8,6 +8,7 @@ import com.callbackdev.thatstheword.core.domain.daily.DayStatus
 import com.callbackdev.thatstheword.core.domain.game.BridgePlay
 import com.callbackdev.thatstheword.core.domain.notebook.Review
 import com.callbackdev.thatstheword.core.domain.progress.GameRecord
+import com.callbackdev.thatstheword.core.domain.progress.GridSets
 import com.callbackdev.thatstheword.core.domain.progress.Ladders
 import com.callbackdev.thatstheword.core.domain.progress.Streaks
 import com.callbackdev.thatstheword.core.model.GameMode
@@ -110,6 +111,35 @@ data class BridgeStanding(
 }
 
 /**
+ * Several grids on the start page (PLANNING.md §4.14): the game language's set under way, if one
+ * is, with how many grids it holds, how many are found and the attempts left; [begun] once a word
+ * is typed in it, when a new set asks first whether to leave it.
+ */
+@Immutable
+data class GridsStanding(
+    val underWay: Boolean = false,
+    val count: Int = 0,
+    val found: Int = 0,
+    val attemptsLeft: Int = 0,
+    val begun: Boolean = false,
+) {
+    companion object {
+        fun of(records: List<GameRecord>, language: Language): GridsStanding {
+            val set = GridSets.of(records.filter { it.language == language })
+                .lastOrNull { !it.over }
+                ?: return GridsStanding()
+            return GridsStanding(
+                underWay = true,
+                count = set.grids.size,
+                found = set.found,
+                attemptsLeft = set.grids.first().attempts - set.attemptsUsed,
+                begun = set.attemptsUsed > 0,
+            )
+        }
+    }
+}
+
+/**
  * The Ladder on the start page (PLANNING.md §4.13): the game language's ladder under way, if one
  * is, with its rung, the words found and the attempts its pool still holds; [begun] once a move is
  * made on it, when a new ladder asks first whether to leave it.
@@ -197,6 +227,8 @@ data class HomeUiState(
     val bridge: BridgeStanding = BridgeStanding(listOf(gameLanguage)),
     /** The Ladder's card: always there, in every game language. */
     val ladder: LadderStanding = LadderStanding(),
+    /** Several grids' card: always there, in every game language. */
+    val grids: GridsStanding = GridsStanding(),
 ) {
     val gameLanguageToday: LanguageToday get() = languages.first { it.language == gameLanguage }
 
@@ -254,6 +286,7 @@ data class HomeUiState(
                 review = review,
                 bridge = BridgeStanding.of(settings, interfaceLanguage ?: language, records),
                 ladder = LadderStanding.of(records, language),
+                grids = GridsStanding.of(records, language),
             )
         }
 

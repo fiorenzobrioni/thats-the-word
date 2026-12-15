@@ -127,6 +127,18 @@
     <string name="home_ladder_play">Sali una scala</string>
     <string name="home_ladder_take_up">Riprendi la tua scala</string>
     <string name="home_ladder_new">Una nuova scala</string>
+    <string name="home_grids_eyebrow">Più griglie</string>
+    <string name="home_grids_line">Una parola scritta, giocata in ogni griglia. Due griglie in sette tentativi, o quattro in nove.</string>
+    <plurals name="home_grids_under_way">
+        <item quantity="one">Griglie trovate: %1$d di %2$d. Resta %3$d tentativo.</item>
+        <item quantity="many">Griglie trovate: %1$d di %2$d. Restano %3$d tentativi.</item>
+        <item quantity="other">Griglie trovate: %1$d di %2$d. Restano %3$d tentativi.</item>
+    </plurals>
+    <string name="home_grids_two">Due griglie</string>
+    <string name="home_grids_four">Quattro griglie</string>
+    <string name="home_grids_take_up">Riprendi le tue griglie</string>
+    <string name="home_grids_new_two">Due griglie nuove</string>
+    <string name="home_grids_new_four">Quattro griglie nuove</string>
     <string name="home_translate_eyebrow">Traduci</string>
     <string name="home_translate_line_it">Una parola in italiano, da ritrovare al tuo livello. Quattro tentativi.</string>
     <string name="home_translate_line_en">Una parola in italiano, da trovare in inglese al tuo livello. Quattro tentativi.</string>

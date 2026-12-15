@@ -59,6 +59,40 @@
         <item quantity="many">%1$d tentativi su %2$d</item>
         <item quantity="other">%1$d tentativi su %2$d</item>
     </plurals>
+    <string name="game_two_grids">Due griglie</string>
+    <string name="game_four_grids">Quattro griglie</string>
+    <plurals name="grids_attempts_left">
+        <item quantity="one">Resta %d tentativo</item>
+        <item quantity="many">Restano %d tentativi</item>
+        <item quantity="other">Restano %d tentativi</item>
+    </plurals>
+    <string name="grids_tip">Una parola, giocata in ogni griglia ancora da trovare.</string>
+    <string name="grid_row_revealed">Griglia %1$d, riga %2$d: %3$s</string>
+    <string name="grid_found_rest">Griglia %1$d, trovata</string>
+    <string name="key_in_grids">%1$s: %2$s</string>
+    <string name="mark_in_grid">%1$s nella griglia %2$d</string>
+    <plurals name="end_grids_won">
+        <item quantity="one">Tutte le griglie trovate, in %1$d tentativo su %2$d.</item>
+        <item quantity="many">Tutte le griglie trovate, in %1$d tentativi su %2$d.</item>
+        <item quantity="other">Tutte le griglie trovate, in %1$d tentativi su %2$d.</item>
+    </plurals>
+    <plurals name="end_grids_found">
+        <item quantity="one">Trovata: %1$d griglia su %2$d.</item>
+        <item quantity="many">Trovate: %1$d griglie su %2$d.</item>
+        <item quantity="other">Trovate: %1$d griglie su %2$d.</item>
+    </plurals>
+    <string name="end_the_words">Le parole</string>
+    <string name="grid_word_found">Trovata al tentativo %1$d</string>
+    <string name="grid_word_missed">Non trovata</string>
+    <string name="end_two_more_grids">Altre due griglie</string>
+    <string name="end_four_more_grids">Altre quattro griglie</string>
+    <string name="leave_grids_title">Lasciare queste griglie?</string>
+    <string name="leave_grids_text">Le griglie non trovate contano come sfuggite. Vedrai le loro parole, e griglie nuove saranno a un tocco.</string>
+    <plurals name="share_grids_found">
+        <item quantity="one">%1$d griglia trovata su %2$d</item>
+        <item quantity="many">%1$d griglie trovate su %2$d</item>
+        <item quantity="other">%1$d griglie trovate su %2$d</item>
+    </plurals>
     <string name="game_back">Indietro</string>
     <string name="game_eyebrow_hard">%1$s · difficile</string>
     <string name="key_right_place">Al posto giusto</string>

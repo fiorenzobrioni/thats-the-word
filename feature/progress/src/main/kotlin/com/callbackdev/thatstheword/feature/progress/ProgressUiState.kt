@@ -1,12 +1,14 @@
 package com.callbackdev.thatstheword.feature.progress
 
 import androidx.compose.runtime.Immutable
+import com.callbackdev.thatstheword.core.domain.game.GridsPlay
 import com.callbackdev.thatstheword.core.domain.game.LadderPlay
 import com.callbackdev.thatstheword.core.domain.progress.GameRecord
 import com.callbackdev.thatstheword.core.domain.progress.LanguageProgress
 import com.callbackdev.thatstheword.core.domain.progress.Milestones
 import com.callbackdev.thatstheword.core.domain.progress.ModeProgress
 import com.callbackdev.thatstheword.core.domain.progress.ProgressMode
+import com.callbackdev.thatstheword.core.model.GameMode
 import com.callbackdev.thatstheword.core.model.GameSetup
 import com.callbackdev.thatstheword.core.model.Language
 import com.callbackdev.thatstheword.core.model.Milestone
@@ -50,6 +52,11 @@ data class ProgressUiState(
 
             // A ladder's rows are the rungs it climbed (PLANNING.md §4.13).
             ProgressMode.LADDER -> LadderPlay.RUNGS
+
+            // A set's rows are the words it took to find every grid (PLANNING.md §4.14).
+            ProgressMode.TWO_GRIDS -> GridsPlay.attempts(GameMode.Grids.TWO)
+
+            ProgressMode.FOUR_GRIDS -> GridsPlay.attempts(GameMode.Grids.FOUR)
 
             else -> GameSetup.ATTEMPTS
         }

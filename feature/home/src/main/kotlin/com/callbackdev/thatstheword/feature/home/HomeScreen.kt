@@ -79,7 +79,9 @@ import com.callbackdev.thatstheword.core.designsystem.theme.padding
 import com.callbackdev.thatstheword.core.designsystem.theme.pageGutter
 import com.callbackdev.thatstheword.core.designsystem.theme.reducedMotion
 import com.callbackdev.thatstheword.core.domain.daily.DayStatus
+import com.callbackdev.thatstheword.core.domain.game.GridsPlay
 import com.callbackdev.thatstheword.core.domain.game.LadderPlay
+import com.callbackdev.thatstheword.core.model.GameMode
 import com.callbackdev.thatstheword.core.model.GameSetup
 import com.callbackdev.thatstheword.core.model.Language
 import com.callbackdev.thatstheword.core.model.Level
@@ -117,6 +119,8 @@ fun HomeScreen(
     onBridgeLanguage: (Language) -> Unit = {},
     onLadder: () -> Unit = {},
     onNewLadder: () -> Unit = {},
+    onGrids: () -> Unit = {},
+    onNewGrids: (Int) -> Unit = {},
     onNotebook: () -> Unit = {},
     onProgress: () -> Unit = {},
     onSettings: () -> Unit = {},
@@ -147,10 +151,11 @@ fun HomeScreen(
             }
             FreePlayCard(state, onLevel, onPlayFree, onNewFree, Modifier.arrive(5, arrived))
             LadderCard(state.ladder, onLadder, onNewLadder, Modifier.arrive(6, arrived))
-            state.translate?.let { TranslateCard(state.gameLanguage, it, onTranslate, Modifier.arrive(7, arrived)) }
-            state.review?.let { ReviewCard(it, onReview, Modifier.arrive(8, arrived)) }
-            BridgeCard(state.bridge, onBridge, onBridgeLanguage, Modifier.arrive(9, arrived))
-            if (state.notebookSize > 0) NotebookCard(state.notebookSize, onNotebook, Modifier.arrive(10, arrived))
+            GridsCard(state.grids, onGrids, onNewGrids, Modifier.arrive(7, arrived))
+            state.translate?.let { TranslateCard(state.gameLanguage, it, onTranslate, Modifier.arrive(8, arrived)) }
+            state.review?.let { ReviewCard(it, onReview, Modifier.arrive(9, arrived)) }
+            BridgeCard(state.bridge, onBridge, onBridgeLanguage, Modifier.arrive(10, arrived))
+            if (state.notebookSize > 0) NotebookCard(state.notebookSize, onNotebook, Modifier.arrive(11, arrived))
         }
     }
 }
@@ -636,6 +641,99 @@ private fun LadderCard(
 }
 
 /**
+ * Several grids (VISION §8, PLANNING.md §4.14): one word typed, played in two grids or in four, the
+ * count chosen here. A set under way says its grids found and the attempts left, and is taken up;
+ * or left for a new one of either count, asked first once it is tried, as a free word.
+ */
+@Composable
+private fun GridsCard(
+    standing: GridsStanding,
+    onTakeUp: () -> Unit,
+    onNew: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val begun = standing.underWay && standing.begun
+    PageGroup(modifier.testTag(HomeTags.GRIDS)) {
+        Eyebrow(stringResource(R.string.home_grids_eyebrow))
+        Spacer(Modifier.height(8.dp))
+        Text(
+            text = stringResource(R.string.home_grids_line),
+            style = MaterialTheme.typography.bodyLarge.balanced(),
+            textAlign = TextAlign.Center,
+        )
+        if (begun) {
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = pluralStringResource(
+                    R.plurals.home_grids_under_way,
+                    standing.attemptsLeft,
+                    standing.found,
+                    standing.count,
+                    standing.attemptsLeft,
+                ),
+                style = MaterialTheme.typography.bodyMedium.balanced(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.testTag(HomeTags.GRIDS_UNDER_WAY),
+            )
+            Spacer(Modifier.height(16.dp))
+            Button(
+                onClick = onTakeUp,
+                colors = inkButtonColors(),
+                modifier = Modifier
+                    .heightIn(min = 56.dp)
+                    .testTag(HomeTags.TAKE_UP_GRIDS),
+            ) {
+                Text(
+                    text = stringResource(R.string.home_grids_take_up),
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            Spacer(Modifier.height(8.dp))
+        } else {
+            Spacer(Modifier.height(16.dp))
+        }
+        // The two counts side by side, one under the other when the text is large.
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            GridsPlay.COUNTS.forEach { count ->
+                val label = stringResource(gridsLabel(count, new = begun))
+                val tag = HomeTags.playGrids(count)
+                if (begun) {
+                    // Outlined: the set under way is the first offer; leaving it is the second.
+                    OutlinedButton(
+                        onClick = { onNew(count) },
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag(tag),
+                    ) {
+                        Text(text = label, textAlign = TextAlign.Center)
+                    }
+                } else {
+                    Button(
+                        onClick = { onNew(count) },
+                        colors = inkButtonColors(),
+                        modifier = Modifier
+                            .heightIn(min = 56.dp)
+                            .testTag(tag),
+                    ) {
+                        Text(text = label, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun gridsLabel(count: Int, new: Boolean): Int = when (count) {
+    GameMode.Grids.TWO -> if (new) R.string.home_grids_new_two else R.string.home_grids_two
+    else -> if (new) R.string.home_grids_new_four else R.string.home_grids_four
+}
+
+/**
  * Translate (VISION §8, PLANNING.md §4.10), only where the game language is not the interface's: a
  * word in the interface's language, to find in the game language, at free play's level, in four
  * attempts. A word under way is taken up; it is never left for another.
@@ -915,6 +1013,12 @@ object HomeTags {
     const val LADDER_UNDER_WAY = "home_ladder_under_way"
     const val PLAY_LADDER = "home_play_ladder"
     const val NEW_LADDER = "home_new_ladder"
+    const val GRIDS = "home_grids"
+    const val GRIDS_UNDER_WAY = "home_grids_under_way"
+    const val TAKE_UP_GRIDS = "home_take_up_grids"
+
+    /** The button that starts a set of [count] grids, new or first. */
+    fun playGrids(count: Int): String = "home_play_grids_$count"
 
     fun bridgeLanguage(language: Language) = "home_bridge_${language.tag}"
     const val MONTH = "home_month"

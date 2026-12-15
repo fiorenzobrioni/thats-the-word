@@ -19,6 +19,7 @@ internal fun modeName(mode: GameMode): Int = when (mode) {
     GameMode.Bridge -> R.string.game_bridge
     GameMode.Guided -> R.string.game_guided
     is GameMode.Ladder -> R.string.game_ladder
+    is GameMode.Grids -> if (mode.count == GameMode.Grids.TWO) R.string.game_two_grids else R.string.game_four_grids
     else -> R.string.game_free
 }
 

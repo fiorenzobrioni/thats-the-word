@@ -10,6 +10,8 @@
     <string name="progress_mode_translate">Traduce</string>
     <string name="progress_mode_bridge">Puente</string>
     <string name="progress_mode_ladder">Escalera</string>
+    <string name="progress_mode_two_grids">Dos cuadrículas</string>
+    <string name="progress_mode_four_grids">Cuatro cuadrículas</string>
     <string name="progress_mode_language">%1$s · %2$s</string>
     <string name="progress_nothing">Aún no has jugado. Tus estadísticas se reúnen aquí, partida tras partida.</string>
 
@@ -38,11 +40,23 @@
         <item quantity="many">Escaleras subidas hasta arriba: %1$d de %2$d.</item>
         <item quantity="other">Escaleras subidas hasta arriba: %1$d de %2$d.</item>
     </plurals>
+    <plurals name="progress_two_grids_sentence">
+        <item quantity="one">Partidas con las dos cuadrículas encontradas: %1$d de %2$d.</item>
+        <item quantity="many">Partidas con las dos cuadrículas encontradas: %1$d de %2$d.</item>
+        <item quantity="other">Partidas con las dos cuadrículas encontradas: %1$d de %2$d.</item>
+    </plurals>
+    <plurals name="progress_four_grids_sentence">
+        <item quantity="one">Partidas con las cuatro cuadrículas encontradas: %1$d de %2$d.</item>
+        <item quantity="many">Partidas con las cuatro cuadrículas encontradas: %1$d de %2$d.</item>
+        <item quantity="other">Partidas con las cuatro cuadrículas encontradas: %1$d de %2$d.</item>
+    </plurals>
     <string name="progress_share_daily">de las palabras del día encontradas</string>
     <string name="progress_share_free">de las palabras libres encontradas</string>
     <string name="progress_share_translate">de las palabras para traducir encontradas</string>
     <string name="progress_share_bridge">de las palabras de los puentes encontradas</string>
     <string name="progress_share_ladder">de las escaleras subidas hasta arriba</string>
+    <string name="progress_share_two_grids">de las partidas con las dos cuadrículas encontradas</string>
+    <string name="progress_share_four_grids">de las partidas con las cuatro cuadrículas encontradas</string>
     <string name="progress_streak_now">la racha actual</string>
     <string name="progress_streak_longest">la racha más larga</string>
 

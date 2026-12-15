@@ -347,7 +347,7 @@ class GameViewModel @AssistedInject constructor(
                     interfaceLanguage.current(),
                 )
 
-                GameMode.Guided -> return@launch
+                GameMode.Guided, is GameMode.Grids -> return@launch
             }
             onOpened(id)
         }

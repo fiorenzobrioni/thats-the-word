@@ -59,6 +59,40 @@
         <item quantity="many">%1$d intentos de %2$d</item>
         <item quantity="other">%1$d intentos de %2$d</item>
     </plurals>
+    <string name="game_two_grids">Dos cuadrículas</string>
+    <string name="game_four_grids">Cuatro cuadrículas</string>
+    <plurals name="grids_attempts_left">
+        <item quantity="one">Queda %d intento</item>
+        <item quantity="many">Quedan %d intentos</item>
+        <item quantity="other">Quedan %d intentos</item>
+    </plurals>
+    <string name="grids_tip">Una palabra, jugada en cada cuadrícula aún por encontrar.</string>
+    <string name="grid_row_revealed">Cuadrícula %1$d, fila %2$d: %3$s</string>
+    <string name="grid_found_rest">Cuadrícula %1$d, encontrada</string>
+    <string name="key_in_grids">%1$s: %2$s</string>
+    <string name="mark_in_grid">%1$s en la cuadrícula %2$d</string>
+    <plurals name="end_grids_won">
+        <item quantity="one">Todas las cuadrículas encontradas, en %1$d intento de %2$d.</item>
+        <item quantity="many">Todas las cuadrículas encontradas, en %1$d intentos de %2$d.</item>
+        <item quantity="other">Todas las cuadrículas encontradas, en %1$d intentos de %2$d.</item>
+    </plurals>
+    <plurals name="end_grids_found">
+        <item quantity="one">Encontrada: %1$d cuadrícula de %2$d.</item>
+        <item quantity="many">Encontradas: %1$d cuadrículas de %2$d.</item>
+        <item quantity="other">Encontradas: %1$d cuadrículas de %2$d.</item>
+    </plurals>
+    <string name="end_the_words">Las palabras</string>
+    <string name="grid_word_found">Encontrada en el intento %1$d</string>
+    <string name="grid_word_missed">Sin encontrar</string>
+    <string name="end_two_more_grids">Otras dos cuadrículas</string>
+    <string name="end_four_more_grids">Otras cuatro cuadrículas</string>
+    <string name="leave_grids_title">¿Dejar estas cuadrículas?</string>
+    <string name="leave_grids_text">Las cuadrículas sin encontrar cuentan como falladas. Verás sus palabras, y unas nuevas estarán a un toque.</string>
+    <plurals name="share_grids_found">
+        <item quantity="one">%1$d cuadrícula encontrada de %2$d</item>
+        <item quantity="many">%1$d cuadrículas encontradas de %2$d</item>
+        <item quantity="other">%1$d cuadrículas encontradas de %2$d</item>
+    </plurals>
     <string name="game_back">Atrás</string>
     <string name="game_eyebrow_hard">%1$s · difícil</string>
     <string name="key_right_place">En su sitio</string>

@@ -227,6 +227,9 @@ data class GameUiState(
                 ladder.climbsOn -> NextGame.NEXT_RUNG
                 else -> NextGame.ANOTHER_LADDER
             }
+
+            // A set's grids are played on their own page (PLANNING.md §4.14), never on this one.
+            is GameMode.Grids -> null
         }
 
     /**

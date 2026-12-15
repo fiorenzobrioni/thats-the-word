@@ -127,6 +127,18 @@
     <string name="home_ladder_play">Sube una escalera</string>
     <string name="home_ladder_take_up">Sigue con tu escalera</string>
     <string name="home_ladder_new">Una escalera nueva</string>
+    <string name="home_grids_eyebrow">Varias cuadrículas</string>
+    <string name="home_grids_line">Una palabra escrita, jugada en cada cuadrícula. Dos cuadrículas en siete intentos, o cuatro en nueve.</string>
+    <plurals name="home_grids_under_way">
+        <item quantity="one">Cuadrículas encontradas: %1$d de %2$d. Queda %3$d intento.</item>
+        <item quantity="many">Cuadrículas encontradas: %1$d de %2$d. Quedan %3$d intentos.</item>
+        <item quantity="other">Cuadrículas encontradas: %1$d de %2$d. Quedan %3$d intentos.</item>
+    </plurals>
+    <string name="home_grids_two">Dos cuadrículas</string>
+    <string name="home_grids_four">Cuatro cuadrículas</string>
+    <string name="home_grids_take_up">Sigue con tus cuadrículas</string>
+    <string name="home_grids_new_two">Dos cuadrículas nuevas</string>
+    <string name="home_grids_new_four">Cuatro cuadrículas nuevas</string>
     <string name="home_translate_eyebrow">Traduce</string>
     <string name="home_translate_line_it">Una palabra en español, para encontrarla en italiano a tu nivel. Cuatro intentos.</string>
     <string name="home_translate_line_en">Una palabra en español, para encontrarla en inglés a tu nivel. Cuatro intentos.</string>

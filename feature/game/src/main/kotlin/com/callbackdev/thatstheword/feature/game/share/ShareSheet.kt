@@ -208,6 +208,11 @@ internal fun pictureSpec(facts: ResultFacts): PictureSpec {
     }
     val extras = buildList {
         if (facts.hard) add(hard)
+        val found = facts.gridsFound
+        val grids = facts.grids?.size
+        if (found != null && grids != null && found < grids) {
+            add(resources.getQuantityString(R.plurals.share_grids_found, found, found, grids))
+        }
         if (facts.pool != null && facts.poolUsed != null) {
             add(resources.getQuantityString(R.plurals.share_pool, facts.poolUsed, facts.poolUsed, facts.pool))
         }
@@ -225,6 +230,7 @@ internal fun pictureSpec(facts: ResultFacts): PictureSpec {
             attempts = facts.attempts,
             score = "${if (facts.won) facts.attemptsUsed.toString() else ShareText.LOST}/${facts.attempts}",
             extras = extras,
+            grids = facts.grids?.map { PictureGrid(it.rows, it.found) },
         )
     }
 }

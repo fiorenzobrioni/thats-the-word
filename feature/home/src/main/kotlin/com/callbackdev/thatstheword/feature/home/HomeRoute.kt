@@ -20,6 +20,8 @@ fun HomeRoute(
     modifier: Modifier = Modifier,
     onOpenSettings: () -> Unit = {},
     onAskToLeave: (Long) -> Unit = onOpenGame,
+    onOpenGrids: (Long) -> Unit = {},
+    onAskToLeaveGrids: (Long) -> Unit = onOpenGrids,
 ) {
     val viewModel = hiltViewModel<HomeViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -39,6 +41,8 @@ fun HomeRoute(
         onBridgeLanguage = viewModel::toggleBridgeLanguage,
         onLadder = { viewModel.openLadder(onOpenGame) },
         onNewLadder = { viewModel.newLadder(onOpenGame, onAskToLeave) },
+        onGrids = { viewModel.openGrids(onOpenGrids) },
+        onNewGrids = { count -> viewModel.newGrids(count, onOpenGrids, onAskToLeaveGrids) },
         onNotebook = onOpenNotebook,
         onProgress = onOpenProgress,
         onSettings = onOpenSettings,

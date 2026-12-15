@@ -48,8 +48,9 @@ nine pictures. Phases 3 to 8 wait for a look on a phone (the reveal with the pro
 `bmgr`, the sounds, the reminder, the card, the start-up measured); Phase 10, version 1.1's
 language modes, was built before the release at the owner's wish (PLANNING §15, 14 Dec 2026):
 Translate, Review (the notebook's words at growing intervals, the database's version 2) and Bridge
-(one meaning in two or three languages, a grid each, version 3); Phase 9 (the 1.0.0 release)
-waits for the owner. The modules in the build are `:app`, `:core:model`, `:core:domain`, `:core:words`,
+(one meaning in two or three languages, a grid each, version 3); Phase 11, 1.2's
+Ladder, is planned, its details asked (PLANNING §15, Open 31) and nothing built; Phase 9 (the
+1.0.0 release) waits for the owner. The modules in the build are `:app`, `:core:model`, `:core:domain`, `:core:words`,
 `:core:data`, `:core:reminder`, `:core:designsystem`, `:core:testing`, `:feature:game`,
 `:feature:home`, `:feature:notebook`, `:feature:onboarding`, `:feature:progress`,
 `:feature:settings` and `:widget`. The owner answered every question of the review (16, the Italian

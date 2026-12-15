@@ -1,6 +1,7 @@
 package com.callbackdev.thatstheword.core.domain.backup
 
 import com.callbackdev.thatstheword.core.domain.daily.DailyCalendar
+import com.callbackdev.thatstheword.core.domain.game.LadderPlay
 import com.callbackdev.thatstheword.core.domain.game.Move
 import com.callbackdev.thatstheword.core.domain.word
 import com.callbackdev.thatstheword.core.model.AppFont
@@ -300,6 +301,91 @@ class BackupCodecTest {
         val one = bridge(Language.ITALIAN to "gatto", Language.SPANISH to "gato", guesses = false)
         val two = one.map { it.copy(bridge = backup.games.size + 2) }
         damaged(one + two)
+    }
+
+    /**
+     * A ladder's rungs appended to [backup]'s games (PLANNING.md §4.13): each entry a rung's word
+     * and its guesses, the first on the whole pool, each after on what the one before left.
+     */
+    private fun ladder(vararg rungs: Pair<String, List<String>>, first: Int = backup.games.size): List<BackupGame> {
+        var pool = LadderPlay.POOL
+        var given: String? = null
+        return rungs.map { (key, guesses) ->
+            val game = BackupGame(
+                language = Language.ENGLISH,
+                interfaceLanguage = Language.ITALIAN,
+                mode = GameMode.Ladder(Level.BASE),
+                solution = word(key),
+                attempts = pool,
+                hard = false,
+                moves = guesses.map { Move.Guessed(word(it)) },
+                startedAt = at,
+                startedOn = day,
+                finishedAt = null,
+                practice = 0,
+                ladder = first,
+                given = given?.let { word(it) },
+            )
+            pool -= guesses.size
+            given = key
+            if (game.state.finished) game.copy(finishedAt = at.plusSeconds(40)) else game
+        }
+    }
+
+    @Test
+    fun `a ladder's rungs come back in order, each with its row given`() {
+        val rungs = ladder("crane" to listOf("slate", "crane"), "react" to listOf("react"), "lemon" to listOf("house"))
+        val with = backup.copy(games = backup.games + rungs)
+        val text = BackupCodec.encode(with)
+        assertThat(text).contains("\"mode\": \"ladder\"")
+        assertThat(text).contains("\"ladder\": 5")
+        assertThat(text).doesNotContain("given")
+        val back = ok(text)
+        assertThat(back).isEqualTo(with)
+        assertThat(back.games.last().given).isEqualTo(word("react"))
+        assertThat(back.games.last().attempts).isEqualTo(LadderPlay.POOL - 3)
+    }
+
+    @Test
+    fun `a ladder left at a rung never tried comes back left`() {
+        val rungs = ladder("crane" to listOf("crane"), "react" to emptyList())
+        val left = rungs.dropLast(1) + rungs.last().copy(conceded = true, finishedAt = at.plusSeconds(50))
+        val with = backup.copy(games = backup.games + left)
+        val back = ok(BackupCodec.encode(with))
+        assertThat(back.games.last().state).isEqualTo(GameState.LOST)
+        assertThat(back.games.last().conceded).isTrue()
+    }
+
+    @Test
+    fun `a ladder that could not have been is damaged`() {
+        fun damaged(games: List<BackupGame>) = assertThat(
+            read(BackupCodec.encode(backup.copy(games = backup.games + games))),
+        ).isEqualTo(BackupRead.Damaged)
+        val rungs = ladder("crane" to listOf("crane"), "react" to listOf("react"))
+        // A rung after a word not found.
+        val notFound = ladder("crane" to listOf("slate"), "react" to listOf("react"))
+        damaged(listOf(notFound.first().copy(conceded = true, finishedAt = at)) + notFound.drop(1))
+        // A rung on a pool it was not left.
+        damaged(rungs.take(1) + rungs.last().copy(attempts = 10))
+        // The first on another pool.
+        damaged(rungs.map { it.copy(attempts = it.attempts - 1) })
+        // A word found with no next rung, below the top.
+        damaged(rungs)
+        // In Hard.
+        damaged(rungs.map { it.copy(hard = true) })
+        // Two under way in a language.
+        val one = ladder("crane" to emptyList())
+        damaged(one + ladder("slate" to emptyList(), first = backup.games.size + 1))
+        // Six rungs.
+        val six = ladder(
+            "crane" to listOf("crane"),
+            "react" to listOf("react"),
+            "lemon" to listOf("lemon"),
+            "house" to listOf("house"),
+            "mouse" to listOf("mouse"),
+            "slate" to listOf("slate"),
+        )
+        damaged(six)
     }
 
     @Test

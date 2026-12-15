@@ -56,8 +56,14 @@ object Milestones {
         Milestone.SEVEN_DAILIES_IN_A_ROW ->
             Language.entries.any { Streaks.longest(facts.games, it) >= STREAK }
 
-        Milestone.FIRST_FOREIGN_WIN ->
-            facts.games.any { it.counted && it.state == GameState.WON && it.language != it.interfaceLanguage }
+        // A ladder's word found is a win once its ladder reaches the top (the owner, PLANNING §15, Open 31).
+        Milestone.FIRST_FOREIGN_WIN -> {
+            val top = Ladders.top(facts.games)
+            facts.games.any {
+                it.counted && it.state == GameState.WON && it.language != it.interfaceLanguage &&
+                    (it.ladder == null || it.ladder in top)
+            }
+        }
 
         Milestone.HUNDRED_WORDS -> facts.notebookSize >= NOTEBOOK
 

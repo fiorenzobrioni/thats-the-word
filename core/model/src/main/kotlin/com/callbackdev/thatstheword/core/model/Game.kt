@@ -36,6 +36,13 @@ sealed interface GameMode {
      * 14 Dec 2026).
      */
     data object Bridge : GameMode
+
+    /**
+     * One rung of a Ladder (VISION §8, PLANNING.md §4.13; the owner, PLANNING §15, Open 31): five
+     * words on one pool of attempts, each word found the next one's first row. Drawn at free play's
+     * [level]; free play only, in every language.
+     */
+    data class Ladder(val level: Level) : GameMode
 }
 
 /** The three hints, each once a game, each at the cost of one attempt (PLANNING.md §4.5). */
@@ -56,6 +63,9 @@ enum class HintKind {
  * [hintKinds] are the hints this solution can give: a word with no translation or no definition
  * in the interface language offers no such hint. A game in the interface's own language offers none
  * (VISION §5), nor does Translate, whose word shown is the hint already ([hintsAllowed]).
+ *
+ * [given] is a Ladder's row given (PLANNING.md §4.13): the last rung's solution, the first row of
+ * this one, marked as any guess and costing no attempt; null in every other game.
  */
 data class GameSetup(
     val language: Language,
@@ -65,6 +75,7 @@ data class GameSetup(
     val hard: Boolean = false,
     val interfaceLanguage: Language,
     val hintKinds: Set<HintKind> = emptySet(),
+    val given: Word? = null,
 ) {
     val length: Int get() = solution.length
 
@@ -77,6 +88,10 @@ data class GameSetup(
 
     init {
         require(attempts >= 1) { "a game needs an attempt" }
+        require(given == null || mode is GameMode.Ladder) { "only a Ladder's rung has a row given" }
+        require(given == null || (given.length == solution.length && given != solution)) {
+            "a row given is another word of the same length"
+        }
     }
 
     companion object {

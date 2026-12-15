@@ -1,6 +1,8 @@
 package com.callbackdev.thatstheword.core.domain.share
 
 import com.callbackdev.thatstheword.core.domain.game.Game
+import com.callbackdev.thatstheword.core.domain.game.LadderClimb
+import com.callbackdev.thatstheword.core.domain.game.LadderPlay
 import com.callbackdev.thatstheword.core.domain.game.Submission
 import com.callbackdev.thatstheword.core.domain.word
 import com.callbackdev.thatstheword.core.domain.wordsOf
@@ -10,6 +12,7 @@ import com.callbackdev.thatstheword.core.model.HintKind
 import com.callbackdev.thatstheword.core.model.Language
 import com.callbackdev.thatstheword.core.model.Level
 import com.google.common.truth.Truth.assertThat
+import org.junit.Assert.assertThrows
 import org.junit.Test
 import java.time.LocalDate
 
@@ -76,5 +79,38 @@ class ShareTextTest {
         assertThat(ShareText.RIGHT_PLACE).isEqualTo("🟦")
         assertThat(ShareText.ELSEWHERE).isEqualTo("🟠")
         assertThat(ShareText.ABSENT).isEqualTo("▫️")
+    }
+
+    @Test
+    fun `a ladder says its rungs and its pool, each rung's attempts, never a word`() {
+        val ladderLabels = labels.copy(modeName = "Ladder")
+        val first = Game.start(
+            LadderPlay.first(
+                GameSetup(
+                    language = Language.ENGLISH,
+                    mode = GameMode.Ladder(Level.BASE),
+                    solution = word("crane"),
+                    interfaceLanguage = Language.ITALIAN,
+                    hintKinds = HintKind.entries.toSet(),
+                ),
+            ),
+        ).play("nacho", "trace", "crane")
+        val second = Game.start(LadderPlay.next(first, word("slate"), HintKind.entries.toSet()))
+            .takeHint(HintKind.DEFINITION)
+            .play("stale", "slate")
+        val third = Game.start(LadderPlay.next(second, word("react"), emptySet())).play("trace").concede()
+        val text = ShareText.of(LadderClimb(listOf(first, second, third)), ladderLabels)
+        assertThat(text).isEqualTo(
+            """
+            That’s The Word · Ladder · English · 2/5 · 7/18
+            1 hint
+
+            3 · 3 · X
+            """.trimIndent(),
+        )
+        assertThat(text).doesNotContain("CRANE")
+        assertThrows(IllegalArgumentException::class.java) {
+            ShareText.of(LadderClimb(listOf(first)), ladderLabels)
+        }
     }
 }

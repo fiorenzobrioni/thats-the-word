@@ -58,12 +58,20 @@ sealed interface Submission {
  *
  * Attempts left are the attempts less the guesses and the hints, a hint costing one. Won when a
  * guess has every letter in its right place; lost when no attempt is left, or when the player left
- * the word for another ([conceded], free play's only: PLANNING.md §4.7).
+ * the word for another ([conceded], free play's and a Ladder's only: PLANNING.md §4.7, §4.13).
  */
 class Game private constructor(val setup: GameSetup, val moves: List<Move>, val conceded: Boolean = false) {
     val guesses: List<Guess>
     val hints: List<TakenHint>
     val state: GameState
+
+    /**
+     * A Ladder's row given (PLANNING.md §4.13): the last rung's solution with its marks against this
+     * one's, the grid's first row; it costs no attempt, and counts as a guess for every clue (the
+     * keyboard, the letter hint, Hard's rule). Null in every other game. Declared before the moves
+     * are replayed: a letter hint reads it.
+     */
+    val given: Guess? = setup.given?.let { Feedback.guess(setup.solution, it) }
 
     init {
         val guesses = ArrayList<Guess>()
@@ -74,7 +82,7 @@ class Game private constructor(val setup: GameSetup, val moves: List<Move>, val 
 
                 is Move.Hinted -> hints += TakenHint(
                     move.kind,
-                    if (move.kind == HintKind.LETTER) firstUnfound(setup.solution, guesses) else null,
+                    if (move.kind == HintKind.LETTER) firstUnfound(setup.solution, known(guesses)) else null,
                 )
             }
         }
@@ -93,7 +101,7 @@ class Game private constructor(val setup: GameSetup, val moves: List<Move>, val 
     val attemptsUsed: Int get() = moves.size
 
     /** Each letter's best mark so far, for the keyboard (a hint's letter is not a key's mark). */
-    val keyboard: Map<Letter, Mark> get() = Feedback.keyboard(guesses)
+    val keyboard: Map<Letter, Mark> get() = Feedback.keyboard(known(guesses))
 
     /**
      * The hints that can be taken now (PLANNING.md §4.5, the owner, PLANNING §15, Open 11): only in
@@ -108,7 +116,7 @@ class Game private constructor(val setup: GameSetup, val moves: List<Move>, val 
             }
             val taken = hints.mapTo(HashSet()) { it.kind }
             return setup.hintKinds.filterTo(LinkedHashSet()) { kind ->
-                kind !in taken && (kind != HintKind.LETTER || firstUnfound(setup.solution, guesses) != null)
+                kind !in taken && (kind != HintKind.LETTER || firstUnfound(setup.solution, known(guesses)) != null)
             }
         }
 
@@ -148,14 +156,23 @@ class Game private constructor(val setup: GameSetup, val moves: List<Move>, val 
     /**
      * The word left for a new one (PLANNING.md §4.7; the owner, §15, 13 Nov 2026): lost, and over,
      * whatever attempts were left. Only a free game under way, with a move made: a word never tried
-     * is not a game lost, and a daily is never given up (its day keeps its result).
+     * is not a game lost, and a daily is never given up (its day keeps its result). A Ladder is left
+     * the same way, at the rung it is on (§4.13): a rung with a row given is a ladder begun, tried
+     * or not.
      */
     fun concede(): Game {
         check(state == GameState.PLAYING) { "only a game under way is left" }
-        check(setup.mode is GameMode.Free) { "only a free word is left for another" }
-        check(moves.isNotEmpty()) { "a word never tried is not a game lost" }
+        check(concedable) { "only a free word or a ladder begun is left for another" }
         return Game(setup, moves, conceded = true)
     }
+
+    /** Whether [concede] may leave this game: a free word tried, a ladder begun. */
+    val concedable: Boolean
+        get() = when (setup.mode) {
+            is GameMode.Free -> moves.isNotEmpty()
+            is GameMode.Ladder -> moves.isNotEmpty() || given != null
+            else -> false
+        }
 
     /** Hard is chosen before the first guess, and holds for the game (PLANNING.md §4.4). */
     fun withHard(hard: Boolean): Game {
@@ -172,7 +189,7 @@ class Game private constructor(val setup: GameSetup, val moves: List<Move>, val 
     private fun hardRefusal(word: Word): Refusal? {
         val required = arrayOfNulls<Letter>(setup.length)
         val counts = LinkedHashMap<Letter, Int>()
-        for (guess in guesses) {
+        for (guess in known(guesses)) {
             val found = HashMap<Letter, Int>()
             for (i in 0 until guess.word.length) {
                 val mark = guess.marks[i]
@@ -196,6 +213,9 @@ class Game private constructor(val setup: GameSetup, val moves: List<Move>, val 
         return null
     }
 
+    /** Every row the clues come from: the row given first, then the guesses. */
+    private fun known(guesses: List<Guess>): List<Guess> = given?.let { listOf(it) + guesses } ?: guesses
+
     companion object {
         fun start(setup: GameSetup): Game = Game(setup, emptyList())
 
@@ -210,7 +230,7 @@ class Game private constructor(val setup: GameSetup, val moves: List<Move>, val 
             return if (conceded && game.state == GameState.PLAYING) game.concede() else game
         }
 
-        /** The leftmost position no guess has found in its right place, or null. */
+        /** The leftmost position no guess (the row given among them) has found in its right place, or null. */
         private fun firstUnfound(solution: Word, guesses: List<Guess>): Int? =
             (0 until solution.length).firstOrNull { i -> guesses.none { it.marks[i] == Mark.RIGHT_PLACE } }
     }

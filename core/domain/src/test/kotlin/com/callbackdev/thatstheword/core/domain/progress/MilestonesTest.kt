@@ -3,6 +3,7 @@ package com.callbackdev.thatstheword.core.domain.progress
 import com.callbackdev.thatstheword.core.domain.DAY
 import com.callbackdev.thatstheword.core.domain.daily
 import com.callbackdev.thatstheword.core.domain.free
+import com.callbackdev.thatstheword.core.domain.ladder
 import com.callbackdev.thatstheword.core.model.GameState
 import com.callbackdev.thatstheword.core.model.Language
 import com.callbackdev.thatstheword.core.model.Milestone
@@ -33,6 +34,15 @@ class MilestonesTest {
         assertThat(
             reached(listOf(free(interfaceLanguage = Language.ENGLISH))),
         ).containsExactly(Milestone.FIRST_FOREIGN_WIN)
+    }
+
+    @Test
+    fun `a ladder's words in a foreign language are a win once it reaches the top`() {
+        val foreign = Language.ENGLISH
+        assertThat(reached(ladder(1, 3, 4, null, interfaceLanguage = foreign)))
+            .doesNotContain(Milestone.FIRST_FOREIGN_WIN)
+        assertThat(reached(ladder(1, 3, 4, 2, 3, 3, interfaceLanguage = foreign)))
+            .containsExactly(Milestone.FIRST_FOREIGN_WIN)
     }
 
     @Test

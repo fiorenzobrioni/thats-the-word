@@ -66,3 +66,40 @@ fun translate(state: GameState = GameState.WON, language: Language = Language.IT
         hard = false,
         startedOn = LocalDate.of(2026, 12, 2),
     )
+
+/**
+ * A ladder's rungs' records (PLANNING.md §4.13), one per entry of [used]: the attempts each took,
+ * a null for a rung lost (on all it had); the first rung's id is [id], each on what the last left.
+ */
+fun ladder(
+    id: Long,
+    vararg used: Int?,
+    language: Language = Language.ITALIAN,
+    interfaceLanguage: Language = Language.ITALIAN,
+    hints: Int = 0,
+    playing: Boolean = false,
+): List<GameRecord> {
+    var pool = 18
+    return used.mapIndexed { i, attempts ->
+        val last = i == used.lastIndex
+        val state = when {
+            last && playing -> GameState.PLAYING
+            attempts == null -> GameState.LOST
+            else -> GameState.WON
+        }
+        val spent = attempts ?: if (state == GameState.LOST) pool else 0
+        GameRecord(
+            language = language,
+            interfaceLanguage = interfaceLanguage,
+            mode = GameMode.Ladder(Level.BASE),
+            solution = word("cuore", Language.ITALIAN),
+            state = state,
+            attemptsUsed = spent,
+            attempts = pool,
+            hints = if (i == 0) hints else 0,
+            hard = false,
+            startedOn = LocalDate.of(2026, 12, 3),
+            ladder = id,
+        ).also { pool -= spent }
+    }
+}

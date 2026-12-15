@@ -51,7 +51,8 @@ Translate, Review (the notebook's words at growing intervals, the database's ver
 (one meaning in two or three languages, a grid each, version 3); Phase 11, 1.2's
 Ladder, was built the same way on Open 31's proposals, which the owner took (PLANNING §4.13, §15,
 15 Dec 2026): five words on one pool of eighteen attempts, each found the next one's first row
-(`LadderPlay`, the database's version 4), its pool still to be felt on a phone; Phase 9 (the
+(`LadderPlay`, the database's version 4), its pool still to be felt on a phone; Phase 12, 1.2's
+Several grids, is planned, its details asked (PLANNING §15, Open 32) and nothing built; Phase 9 (the
 1.0.0 release) waits for the owner. The modules in the build are `:app`, `:core:model`, `:core:domain`, `:core:words`,
 `:core:data`, `:core:reminder`, `:core:designsystem`, `:core:testing`, `:feature:game`,
 `:feature:home`, `:feature:notebook`, `:feature:onboarding`, `:feature:progress`,

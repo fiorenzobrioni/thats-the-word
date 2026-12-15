@@ -30,6 +30,7 @@
 - **Done**: Phase 1b, the words again (14 Nov 2026; its rules reviewed against the sources and its open questions closed on 15 Dec 2026): no list of words kept anywhere, the editions' labels instead; a whole definition of two lines in the three languages for every solution; every length from 3 to 8 built, measured and shipped in the app (27.2 MB of word files); the daily schedules written anew.
 - **Built**: Phase 10, version 1.1's language modes (14 Dec 2026): Translate (§4.10), Review (§4.11, the database's version 2) and Bridge (§4.12, version 3). Their look on a phone, with TalkBack, is still to be had.
 - **Built**: Phase 11, version 1.2's first variant, the Ladder (15 Dec 2026; §4.13, the database's version 4): built on Open 31's proposals, which the owner took. Its look on a phone, with TalkBack, and its pool felt by playing are still to be had.
+- **Planned**: Phase 12, version 1.2's second variant, Several grids (§11; the owner, §15, 15 Dec 2026): its details proposed and asked (Open 32), nothing built until they are answered.
 - **Next**: Phase 9, the 1.0.0 release on GitHub, when the owner asks for it (§15, 14 Dec 2026). What is still open (§15) is needed by the phases it names.
 - **Later, and optional**: Google Play, F-Droid (§11).
 
@@ -615,9 +616,23 @@ Built before the 1.0.0 release, as Phase 10 was; the first of 1.2's variants, th
 
 **Acceptance (a phone's):** ladders played to their top and lost, in the three interface languages and in a foreign game language with its hints, once with TalkBack; the pool's size felt, and changed if it is wrong.
 
+### Phase 12 — Version 1.2: Several grids (VISION §8; the owner, §15, 15 Dec 2026)
+
+Built before the 1.0.0 release, as Phases 10 and 11 were; 1.2's second variant. Two or four words found in parallel with the same attempts: every word typed is played in every grid not yet found (VISION §8). Its details are Open 32's, asked before anything is built; the steps below are the proposal's and change with the answers.
+
+- [ ] Open 32 answered before it is built
+- [ ] The domain: `GameMode.Grids(count, level)`; each grid a game of its own, the guesses the same in every grid still open; the attempts (two grids, seven; four, nine); the draw of the words (free play's rules over the language's past grids); a set's result (grids found, attempts used); every new case named in a test (§4.9)
+- [ ] The data: `games.grids` (a grid's set: its first grid's id), the database's version 5 with its tested migration; the backup file's check of a set (its grids of one kind and one level, the same guesses in each until it is found, one set under way a language)
+- [ ] The game page: two grids side by side, four in two pairs, the tiles as large as the page allows; a grid found closed and quiet; the keyboard's keys marking each grid in its own corner, by shape; the end card of the set
+- [ ] The start page: the card of Several grids under the Ladder's, two or four chosen there, at free play's level; a set under way taken up, or left for a new one
+- [ ] The progress page (two grids and four counted apart), the notebook, the share text and picture, the first line said once
+- [ ] The attempts tuned by playing on a phone (Open 32: seven and nine, from a simulation)
+
+**Acceptance (a phone's):** two and four grids played to their end, found and not, in the three interface languages, once with TalkBack; the keys' corners read at a glance; the attempts felt, and changed if wrong.
+
 ### Version 1.2 and later — the other variants (VISION §8)
 
-Several grids, variable length, the lying row: their attempts tuned by playing prototypes.
+Variable length, the lying row: their attempts tuned by playing prototypes.
 
 ### Google Play and F-Droid (optional, later)
 
@@ -668,7 +683,7 @@ As the family's: the same key, the store listing, the data safety form ("no data
 
 ### Open
 
-What is still to decide or to do, in one place, besides the steps of the phases in §11 (which keep their boxes there): a box opens here, with the reference to the log entry it comes from, and closes here, with the one that closes it. A new question is written here and asked before it is built. The owner answered 1 to 9, 11, 12 and 13 on 12 Nov 2026, and 14 to 17 on 13 Nov 2026, 27 and 28 on 14 Dec 2026; 23 to 26, 29 and 30 were closed on 15 Dec 2026, the owner leaving them to the review's advice, and 31 the same day, the owner taking its proposals. Nothing is open.
+What is still to decide or to do, in one place, besides the steps of the phases in §11 (which keep their boxes there): a box opens here, with the reference to the log entry it comes from, and closes here, with the one that closes it. A new question is written here and asked before it is built. The owner answered 1 to 9, 11, 12 and 13 on 12 Nov 2026, and 14 to 17 on 13 Nov 2026, 27 and 28 on 14 Dec 2026; 23 to 26, 29 and 30 were closed on 15 Dec 2026, the owner leaving them to the review's advice, and 31 the same day, the owner taking its proposals. Open: 32, Several grids' details (asked on 15 Dec 2026).
 
 From this review (§15, 12 Nov 2026, «The repository, the vision's review and this plan»), each with a proposal:
 
@@ -737,6 +752,10 @@ From Phase 0:
 - [x] **The environment's setup script**: `build-tools;36.0.0` added to its `sdkmanager` line, for every repository of the family (§15, 12 Nov 2026, «The owner's answers»).
 
 ---
+
+From Phase 12 (§15, 15 Dec 2026, «Version 1.2 goes on: Several grids planned»):
+
+- [ ] **32. Several grids' details**, every one proposed, those VISION leaves to playing too, as for the Ladder (the numbers are a simulation's, measured on the five-letter files, to be felt on a phone). (a) **Its shape**: five letters; **two grids on seven attempts**, or **four grids on nine**, the player choosing on the card; every word typed is played in every grid not yet found, a refusal said once; a grid found takes no more rows and closes, quiet, with its rows kept. (b) **The words**: free play's level of the game language, a different word a grid, drawn by free play's rules (§4.7) over the language's past grids; nothing else asked of them. (c) **Its end**: won when every grid is found, the attempts left said; over when the attempts run out, the words not found shown, the grids found said («3 of 4»). (d) **On a phone**: two grids side by side, four in two pairs, the tiles as large as the page allows (about 32 dp for two, 28 dp for four on a phone held upright; larger on an open foldable), the page scrolling when the text is large; each grid's row being typed shows the same letters. (e) **The keyboard**: a key marks each grid in its own corner (the first grid top left, the second top right, the third bottom left, the fourth bottom right), the right place a small square, elsewhere a small dot, as the keys mark one grid now; a key sunk only when its letter is in no open grid; TalkBack says each grid's mark («E: right place in the first, elsewhere in the third»). (f) **Where and for whom**: free play only, no daily; in every game language, the player's own too; its card under the Ladder's on the start page, two or four chosen there; one set under way a language, taken up, or left for a new one as a free word is (left after a guess: over, counted as not found, its words in the notebook as missed). (g) **Hard**: not offered (VISION §8 gives it to the daily and free play; one rule kept in four grids at once would weigh more than it helps). **Hints**: none (a hint is one grid's, the attempts are every grid's; the level and the meanings at the end are the help, as in Bridge). (h) **Counted**: two modes of their own, «Two grids» and «Four grids» (`ProgressMode.TWO_GRIDS`, `FOUR_GRIDS`): played, every grid found, the distribution of the attempts used (1 to 7, 1 to 9) and the sets not found; no streak; no new milestone (a set found in a foreign language is a first win there); every grid's word in the notebook when the set ends, with its own result, and back for review. (i) **Shared**, as text and picture, without the words: «That's The Word · Four grids · Italian · 8/9», then the attempt each grid was found on («5 · 8 · 3 · X»); the picture the grids' shapes, side by side or in two pairs. (j) **Its name**: Several grids / Più griglie / Varias cuadrículas on the start page; its two kinds Two grids / Due griglie / Dos cuadrículas and Four grids / Quattro griglie / Cuatro cuadrículas. (k) **Its first time**: one line under the grids, said once: one word, played in every grid. (l) **Its motion**: a row revealed in each open grid one after the other, its tiles staggered as now; a grid found does its wave, then settles a shade quieter. Or, easier or harder: eight and ten attempts (easier), six and nine (harder); four grids only; the hints, each a grid's, costing an attempt of all.
 
 ### Log since 14 Nov 2026
 
@@ -889,3 +908,10 @@ The owner left Open 23 to 26, 29 and 30 to the review's advice, after reading th
 - **Open 31 answered**: every proposal taken as written (a to k). Built as §4.13 says; the pool of eighteen and the five rungs are the simulation's, still to be felt on a phone (§11 Phase 11's last step).
 - **How it is held**: a rung is a game (`GameMode.Ladder(level)`, `games.ladder`, the database's version 4 with `Migration3To4` tested); the row given is the setup's (`GameSetup.given`), computed from the rung before's solution when a rung is loaded, never stored and never a move, so the marks still follow from the words alone (§4.3). The engine counts it as a row of the grid for the letter hint, the keyboard's marks and Hard's rule (a ladder is never Hard, but the rule stays whole). The backup file stays version 2 (no release wrote it) and checks a ladder whole (§5).
 - **Decided in building, within the proposals**: (1) the next rung is written in the transaction of the move that finds the word before it, so a ladder is never found between two rungs, and the end card's «The next rung» opens it once that move is saved; (2) a later rung left before any move counts as tried (its row given is a start): asked first, then over, its word in the notebook as missed, as (e) says of a ladder left after a guess; only a first rung never tried goes without a trace; (3) a word found on the pool's last attempt ends the ladder at the rungs climbed (no rung with nothing to play it); (4) the first win in a foreign language counts a ladder's rungs only once it reached the top (the proposal's «a ladder climbed»); (5) a rung's hints are drawn at its grid's foot as any game's, pushed down a row when the grid grows; (6) the shared picture draws the rungs bottom to top, a rung never reached an empty frame, the attempts spent from the pool under the score; (7) the progress page draws its modes as wrapping chips once there are more than four (five names side by side broke a word in two in Italian), the chosen one in the segments' ink and with a check.
+
+### 15 Dec 2026 — Version 1.2 goes on: Several grids planned (owner: "Passiamo alla prossima variante della 1.2")
+
+- **Phase 12** (§11): Several grids, the next of 1.2's variants in VISION §8's order, built before the 1.0.0 release as Phases 10 and 11 were. Nothing is built until Open 32 is answered.
+- **Open 32 asked**, every detail with a proposal, the attempts too, as the owner asked of the Ladder: a proposal to start from, felt on a phone and changed if wrong (§11's last step).
+- **How the numbers were found**: on the five-letter files, Base and Intermediate, with the Ladder's three simulated players, each aiming every guess at the open grid with the fewest words left and playing it in every open grid. One word: the strong player finds it in 6 attempts 99 to 100% of the time, the middle one 93 to 98%, the weaker 77 to 82%. Two grids on seven: 99 to 100%, 80 to 90%, 50 to 68%; on eight: 100%, 93 to 100%, 70 to 77%. Four grids on nine: 98 to 99%, 74 to 89%, 18 to 50%; on ten: 99 to 100%, 89 to 98%, 42 to 75%. Seven and nine are proposed: the middle player's reach close to the Ladder's (72 to 86%), the weaker one's a real stretch, eased by free play's level; eight and ten are the easier choice. The weaker player is the simulation's harshest, aiming one grid at a time with any word: a person who plays a guess for two grids at once does better.
+- **Not asked, written here for the owner to see**: each grid is a game of its own, as a Bridge's grid and a Ladder's rung are (`games.grids`, the database's version 5), its guesses the set's until it is found, so the marks still follow from the words alone (§4.3) and a set is taken up by replaying its grids; the backup file stays version 2, which no release has written. The home-screen card shows today's words only, so it does not change.

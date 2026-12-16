@@ -228,4 +228,6 @@
     <string name="lesson_hints">Serve una mano? La lampadina in alto dà un aiuto, per un tentativo.</string>
     <string name="lesson_done">È tutto qui. Una parola nuova ogni giorno, in ogni lingua.</string>
     <string name="end_start_playing">Inizia a giocare</string>
+    <!-- The guided game's end: the way to the guide (PLANNING.md §7.10). -->
+    <string name="end_read_guide">Leggi la guida</string>
 </resources>

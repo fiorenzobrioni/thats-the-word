@@ -191,6 +191,9 @@ fun ThatsTheWordRoot(
                         onBack = { backStack.removeLastOrNull() },
                         onOpenGame = { backStack.replaceTop(GameKey(it)) },
                         askToLeave = key.askToLeave,
+                        // In the guided game's place: Back from the guide lands where the game
+                        // was opened from, the start page after the first run, Settings after.
+                        onOpenGuide = { backStack.replaceTop(GuideKey) },
                     )
                 }
                 entry<GridsKey> { key ->

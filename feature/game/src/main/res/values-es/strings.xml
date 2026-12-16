@@ -228,4 +228,6 @@
     <string name="lesson_hints">¿Te atascas? La bombilla de arriba da una pista, a cambio de un intento.</string>
     <string name="lesson_done">Eso es todo. Una palabra nueva cada día, en cada idioma.</string>
     <string name="end_start_playing">Empezar a jugar</string>
+    <!-- The guided game's end: the way to the guide (PLANNING.md §7.10). -->
+    <string name="end_read_guide">Lee la guía</string>
 </resources>

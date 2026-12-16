@@ -24,6 +24,7 @@ import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -77,6 +78,7 @@ internal fun EndCard(
     modifier: Modifier = Modifier,
     onToggleNotebook: (Int) -> Unit = {},
     onSound: (GameSound) -> Unit = {},
+    onGuide: (() -> Unit)? = null,
 ) {
     val locale = LocalConfiguration.current.locales[0]
     val won = state.state == GameState.WON
@@ -183,6 +185,13 @@ internal fun EndCard(
                         ),
                         textAlign = TextAlign.Center,
                     )
+                }
+            }
+            if (state.next == NextGame.START_PLAYING && onGuide != null) {
+                // The guided game's end is the first run's last page: the guide's door, quiet,
+                // under the way into the game (PLANNING.md §7.10).
+                TextButton(onClick = onGuide, modifier = Modifier.heightIn(min = 48.dp).testTag(GameTags.GUIDE)) {
+                    Text(stringResource(R.string.end_read_guide), textAlign = TextAlign.Center)
                 }
             }
             if (state.shareable) {

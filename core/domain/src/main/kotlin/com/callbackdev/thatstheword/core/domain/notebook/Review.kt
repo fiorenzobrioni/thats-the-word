@@ -71,11 +71,36 @@ object Review {
         today: LocalDate,
         reviewable: (Word) -> Boolean,
     ): List<Word> {
-        if (language == interfaceLanguage) return emptyList()
         val finishedToday = records.count {
             it.language == language && it.mode == GameMode.Review && it.state.finished && it.startedOn == today
         }
         val room = (DAILY_LIMIT - finishedToday).coerceAtLeast(0)
+        return dueBeyondLimit(entries, language, interfaceLanguage, today, reviewable).take(room)
+    }
+
+    /**
+     * How many of [language]'s words are due on [today] and held back by the day's limit ([due]
+     * offers the rest): the words that come back tomorrow, once the day's reviews are done.
+     */
+    fun heldBack(
+        entries: List<NotebookEntry>,
+        records: List<GameRecord>,
+        language: Language,
+        interfaceLanguage: Language,
+        today: LocalDate,
+        reviewable: (Word) -> Boolean,
+    ): Int = dueBeyondLimit(entries, language, interfaceLanguage, today, reviewable).size -
+        due(entries, records, language, interfaceLanguage, today, reviewable).size
+
+    /** Every word of [language] due on [today], in the order [due] offers them, before the day's limit. */
+    private fun dueBeyondLimit(
+        entries: List<NotebookEntry>,
+        language: Language,
+        interfaceLanguage: Language,
+        today: LocalDate,
+        reviewable: (Word) -> Boolean,
+    ): List<Word> {
+        if (language == interfaceLanguage) return emptyList()
         return entries.asSequence()
             .filter { it.language == language && !it.reviewDue.isAfter(today) }
             // The word last: two words met the same day come in the order of their letters, the same
@@ -83,7 +108,6 @@ object Review {
             .sortedWith(compareBy<NotebookEntry>({ it.reviewDue }, { it.firstMet }, { it.word.toString() }))
             .map { it.word }
             .filter(reviewable)
-            .take(room)
             .toList()
     }
 

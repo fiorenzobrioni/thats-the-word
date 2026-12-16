@@ -156,9 +156,9 @@ fun SettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(28.dp),
             ) {
                 GuideCard(actions.guide, Modifier.arrive(0, arrived))
-                HowToPlay(state.interfaceLanguage, actions.playGuided, Modifier.arrive(0, arrived))
-                GameSection(state, actions, Modifier.arrive(1, arrived))
-                SettingsSection(stringResource(R.string.settings_app_language_section), Modifier.arrive(2, arrived)) {
+                HowToPlay(state.interfaceLanguage, actions.playGuided, Modifier.arrive(1, arrived))
+                GameSection(state, actions, Modifier.arrive(2, arrived))
+                SettingsSection(stringResource(R.string.settings_app_language_section), Modifier.arrive(3, arrived)) {
                     LinkRow(
                         title = stringResource(languageName(state.interfaceLanguage)),
                         line = stringResource(R.string.settings_app_language_line),
@@ -167,11 +167,11 @@ fun SettingsScreen(
                         external = true,
                     )
                 }
-                ReminderSection(state, reminderBlock, actions, Modifier.arrive(3, arrived))
-                homeCard?.let { HomeCardSection(it, actions, Modifier.arrive(3, arrived)) }
-                FeelSection(state, actions, Modifier.arrive(4, arrived))
-                AppearanceSection(state, actions, Modifier.arrive(5, arrived))
-                SettingsSection(stringResource(R.string.settings_data_section), Modifier.arrive(6, arrived)) {
+                ReminderSection(state, reminderBlock, actions, Modifier.arrive(4, arrived))
+                homeCard?.let { HomeCardSection(it, actions, Modifier.arrive(4, arrived)) }
+                FeelSection(state, actions, Modifier.arrive(5, arrived))
+                AppearanceSection(state, actions, Modifier.arrive(6, arrived))
+                SettingsSection(stringResource(R.string.settings_data_section), Modifier.arrive(7, arrived)) {
                     LinkRow(
                         title = stringResource(R.string.settings_data),
                         line = stringResource(R.string.settings_data_line),
@@ -179,7 +179,7 @@ fun SettingsScreen(
                         tag = SettingsTags.DATA,
                     )
                 }
-                AboutSection(version, actions, Modifier.arrive(7, arrived))
+                AboutSection(version, actions, Modifier.arrive(8, arrived))
             }
         }
     }

@@ -105,6 +105,15 @@
     <!-- The language as inside a sentence. -->
     <string name="widget_notebook_empty_hint">Le parole che incontri in %1$s arrivano qui.</string>
     <string name="widget_notebook_due_title">Oggi sono tutte da ripassare</string>
+    <!-- The day's reviews done, and the words the day's limit held back for tomorrow. -->
+    <string name="widget_notebook_reviewed_title">Il ripasso di oggi è fatto</string>
+    <plurals name="widget_notebook_tomorrow">
+        <item quantity="one">%d parola torna domani</item>
+        <item quantity="many">%d parole tornano domani</item>
+        <item quantity="other">%d parole tornano domani</item>
+    </plurals>
+    <!-- Words in the notebook, none with anything to say in the player's language, none to review. -->
+    <string name="widget_notebook_nothing_title">Oggi nessuna parola da mostrare</string>
     <string name="widget_config_word_language">La sua lingua</string>
     <string name="widget_config_word_language_game">La lingua del gioco</string>
     <!-- The game language now, as inside a sentence. -->

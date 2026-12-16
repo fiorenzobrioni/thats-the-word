@@ -16,9 +16,13 @@ import kotlin.random.Random
  *   the player has still to play; in the player's own language nothing is ever due;
  * - **with something to say** ([shows]: a translation or a meaning), so the card is never a word
  *   alone;
- * - drawn from those by the date, the same all day: in turns, every word once before any comes
- *   back, the turn shuffled anew each time, and never the same word two days running (with the same
- *   words: a new word met changes the turn).
+ * - drawn from those by the date, the same all day: in turns while the words stay the same, every
+ *   word once before any comes back, the turn shuffled anew each time; and **never the same word two
+ *   days running**, also as new words come in (a word met changes how many there are, and so the
+ *   turn: the draw then takes the next word where it would have shown yesterday's again).
+ *
+ * Yesterday's word is the draw's own, worked out again from the same notebook ([LOOK_BACK] days of
+ * it, so a change of turn far back cannot reach today): what a past day showed is never stored.
  *
  * A review played today makes its word a candidate again, the one change the card may see in a day:
  * the player is in the game then.
@@ -31,16 +35,42 @@ object NotebookPick {
         today: LocalDate,
         shows: (NotebookEntry) -> Boolean,
     ): NotebookEntry? {
-        val usable = entries
-            .filter { it.language == language }
-            .filter { language == interfaceLanguage || it.reviewDue.isAfter(today) }
-            .filter(shows)
-        val older = usable.filter { it.firstMet.isBefore(today) }
-        val candidates = older.ifEmpty { usable }
-            // The word last: two met the same day come in their letters' order at every reading.
-            .sortedWith(compareBy<NotebookEntry>({ it.firstMet }, { it.word.toString() }))
-        if (candidates.isEmpty()) return null
-        return candidates[index(today.toEpochDay(), language, candidates.size)]
+        // Asked once a word: what it means is read from the words' files.
+        val usable = entries.filter { it.language == language }.filter(shows)
+        var shown: NotebookEntry? = null
+        for (back in LOOK_BACK downTo 0L) {
+            val day = today.minusDays(back)
+            val candidates = candidates(usable, language, interfaceLanguage, day)
+            if (candidates.isEmpty()) {
+                shown = null
+                continue
+            }
+            val drawn = index(day.toEpochDay(), language, candidates.size)
+            val yesterday = shown?.word
+            shown = if (candidates[drawn].word == yesterday) {
+                candidates[(drawn + 1) % candidates.size]
+            } else {
+                candidates[drawn]
+            }
+        }
+        return shown
+    }
+
+    /**
+     * The words a card may show on [day], in a fixed order: not due for review (but in the player's
+     * own language, where nothing is), met before the day, or that day where none is older.
+     */
+    private fun candidates(
+        usable: List<NotebookEntry>,
+        language: Language,
+        interfaceLanguage: Language,
+        day: LocalDate,
+    ): List<NotebookEntry> {
+        val notDue = usable.filter { language == interfaceLanguage || it.reviewDue.isAfter(day) }
+        val met = notDue.filter { !it.firstMet.isAfter(day) }
+        val older = met.filter { it.firstMet.isBefore(day) }
+        // The word last: two met the same day come in their letters' order at every reading.
+        return older.ifEmpty { met }.sortedWith(compareBy<NotebookEntry>({ it.firstMet }, { it.word.toString() }))
     }
 
     /**
@@ -62,6 +92,9 @@ object NotebookPick {
         (0 until size).shuffled(Random(turn * LANGUAGE_SEEDS + language.ordinal)).toMutableList()
 
     private const val LANGUAGE_SEEDS = 31L
+
+    /** The days before today the draw is worked out over: enough for yesterday's word to be its own. */
+    private const val LOOK_BACK = 7L
 }
 
 /** The parts of the notebook card, in the order it draws them. */
@@ -122,4 +155,29 @@ object NotebookFit {
 
     /** The air between two parts. */
     const val GAP = 4f
+}
+
+/**
+ * What the notebook card says where it has no word to show (PLANNING.md §7.9), so it never says
+ * something the notebook does not hold: [EMPTY], no word of the language yet; [ALL_DUE], every word
+ * waiting for its review, so many today, and a touch opens it; [REVIEWED], the day's reviews done
+ * and the words the day's limit held back waiting for tomorrow; [NOTHING], words that have nothing
+ * to say in the player's language, and none to review.
+ */
+enum class NotebookMessage {
+    EMPTY,
+    ALL_DUE,
+    REVIEWED,
+    NOTHING,
+    ;
+
+    companion object {
+        /** From how many words the notebook [held] in the language, [due] today and [heldBack] for tomorrow. */
+        fun of(held: Int, due: Int, heldBack: Int): NotebookMessage = when {
+            held == 0 -> EMPTY
+            due > 0 -> ALL_DUE
+            heldBack > 0 -> REVIEWED
+            else -> NOTHING
+        }
+    }
 }

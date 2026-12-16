@@ -64,16 +64,19 @@ class WidgetConfigActivity : ComponentActivity() {
             val settings by settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
             var look by remember { mutableStateOf<WidgetLook?>(null) }
             var model by remember { mutableStateOf<WidgetModel?>(null) }
-            LaunchedEffect(appWidgetId) {
-                look = looks.lookFor(appWidgetId)
+            LaunchedEffect(appWidgetId) { look = looks.lookFor(appWidgetId) }
+            // The card's day, read once the look is: the notebook card's word is its language's, so
+            // its preview is read again as the language changes, with the look chosen here rather
+            // than the one still on its way to the store.
+            val lookRead = look != null
+            val wordLanguage = look?.wordLanguage.takeIf { kind == CardKind.NOTEBOOK }
+            LaunchedEffect(lookRead, wordLanguage) {
+                val shown = look ?: return@LaunchedEffect
                 // The games could not be read: the sample day still shows what a choice does.
-                model = runCatching { loader.load(appWidgetId, kind) }.getOrNull()
-                    ?: if (kind ==
-                        CardKind.NOTEBOOK
-                    ) {
-                        WidgetSamples.notebookModel(applicationContext)
-                    } else {
-                        WidgetSamples.model()
+                model = runCatching { loader.load(appWidgetId, kind, shown) }.getOrNull()
+                    ?: when (kind) {
+                        CardKind.NOTEBOOK -> WidgetSamples.notebookModel(applicationContext)
+                        CardKind.TODAY -> WidgetSamples.model()
                     }
             }
 

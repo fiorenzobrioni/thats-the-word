@@ -18,7 +18,8 @@ class NotebookCardTest {
         reviewDue: LocalDate = today.plusDays(1000),
     ) = NotebookEntry(
         language = language,
-        word = Word.ofIndices(letter, 0, 0, 0, 0),
+        // Past the alphabet, the second letter counts on: sixty words and more stay distinct.
+        word = Word.ofIndices(letter % 26, letter / 26, 0, 0, 0),
         firstMet = firstMet,
         lastMet = firstMet,
         timesMet = 1,
@@ -90,6 +91,29 @@ class NotebookCardTest {
         val mute = entry(2)
         assertThat(NotebookPick.of(listOf(english, mute), Language.ITALIAN, Language.ENGLISH, today) { it != mute })
             .isNull()
+    }
+
+    @Test
+    fun `never yesterday's word again, also as a word is met every day`() {
+        // A player of every day: one word more each day, so the number of words, and the turn, change daily.
+        val words = (0 until 60).map { entry(it, firstMet = today.minusDays(60L - it)) }
+        for (day in 1L..55L) {
+            val date = today.minusDays(55L).plusDays(day)
+            val known = words.filter { it.firstMet.isBefore(date) }
+            val picked = pick(known, date)
+            assertThat(picked).isNotNull()
+            assertThat(picked).isNotEqualTo(pick(known, date.minusDays(1)))
+        }
+    }
+
+    @Test
+    fun `with no word to show, the card says what the notebook holds`() {
+        assertThat(NotebookMessage.of(held = 0, due = 0, heldBack = 0)).isEqualTo(NotebookMessage.EMPTY)
+        assertThat(NotebookMessage.of(held = 5, due = 5, heldBack = 0)).isEqualTo(NotebookMessage.ALL_DUE)
+        assertThat(NotebookMessage.of(held = 30, due = 2, heldBack = 10)).isEqualTo(NotebookMessage.ALL_DUE)
+        // The day's twenty reviews done, the rest due tomorrow: never «0 words to review».
+        assertThat(NotebookMessage.of(held = 30, due = 0, heldBack = 10)).isEqualTo(NotebookMessage.REVIEWED)
+        assertThat(NotebookMessage.of(held = 3, due = 0, heldBack = 0)).isEqualTo(NotebookMessage.NOTHING)
     }
 
     /** A part as the widget measures it, its lines at the family's 1.32 em at [scale]. */

@@ -45,9 +45,12 @@ class NotebookCardTest {
         )
     }
 
-    private fun empty(held: Int, due: Int) = WidgetSamples.notebookModel(context).let { model ->
-        model.copy(notebook = model.notebook?.copy(written = null, held = held, due = due))
+    private fun empty(held: Int, due: Int, heldBack: Int = 0) = WidgetSamples.notebookModel(context).let { model ->
+        model.copy(notebook = model.notebook?.copy(written = null, held = held, due = due, heldBack = heldBack))
     }
+
+    /** Every message the card may say in place of a word: empty, all due, the day's review done, nothing. */
+    private fun messages() = listOf(empty(0, 0), empty(5, 5), empty(30, 0, heldBack = 10), empty(3, 0))
 
     private fun assertNothingCut() {
         for (model in listOf(WidgetSamples.notebookModel(context), long())) {
@@ -56,7 +59,7 @@ class NotebookCardTest {
                 assertWithMessage("cut at ${size.width} × ${size.height}").that(cut).isEmpty()
             }
         }
-        for (model in listOf(empty(0, 0), empty(5, 5), WidgetModel.unavailable(CardKind.NOTEBOOK))) {
+        for (model in messages() + WidgetModel.unavailable(CardKind.NOTEBOOK)) {
             for (size in grants) {
                 val cut =
                     cutTexts(context, size, stretch = 1.05f, mayEllipsize = { true }) { NotebookCardContent(model) }
@@ -98,7 +101,7 @@ class NotebookCardTest {
         listOf(Grants.FourByOne, Grants.FourByTwo).forEach { size ->
             board.row(size to renderCard(context, size) { NotebookCardContent(long()) })
         }
-        listOf(empty(0, 0), empty(5, 5)).forEach { model ->
+        messages().forEach { model ->
             board.row(Grants.FourByOne to renderCard(context, Grants.FourByOne) { NotebookCardContent(model) })
         }
         board.draw().saveTo(out, name)

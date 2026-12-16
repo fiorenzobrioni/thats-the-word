@@ -51,7 +51,6 @@ import com.callbackdev.thatstheword.core.designsystem.theme.ScreenMargin
 import com.callbackdev.thatstheword.core.designsystem.theme.balanced
 import com.callbackdev.thatstheword.core.designsystem.theme.padding
 import com.callbackdev.thatstheword.core.designsystem.theme.pageGutter
-import com.callbackdev.thatstheword.core.domain.share.ShareText
 import com.callbackdev.thatstheword.core.model.Mark
 
 /** Tags for the tests. */
@@ -386,10 +385,3 @@ private fun rememberGuideSamples(): GuideSamples {
 }
 
 private val TILE = 44.dp
-
-/** The share text's symbols, the domain's: what the text a player sends really holds. */
-internal fun Mark.symbol(): String = when (this) {
-    Mark.RIGHT_PLACE -> ShareText.RIGHT_PLACE
-    Mark.ELSEWHERE -> ShareText.ELSEWHERE
-    Mark.ABSENT -> ShareText.ABSENT
-}

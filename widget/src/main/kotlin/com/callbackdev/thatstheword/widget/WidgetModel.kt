@@ -43,6 +43,7 @@ enum class CardKind {
  * @property written the word as it is written (*città*); null when the notebook holds none to show.
  * @property held how many words of [language] the notebook holds: none says something else than
  *   none to show today.
+ * @property heldBack the words due today that the day's limit of reviews holds back for tomorrow.
  */
 data class NotebookCardDay(
     val language: Language,
@@ -52,6 +53,7 @@ data class NotebookCardDay(
     val meaning: String? = null,
     val due: Int = 0,
     val held: Int = 0,
+    val heldBack: Int = 0,
 )
 
 /**
@@ -90,9 +92,13 @@ constructor(
     private val lexicons: Lexicons,
     private val interfaceLanguage: InterfaceLanguage,
 ) {
-    suspend fun load(appWidgetId: Int, kind: CardKind = CardKind.TODAY): WidgetModel {
+    /**
+     * [appWidgetId]'s model, in its stored look, or in [chosen]: the settings page's, which reads the
+     * card's day with a choice not yet saved.
+     */
+    suspend fun load(appWidgetId: Int, kind: CardKind = CardKind.TODAY, chosen: WidgetLook? = null): WidgetModel {
         val current = settings.current()
-        val look = looks.lookFor(appWidgetId)
+        val look = chosen ?: looks.lookFor(appWidgetId)
         val records = games.records().first()
         val calendar = DailyCalendar(clock.get())
         return WidgetModel(
@@ -115,12 +121,17 @@ constructor(
         val speaks = interfaceLanguage.current()
         fun meaningOf(word: Word) = lexicons.of(language, word.length).meaning(word, speaks)
         val picked = NotebookPick.of(entries, language, speaks, today) { meaningOf(it.word).known }
-        val due = Review.due(entries, records, language, speaks, today) { word ->
-            !Review.prompt(lexicons.of(language, word.length), word, speaks).empty
-        }.size
+        val reviewable = { word: Word -> !Review.prompt(lexicons.of(language, word.length), word, speaks).empty }
+        val due = Review.due(entries, records, language, speaks, today, reviewable).size
         val held = entries.count { it.language == language }
         val meaning = picked?.let { meaningOf(it.word) }
-            ?: return NotebookCardDay(language, written = null, due = due, held = held)
+            ?: return NotebookCardDay(
+                language,
+                written = null,
+                due = due,
+                held = held,
+                heldBack = Review.heldBack(entries, records, language, speaks, today, reviewable),
+            )
         return NotebookCardDay(
             language = language,
             written = meaning.written.first(),

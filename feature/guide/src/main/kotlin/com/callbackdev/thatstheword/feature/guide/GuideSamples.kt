@@ -42,23 +42,33 @@ class GuideSamples private constructor(
 
     /**
      * The keys the two tries touched, in the order they were first typed, each in its letter's best
-     * mark so far, as the keyboard keeps it (PLANNING.md §4.2).
+     * mark so far: the keyboard's own rule ([Feedback.keyboard], PLANNING.md §4.2).
      */
     val keys: List<SampleLetter>
-        get() = (tryRow + twiceRow)
-            .groupBy { it.letter }
-            .map { (letter, seen) -> SampleLetter(letter, seen.mapNotNull { it.mark }.maxByOrNull { it.ordinal }) }
+        get() {
+            val tries = listOf(attempt, twice)
+            val best = Feedback.keyboard(tries.map { Feedback.guess(solution, it) })
+            return tries
+                .flatMap { word -> shown(word).mapIndexed { i, c -> word[i] to c } }
+                .distinctBy { (letter, _) -> letter }
+                .map { (letter, c) -> SampleLetter(c, best[letter]) }
+        }
 
     /**
-     * The text the example would share, found on the third try (the two tries, then the word): the
-     * domain's symbols, never the word, as a player's result is sent.
+     * The text the example would share, found on the third try (the two tries, then the word),
+     * written by the domain ([ShareText.word]) as a player's result is: the symbols, never the word.
      */
     fun shareText(app: String, languageName: String): String {
-        val rows = listOf(attempt, twice, solution).map { guess ->
-            Feedback.marks(solution, guess).joinToString("") { it.symbol() }
-        }
-        val title = listOf(app, "#$SAMPLE_DAILY", languageName, "${rows.size}/${GameSetup.ATTEMPTS}")
-        return (listOf(title.joinToString(ShareText.SEPARATOR), "") + rows).joinToString("\n")
+        val guesses = listOf(attempt, twice, solution).map { Feedback.guess(solution, it) }
+        return ShareText.word(
+            appName = app,
+            mode = ShareText.daily(SAMPLE_DAILY),
+            languageName = languageName,
+            score = guesses.size.toString(),
+            attempts = GameSetup.ATTEMPTS,
+            extras = emptyList(),
+            guesses = guesses,
+        )
     }
 
     private fun row(guess: Word, against: Word): List<SampleLetter> {

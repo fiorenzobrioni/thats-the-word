@@ -103,6 +103,6 @@
     <string name="guide_cards_p1">Due schede: la parola di oggi in ogni lingua, disegnata come la disegna il gioco, con la tua serie; e una parola dal quaderno, una nuova ogni giorno, con che cosa significa. Ogni scheda ha le sue impostazioni: il colore, la finitura, che cosa mostra.</string>
 
     <string name="guide_data_title">I tuoi dati</string>
-    <string name="guide_data_p1">That’s The Word non invia nulla: non ha il permesso di usare internet. Le tue partite, il tuo quaderno e le tue impostazioni restano sul telefono.</string>
+    <string name="guide_data_p1">That’s The Word non invia nulla: non ha il permesso di usare internet. Tiene le tue partite, il tuo quaderno e le tue impostazioni sul telefono.</string>
     <string name="guide_data_p2">Il backup di Android, se è attivo, le copia insieme al resto del telefono. I tuoi dati, nelle Impostazioni, salva una copia in un file che scegli tu, e la riporta indietro.</string>
 </resources>

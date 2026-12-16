@@ -31,6 +31,7 @@ import com.callbackdev.thatstheword.core.domain.widget.CardFit
 import com.callbackdev.thatstheword.core.domain.widget.CardForm
 import com.callbackdev.thatstheword.core.domain.widget.MeasuredPart
 import com.callbackdev.thatstheword.core.domain.widget.NotebookFit
+import com.callbackdev.thatstheword.core.domain.widget.NotebookMessage
 import com.callbackdev.thatstheword.core.domain.widget.NotebookPart
 import com.callbackdev.thatstheword.core.domain.widget.WidgetType
 import com.callbackdev.thatstheword.core.model.Language
@@ -109,13 +110,21 @@ fun NotebookCardContent(model: WidgetModel) {
             }
 
             day.written == null -> {
-                val (title, hint) = if (day.held == 0) {
-                    context.getString(R.string.widget_notebook_empty_title) to
+                val message = NotebookMessage.of(day.held, day.due, day.heldBack)
+                val (title, hint) = when (message) {
+                    NotebookMessage.EMPTY -> context.getString(R.string.widget_notebook_empty_title) to
                         context.getString(R.string.widget_notebook_empty_hint, texts.inSentence(day.language))
-                } else {
-                    context.getString(R.string.widget_notebook_due_title) to texts.review(day.due)
+
+                    NotebookMessage.ALL_DUE -> context.getString(R.string.widget_notebook_due_title) to
+                        texts.review(day.due)
+
+                    NotebookMessage.REVIEWED -> context.getString(R.string.widget_notebook_reviewed_title) to
+                        texts.tomorrow(day.heldBack)
+
+                    NotebookMessage.NOTHING -> context.getString(R.string.widget_notebook_nothing_title) to null
                 }
-                val door = if (day.held > 0 && day.due > 0) {
+                // Only a review to play opens the review; the rest open the game.
+                val door = if (message == NotebookMessage.ALL_DUE) {
                     NotebookDoor.review(context, day.language)
                 } else {
                     WidgetIntents.openApp(context)
@@ -161,6 +170,9 @@ internal class NotebookTexts(private val context: Context) {
     fun eyebrow(language: Language): String = eyebrowWords(language).uppercase(locale)
 
     fun review(due: Int): String = context.resources.getQuantityString(R.plurals.widget_notebook_review, due, due)
+
+    fun tomorrow(heldBack: Int): String =
+        context.resources.getQuantityString(R.plurals.widget_notebook_tomorrow, heldBack, heldBack)
 
     /** The meaning, its lemma first where the word is one of its forms. */
     fun meaning(day: NotebookCardDay): String? {

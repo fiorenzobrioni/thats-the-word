@@ -74,13 +74,9 @@ class WidgetLookStore internal constructor(private val dataStore: DataStore<Pref
                 .ifEmpty { Language.entries }
                 .joinToString(",") { it.name }
             // The game language's, followed: no key at all, so a card reads null.
-            val language = look.wordLanguage
-            if (language ==
-                null
-            ) {
-                prefs.remove(wordLanguageKey(appWidgetId))
-            } else {
-                prefs[wordLanguageKey(appWidgetId)] = language.tag
+            when (val language = look.wordLanguage) {
+                null -> prefs.remove(wordLanguageKey(appWidgetId))
+                else -> prefs[wordLanguageKey(appWidgetId)] = language.tag
             }
         }
     }

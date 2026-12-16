@@ -118,6 +118,6 @@
 
     <!-- Your data. -->
     <string name="guide_data_title">Your data</string>
-    <string name="guide_data_p1">That’s The Word sends nothing: it has no permission to use the internet. Your games, your notebook and your settings stay on the phone.</string>
+    <string name="guide_data_p1">That’s The Word sends nothing: it has no permission to use the internet. It keeps your games, your notebook and your settings on the phone.</string>
     <string name="guide_data_p2">Android’s backup, when it is on, copies them with the rest of the phone. Your data, in Settings, saves a copy to a file you choose, and brings one back.</string>
 </resources>

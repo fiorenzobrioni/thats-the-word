@@ -1,6 +1,7 @@
 import androidx.room.gradle.RoomExtension
 import com.android.build.api.variant.AndroidComponentsExtension
 import com.android.build.api.variant.HasUnitTest
+import com.callbackdev.thatstheword.buildlogic.kspOneAtATime
 import com.callbackdev.thatstheword.buildlogic.library
 import com.callbackdev.thatstheword.buildlogic.libs
 import org.gradle.api.Plugin
@@ -17,6 +18,8 @@ class AndroidRoomConventionPlugin : Plugin<Project> {
         with(target) {
             pluginManager.apply("androidx.room")
             pluginManager.apply("com.google.devtools.ksp")
+            // KSP2's runs take turns across the build (`kspOneAtATime`).
+            kspOneAtATime()
 
             extensions.configure<RoomExtension> {
                 schemaDirectory("$projectDir/schemas")

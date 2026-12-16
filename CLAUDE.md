@@ -105,6 +105,10 @@ family's). Java 21.
 - Format: `./gradlew spotlessApply` (CI runs `spotlessCheck`; rules in `.editorconfig`)
 - Forbidden-permission check on the merged manifests: `./gradlew :app:checkForbiddenPermissions`
 - Installable minified build: `./gradlew :app:assembleRelease -PsignReleaseWithDebugKey`
+- **KSP runs one at a time** (`kspOneAtATime` in `build-logic`, PLANNING §15, 16 Dec 2026): two KSP2
+  runs side by side once wrote nothing for `HomeViewModel`, and the APK crashed at the start page.
+  After each run `KspOutputCheck` fails the build if a Hilt or Room class has no generated code:
+  a module with a new kind of generated class adds its annotation there.
 - The Baseline Profile is `app/src/main/baseline-prof.txt`, written by hand by package (no device
   here to generate one); `ProfileRulesTest` refuses a rule that names code no longer there. A
   package moved or added to the start or the game's path is a line there.

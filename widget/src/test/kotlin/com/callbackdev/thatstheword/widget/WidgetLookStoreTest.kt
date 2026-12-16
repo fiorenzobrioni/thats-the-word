@@ -2,6 +2,7 @@ package com.callbackdev.thatstheword.widget
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.callbackdev.thatstheword.core.model.Language
 import com.callbackdev.thatstheword.core.model.WidgetCardColor
 import com.callbackdev.thatstheword.core.model.WidgetFinish
 import com.callbackdev.thatstheword.core.model.WidgetGround
@@ -45,7 +46,12 @@ class WidgetLookStoreTest {
 
     @Test
     fun `each card keeps its own look`() = runTest {
-        val ochre = WidgetLook(cardColor = WidgetCardColor.OCHRE, opacityPct = 40, finish = WidgetFinish.AURORA)
+        val ochre = WidgetLook(
+            cardColor = WidgetCardColor.OCHRE,
+            opacityPct = 40,
+            finish = WidgetFinish.AURORA,
+            languages = setOf(Language.SPANISH, Language.ITALIAN),
+        )
         val light =
             WidgetLook(ground = WidgetGround.LIGHT, finish = WidgetFinish.GLASS, showStreak = false, showDate = false)
         store.set(1, ochre)
@@ -65,5 +71,11 @@ class WidgetLookStoreTest {
     fun `an opacity out of range is clamped`() = runTest {
         store.set(4, WidgetLook(opacityPct = 140))
         assertThat(store.lookFor(4).opacityPct).isEqualTo(100)
+    }
+
+    @Test
+    fun `a card never shows no language`() = runTest {
+        store.set(5, WidgetLook(languages = emptySet()))
+        assertThat(store.lookFor(5).languages).isEqualTo(Language.entries.toSet())
     }
 }

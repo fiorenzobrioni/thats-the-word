@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.callbackdev.thatstheword.core.model.Language
 import com.callbackdev.thatstheword.core.model.WidgetCardColor
 import com.callbackdev.thatstheword.core.model.WidgetFinish
 import com.callbackdev.thatstheword.core.model.WidgetGround
@@ -49,6 +50,12 @@ class WidgetLookStore internal constructor(private val dataStore: DataStore<Pref
                 ?: default.finish,
             showStreak = prefs[streakKey(appWidgetId)] ?: default.showStreak,
             showDate = prefs[dateKey(appWidgetId)] ?: default.showDate,
+            languages = prefs[languagesKey(appWidgetId)]
+                ?.split(',')
+                ?.mapNotNull { name -> Language.entries.firstOrNull { it.name == name } }
+                ?.toSet()
+                ?.takeIf { it.isNotEmpty() }
+                ?: default.languages,
         )
     }
 
@@ -60,6 +67,11 @@ class WidgetLookStore internal constructor(private val dataStore: DataStore<Pref
             prefs[finishKey(appWidgetId)] = look.finish.name
             prefs[streakKey(appWidgetId)] = look.showStreak
             prefs[dateKey(appWidgetId)] = look.showDate
+            // In the game's order, and never none: a card always says something.
+            prefs[languagesKey(appWidgetId)] = Language.entries
+                .filter { it in look.languages }
+                .ifEmpty { Language.entries }
+                .joinToString(",") { it.name }
         }
     }
 
@@ -73,6 +85,7 @@ class WidgetLookStore internal constructor(private val dataStore: DataStore<Pref
                 prefs.remove(finishKey(id))
                 prefs.remove(streakKey(id))
                 prefs.remove(dateKey(id))
+                prefs.remove(languagesKey(id))
             }
         }
     }
@@ -83,6 +96,7 @@ class WidgetLookStore internal constructor(private val dataStore: DataStore<Pref
     private fun finishKey(id: Int) = stringPreferencesKey("finish_$id")
     private fun streakKey(id: Int) = booleanPreferencesKey("streak_$id")
     private fun dateKey(id: Int) = booleanPreferencesKey("date_$id")
+    private fun languagesKey(id: Int) = stringPreferencesKey("languages_$id")
 
     companion object {
         const val FILE_NAME: String = "widgets"

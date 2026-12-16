@@ -34,6 +34,8 @@ enum class WidgetFinish { FLAT, GLOW, GLASS, AURORA }
  * @property showStreak the streak: its line on a tall card, its column on a row. Whether there is
  *   room is the grant's decision; this can only take it away.
  * @property showDate the tall card's date, under the eyebrow; the same rule.
+ * @property languages the languages the card shows, one at least, in the game's order whatever
+ *   order they were chosen in; a new card shows the three.
  */
 data class WidgetLook(
     val ground: WidgetGround = WidgetGround.COLOR,
@@ -42,6 +44,7 @@ data class WidgetLook(
     val finish: WidgetFinish = WidgetFinish.FLAT,
     val showStreak: Boolean = true,
     val showDate: Boolean = true,
+    val languages: Set<Language> = Language.entries.toSet(),
 ) {
     companion object {
         /** Solid: below half, the ink has to ask the wallpaper, a different conversation. */

@@ -31,6 +31,7 @@ object WidgetSamples {
             DayStanding(Language.SPANISH, DayStatus.NOT_PLAYED, 0, 6),
         ),
         streak = 6,
+        streaks = mapOf(Language.ITALIAN to 6, Language.ENGLISH to 3, Language.SPANISH to 0),
     )
 
     fun model(

@@ -70,6 +70,8 @@
     <string name="widget_finish_glow">Luz</string>
     <string name="widget_finish_glass">Cristal</string>
     <string name="widget_finish_aurora">Aurora</string>
+    <string name="widget_config_languages">Sus idiomas</string>
+    <string name="widget_config_languages_note">Al menos uno. Con menos idiomas, las fichas tienen más sitio.</string>
     <string name="widget_config_content">Qué dice</string>
     <string name="widget_config_show_streak">Tu racha</string>
     <string name="widget_config_show_streak_note">Su línea bajo los idiomas, o su columna al final de la tarjeta de una fila. Donde la tarjeta tiene sitio.</string>

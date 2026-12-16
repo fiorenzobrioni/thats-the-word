@@ -120,6 +120,31 @@ class WidgetGalleryTest {
     }
 
     @Test
+    fun `the languages chosen`() {
+        val board = HomeBoard(context)
+        listOf(
+            setOf(Language.ITALIAN, Language.ENGLISH),
+            setOf(Language.SPANISH),
+            setOf(Language.ENGLISH),
+        ).forEach { languages ->
+            listOf(
+                Grants.OneByOne,
+                Grants.TwoByOne,
+                Grants.FourByOne,
+                Grants.TwoByTwo,
+                Grants.FourByTwo,
+            ).forEach { size ->
+                board.row(
+                    size to renderCard(context, size) {
+                        TodayCardContent(WidgetSamples.model(WidgetLook(languages = languages), today = mixed))
+                    },
+                )
+            }
+        }
+        board.draw().saveTo(out, "widget-languages")
+    }
+
+    @Test
     fun `before the first game, and a card that could not read the games`() {
         val waiting = WidgetSamples.today.copy(
             days = Language.entries.map { DayStanding(it, DayStatus.NOT_PLAYED, 0, 6) },

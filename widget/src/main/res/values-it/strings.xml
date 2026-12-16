@@ -70,6 +70,8 @@
     <string name="widget_finish_glow">Luce</string>
     <string name="widget_finish_glass">Vetro</string>
     <string name="widget_finish_aurora">Aurora</string>
+    <string name="widget_config_languages">Le sue lingue</string>
+    <string name="widget_config_languages_note">Almeno una. Con meno lingue, le tessere hanno più spazio.</string>
     <string name="widget_config_content">Che cosa dice</string>
     <string name="widget_config_show_streak">La tua serie</string>
     <string name="widget_config_show_streak_note">La sua riga sotto le lingue, o la sua colonna in fondo alla scheda di una riga. Dove la scheda ha spazio.</string>

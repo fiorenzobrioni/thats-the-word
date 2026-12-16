@@ -60,13 +60,15 @@ three languages, drawn as its own tiles.
 
 6. **The settings page** is the family's: the real card, composed by Glance into `RemoteViews` and
    inflated as a launcher does, at the size it has and the reference sizes; what it stands on and
-   its opacity, then its finish (decision 8), then what it says (two switches, the streak and the
-   date, both on for a new card: off, the part is left out and its room goes to the tiles; on, the
+   its opacity, then its finish (decision 8), then its languages (a box each, one at least;
+   with fewer the tiles have more room, and where the game language is not among them the first
+   leads and its streak is the card's; Open 34, 16 Dec 2026), then what it says (two switches, the
+   streak and the date, both on for a new card: off, the part is left out and its room goes to the tiles; on, the
    grant still decides; Open 33, 16 Dec 2026), saved as chosen; at the foot «Reset this card»,
    outlined in the error colour, over «Done», which only closes the page (the family's order since
    16 Dec 2026; «Done» stood first). The seven colours stand in one row from a 384 dp phone, and
-   where they do not, in balanced rows, four over three, never one alone (`swatchesPerRow`). Settings' «Home screen» row asks the launcher to place one
-   (`HomeScreenCards`, bound by `:widget`), and says how to add it by hand where the launcher
+   where they do not, in balanced rows, four over three, never one alone (`swatchesPerRow`).
+   Settings' «Home screen» row asks the launcher to place one (`HomeScreenCards`, bound by `:widget`), and says how to add it by hand where the launcher
    cannot be asked.
 
 7. **Not backed up**: the looks live in their own file (`widgets`), outside the backup's

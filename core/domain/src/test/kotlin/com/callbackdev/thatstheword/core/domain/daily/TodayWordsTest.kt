@@ -61,4 +61,28 @@ class TodayWordsTest {
         assertThat(TodayWords.of(records, Language.ITALIAN, calendar).streak).isEqualTo(1)
         assertThat(TodayWords.of(records, Language.SPANISH, calendar).streak).isEqualTo(0)
     }
+
+    @Test
+    fun `a card of chosen languages, led by the game language where it is among them`() {
+        val records = (0L..2L).map { daily(DAY.minusDays(it), GameState.WON, Language.ENGLISH) } +
+            daily(DAY.minusDays(1), GameState.WON, Language.SPANISH)
+        val today = TodayWords.of(records, Language.ENGLISH, calendar)
+        assertThat(today.streaks).containsExactly(Language.ITALIAN, 0, Language.ENGLISH, 3, Language.SPANISH, 1)
+
+        val two = today.on(setOf(Language.SPANISH, Language.ENGLISH))
+        // In the game's order, whatever order they were chosen in.
+        assertThat(two.days.map { it.language }).containsExactly(Language.ENGLISH, Language.SPANISH).inOrder()
+        assertThat(two.gameLanguage).isEqualTo(Language.ENGLISH)
+        assertThat(two.streak).isEqualTo(3)
+
+        // Without the game language, the first chosen leads, and the streak is its own.
+        val spanish = today.on(setOf(Language.SPANISH))
+        assertThat(spanish.days.map { it.language }).containsExactly(Language.SPANISH)
+        assertThat(spanish.gameLanguage).isEqualTo(Language.SPANISH)
+        assertThat(spanish.streak).isEqualTo(1)
+
+        // Nothing chosen is the three: a card always says something.
+        assertThat(today.on(emptySet())).isEqualTo(today)
+        assertThat(today.on(Language.entries.toSet())).isEqualTo(today)
+    }
 }

@@ -3,6 +3,7 @@ package com.callbackdev.thatstheword.widget.config
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -14,6 +15,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.callbackdev.thatstheword.core.designsystem.theme.ThatsTheWordTheme
+import com.callbackdev.thatstheword.core.model.Language
 import com.callbackdev.thatstheword.core.model.WidgetCardColor
 import com.callbackdev.thatstheword.core.model.WidgetFinish
 import com.callbackdev.thatstheword.core.model.WidgetGround
@@ -112,6 +114,19 @@ class WidgetConfigScreenTest {
         assertThat(swatchesPerRow(7, 351.dp)).isEqualTo(7)
         assertThat(finishTilesPerRow(4, 304.dp, fontScale = 1f)).isEqualTo(4)
         assertThat(finishTilesPerRow(4, 304.dp, fontScale = 2f)).isEqualTo(2)
+    }
+
+    @Test
+    fun `the languages, one at least`() {
+        draw()
+        compose.onNodeWithTag(WidgetConfigTags.language(Language.SPANISH)).performScrollTo().performClick()
+        compose.onNodeWithTag(WidgetConfigTags.language(Language.ENGLISH)).performScrollTo().performClick()
+        assertThat(look.languages).containsExactly(Language.ITALIAN)
+        // The last one cannot be taken away.
+        compose.onNodeWithTag(WidgetConfigTags.language(Language.ITALIAN)).performScrollTo().assertIsNotEnabled()
+        compose.onNodeWithTag(WidgetConfigTags.language(Language.SPANISH)).performScrollTo().performClick()
+        assertThat(look.languages).containsExactly(Language.ITALIAN, Language.SPANISH)
+        compose.walkPage(hasTestTag(WidgetConfigTags.PAGE), "widget-config-languages")
     }
 
     @Test

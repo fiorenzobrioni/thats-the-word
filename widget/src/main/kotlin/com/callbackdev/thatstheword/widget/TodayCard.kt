@@ -124,11 +124,13 @@ fun TodayCardContent(model: WidgetModel) {
 /** What every form draws from: the day, its words measured in the launcher's face, and the plan. */
 private class CardParts(
     val context: Context,
-    val today: TodayWords,
+    day: TodayWords,
     val palette: CardPalette,
     size: DpSize,
     look: WidgetLook,
 ) {
+    /** The day as this card tells it: the languages the player chose for it, led as it says. */
+    val today: TodayWords = day.on(look.languages)
     val texts = CardTexts(context, today)
     val scale = fontScale(context)
     val density = context.resources.displayMetrics.density
@@ -141,13 +143,14 @@ private class CardParts(
             words,
             showDate = look.showDate,
             showStreak = look.showStreak,
+            languages = today.days.size,
         ),
     )
 
     fun label(day: DayStanding): String =
         if (plan.label == RowLabel.NAME) texts.name(day.language) else texts.code(day.language)
 
-    /** The label's column, as wide as the widest label, so the three rows' tiles stand aligned. */
+    /** The label's column, as wide as the widest label, so the rows' tiles stand aligned. */
     val labelWidth: Float =
         (if (plan.label == RowLabel.NAME) words.nameEm else words.codeEm) * plan.labelSp * scale
 

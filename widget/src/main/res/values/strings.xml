@@ -78,6 +78,8 @@
     <string name="widget_finish_glow">Glow</string>
     <string name="widget_finish_glass">Glass</string>
     <string name="widget_finish_aurora">Aurora</string>
+    <string name="widget_config_languages">Its languages</string>
+    <string name="widget_config_languages_note">One at least. With fewer languages, the tiles have more room.</string>
     <string name="widget_config_content">What it says</string>
     <string name="widget_config_show_streak">Your streak</string>
     <string name="widget_config_show_streak_note">Its line under the languages, or its column at the end of a one-row card. Shown where the card has room for it.</string>

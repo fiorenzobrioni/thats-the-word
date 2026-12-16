@@ -32,6 +32,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -79,6 +80,7 @@ import com.callbackdev.thatstheword.core.designsystem.theme.padding
 import com.callbackdev.thatstheword.core.designsystem.theme.pageGutter
 import com.callbackdev.thatstheword.core.designsystem.theme.widgetCardContainer
 import com.callbackdev.thatstheword.core.model.AppPalette
+import com.callbackdev.thatstheword.core.model.Language
 import com.callbackdev.thatstheword.core.model.WidgetCardColor
 import com.callbackdev.thatstheword.core.model.WidgetFinish
 import com.callbackdev.thatstheword.core.model.WidgetGround
@@ -108,13 +110,16 @@ object WidgetConfigTags {
     fun finish(finish: WidgetFinish) = "widget_config_finish_${finish.name.lowercase()}"
 
     const val SHOW_STREAK = "widget_config_show_streak"
+
+    fun language(language: Language) = "widget_config_language_${language.name.lowercase()}"
     const val SHOW_DATE = "widget_config_show_date"
 }
 
 /**
  * One card's settings (PLANNING.md §7.8), reached when it is placed and from the launcher's long
  * press: the card at the top, at the sizes it can be given, then what it stands on (light, dark,
- * as the phone, one of seven colours) and how solid it is, then its finish, then what it says (the
+ * as the phone, one of seven colours) and how solid it is, then its finish, its languages (one at
+ * least), then what it says (the
  * streak, the date: only what the grant has room for, so a switch can take a part away and never
  * force one in). Every choice is saved
  * as it is made and redraws this one card; «Reset this card» puts it back as it was placed, «Done»
@@ -162,6 +167,9 @@ fun WidgetConfigScreen(
                 }
                 Section(stringResource(R.string.widget_config_finish)) {
                     FinishChoices(look, palette, wallpaperColors, onLook)
+                }
+                Section(stringResource(R.string.widget_config_languages)) {
+                    LanguageChoices(look.languages) { onLook(look.copy(languages = it)) }
                 }
                 Section(stringResource(R.string.widget_config_content)) {
                     SwitchRow(
@@ -227,6 +235,57 @@ private fun Section(title: String, content: @Composable () -> Unit) {
                 .clip(GroupShape)
                 .background(MaterialTheme.colorScheme.surfaceContainer),
         ) { content() }
+    }
+}
+
+/**
+ * The languages the card shows, each a row with its box, in the game's order; the last one ticked
+ * cannot be taken away (a card always says something), and says so by being disabled.
+ */
+@Composable
+private fun LanguageChoices(chosen: Set<Language>, onChange: (Set<Language>) -> Unit) {
+    Column(Modifier.padding(vertical = 6.dp)) {
+        Language.entries.forEach { language ->
+            val on = language in chosen
+            val last = on && chosen.size == 1
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .toggleable(
+                        value = on,
+                        enabled = !last,
+                        role = Role.Checkbox,
+                        onValueChange = { onChange(if (it) chosen + language else chosen - language) },
+                    )
+                    .testTag(WidgetConfigTags.language(language))
+                    .padding(start = 8.dp, end = 20.dp),
+            ) {
+                Checkbox(
+                    checked = on,
+                    onCheckedChange = null,
+                    enabled = !last,
+                    modifier = Modifier.padding(horizontal = 12.dp),
+                )
+                Text(
+                    text = stringResource(
+                        when (language) {
+                            Language.ITALIAN -> R.string.widget_language_it
+                            Language.ENGLISH -> R.string.widget_language_en
+                            Language.SPANISH -> R.string.widget_language_es
+                        },
+                    ),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
+        }
+        Text(
+            text = stringResource(R.string.widget_config_languages_note),
+            style = MaterialTheme.typography.bodyMedium.balanced(),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 10.dp),
+        )
     }
 }
 

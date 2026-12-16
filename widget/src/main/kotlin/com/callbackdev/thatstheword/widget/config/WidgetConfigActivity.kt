@@ -12,7 +12,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.callbackdev.thatstheword.core.data.SettingsRepository
@@ -25,7 +24,6 @@ import com.callbackdev.thatstheword.widget.WidgetModel
 import com.callbackdev.thatstheword.widget.WidgetModelLoader
 import com.callbackdev.thatstheword.widget.WidgetSamples
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
@@ -41,10 +39,17 @@ class WidgetConfigActivity : ComponentActivity() {
 
     @Inject lateinit var loader: WidgetModelLoader
 
+    private var appWidgetId: Int? = null
+
+    /** Whether this visit changed the card: one that changed nothing has nothing to settle. */
+    private var changed = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        changed = savedInstanceState?.getBoolean(STATE_CHANGED) ?: false
         val appWidgetId = configTarget(applicationContext, intent)
+        this.appWidgetId = appWidgetId
         if (appWidgetId == null) {
             finish()
             return
@@ -55,7 +60,6 @@ class WidgetConfigActivity : ComponentActivity() {
 
         setContent {
             val settings by settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
-            val scope = rememberCoroutineScope()
             var look by remember { mutableStateOf<WidgetLook?>(null) }
             var model by remember { mutableStateOf<WidgetModel?>(null) }
             LaunchedEffect(appWidgetId) {
@@ -66,10 +70,10 @@ class WidgetConfigActivity : ComponentActivity() {
 
             fun save(next: WidgetLook) {
                 look = next
-                scope.launch {
-                    looks.set(appWidgetId, next)
-                    runCatching { HomeCards.updateOne(applicationContext, appWidgetId) }
-                }
+                changed = true
+                // By the process, not in this page's scope, which ends with the page: a choice made
+                // as the player leaves is saved and redrawn all the same.
+                HomeCards.applyLook(applicationContext, appWidgetId, next)
             }
 
             val current = settings ?: return@setContent
@@ -100,6 +104,31 @@ class WidgetConfigActivity : ComponentActivity() {
                 )
             }
         }
+    }
+
+    /**
+     * The player is leaving, by «Done», back or the home gesture: the card is redrawn once more, so
+     * the home screen shows what this page showed last even if a choice's own redraw did not get
+     * through. Here and not at `onStop`, which comes after the home screen is already drawn. Not for
+     * a rotation, which leaves nothing.
+     */
+    override fun onPause() {
+        super.onPause()
+        val id = appWidgetId ?: return
+        if (changed && !isChangingConfigurations) {
+            changed = false
+            HomeCards.settle(applicationContext, id)
+        }
+    }
+
+    /** A rotation builds the page again: what it changed before is still to settle. */
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putBoolean(STATE_CHANGED, changed)
+    }
+
+    private companion object {
+        const val STATE_CHANGED = "changed"
     }
 }
 

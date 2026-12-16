@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.callbackdev.thatstheword.core.designsystem.theme.ThatsTheWordTheme
 import com.callbackdev.thatstheword.core.model.WidgetCardColor
+import com.callbackdev.thatstheword.core.model.WidgetFinish
 import com.callbackdev.thatstheword.core.model.WidgetGround
 import com.callbackdev.thatstheword.core.model.WidgetLook
 import com.callbackdev.thatstheword.core.testing.assertAccessible
@@ -29,8 +30,8 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
 /**
- * The card's settings page, drawn from its state: the card itself above, the grounds, the six
- * colours, the opacity; every choice saved as made. Checked for TalkBack's labels and a finger's
+ * The card's settings page, drawn from its state: the card itself above, the grounds, the seven
+ * colours, the opacity, the finishes; every choice saved as made. Checked for TalkBack's labels and a finger's
  * targets, walked at twice the text size and on an open foldable.
  */
 @RunWith(AndroidJUnit4::class)
@@ -71,12 +72,42 @@ class WidgetConfigScreenTest {
         assertThat(look.ground).isEqualTo(WidgetGround.LIGHT)
         // The colour is kept while another ground is worn.
         assertThat(look.cardColor).isEqualTo(WidgetCardColor.PLUM)
+        compose.onNodeWithTag(WidgetConfigTags.finish(WidgetFinish.FLAT)).performScrollTo().assertIsSelected()
+        compose.onNodeWithTag(WidgetConfigTags.finish(WidgetFinish.GLOW)).performScrollTo().performClick()
+        assertThat(look.finish).isEqualTo(WidgetFinish.GLOW)
+        compose.onNodeWithTag(WidgetConfigTags.finish(WidgetFinish.GLOW)).assertIsSelected()
         compose.assertAccessible()
         compose.writeScreenshot("widget-config")
         compose.onNodeWithTag(WidgetConfigTags.RESET).performScrollTo().performClick()
         assertThat(look).isEqualTo(WidgetLook())
         compose.onNodeWithTag(WidgetConfigTags.DONE).performScrollTo().performClick()
         assertThat(done).isEqualTo(1)
+    }
+
+    @Test
+    fun `the seventh colour, and every finish on it`() {
+        look = WidgetLook(cardColor = WidgetCardColor.OCHRE, finish = WidgetFinish.AURORA)
+        draw()
+        compose.onNodeWithTag(WidgetConfigTags.color(WidgetCardColor.OCHRE)).performScrollTo().assertIsSelected()
+        compose.onNodeWithText("Ochre").assertExists()
+        compose.onNodeWithTag(WidgetConfigTags.finish(WidgetFinish.AURORA)).performScrollTo().assertIsSelected()
+        compose.walkPage(hasTestTag(WidgetConfigTags.PAGE), "widget-config-ochre")
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w360dp-h780dp-xxhdpi")
+    fun `in Spanish, on a narrow phone`() {
+        draw()
+        compose.walkPage(hasTestTag(WidgetConfigTags.PAGE), "widget-config-es-narrow")
+    }
+
+    @Test
+    fun `seven colours never leave one alone on a row`() {
+        // A 360dp phone's strip: four over three.
+        assertThat(swatchesPerRow(7, 300.dp)).isEqualTo(4)
+        assertThat(swatchesPerRow(7, 351.dp)).isEqualTo(7)
+        assertThat(finishTilesPerRow(4, 304.dp, fontScale = 1f)).isEqualTo(4)
+        assertThat(finishTilesPerRow(4, 304.dp, fontScale = 2f)).isEqualTo(2)
     }
 
     @Test

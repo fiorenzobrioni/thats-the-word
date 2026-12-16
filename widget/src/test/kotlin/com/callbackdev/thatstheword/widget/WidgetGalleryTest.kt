@@ -1,12 +1,14 @@
 package com.callbackdev.thatstheword.widget
 
 import android.content.Context
+import androidx.compose.ui.unit.DpSize
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.callbackdev.thatstheword.core.domain.daily.DayStanding
 import com.callbackdev.thatstheword.core.domain.daily.DayStatus
 import com.callbackdev.thatstheword.core.model.Language
 import com.callbackdev.thatstheword.core.model.WidgetCardColor
+import com.callbackdev.thatstheword.core.model.WidgetFinish
 import com.callbackdev.thatstheword.core.model.WidgetGround
 import com.callbackdev.thatstheword.core.model.WidgetLook
 import org.junit.Test
@@ -76,6 +78,29 @@ class WidgetGalleryTest {
             board.draw(
                 dark = !lightWallpaper,
             ).saveTo(out, if (lightWallpaper) "widget-grounds-light" else "widget-grounds")
+        }
+    }
+
+    @Test
+    fun `every finish, on every kind of ground`() {
+        WidgetFinish.entries.forEach { finish ->
+            fun card(size: DpSize, look: WidgetLook) =
+                size to renderCard(context, size) { TodayCardContent(WidgetSamples.model(look)) }
+            fun look(color: WidgetCardColor) = WidgetLook(cardColor = color, finish = finish)
+            val board = HomeBoard(context)
+            board.row(card(Grants.FourByOne, look(WidgetCardColor.BLUE)))
+            board.row(card(Grants.FourByOne, look(WidgetCardColor.OCHRE)))
+            board.row(
+                card(Grants.TwoByTwo, look(WidgetCardColor.CLAY)),
+                card(Grants.TwoByTwo, look(WidgetCardColor.PLUM)),
+            )
+            board.row(card(Grants.FourByTwo, look(WidgetCardColor.GREEN)))
+            listOf(
+                WidgetLook(ground = WidgetGround.LIGHT, finish = finish),
+                WidgetLook(ground = WidgetGround.DARK, finish = finish),
+                WidgetLook(cardColor = WidgetCardColor.TEAL, finish = finish, opacityPct = 60),
+            ).forEach { board.row(card(Grants.FourByOne, it)) }
+            board.draw().saveTo(out, "widget-finish-${finish.name.lowercase()}")
         }
     }
 

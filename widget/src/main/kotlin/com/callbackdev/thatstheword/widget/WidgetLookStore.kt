@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.callbackdev.thatstheword.core.model.WidgetCardColor
+import com.callbackdev.thatstheword.core.model.WidgetFinish
 import com.callbackdev.thatstheword.core.model.WidgetGround
 import com.callbackdev.thatstheword.core.model.WidgetLook
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -42,6 +43,9 @@ class WidgetLookStore internal constructor(private val dataStore: DataStore<Pref
             cardColor = prefs[colorKey(appWidgetId)]
                 ?.let { name -> WidgetCardColor.entries.firstOrNull { it.name == name } }
                 ?: default.cardColor,
+            finish = prefs[finishKey(appWidgetId)]
+                ?.let { name -> WidgetFinish.entries.firstOrNull { it.name == name } }
+                ?: default.finish,
         )
     }
 
@@ -50,6 +54,7 @@ class WidgetLookStore internal constructor(private val dataStore: DataStore<Pref
             prefs[groundKey(appWidgetId)] = look.ground.name
             prefs[opacityKey(appWidgetId)] = look.opacityPct.coerceIn(0, 100)
             prefs[colorKey(appWidgetId)] = look.cardColor.name
+            prefs[finishKey(appWidgetId)] = look.finish.name
         }
     }
 
@@ -60,6 +65,7 @@ class WidgetLookStore internal constructor(private val dataStore: DataStore<Pref
                 prefs.remove(groundKey(id))
                 prefs.remove(opacityKey(id))
                 prefs.remove(colorKey(id))
+                prefs.remove(finishKey(id))
             }
         }
     }
@@ -67,6 +73,7 @@ class WidgetLookStore internal constructor(private val dataStore: DataStore<Pref
     private fun groundKey(id: Int) = stringPreferencesKey("ground_$id")
     private fun opacityKey(id: Int) = intPreferencesKey("opacity_$id")
     private fun colorKey(id: Int) = stringPreferencesKey("card_color_$id")
+    private fun finishKey(id: Int) = stringPreferencesKey("finish_$id")
 
     companion object {
         const val FILE_NAME: String = "widgets"

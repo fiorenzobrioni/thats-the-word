@@ -105,6 +105,21 @@ class WidgetGalleryTest {
     }
 
     @Test
+    fun `the streak and the date switched off`() {
+        val board = HomeBoard(context)
+        listOf(
+            WidgetLook(showDate = false),
+            WidgetLook(showStreak = false),
+            WidgetLook(showDate = false, showStreak = false),
+        ).forEach { look ->
+            listOf(Grants.FourByOne, Grants.TwoByTwo, Grants.FourByTwo).forEach { size ->
+                board.row(size to renderCard(context, size) { TodayCardContent(WidgetSamples.model(look)) })
+            }
+        }
+        board.draw().saveTo(out, "widget-content")
+    }
+
+    @Test
     fun `before the first game, and a card that could not read the games`() {
         val waiting = WidgetSamples.today.copy(
             days = Language.entries.map { DayStanding(it, DayStatus.NOT_PLAYED, 0, 6) },

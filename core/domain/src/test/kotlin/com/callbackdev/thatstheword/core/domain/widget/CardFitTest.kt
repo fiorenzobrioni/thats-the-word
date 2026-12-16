@@ -176,4 +176,41 @@ class CardFitTest {
         )
         return CardFit.CARD_PADDING * 2 + header + row * 3 + plan.rowGap * 2
     }
+
+    @Test
+    fun `the card's switches take a part away and never force one in`() {
+        for (width in widths) {
+            for (height in heights) {
+                val off = CardFit.plan(CardSpec(width, height, 1f, english, showDate = false, showStreak = false))
+                assertWithMessage("$width by $height, the date").that(off.date).isFalse()
+                assertWithMessage("$width by $height, the streak").that(off.streak).isFalse()
+                // What is taken away goes to the tiles: the word's five where there was only the
+                // day's one, or the same tiles at least as large.
+                val full = plan(width, height)
+                assertWithMessage("$width by $height, the tiles").that(off.tiles).isAtLeast(full.tiles)
+                if (off.tiles == full.tiles) {
+                    assertWithMessage("$width by $height, the tile").that(off.tile).isAtLeast(full.tile)
+                }
+                // On, a switch adds nothing the grant has no room for: the card's own plan.
+                val on = CardFit.plan(CardSpec(width, height, 1f, english, showDate = true, showStreak = true))
+                assertThat(on).isEqualTo(plan(width, height))
+            }
+        }
+    }
+
+    @Test
+    fun `the streak off, a row's columns are the languages' alone`() {
+        val plan = CardFit.plan(CardSpec(340f, 85f, 1f, english, showStreak = false))
+        assertThat(plan.form).isEqualTo(CardForm.ROW)
+        assertThat(plan.streak).isFalse()
+        assertThat(plan(340f, 85f).streak).isTrue()
+    }
+
+    @Test
+    fun `the date off, the streak and the rest stay`() {
+        val plan = CardFit.plan(CardSpec(340f, 189f, 1f, english, showDate = false))
+        assertThat(plan.date).isFalse()
+        assertThat(plan.streak).isTrue()
+        assertThat(plan.status).isTrue()
+    }
 }

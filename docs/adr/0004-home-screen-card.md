@@ -60,7 +60,9 @@ three languages, drawn as its own tiles.
 
 6. **The settings page** is the family's: the real card, composed by Glance into `RemoteViews` and
    inflated as a launcher does, at the size it has and the reference sizes; what it stands on and
-   its opacity, then its finish (decision 8), saved as chosen; at the foot «Reset this card»,
+   its opacity, then its finish (decision 8), then what it says (two switches, the streak and the
+   date, both on for a new card: off, the part is left out and its room goes to the tiles; on, the
+   grant still decides; Open 33, 16 Dec 2026), saved as chosen; at the foot «Reset this card»,
    outlined in the error colour, over «Done», which only closes the page (the family's order since
    16 Dec 2026; «Done» stood first). The seven colours stand in one row from a 384 dp phone, and
    where they do not, in balanced rows, four over three, never one alone (`swatchesPerRow`). Settings' «Home screen» row asks the launcher to place one

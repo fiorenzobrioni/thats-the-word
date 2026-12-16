@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -38,6 +39,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -104,12 +106,17 @@ object WidgetConfigTags {
     fun color(color: WidgetCardColor) = "widget_config_color_${color.name.lowercase()}"
 
     fun finish(finish: WidgetFinish) = "widget_config_finish_${finish.name.lowercase()}"
+
+    const val SHOW_STREAK = "widget_config_show_streak"
+    const val SHOW_DATE = "widget_config_show_date"
 }
 
 /**
  * One card's settings (PLANNING.md §7.8), reached when it is placed and from the launcher's long
  * press: the card at the top, at the sizes it can be given, then what it stands on (light, dark,
- * as the phone, one of seven colours) and how solid it is, then its finish. Every choice is saved
+ * as the phone, one of seven colours) and how solid it is, then its finish, then what it says (the
+ * streak, the date: only what the grant has room for, so a switch can take a part away and never
+ * force one in). Every choice is saved
  * as it is made and redraws this one card; «Reset this card» puts it back as it was placed, «Done»
  * only closes the page.
  *
@@ -155,6 +162,24 @@ fun WidgetConfigScreen(
                 }
                 Section(stringResource(R.string.widget_config_finish)) {
                     FinishChoices(look, palette, wallpaperColors, onLook)
+                }
+                Section(stringResource(R.string.widget_config_content)) {
+                    SwitchRow(
+                        title = stringResource(R.string.widget_config_show_streak),
+                        note = stringResource(R.string.widget_config_show_streak_note),
+                        checked = look.showStreak,
+                        tag = WidgetConfigTags.SHOW_STREAK,
+                    ) { onLook(look.copy(showStreak = it)) }
+                    HorizontalDivider(
+                        Modifier.padding(horizontal = 20.dp),
+                        color = MaterialTheme.colorScheme.outlineVariant,
+                    )
+                    SwitchRow(
+                        title = stringResource(R.string.widget_config_show_date),
+                        note = stringResource(R.string.widget_config_show_date_note),
+                        checked = look.showDate,
+                        tag = WidgetConfigTags.SHOW_DATE,
+                    ) { onLook(look.copy(showDate = it)) }
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     // The one control that undoes the others: outlined, in the error colour, over
@@ -202,6 +227,30 @@ private fun Section(title: String, content: @Composable () -> Unit) {
                 .clip(GroupShape)
                 .background(MaterialTheme.colorScheme.surfaceContainer),
         ) { content() }
+    }
+}
+
+/** A part of the card on or off: the whole row toggles it, its note says where it shows. */
+@Composable
+private fun SwitchRow(title: String, note: String, checked: Boolean, tag: String, onChange: (Boolean) -> Unit) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .toggleable(value = checked, onValueChange = onChange, role = Role.Switch)
+            .testTag(tag)
+            .padding(horizontal = 20.dp, vertical = 14.dp),
+    ) {
+        Column(Modifier.weight(1f).padding(end = 16.dp)) {
+            Text(text = title, style = MaterialTheme.typography.bodyLarge)
+            Text(
+                text = note,
+                style = MaterialTheme.typography.bodyMedium.balanced(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 

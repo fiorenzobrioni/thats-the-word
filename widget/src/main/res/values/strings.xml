@@ -78,6 +78,11 @@
     <string name="widget_finish_glow">Glow</string>
     <string name="widget_finish_glass">Glass</string>
     <string name="widget_finish_aurora">Aurora</string>
+    <string name="widget_config_content">What it says</string>
+    <string name="widget_config_show_streak">Your streak</string>
+    <string name="widget_config_show_streak_note">Its line under the languages, or its column at the end of a one-row card. Shown where the card has room for it.</string>
+    <string name="widget_config_show_date">The date</string>
+    <string name="widget_config_show_date_note">Under the card’s name, on a card two rows tall or more. Shown where it has room.</string>
     <string name="widget_config_opacity">Opacity</string>
     <string name="widget_opacity_full">Solid</string>
     <string name="widget_opacity_transparent">See-through</string>

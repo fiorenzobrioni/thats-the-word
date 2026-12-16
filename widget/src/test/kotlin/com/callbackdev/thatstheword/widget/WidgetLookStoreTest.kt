@@ -39,12 +39,15 @@ class WidgetLookStoreTest {
         assertThat(look.cardColor).isEqualTo(WidgetCardColor.BLUE)
         assertThat(look.opacityPct).isEqualTo(100)
         assertThat(look.finish).isEqualTo(WidgetFinish.FLAT)
+        assertThat(look.showStreak).isTrue()
+        assertThat(look.showDate).isTrue()
     }
 
     @Test
     fun `each card keeps its own look`() = runTest {
         val ochre = WidgetLook(cardColor = WidgetCardColor.OCHRE, opacityPct = 40, finish = WidgetFinish.AURORA)
-        val light = WidgetLook(ground = WidgetGround.LIGHT, finish = WidgetFinish.GLASS)
+        val light =
+            WidgetLook(ground = WidgetGround.LIGHT, finish = WidgetFinish.GLASS, showStreak = false, showDate = false)
         store.set(1, ochre)
         store.set(2, light)
         assertThat(store.lookFor(1)).isEqualTo(ochre)

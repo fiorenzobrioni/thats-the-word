@@ -40,6 +40,7 @@ import com.callbackdev.thatstheword.core.domain.widget.CardPlan
 import com.callbackdev.thatstheword.core.domain.widget.CardSpec
 import com.callbackdev.thatstheword.core.domain.widget.RowLabel
 import com.callbackdev.thatstheword.core.domain.widget.WidgetType
+import com.callbackdev.thatstheword.core.model.WidgetLook
 
 /**
  * «Today's word», the home-screen card (PLANNING.md §7.8, Phase 7b): today's word in each language,
@@ -109,7 +110,8 @@ fun TodayCardContent(model: WidgetModel) {
                 palette,
             )
         } else {
-            val parts = remember(today, palette, size) { CardParts(context, today, palette, size) }
+            val parts =
+                remember(today, palette, size, model.look) { CardParts(context, today, palette, size, model.look) }
             when (parts.plan.form) {
                 CardForm.TALL -> TallContent(parts)
                 CardForm.ROW -> RowContent(parts)
@@ -120,12 +122,27 @@ fun TodayCardContent(model: WidgetModel) {
 }
 
 /** What every form draws from: the day, its words measured in the launcher's face, and the plan. */
-private class CardParts(val context: Context, val today: TodayWords, val palette: CardPalette, size: DpSize) {
+private class CardParts(
+    val context: Context,
+    val today: TodayWords,
+    val palette: CardPalette,
+    size: DpSize,
+    look: WidgetLook,
+) {
     val texts = CardTexts(context, today)
     val scale = fontScale(context)
     val density = context.resources.displayMetrics.density
     private val words = texts.measured()
-    val plan: CardPlan = CardFit.plan(CardSpec(size.width.value, size.height.value, scale, words))
+    val plan: CardPlan = CardFit.plan(
+        CardSpec(
+            size.width.value,
+            size.height.value,
+            scale,
+            words,
+            showDate = look.showDate,
+            showStreak = look.showStreak,
+        ),
+    )
 
     fun label(day: DayStanding): String =
         if (plan.label == RowLabel.NAME) texts.name(day.language) else texts.code(day.language)

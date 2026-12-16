@@ -31,12 +31,17 @@ enum class WidgetFinish { FLAT, GLOW, GLASS, AURORA }
  * @property opacityPct the ground's opacity, 0 to 100; the ink never thins with it.
  * @property cardColor kept while another ground is picked, so coming back finds it.
  * @property finish the light over the ground, on any ground; a new card is flat.
+ * @property showStreak the streak: its line on a tall card, its column on a row. Whether there is
+ *   room is the grant's decision; this can only take it away.
+ * @property showDate the tall card's date, under the eyebrow; the same rule.
  */
 data class WidgetLook(
     val ground: WidgetGround = WidgetGround.COLOR,
     val opacityPct: Int = DEFAULT_OPACITY,
     val cardColor: WidgetCardColor = WidgetCardColor.BLUE,
     val finish: WidgetFinish = WidgetFinish.FLAT,
+    val showStreak: Boolean = true,
+    val showDate: Boolean = true,
 ) {
     companion object {
         /** Solid: below half, the ink has to ask the wallpaper, a different conversation. */

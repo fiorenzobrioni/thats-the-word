@@ -60,8 +60,22 @@ data class CardWords(
     val hasStreak: Boolean get() = streakEm > 0f
 }
 
-/** A grant and the words to set in it; [fontScale] is the reader's text size. */
-data class CardSpec(val width: Float, val height: Float, val fontScale: Float, val words: CardWords)
+/**
+ * A grant and the words to set in it; [fontScale] is the player's text size. [showDate] and
+ * [showStreak] are the card's own switches (PLANNING.md §7.8): off, the part is never drawn and its
+ * room goes to the tiles; on, the grant still decides whether it fits.
+ */
+data class CardSpec(
+    val width: Float,
+    val height: Float,
+    val fontScale: Float,
+    val words: CardWords,
+    val showDate: Boolean = true,
+    val showStreak: Boolean = true,
+) {
+    /** Whether a streak is running and the player wants it said. */
+    val streakShown: Boolean get() = showStreak && words.hasStreak
+}
 
 /**
  * What the card draws at a size: every choice a form makes, decided here and only here, so a test
@@ -166,9 +180,9 @@ object CardFit {
         val inner = spec.width - CARD_PADDING * 2
         val high = spec.height - CARD_PADDING * 2
         val eyebrow = w.eyebrowEm * WidgetType.CAPTION * s <= inner
-        val dateFits = w.dateEm * WidgetType.BODY * s <= inner
-        val streakLong = w.hasStreak && w.streakEm * WidgetType.LABEL * s <= inner
-        val streakShort = !streakLong && w.hasStreak && w.streakShortEm * WidgetType.LABEL * s <= inner
+        val dateFits = spec.showDate && w.dateEm * WidgetType.BODY * s <= inner
+        val streakLong = spec.streakShown && w.streakEm * WidgetType.LABEL * s <= inner
+        val streakShort = !streakLong && spec.streakShown && w.streakShortEm * WidgetType.LABEL * s <= inner
         // Richest first; the first option whose tiles are comfortable wins, then the first readable.
         val options = TALL_ORDER
             .filter { !it.date || dateFits }
@@ -239,7 +253,7 @@ object CardFit {
         val w = spec.words
         val inner = spec.width - CARD_PADDING * 2
         val high = spec.height - CARD_PADDING_SNUG * 2
-        val streakColumn = w.hasStreak
+        val streakColumn = spec.streakShown
         for (streak in listOf(streakColumn, false).distinct()) {
             val columns = LANGUAGES + if (streak) 1 else 0
             val column = (inner - (columns - 1) * COLUMN_GAP) / columns

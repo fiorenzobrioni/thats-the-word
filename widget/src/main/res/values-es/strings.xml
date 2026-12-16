@@ -70,6 +70,11 @@
     <string name="widget_finish_glow">Luz</string>
     <string name="widget_finish_glass">Cristal</string>
     <string name="widget_finish_aurora">Aurora</string>
+    <string name="widget_config_content">Qué dice</string>
+    <string name="widget_config_show_streak">Tu racha</string>
+    <string name="widget_config_show_streak_note">Su línea bajo los idiomas, o su columna al final de la tarjeta de una fila. Donde la tarjeta tiene sitio.</string>
+    <string name="widget_config_show_date">La fecha</string>
+    <string name="widget_config_show_date_note">Bajo el nombre de la tarjeta, si tiene dos filas o más. Donde hay sitio.</string>
     <string name="widget_config_opacity">Opacidad</string>
     <string name="widget_opacity_full">Opaca</string>
     <string name="widget_opacity_transparent">Transparente</string>

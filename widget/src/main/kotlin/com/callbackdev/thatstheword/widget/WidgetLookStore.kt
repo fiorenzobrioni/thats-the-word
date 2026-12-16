@@ -3,6 +3,7 @@ package com.callbackdev.thatstheword.widget
 import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -46,6 +47,8 @@ class WidgetLookStore internal constructor(private val dataStore: DataStore<Pref
             finish = prefs[finishKey(appWidgetId)]
                 ?.let { name -> WidgetFinish.entries.firstOrNull { it.name == name } }
                 ?: default.finish,
+            showStreak = prefs[streakKey(appWidgetId)] ?: default.showStreak,
+            showDate = prefs[dateKey(appWidgetId)] ?: default.showDate,
         )
     }
 
@@ -55,6 +58,8 @@ class WidgetLookStore internal constructor(private val dataStore: DataStore<Pref
             prefs[opacityKey(appWidgetId)] = look.opacityPct.coerceIn(0, 100)
             prefs[colorKey(appWidgetId)] = look.cardColor.name
             prefs[finishKey(appWidgetId)] = look.finish.name
+            prefs[streakKey(appWidgetId)] = look.showStreak
+            prefs[dateKey(appWidgetId)] = look.showDate
         }
     }
 
@@ -66,6 +71,8 @@ class WidgetLookStore internal constructor(private val dataStore: DataStore<Pref
                 prefs.remove(opacityKey(id))
                 prefs.remove(colorKey(id))
                 prefs.remove(finishKey(id))
+                prefs.remove(streakKey(id))
+                prefs.remove(dateKey(id))
             }
         }
     }
@@ -74,6 +81,8 @@ class WidgetLookStore internal constructor(private val dataStore: DataStore<Pref
     private fun opacityKey(id: Int) = intPreferencesKey("opacity_$id")
     private fun colorKey(id: Int) = stringPreferencesKey("card_color_$id")
     private fun finishKey(id: Int) = stringPreferencesKey("finish_$id")
+    private fun streakKey(id: Int) = booleanPreferencesKey("streak_$id")
+    private fun dateKey(id: Int) = booleanPreferencesKey("date_$id")
 
     companion object {
         const val FILE_NAME: String = "widgets"

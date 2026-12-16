@@ -84,10 +84,11 @@ thats-the-word/
 │   ├── home/               # Start: today's word per language, the quick language switch, the calendar (archive), free play
 │   ├── game/               # The game: grid, keyboard, hints, the end card, sharing
 │   ├── notebook/           # The notebook: the words met, searchable
+│   ├── guide/              # The guide: every part of the game, with examples drawn by its own tiles and keys (§7.10)
 │   ├── progress/           # Statistics, streaks, milestones
 │   ├── onboarding/         # Welcome, the languages, the level (the guided first game is :feature:game's)
 │   └── settings/           # Settings (Phase 7: how to play, the game, the app's language, the reminder, the home-screen card, sound, touch, motion, appearance, about, the licences) and Your data (Phase 6)
-├── widget/                 # The home-screen card (Glance, Phase 7b): its receiver, its settings page, its midnight alarm
+├── widget/                 # The home-screen cards (Glance, Phase 7b; §7.9): their receivers, their settings page, the midnight alarm
 ├── tools/                  # the words' script, the sounds' script, the launcher icon script, the planning index script
 ├── docs/                   # ADRs, the planning archive, the words' report, screenshots
 ├── keystore/               # the shared debug key (deliberately committed)
@@ -454,6 +455,15 @@ TalkBack reads a row as one sentence ("Row 2: C, elsewhere; A, right place; …"
 - **With nothing to show**: an empty notebook says so («Your notebook is still empty», and where its words come from); a notebook whose words are all due says so too, with how many, and a touch opens the review.
 - **Pushed, never polled**, as «Today's word»: after a change of the games, the notebook or the game language (`WidgetUpdater`), at midnight (the same alarm, disarmed only with the last card of either kind), on the exempt broadcasts.
 - From two cells wide (`minResizeWidth` 110 dp); placed at four by two. Its picker preview: from Android 15 the real card from a sample word in another language than the interface's; below it, a static layout.
+
+
+### 7.10 The guide (the owner, §15, 16 Dec 2026)
+
+**«The guide»** / «La guida» / «La guía» (`:feature:guide`): every part of the game in the order a player meets it, reached from a card first in Settings (the family's door, for the day the question comes), above how to play (Open 17), which stays as the quick reminder with the guided game again. The family's two rules hold it: it never teaches a control (it says what a part is for, never which button to press) and it never justifies an absence (it says what the game does).
+
+- **Its chapters**: a word in six attempts (the marks one by one, a letter twice, only words, the keyboard, Hard); today's word (its day, the calendar, practice, the streak); free play (the levels, a word left); playing in another language (the three hints with their drawings, what a hint costs, the end card); the notebook and Review; the other ways to play (Translate, Bridge, Ladder, Several grids); progress and the milestones; sharing a result; the home-screen cards; your data.
+- **Its examples are the game's own** (`GuideSamples`): the tiles (`GameTile`), the keys (`GameKey`, read on a touch), Several grids' key (`GridsKey`), on real words of the interface's language (*plant*, *train*, *paper*, *panel*; *piano*, *vasto*, *poppa*, *pizza*; *campo*, *marco*, *casco*, *capaz*), marked by the engine (`Feedback.marks`), never by hand; the shared text built from the domain's symbols (`ShareText`). Each is captioned as an example, so none reads as the player's game. `GuideSamplesTest` reads the words against the files: each accepted, the words to find solutions, the Ladder's next word one the Ladder could draw (`LadderPlay.fits`), the first try showing the three marks, the try with a letter twice one copy in place and one sunk, its caption naming that letter.
+- One page, a heading a chapter for TalkBack, a row read as one sentence; walked whole in the three languages, dark, at twice the text size and on an open foldable (`GuideScreenTest`).
 
 ---
 
@@ -977,3 +987,9 @@ The owner left Open 23 to 26, 29 and 30 to the review's advice, after reading th
 - **Decided in building, within the proposal**: (1) a word due for review is never shown (its answer is the review's), so the review line counts them and a touch opens the review; (2) the word changes once a day, in turns, never twice running; (3) the eyebrow and the review line are the first given up where the card is short, the word and its translations the last; (4) a review line with no word due any longer opens the notebook on the language instead of an empty review; (5) the picker's sample is a word of another language than the interface's (*città* under English, *city* under Italian and Spanish), its meaning a sample's, in the card's own resources.
 - **Checked**: nothing cut at every grant from two cells, in the three languages and at 1.3 and 2 times the text size, every line 5% wider (`NotebookCardTest` in `:widget`); the gallery `widget-notebook*` looked at; the README's card picture shows the second card under the first, regenerated.
 - **On a phone**: the card beside «Today's word»; the touch into the notebook and into the review; midnight with the card alone on the home screen.
+
+### 16 Dec 2026 — The guide (owner: "Passa alla guida. Una guida chiara e con immagini di esempio.")
+
+- **Built** as §7.10 says, in the family's shape (a module of its own, a card first in Settings, chapters of prose and features, examples drawn by the app's own components and captioned), the game's examples marked by its engine on real words of each interface language. `:feature:guide` joins the build (§2); the shell's `GuideKey` above Settings; `GameIcons.Guide`, the card's drawing.
+- **Decided in building**: (1) how to play stays in Settings under the guide's card, the owner's (Open 17), as the quick reminder and the way back to the guided game; (2) the Ladder's example is one the Ladder could draw (at most two letters in place), and the first example words were changed for it (*plane*, *piana*, *calmo* broke the rule or were not words to find); (3) no README picture: the set stays small, the guide is in its features' list.
+- **Not yet**: a door from the first run (the onboarding is the owner's next request, and the guide's place in it is asked there).

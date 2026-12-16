@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The guide (PLANNING.md §7.10): every part of the game, with examples drawn as the game draws them. -->
+    <string name="guide_title">The guide</string>
+    <string name="guide_back">Back</string>
+    <string name="guide_intro">A word hides behind five tiles, and you have six attempts to find it. This guide walks through the game: what each mark says, how a day goes by, how a language is practised, and what is worth knowing that a page cannot say by itself.</string>
+
+    <!-- The examples' words: real words of the game in the interface's language. Its tag. -->
+    <string name="guide_sample_language" translatable="false">en</string>
+    <!-- The word to find; a first try; a try with one letter twice; the ladder's next word. All five letters, all words of the game. -->
+    <string name="guide_sample_solution">plant</string>
+    <string name="guide_sample_try">train</string>
+    <string name="guide_sample_twice">paper</string>
+    <string name="guide_sample_next">panel</string>
+
+    <string name="guide_example">An example</string>
+    <string name="guide_letter_mark">%1$s, %2$s</string>
+    <string name="guide_mark_right_place">in its place</string>
+    <string name="guide_mark_elsewhere">elsewhere</string>
+    <string name="guide_mark_absent">not in the word</string>
+    <string name="guide_mark_untried">not tried yet</string>
+    <!-- A row of the examples, read as one sentence: "Example row: T, elsewhere; R, not in the word…" -->
+    <string name="guide_row_description">Example row: %1$s</string>
+
+    <!-- A word in six attempts. -->
+    <string name="guide_rules_title">A word in six attempts</string>
+    <string name="guide_rules_p1">Type a word of five letters and send it. Each letter answers with a mark, by its colour and by its shape together.</string>
+    <string name="guide_rules_caption">An example: the word to find is %1$s, the try was %2$s.</string>
+    <string name="guide_rules_right_title">In its place</string>
+    <string name="guide_rules_right_body">A square, in ink: the word has this letter, here.</string>
+    <string name="guide_rules_elsewhere_title">Elsewhere</string>
+    <string name="guide_rules_elsewhere_body">A disc, in amber: the word has this letter, in another place.</string>
+    <string name="guide_rules_absent_title">Not in the word</string>
+    <string name="guide_rules_absent_body">Sunk into the page: the word does not have it, or not as many times.</string>
+    <string name="guide_rules_twice_title">A letter twice</string>
+    <string name="guide_rules_twice_body">Every letter is counted. Type one twice where the word has it once, and only one of the two is marked: the one in its place first, else the first from the left.</string>
+    <string name="guide_rules_twice_caption">The same word to find, %1$s, and the try %2$s: one P in its place, the other sunk.</string>
+    <string name="guide_rules_words_title">Only words</string>
+    <string name="guide_rules_words_body">A try must be a word of the game’s language. One that is not is refused, and costs nothing.</string>
+    <string name="guide_rules_keys_title">The keyboard</string>
+    <string name="guide_rules_keys_body">Each key keeps the best mark its letter has had so far, by its colour and a small drawing in its corner.</string>
+    <string name="guide_rules_keys_caption">The keyboard after the two tries above. A touch on a key says its mark.</string>
+    <string name="guide_rules_keys_touch">Touch a key</string>
+    <string name="guide_rules_hard_title">Hard</string>
+    <string name="guide_rules_hard_body">Every clue found must be used: a letter in its place stays there, a letter found elsewhere comes back in every try. Chosen before a word’s first try, it holds for that word.</string>
+
+    <!-- Today's word. -->
+    <string name="guide_today_title">Today’s word</string>
+    <string name="guide_today_p1">At midnight a new word begins in each language: the same for everyone who plays that language that day, numbered from the first, on 1 November 2026.</string>
+    <string name="guide_today_date_title">A word belongs to its day</string>
+    <string name="guide_today_date_body">A word begun before midnight and finished after it is the earlier day’s.</string>
+    <string name="guide_today_calendar_title">The calendar</string>
+    <string name="guide_today_calendar_body">The start page keeps the days of each language: found, missed, under way, still to play. A day gone by can be played whenever you like.</string>
+    <string name="guide_today_practice_title">Again, as practice</string>
+    <string name="guide_today_practice_body">A day already finished can be played again. It counts nowhere: the day keeps its first result.</string>
+    <string name="guide_today_streak_title">The streak</string>
+    <string name="guide_today_streak_body">A language’s days in a row with the word found on its own day, hints or not. A day’s word missed ends it at once. A day caught up later from the calendar counts in the statistics, never in the streak.</string>
+
+    <!-- Free play. -->
+    <string name="guide_free_title">Free play</string>
+    <string name="guide_free_p1">When the day’s word is done, there is always another. Free play draws a word at the level you choose, and never one you have found there before, until the level runs out.</string>
+    <string name="guide_free_levels_title">The levels</string>
+    <string name="guide_free_levels_body">Base, Intermediate, Advanced and Complete: from the commonest words to every one. Each language has its own level.</string>
+    <string name="guide_free_left_title">A word left</string>
+    <string name="guide_free_left_body">A free word can give way to a new one. Once tried, it is counted as missed, and kept in your notebook.</string>
+
+    <!-- Another language. -->
+    <string name="guide_foreign_title">Playing in another language</string>
+    <string name="guide_foreign_p1">Choose a game language other than the app’s, and the game turns into practice: hints are offered, and every word is explained in your language.</string>
+    <string name="guide_foreign_translation_title">A translation</string>
+    <string name="guide_foreign_translation_body">The word in your language.</string>
+    <string name="guide_foreign_definition_title">A definition</string>
+    <string name="guide_foreign_definition_body">What it means, said in your language.</string>
+    <string name="guide_foreign_letter_title">A letter</string>
+    <string name="guide_foreign_letter_body">The first letter no try has found yet, shown in its place.</string>
+    <string name="guide_foreign_cost_title">What a hint costs</string>
+    <string name="guide_foreign_cost_body">Each kind once a word, each one attempt: the grid’s last empty row is spent, and the hint is drawn there. With one attempt left, none is offered.</string>
+    <string name="guide_foreign_end_title">At the end</string>
+    <string name="guide_foreign_end_body">The end card says what the word means, and what each of your tries meant.</string>
+
+    <!-- The notebook. -->
+    <string name="guide_notebook_title">The notebook</string>
+    <string name="guide_notebook_p1">Every word to find, found or missed, is kept in the notebook with its meaning. A word you tried can be added from the end card. The notebook can be searched like a small dictionary.</string>
+    <string name="guide_notebook_review_title">Review</string>
+    <string name="guide_notebook_review_body">In a language that is not yours, the notebook’s words come back to be found again from what they mean: the next day, then after 3, 7, 14, 30, 60 and 120 days. Found, a word moves on; missed, it starts again. At most twenty a day in each language.</string>
+
+    <!-- Other ways to play. -->
+    <string name="guide_modes_title">Other ways to play</string>
+    <string name="guide_modes_p1">On the start page, under free play: a few ways to play the same game differently. None has a calendar or a streak.</string>
+    <string name="guide_modes_translate_title">Translate</string>
+    <string name="guide_modes_translate_body">A word in your language, its translation to find in the game’s, in four attempts.</string>
+    <string name="guide_modes_bridge_title">Bridge</string>
+    <string name="guide_modes_bridge_body">One meaning in two or three languages, a grid for each, played in any order.</string>
+    <string name="guide_modes_ladder_title">Ladder</string>
+    <string name="guide_modes_ladder_body">Five words on a single pool of eighteen attempts. Each word found becomes the next one’s first row, given, at no cost.</string>
+    <string name="guide_modes_ladder_caption">An example: %1$s found, and the next word’s grid opening with it, marked against the new word.</string>
+    <string name="guide_modes_grids_title">Several grids</string>
+    <string name="guide_modes_grids_body">Two words on seven attempts, or four on nine. Every word you type is played in every grid not yet found.</string>
+    <string name="guide_modes_grids_caption">A key in four grids: its mark in each grid, in that grid’s corner. Here, in its place in the first, elsewhere in the second and the fourth.</string>
+    <string name="guide_modes_grids_key">A: in its place in the first grid, elsewhere in the second and the fourth</string>
+
+    <!-- Progress. -->
+    <string name="guide_progress_title">Progress</string>
+    <string name="guide_progress_p1">The progress page counts each language and each way of playing apart: the words found, the attempts they took, the streaks, and how near each milestone is.</string>
+    <string name="guide_progress_milestones_title">The milestones</string>
+    <string name="guide_progress_milestones_body">Four, each said once: seven daily words in a row; a first word found in another language; a hundred words in the notebook; one day’s word found in all three languages.</string>
+
+    <!-- Sharing. -->
+    <string name="guide_share_title">Sharing a result</string>
+    <string name="guide_share_p1">A finished word can be shared as a picture or as text, never with the word itself: a row of shapes for each try.</string>
+    <string name="guide_share_caption">The text the example above would share, found on the third try.</string>
+    <string name="guide_share_app" translatable="false">That’s The Word</string>
+    <string name="guide_share_language">English</string>
+
+    <!-- The home screen. -->
+    <string name="guide_cards_title">On the home screen</string>
+    <string name="guide_cards_p1">Two cards: today’s word in each language, drawn as the game draws it, with your streak; and a word from your notebook, a new one each day, with what it means. Each card has its own settings: its colour, its finish, what it shows.</string>
+
+    <!-- Your data. -->
+    <string name="guide_data_title">Your data</string>
+    <string name="guide_data_p1">That’s The Word sends nothing: it has no permission to use the internet. Your games, your notebook and your settings stay on the phone.</string>
+    <string name="guide_data_p2">Android’s backup, when it is on, copies them with the rest of the phone. Your data, in Settings, saves a copy to a file you choose, and brings one back.</string>
+</resources>

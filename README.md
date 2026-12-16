@@ -93,6 +93,8 @@ What 1.0 will do ([VISION.md](./VISION.md) has the full scope):
 - 💾 **Your data**: a backup file of your games, notebook and milestones, to keep or to move.
 - 🎓 **A first game that teaches**: the rules said one at a time, the moment they happen, never a
   page of instructions.
+- 📖 **A guide for later**: every part of the game, from the marks to the ways to play, shown
+  with the game's own tiles and keys on real words. In Settings, for the day a question comes.
 - 🏠 **Two cards for the home screen**: each language's word of today, drawn as the game draws it,
   and your streak, at any size, in the languages you choose; and a word from your notebook, a new
   one each day, with what it means in your language. A touch opens the word. They change after a
@@ -230,7 +232,7 @@ thats-the-word/
 │   ├── reminder/           # the daily reminder: one inexact alarm, its notification
 │   ├── designsystem/       # theme, tiles, keyboard, motion, sounds
 │   └── testing/            # shared UI test helpers (accessibility, page walks)
-├── feature/                # game, home, notebook, progress, onboarding, settings
+├── feature/                # game, home, notebook, guide, progress, onboarding, settings
 ├── widget/                 # the home-screen card (Glance)
 ├── build-logic/            # convention plugins, the forbidden-permission check
 ├── tools/                  # the words' script, the sounds' script, the launcher icon, the plan's index

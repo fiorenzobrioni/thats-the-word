@@ -109,6 +109,7 @@ dependencies {
     implementation(project(":core:data"))
     implementation(project(":core:reminder"))
     implementation(project(":feature:game"))
+    implementation(project(":feature:guide"))
     implementation(project(":feature:home"))
     implementation(project(":feature:notebook"))
     implementation(project(":feature:onboarding"))

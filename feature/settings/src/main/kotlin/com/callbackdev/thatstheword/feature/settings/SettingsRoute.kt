@@ -38,6 +38,7 @@ fun SettingsRoute(
     onOpenLicences: () -> Unit,
     onPlayGuided: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenGuide: () -> Unit = {},
 ) {
     val viewModel = hiltViewModel<SettingsViewModel>()
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -95,6 +96,7 @@ fun SettingsRoute(
             font = viewModel::setFont,
             wallpaperColors = viewModel::setWallpaperColors,
             playGuided = onPlayGuided,
+            guide = onOpenGuide,
             addCard = viewModel::addCard,
             data = onOpenData,
             licences = onOpenLicences,

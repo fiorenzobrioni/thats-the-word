@@ -26,6 +26,7 @@ import com.callbackdev.thatstheword.core.designsystem.theme.reducedMotion
 import com.callbackdev.thatstheword.core.model.Language
 import com.callbackdev.thatstheword.feature.game.GameRoute
 import com.callbackdev.thatstheword.feature.game.GridsRoute
+import com.callbackdev.thatstheword.feature.guide.GuideScreen
 import com.callbackdev.thatstheword.feature.home.HomeRoute
 import com.callbackdev.thatstheword.feature.notebook.NotebookRoute
 import com.callbackdev.thatstheword.feature.onboarding.OnboardingRoute
@@ -62,6 +63,10 @@ data class NotebookKey(val language: String? = null, val word: String? = null) :
 
 @Serializable
 data object ProgressKey : NavKey
+
+/** The guide (PLANNING.md §7.10), above Settings. */
+@Serializable
+data object GuideKey : NavKey
 
 @Serializable
 data object DataKey : NavKey
@@ -161,8 +166,10 @@ fun ThatsTheWordRoot(
                         onOpenData = { backStack.add(DataKey) },
                         onOpenLicences = { backStack.add(LicencesKey) },
                         onPlayGuided = { scope.launch { backStack.add(GameKey(shell.openGuided())) } },
+                        onOpenGuide = { backStack.add(GuideKey) },
                     )
                 }
+                entry<GuideKey> { GuideScreen(onBack = { backStack.removeLastOrNull() }) }
                 entry<LicencesKey> { LicencesScreen(onBack = { backStack.removeLastOrNull() }) }
                 entry<NotebookKey> { key ->
                     NotebookRoute(

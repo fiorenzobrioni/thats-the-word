@@ -96,4 +96,31 @@
     <string name="widget_preview_eyebrow">Today’s word · #13</string>
     <string name="widget_preview_status_it">Found in 4</string>
     <string name="widget_preview_streak">6 days in a row in Italian</string>
+    <!-- The second card, «A word from your notebook» (PLANNING.md §7.9). -->
+    <string name="widget_notebook_label">A word from your notebook</string>
+    <string name="widget_notebook_desc">Each day a word you have met, and what it means.</string>
+    <!-- Drawn in capitals: "FROM YOUR NOTEBOOK · ITALIAN". -->
+    <string name="widget_notebook_eyebrow">From your notebook · %1$s</string>
+    <!-- A form's lemma before its meaning: "cantare: to sing". -->
+    <string name="widget_notebook_lemma">%1$s: %2$s</string>
+    <plurals name="widget_notebook_review">
+        <item quantity="one">%d word to review today</item>
+        <item quantity="other">%d words to review today</item>
+    </plurals>
+    <string name="widget_notebook_unavailable_title">Your notebook could not be read</string>
+    <string name="widget_notebook_empty_title">Your notebook is still empty</string>
+    <!-- The language as inside a sentence. -->
+    <string name="widget_notebook_empty_hint">The words you meet in %1$s come here.</string>
+    <string name="widget_notebook_due_title">Today they are all for review</string>
+    <string name="widget_config_word_language">Its language</string>
+    <string name="widget_config_word_language_game">The game language</string>
+    <!-- The game language now, as inside a sentence. -->
+    <string name="widget_config_word_language_game_now">Now: %1$s</string>
+    <!-- The picker's static preview, below Android 15: a word of another language, met. -->
+    <string name="widget_notebook_preview_eyebrow">From your notebook · Italian</string>
+    <!-- The sample word's language, a tag: another language than this one. -->
+    <string name="widget_notebook_preview_language" translatable="false">it</string>
+    <string name="widget_notebook_preview_word">città</string>
+    <string name="widget_notebook_preview_translations">city, town</string>
+    <string name="widget_notebook_preview_meaning">A large and important town.</string>
 </resources>

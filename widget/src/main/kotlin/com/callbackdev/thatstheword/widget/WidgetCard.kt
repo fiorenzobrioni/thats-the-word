@@ -6,6 +6,9 @@ import android.app.WallpaperManager
 import android.content.Context
 import android.content.res.Configuration
 import android.graphics.Paint
+import android.graphics.text.LineBreaker
+import android.text.Layout
+import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
 import android.text.style.TextAppearanceSpan
@@ -398,6 +401,29 @@ internal fun widgetPaint(context: Context, weight: TextWeight, sizePx: Float): T
  */
 internal fun textEm(context: Context, text: String, weight: TextWeight): Float =
     widgetPaint(context, weight, EM_PROBE_PX).measureText(text) * FACE_MARGIN / EM_PROBE_PX
+
+/** How [text] is laid out at a width: its [lines], and the [height] in dp they stand in. */
+internal data class TextBlock(val lines: Int, val height: Float)
+
+/**
+ * [text] in [widthDp] at [sp] and [weight], laid out as a `TextView` lays it out (the high-quality
+ * breaking, no hyphens, the font's padding included), in the launcher's face, budgeted
+ * [FACE_MARGIN] wider: measured, where a budget would reserve the most a sentence could take and
+ * leave the rest as air.
+ */
+internal fun measureBlock(context: Context, text: String, sp: Float, widthDp: Float, weight: TextWeight): TextBlock {
+    if (text.isEmpty()) return TextBlock(0, 0f)
+    val metrics = context.resources.displayMetrics
+    val widthPx = (widthDp * metrics.density / FACE_MARGIN).toInt()
+    if (widthPx <= 0) return TextBlock(Int.MAX_VALUE, Float.MAX_VALUE)
+    val paint = widgetPaint(context, weight, TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp, metrics))
+    val layout = StaticLayout.Builder.obtain(text, 0, text.length, paint, widthPx)
+        .setIncludePad(true)
+        .setBreakStrategy(LineBreaker.BREAK_STRATEGY_HIGH_QUALITY)
+        .setHyphenationFrequency(Layout.HYPHENATION_FREQUENCY_NONE)
+        .build()
+    return TextBlock(layout.lineCount, layout.height / metrics.density)
+}
 
 /**
  * How much wider than measured a card budgets every line: a launcher may set a line a little wider

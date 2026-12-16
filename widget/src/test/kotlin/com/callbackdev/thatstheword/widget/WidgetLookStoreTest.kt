@@ -78,4 +78,12 @@ class WidgetLookStoreTest {
         store.set(5, WidgetLook(languages = emptySet()))
         assertThat(store.lookFor(5).languages).isEqualTo(Language.entries.toSet())
     }
+
+    @Test
+    fun `the notebook card's language, named or the game's`() = runTest {
+        store.set(6, WidgetLook(wordLanguage = Language.SPANISH))
+        assertThat(store.lookFor(6).wordLanguage).isEqualTo(Language.SPANISH)
+        store.set(6, WidgetLook(wordLanguage = null))
+        assertThat(store.lookFor(6).wordLanguage).isNull()
+    }
 }

@@ -49,7 +49,8 @@ class ReadmeScreenshots {
     /**
      * The card at four by two on its blue, flat; two by two in plum with the glow and on the light
      * ground, side by side; one row high in teal with the aurora: the finishes shown beside the
-     * card every player starts with.
+     * card every player starts with. Under them the second card, a word from the notebook, in green
+     * glass.
      */
     @Test
     fun widget() {
@@ -65,6 +66,16 @@ class ReadmeScreenshots {
                 card(half, WidgetLook(ground = WidgetGround.LIGHT)),
             )
             .row(card(row, WidgetLook(cardColor = WidgetCardColor.TEAL, finish = WidgetFinish.AURORA)))
+            .row(
+                panel to renderCard(context, panel) {
+                    NotebookCardContent(
+                        WidgetSamples.notebookModel(
+                            context,
+                            WidgetLook(cardColor = WidgetCardColor.GREEN, finish = WidgetFinish.GLASS),
+                        ),
+                    )
+                },
+            )
         board.draw().saveTo(File(checkNotNull(output)), "widget")
     }
 }

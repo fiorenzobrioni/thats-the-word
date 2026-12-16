@@ -47,8 +47,8 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.glance.appwidget.ExperimentalGlanceRemoteViewsApi
 import androidx.glance.appwidget.GlanceRemoteViews
 import com.callbackdev.thatstheword.core.designsystem.theme.balanced
+import com.callbackdev.thatstheword.widget.CardContent
 import com.callbackdev.thatstheword.widget.R
-import com.callbackdev.thatstheword.widget.TodayCardContent
 import com.callbackdev.thatstheword.widget.WidgetCornerRes
 import com.callbackdev.thatstheword.widget.WidgetModel
 
@@ -154,7 +154,7 @@ internal fun CardPreview(model: WidgetModel?, size: DpSize, modifier: Modifier =
     LaunchedEffect(model, size) {
         if (model == null) return@LaunchedEffect
         views = runCatching {
-            GlanceRemoteViews().compose(context, size) { TodayCardContent(model) }.remoteViews
+            GlanceRemoteViews().compose(context, size) { CardContent(model) }.remoteViews
         }.getOrNull()
     }
     val description = stringResource(R.string.widget_config_preview_desc)

@@ -36,6 +36,8 @@ enum class WidgetFinish { FLAT, GLOW, GLASS, AURORA }
  * @property showDate the tall card's date, under the eyebrow; the same rule.
  * @property languages the languages the card shows, one at least, in the game's order whatever
  *   order they were chosen in; a new card shows the three.
+ * @property wordLanguage the notebook card's language (PLANNING.md §7.9); null, as a new card has
+ *   it, follows the game language.
  */
 data class WidgetLook(
     val ground: WidgetGround = WidgetGround.COLOR,
@@ -45,6 +47,7 @@ data class WidgetLook(
     val showStreak: Boolean = true,
     val showDate: Boolean = true,
     val languages: Set<Language> = Language.entries.toSet(),
+    val wordLanguage: Language? = null,
 ) {
     companion object {
         /** Solid: below half, the ink has to ask the wallpaper, a different conversation. */

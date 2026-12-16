@@ -13,6 +13,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.callbackdev.thatstheword.core.designsystem.theme.ThatsTheWordTheme
 import com.callbackdev.thatstheword.core.model.Language
@@ -23,6 +24,7 @@ import com.callbackdev.thatstheword.core.model.WidgetLook
 import com.callbackdev.thatstheword.core.testing.assertAccessible
 import com.callbackdev.thatstheword.core.testing.walkPage
 import com.callbackdev.thatstheword.core.testing.writeScreenshot
+import com.callbackdev.thatstheword.widget.CardKind
 import com.callbackdev.thatstheword.widget.WidgetSamples
 import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
@@ -127,6 +129,35 @@ class WidgetConfigScreenTest {
         compose.onNodeWithTag(WidgetConfigTags.language(Language.SPANISH)).performScrollTo().performClick()
         assertThat(look.languages).containsExactly(Language.ITALIAN, Language.SPANISH)
         compose.walkPage(hasTestTag(WidgetConfigTags.PAGE), "widget-config-languages")
+    }
+
+    @Test
+    fun `the notebook card asks for its language, and nothing of the other card`() {
+        compose.setContent {
+            ThatsTheWordTheme {
+                WidgetConfigScreen(
+                    look = look,
+                    kind = CardKind.NOTEBOOK,
+                    gameLanguage = Language.ENGLISH,
+                    preview = WidgetSamples.notebookModel(
+                        androidx.test.core.app.ApplicationProvider.getApplicationContext(),
+                    ),
+                    placed = null,
+                    onLook = { look = it },
+                    onOpacityDrag = {},
+                    onOpacityDone = {},
+                    onDone = {},
+                )
+            }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithTag(WidgetConfigTags.wordLanguage(null)).performScrollTo().assertIsSelected()
+        compose.onNodeWithText("Now: English").assertExists()
+        compose.onNodeWithTag(WidgetConfigTags.wordLanguage(Language.SPANISH)).performScrollTo().performClick()
+        assertThat(look.wordLanguage).isEqualTo(Language.SPANISH)
+        compose.onNodeWithTag(WidgetConfigTags.SHOW_STREAK).assertDoesNotExist()
+        compose.onNodeWithTag(WidgetConfigTags.language(Language.ITALIAN)).assertDoesNotExist()
+        compose.walkPage(hasTestTag(WidgetConfigTags.PAGE), "widget-config-notebook")
     }
 
     @Test

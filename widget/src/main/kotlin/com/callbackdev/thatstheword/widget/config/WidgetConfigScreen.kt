@@ -85,6 +85,7 @@ import com.callbackdev.thatstheword.core.model.WidgetCardColor
 import com.callbackdev.thatstheword.core.model.WidgetFinish
 import com.callbackdev.thatstheword.core.model.WidgetGround
 import com.callbackdev.thatstheword.core.model.WidgetLook
+import com.callbackdev.thatstheword.widget.CardKind
 import com.callbackdev.thatstheword.widget.GroundPainter
 import com.callbackdev.thatstheword.widget.R
 import com.callbackdev.thatstheword.widget.WidgetEdgeStroke
@@ -112,6 +113,9 @@ object WidgetConfigTags {
     const val SHOW_STREAK = "widget_config_show_streak"
 
     fun language(language: Language) = "widget_config_language_${language.name.lowercase()}"
+
+    /** The notebook card's language; null, the game language's. */
+    fun wordLanguage(language: Language?) = "widget_config_word_language_${language?.name?.lowercase() ?: "game"}"
     const val SHOW_DATE = "widget_config_show_date"
 }
 
@@ -123,13 +127,16 @@ object WidgetConfigTags {
  * streak, the date: only what the grant has room for, so a switch can take a part away and never
  * force one in). Every choice is saved
  * as it is made and redraws this one card; «Reset this card» puts it back as it was placed, «Done»
- * only closes the page.
+ * only closes the page. The notebook card ([kind]) asks for its language in place of the
+ * languages and the switches: it has one word to say, in one language.
  *
  * [preview] is the card's own day, or the sample day before the first game.
  */
 @Composable
 fun WidgetConfigScreen(
     look: WidgetLook,
+    kind: CardKind = CardKind.TODAY,
+    gameLanguage: Language = Language.ITALIAN,
     preview: WidgetModel?,
     placed: DpSize?,
     onLook: (WidgetLook) -> Unit,
@@ -168,26 +175,33 @@ fun WidgetConfigScreen(
                 Section(stringResource(R.string.widget_config_finish)) {
                     FinishChoices(look, palette, wallpaperColors, onLook)
                 }
-                Section(stringResource(R.string.widget_config_languages)) {
-                    LanguageChoices(look.languages) { onLook(look.copy(languages = it)) }
+                if (kind == CardKind.NOTEBOOK) {
+                    Section(stringResource(R.string.widget_config_word_language)) {
+                        WordLanguageChoices(look.wordLanguage, gameLanguage) { onLook(look.copy(wordLanguage = it)) }
+                    }
                 }
-                Section(stringResource(R.string.widget_config_content)) {
-                    SwitchRow(
-                        title = stringResource(R.string.widget_config_show_streak),
-                        note = stringResource(R.string.widget_config_show_streak_note),
-                        checked = look.showStreak,
-                        tag = WidgetConfigTags.SHOW_STREAK,
-                    ) { onLook(look.copy(showStreak = it)) }
-                    HorizontalDivider(
-                        Modifier.padding(horizontal = 20.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant,
-                    )
-                    SwitchRow(
-                        title = stringResource(R.string.widget_config_show_date),
-                        note = stringResource(R.string.widget_config_show_date_note),
-                        checked = look.showDate,
-                        tag = WidgetConfigTags.SHOW_DATE,
-                    ) { onLook(look.copy(showDate = it)) }
+                if (kind == CardKind.TODAY) {
+                    Section(stringResource(R.string.widget_config_languages)) {
+                        LanguageChoices(look.languages) { onLook(look.copy(languages = it)) }
+                    }
+                    Section(stringResource(R.string.widget_config_content)) {
+                        SwitchRow(
+                            title = stringResource(R.string.widget_config_show_streak),
+                            note = stringResource(R.string.widget_config_show_streak_note),
+                            checked = look.showStreak,
+                            tag = WidgetConfigTags.SHOW_STREAK,
+                        ) { onLook(look.copy(showStreak = it)) }
+                        HorizontalDivider(
+                            Modifier.padding(horizontal = 20.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant,
+                        )
+                        SwitchRow(
+                            title = stringResource(R.string.widget_config_show_date),
+                            note = stringResource(R.string.widget_config_show_date_note),
+                            checked = look.showDate,
+                            tag = WidgetConfigTags.SHOW_DATE,
+                        ) { onLook(look.copy(showDate = it)) }
+                    }
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     // The one control that undoes the others: outlined, in the error colour, over
@@ -287,6 +301,65 @@ private fun LanguageChoices(chosen: Set<Language>, onChange: (Set<Language>) -> 
             modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 4.dp, bottom = 10.dp),
         )
     }
+}
+
+/**
+ * The notebook card's language: the game language's, followed as it changes (its line says which it
+ * is now), or one named.
+ */
+@Composable
+private fun WordLanguageChoices(chosen: Language?, gameLanguage: Language, onPick: (Language?) -> Unit) {
+    Column(Modifier.selectableGroup().padding(vertical = 6.dp)) {
+        (listOf<Language?>(null) + Language.entries).forEach { language ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .selectable(selected = chosen == language, onClick = { onPick(language) }, role = Role.RadioButton)
+                    .testTag(WidgetConfigTags.wordLanguage(language))
+                    .padding(start = 8.dp, end = 20.dp),
+            ) {
+                RadioButton(
+                    selected = chosen == language,
+                    onClick = null,
+                    modifier = Modifier.padding(horizontal = 12.dp),
+                )
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = if (language == null) {
+                            stringResource(R.string.widget_config_word_language_game)
+                        } else {
+                            stringResource(languageName(language))
+                        },
+                        style = MaterialTheme.typography.bodyLarge,
+                    )
+                    if (language == null) {
+                        Text(
+                            text = stringResource(
+                                R.string.widget_config_word_language_game_now,
+                                stringResource(languageInSentence(gameLanguage)),
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+private fun languageName(language: Language): Int = when (language) {
+    Language.ITALIAN -> R.string.widget_language_it
+    Language.ENGLISH -> R.string.widget_language_en
+    Language.SPANISH -> R.string.widget_language_es
+}
+
+private fun languageInSentence(language: Language): Int = when (language) {
+    Language.ITALIAN -> R.string.widget_language_it_in_sentence
+    Language.ENGLISH -> R.string.widget_language_en_in_sentence
+    Language.SPANISH -> R.string.widget_language_es_in_sentence
 }
 
 /** A part of the card on or off: the whole row toggles it, its note says where it shows. */

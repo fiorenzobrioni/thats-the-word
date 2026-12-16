@@ -18,6 +18,7 @@ import com.callbackdev.thatstheword.core.data.SettingsRepository
 import com.callbackdev.thatstheword.core.designsystem.theme.ThatsTheWordTheme
 import com.callbackdev.thatstheword.core.model.ThemeMode
 import com.callbackdev.thatstheword.core.model.WidgetLook
+import com.callbackdev.thatstheword.widget.CardKind
 import com.callbackdev.thatstheword.widget.HomeCards
 import com.callbackdev.thatstheword.widget.WidgetLookStore
 import com.callbackdev.thatstheword.widget.WidgetModel
@@ -57,6 +58,7 @@ class WidgetConfigActivity : ComponentActivity() {
         // The host expects this result whether or not anything changes.
         setResult(RESULT_OK, Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId))
         val placed = placedWidgetSize(applicationContext, appWidgetId)
+        val kind = HomeCards.kindOf(applicationContext, appWidgetId) ?: CardKind.TODAY
 
         setContent {
             val settings by settingsRepository.settings.collectAsStateWithLifecycle(initialValue = null)
@@ -65,7 +67,14 @@ class WidgetConfigActivity : ComponentActivity() {
             LaunchedEffect(appWidgetId) {
                 look = looks.lookFor(appWidgetId)
                 // The games could not be read: the sample day still shows what a choice does.
-                model = runCatching { loader.load(appWidgetId) }.getOrNull() ?: WidgetSamples.model()
+                model = runCatching { loader.load(appWidgetId, kind) }.getOrNull()
+                    ?: if (kind ==
+                        CardKind.NOTEBOOK
+                    ) {
+                        WidgetSamples.notebookModel(applicationContext)
+                    } else {
+                        WidgetSamples.model()
+                    }
             }
 
             fun save(next: WidgetLook) {
@@ -92,6 +101,8 @@ class WidgetConfigActivity : ComponentActivity() {
                 // show the player their choices in the wrong place.
                 val chosen = look ?: return@ThatsTheWordTheme
                 WidgetConfigScreen(
+                    kind = kind,
+                    gameLanguage = current.gameLanguage,
                     look = chosen,
                     preview = model,
                     placed = placed,

@@ -88,4 +88,32 @@
     <string name="widget_preview_eyebrow">La palabra de hoy · #13</string>
     <string name="widget_preview_status_it">Hallada en 4</string>
     <string name="widget_preview_streak">6 días seguidos en italiano</string>
+    <!-- The second card, «A word from your notebook» (PLANNING.md §7.9). -->
+    <string name="widget_notebook_label">Una palabra del cuaderno</string>
+    <string name="widget_notebook_desc">Cada día una palabra que ya conoces, y lo que significa.</string>
+    <!-- Drawn in capitals: "FROM YOUR NOTEBOOK · ITALIAN". -->
+    <string name="widget_notebook_eyebrow">Del cuaderno · %1$s</string>
+    <!-- A form's lemma before its meaning: "cantare: to sing". -->
+    <string name="widget_notebook_lemma">%1$s: %2$s</string>
+    <plurals name="widget_notebook_review">
+        <item quantity="one">%d palabra por repasar hoy</item>
+        <item quantity="many">%d palabras por repasar hoy</item>
+        <item quantity="other">%d palabras por repasar hoy</item>
+    </plurals>
+    <string name="widget_notebook_unavailable_title">No se pudo leer el cuaderno</string>
+    <string name="widget_notebook_empty_title">El cuaderno aún está vacío</string>
+    <!-- The language as inside a sentence. -->
+    <string name="widget_notebook_empty_hint">Las palabras que encuentres en %1$s llegan aquí.</string>
+    <string name="widget_notebook_due_title">Hoy toca repasarlas todas</string>
+    <string name="widget_config_word_language">Su idioma</string>
+    <string name="widget_config_word_language_game">El idioma del juego</string>
+    <!-- The game language now, as inside a sentence. -->
+    <string name="widget_config_word_language_game_now">Ahora: %1$s</string>
+    <!-- The picker's static preview, below Android 15: a word of another language, met. -->
+    <string name="widget_notebook_preview_eyebrow">Del cuaderno · Inglés</string>
+    <!-- The sample word's language, a tag: another language than this one. -->
+    <string name="widget_notebook_preview_language" translatable="false">en</string>
+    <string name="widget_notebook_preview_word">city</string>
+    <string name="widget_notebook_preview_translations">ciudad</string>
+    <string name="widget_notebook_preview_meaning">Población grande e importante.</string>
 </resources>

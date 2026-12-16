@@ -88,4 +88,32 @@
     <string name="widget_preview_eyebrow">La parola di oggi · #13</string>
     <string name="widget_preview_status_it">Trovata in 4</string>
     <string name="widget_preview_streak">6 giorni di fila in italiano</string>
+    <!-- The second card, «A word from your notebook» (PLANNING.md §7.9). -->
+    <string name="widget_notebook_label">Una parola dal quaderno</string>
+    <string name="widget_notebook_desc">Ogni giorno una parola che hai incontrato, e che cosa significa.</string>
+    <!-- Drawn in capitals: "FROM YOUR NOTEBOOK · ITALIAN". -->
+    <string name="widget_notebook_eyebrow">Dal quaderno · %1$s</string>
+    <!-- A form's lemma before its meaning: "cantare: to sing". -->
+    <string name="widget_notebook_lemma">%1$s: %2$s</string>
+    <plurals name="widget_notebook_review">
+        <item quantity="one">%d parola da ripassare oggi</item>
+        <item quantity="many">%d parole da ripassare oggi</item>
+        <item quantity="other">%d parole da ripassare oggi</item>
+    </plurals>
+    <string name="widget_notebook_unavailable_title">Non è stato possibile leggere il quaderno</string>
+    <string name="widget_notebook_empty_title">Il quaderno è ancora vuoto</string>
+    <!-- The language as inside a sentence. -->
+    <string name="widget_notebook_empty_hint">Le parole che incontri in %1$s arrivano qui.</string>
+    <string name="widget_notebook_due_title">Oggi sono tutte da ripassare</string>
+    <string name="widget_config_word_language">La sua lingua</string>
+    <string name="widget_config_word_language_game">La lingua del gioco</string>
+    <!-- The game language now, as inside a sentence. -->
+    <string name="widget_config_word_language_game_now">Ora: %1$s</string>
+    <!-- The picker's static preview, below Android 15: a word of another language, met. -->
+    <string name="widget_notebook_preview_eyebrow">Dal quaderno · Inglese</string>
+    <!-- The sample word's language, a tag: another language than this one. -->
+    <string name="widget_notebook_preview_language" translatable="false">en</string>
+    <string name="widget_notebook_preview_word">city</string>
+    <string name="widget_notebook_preview_translations">città</string>
+    <string name="widget_notebook_preview_meaning">Un grande centro abitato.</string>
 </resources>

@@ -210,8 +210,12 @@ class HomeViewModelTest {
             val accepted = game.submit(guess, lexicons.of(Language.ITALIAN).accepted) as Submission.Accepted
             runBlocking { games.save(id, accepted.game) }
             runBlocking { settings.setHard(false) }
-            // Today's word keeps Hard on its card; the free word to come does not.
-            assertThat(model.await { !it.hard }.hardStanding).isEqualTo(HardStanding(today = true, free = false))
+            // Today's word keeps Hard on its card; the free word to come does not. Awaited as a whole:
+            // the switch turned off can reach the page before the move saved above does (the games'
+            // flow is told by the database's own invalidation, a step behind), and a state between
+            // the two is not the answer.
+            assertThat(model.await { !it.hard && it.hardStanding.today }.hardStanding)
+                .isEqualTo(HardStanding(today = true, free = false))
         } finally {
             keep.cancel()
         }

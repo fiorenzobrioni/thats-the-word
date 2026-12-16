@@ -29,7 +29,7 @@ three languages, drawn as its own tiles.
    teal `#0F5B5B`, plum `#4A2C63`, clay `#7A3320`, ochre `#5C4A0E` (the seventh since 16 Dec 2026,
    the family's since 15 Nov), each a dark ground under white ink.
 
-2. **One card, «Today's word»**. Not the family's pair: the game has one thing to say on a home
+2. **One card, «Today's word»** (amended 16 Dec 2026: and a second, decision 10). Not the family's pair: the game has one thing to say on a home
    screen, how today stands in each language. Its forms are pure Kotlin (`CardFit`, `:core:domain`),
    pinned by tests at the family's reference grants (one cell 85 dp; rows 85, 189, 293; two,
    three, four cells 159, 250, 340): tall, a row, one cell (PLANNING §7.8).
@@ -110,6 +110,17 @@ three languages, drawn as its own tiles.
    off the main thread, no save waiting for a redraw. And the card is redrawn once more as the
    player leaves (`onPause`), if the visit changed it, so the home screen shows what the page
    showed last.
+
+10. **A second card, «A word from your notebook»** (amendment of 16 Dec 2026, owner, Open 34,
+    PLANNING §7.9). Not the family's pair for its own sake (a words card would repeat the first
+    card's three rows): a card that says what no other does, each day one word met in a language
+    and what it means in the player's own. The same card, settings page, refresh and alarm as the
+    first (`HomeCards` holds both; the alarm goes with the last card of either kind); its own
+    receiver, so it is a second entry in the launcher's list. Its word is drawn by the date, in
+    turns, among words met before today, never one due for review, whose answer is the review's
+    (`NotebookPick`); its parts are measured at the card's width and kept or left out whole
+    (`NotebookFit`). Its touches open the notebook on the word, or the language's review
+    (`NotebookDoor`).
 
 ## Consequences
 

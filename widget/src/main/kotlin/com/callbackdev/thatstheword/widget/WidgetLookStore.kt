@@ -56,6 +56,7 @@ class WidgetLookStore internal constructor(private val dataStore: DataStore<Pref
                 ?.toSet()
                 ?.takeIf { it.isNotEmpty() }
                 ?: default.languages,
+            wordLanguage = prefs[wordLanguageKey(appWidgetId)]?.let(Language::ofTag),
         )
     }
 
@@ -72,6 +73,15 @@ class WidgetLookStore internal constructor(private val dataStore: DataStore<Pref
                 .filter { it in look.languages }
                 .ifEmpty { Language.entries }
                 .joinToString(",") { it.name }
+            // The game language's, followed: no key at all, so a card reads null.
+            val language = look.wordLanguage
+            if (language ==
+                null
+            ) {
+                prefs.remove(wordLanguageKey(appWidgetId))
+            } else {
+                prefs[wordLanguageKey(appWidgetId)] = language.tag
+            }
         }
     }
 
@@ -86,6 +96,7 @@ class WidgetLookStore internal constructor(private val dataStore: DataStore<Pref
                 prefs.remove(streakKey(id))
                 prefs.remove(dateKey(id))
                 prefs.remove(languagesKey(id))
+                prefs.remove(wordLanguageKey(id))
             }
         }
     }
@@ -97,6 +108,7 @@ class WidgetLookStore internal constructor(private val dataStore: DataStore<Pref
     private fun streakKey(id: Int) = booleanPreferencesKey("streak_$id")
     private fun dateKey(id: Int) = booleanPreferencesKey("date_$id")
     private fun languagesKey(id: Int) = stringPreferencesKey("languages_$id")
+    private fun wordLanguageKey(id: Int) = stringPreferencesKey("word_language_$id")
 
     companion object {
         const val FILE_NAME: String = "widgets"

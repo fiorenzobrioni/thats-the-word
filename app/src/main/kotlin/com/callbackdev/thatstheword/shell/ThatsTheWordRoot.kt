@@ -20,6 +20,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import com.callbackdev.thatstheword.core.data.NotebookDoor
 import com.callbackdev.thatstheword.core.designsystem.theme.ThatsTheWordMotion
 import com.callbackdev.thatstheword.core.designsystem.theme.reducedMotion
 import com.callbackdev.thatstheword.core.model.Language
@@ -52,8 +53,12 @@ data class GameKey(val gameId: Long, val askToLeave: Boolean = false) : NavKey
 @Serializable
 data class GridsKey(val setId: Long, val askToLeave: Boolean = false) : NavKey
 
+/**
+ * The notebook; opened by the notebook card on one of its words ([language], [word] as it is
+ * written: PLANNING.md §7.9), or on every word.
+ */
 @Serializable
-data object NotebookKey : NavKey
+data class NotebookKey(val language: String? = null, val word: String? = null) : NavKey
 
 @Serializable
 data object ProgressKey : NavKey
@@ -79,13 +84,18 @@ data object LicencesKey : NavKey
  * [dailyRequest] is a language whose daily of today a launcher shortcut or the daily reminder
  * asked for (PLANNING.md §8): it is opened over the start page, whatever page was open, and
  * [onDailyRequestHandled] clears it, so it is opened once. During the first run it waits for the
- * run's end: the game language is the run's to choose first.
+ * run's end: the game language is the run's to choose first. [notebookRequest] is what the
+ * notebook card asked for (PLANNING.md §7.9), a word in the notebook or a language's review, opened
+ * the same way and cleared by [onNotebookRequestHandled]; a review with no word due opens the
+ * notebook on that language instead.
  */
 @Composable
 fun ThatsTheWordRoot(
     firstRunDone: Boolean = true,
     dailyRequest: Language? = null,
     onDailyRequestHandled: () -> Unit = {},
+    notebookRequest: NotebookDoor.Request? = null,
+    onNotebookRequestHandled: () -> Unit = {},
 ) {
     val backStack = rememberNavBackStack(if (firstRunDone) StartKey else OnboardingKey)
     val shell = hiltViewModel<ShellViewModel>()
@@ -99,6 +109,19 @@ fun ThatsTheWordRoot(
         while (backStack.size > 1) backStack.removeLastOrNull()
         backStack.add(GameKey(id))
         onDailyRequestHandled()
+    }
+    LaunchedEffect(notebookRequest, inFirstRun) {
+        val request = notebookRequest ?: return@LaunchedEffect
+        if (inFirstRun) return@LaunchedEffect
+        val key: NavKey = when (request) {
+            is NotebookDoor.Request.Word -> NotebookKey(request.language.tag, request.written)
+
+            is NotebookDoor.Request.Review ->
+                shell.openReview(request.language)?.let { GameKey(it) } ?: NotebookKey(request.language.tag)
+        }
+        while (backStack.size > 1) backStack.removeLastOrNull()
+        backStack.add(key)
+        onNotebookRequestHandled()
     }
     Surface(Modifier.fillMaxSize()) {
         NavDisplay(
@@ -124,7 +147,7 @@ fun ThatsTheWordRoot(
                 entry<StartKey> {
                     HomeRoute(
                         onOpenGame = { backStack.add(GameKey(it)) },
-                        onOpenNotebook = { backStack.add(NotebookKey) },
+                        onOpenNotebook = { backStack.add(NotebookKey()) },
                         onOpenProgress = { backStack.add(ProgressKey) },
                         onOpenSettings = { backStack.add(SettingsKey) },
                         onAskToLeave = { backStack.add(GameKey(it, askToLeave = true)) },
@@ -141,7 +164,13 @@ fun ThatsTheWordRoot(
                     )
                 }
                 entry<LicencesKey> { LicencesScreen(onBack = { backStack.removeLastOrNull() }) }
-                entry<NotebookKey> { NotebookRoute(onBack = { backStack.removeLastOrNull() }) }
+                entry<NotebookKey> { key ->
+                    NotebookRoute(
+                        onBack = { backStack.removeLastOrNull() },
+                        language = key.language?.let(Language::ofTag),
+                        word = key.word,
+                    )
+                }
                 entry<ProgressKey> {
                     ProgressRoute(
                         onBack = { backStack.removeLastOrNull() },

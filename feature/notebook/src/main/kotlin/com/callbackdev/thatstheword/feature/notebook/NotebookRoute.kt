@@ -1,15 +1,22 @@
 package com.callbackdev.thatstheword.feature.notebook
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.callbackdev.thatstheword.core.model.Language
 
-/** The notebook on screen, from its view model, collected in the page's lifecycle. */
+/**
+ * The notebook on screen, from its view model, collected in the page's lifecycle. Opened by the
+ * notebook card on one of its words ([language], [word] as it is written: PLANNING.md §7.9), the page
+ * shows it: its language, the word searched for, once, so the player's own search after it stays.
+ */
 @Composable
-fun NotebookRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
+fun NotebookRoute(onBack: () -> Unit, modifier: Modifier = Modifier, language: Language? = null, word: String? = null) {
     val viewModel = hiltViewModel<NotebookViewModel>()
+    LaunchedEffect(language, word) { if (language != null) viewModel.openOn(language, word) }
     val state by viewModel.state.collectAsStateWithLifecycle()
     val current = state ?: return
     NotebookScreen(

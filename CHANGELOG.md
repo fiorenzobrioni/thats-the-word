@@ -47,6 +47,9 @@ All notable changes to That's The Word are documented here. The format follows
 - A dictionary's face: a word found, what it means, the words you tried and the notebook's
   entries are set in a serif, Newsreader, as a dictionary would print them. With the phone's
   own typeface chosen in Settings, they stay in it.
+- Settings say whose game this is: its version, who develops it, its copyright, its licence
+  and where its code is, each on a row of About. Credits name the typefaces and the words'
+  sources, with every licence one touch away.
 - A word found has its moment: the rows not played close, «That’s the word.» is said larger,
   and the word stands large on its card with what it means right under it.
 - Small gestures: a tile turns a little as its letter is set down, and the progress page's

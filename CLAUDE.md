@@ -38,7 +38,8 @@ with the distribution, the streaks and how near each milestone is; Your data (`:
 saves a copy to a file and brings one back after the player's yes; a result is shared as a picture
 or as text; the first run ends in a guided first game that says each rule once, as it happens;
 Settings holds how to play, the game, the app's language (the system's picker), the daily
-reminder (`:core:reminder`), sound, touch and motion, the appearance, your data, the licences; the
+reminder (`:core:reminder`), sound, touch and motion, the appearance, your data, about (version, developer, copyright, licence, source code, the
+family's rows), the credits and the licences; the
 sounds are the game's own (`tools/make_sounds.py`); the home-screen card «Today's word»
 (`:widget`, PLANNING §7.8) shows each language's word of today and the streak, redrawn after a game
 and at midnight; Phase 8 brought the accessibility pass (no text cut and a heading on every page,

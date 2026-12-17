@@ -87,6 +87,8 @@ class SettingsScreenTest {
                         playGuided = { guided++ },
                         guide = { chosen += "guide" },
                         addCard = { chosen += "card" },
+                        licences = { chosen += "licences" },
+                        openLink = { chosen += it },
                     ),
                 )
             }
@@ -138,7 +140,7 @@ class SettingsScreenTest {
         ).inOrder()
         compose.onNodeWithTag(SettingsTags.SOUND).performScrollTo().assertIsOn()
         compose.onNodeWithText("That’s The Word sends nothing").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithText("Version 0.7.0").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("0.7.0").performScrollTo().assertIsDisplayed()
         compose.walkPage(hasTestTag(SettingsTags.PAGE), "settings")
     }
 
@@ -220,6 +222,31 @@ class SettingsScreenTest {
     fun `on an open foldable`() {
         draw(SettingsUiState(settings, Language.ENGLISH))
         compose.walkPage(hasTestTag(SettingsTags.PAGE), "settings-foldable")
+    }
+
+    @Test
+    fun `about says the version, who makes the game and under which licence, and opens both pages`() {
+        draw(SettingsUiState(settings, Language.ENGLISH))
+        compose.onNodeWithTag(SettingsTags.PRIVACY).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag(SettingsTags.VERSION).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("0.7.0").assertExists()
+        compose.onNodeWithText("Callback Dev").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("© 2026 Fiorenzo Brioni").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag(SettingsTags.LICENCE).performScrollTo().performClick()
+        compose.onNodeWithTag(SettingsTags.SOURCE).performScrollTo().performClick()
+        assertThat(chosen).containsExactly(LICENCE_URL, SOURCE_URL).inOrder()
+        compose.assertAccessible()
+    }
+
+    @Test
+    fun `the credits name the typefaces and the words, and lead to every source`() {
+        draw(SettingsUiState(settings, Language.ENGLISH))
+        compose.onNodeWithTag(SettingsTags.CREDIT_TYPEFACES).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag(SettingsTags.CREDIT_WORDS).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag(SettingsTags.LICENCES).performScrollTo().performClick()
+        assertThat(chosen).containsExactly("licences")
+        compose.assertAccessible()
+        compose.writeScreenshot("settings-about")
     }
 
     @Test

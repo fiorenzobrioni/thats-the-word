@@ -76,7 +76,7 @@
     <string name="guide_notebook_review_body">En un idioma que no es el tuyo, las palabras del cuaderno vuelven para encontrarlas otra vez a partir de lo que significan: al día siguiente, luego a los 3, 7, 14, 30, 60 y 120 días. Encontrada, una palabra avanza; fallada, empieza de nuevo. Como mucho veinte al día en cada idioma.</string>
 
     <string name="guide_modes_title">Otras formas de jugar</string>
-    <string name="guide_modes_p1">En la página de inicio, bajo el juego libre: unas cuantas formas de jugar el mismo juego de otra manera. Ninguna tiene calendario ni racha.</string>
+    <string name="guide_modes_p1">En la página de inicio, en la lista bajo el calendario, con el juego libre: unas cuantas formas de jugar el mismo juego de otra manera. Ninguna tiene calendario ni racha.</string>
     <string name="guide_modes_translate_title">Traduce</string>
     <string name="guide_modes_translate_body">Una palabra en tu idioma, su traducción que encontrar en el del juego, en cuatro intentos.</string>
     <string name="guide_modes_bridge_title">Puente</string>

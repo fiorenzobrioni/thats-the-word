@@ -86,7 +86,7 @@
 
     <!-- Other ways to play. -->
     <string name="guide_modes_title">Other ways to play</string>
-    <string name="guide_modes_p1">On the start page, under free play: a few ways to play the same game differently. None has a calendar or a streak.</string>
+    <string name="guide_modes_p1">On the start page, in the list under the calendar, with free play: a few ways to play the same game differently. None has a calendar or a streak.</string>
     <string name="guide_modes_translate_title">Translate</string>
     <string name="guide_modes_translate_body">A word in your language, its translation to find in the game’s, in four attempts.</string>
     <string name="guide_modes_bridge_title">Bridge</string>

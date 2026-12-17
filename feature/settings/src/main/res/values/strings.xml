@@ -171,8 +171,19 @@
     <string name="settings_privacy_title">That’s The Word sends nothing</string>
     <string name="settings_privacy_line">No internet permission, no account, no ads, no tracking. A copy leaves this phone only when you save one, or when Android’s own backup takes it.</string>
     <string name="settings_licences">Licences and sources</string>
-    <string name="settings_licences_line">The code, the typefaces and the words, each with its credit.</string>
-    <string name="settings_version">Version %1$s</string>
+    <string name="settings_licences_line">Every source with its version and its licence, as each one asks.</string>
+    <string name="settings_version">Version</string>
+    <string name="settings_developer">Developer</string>
+    <string name="settings_copyright">Copyright</string>
+    <string name="settings_licence">Licence</string>
+    <string name="settings_licence_line">GPL-3.0 or later: free to use, study, change and share, with no warranty.</string>
+    <string name="settings_source">Source code</string>
+    <string name="settings_source_line">Free software, on GitHub.</string>
+    <string name="settings_credits">Credits</string>
+    <string name="settings_credit_typefaces">Typefaces</string>
+    <string name="settings_credit_typefaces_line">Google Sans by Google, Inter by Rasmus Andersson and Newsreader by Production Type, all under the SIL Open Font License 1.1.</string>
+    <string name="settings_credit_words">The words</string>
+    <string name="settings_credit_words_line">Hunspell’s dictionaries, SCOWL, wordfreq and Wiktionary: free sources, each under its own licence.</string>
 
     <!-- Licences and sources (VISION §10, PLANNING.md §6.7). -->
     <string name="licences_title">Licences and sources</string>
@@ -196,6 +207,8 @@
     <string name="licences_sounds">Made by the game’s own code, from a few lines of arithmetic. No recording, nothing borrowed.</string>
 
     <!-- Proper names and licences' names: the same in every language. -->
+    <string name="settings_developer_name" translatable="false">Callback Dev</string>
+    <string name="settings_copyright_line" translatable="false">© 2026 Fiorenzo Brioni</string>
     <string name="licences_game_name" translatable="false">That’s The Word</string>
     <string name="licences_game_licence" translatable="false">GNU General Public License v3.0 or later</string>
     <string name="licences_google_sans" translatable="false">Google Sans</string>

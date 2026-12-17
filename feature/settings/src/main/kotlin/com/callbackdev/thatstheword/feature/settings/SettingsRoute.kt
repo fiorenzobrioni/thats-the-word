@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
+import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -100,6 +101,7 @@ fun SettingsRoute(
             addCard = viewModel::addCard,
             data = onOpenData,
             licences = onOpenLicences,
+            openLink = { url -> context.openSystemPage(Intent(Intent.ACTION_VIEW, url.toUri())) },
         )
     }
     SettingsScreen(

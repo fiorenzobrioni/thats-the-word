@@ -1,11 +1,8 @@
 package com.callbackdev.thatstheword.core.designsystem.components
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -13,11 +10,12 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.callbackdev.thatstheword.core.designsystem.theme.TILE_CORNER_PERCENT
+import com.callbackdev.thatstheword.core.designsystem.theme.TILE_LIP
 import com.callbackdev.thatstheword.core.designsystem.theme.ThatsTheWordMotion
 import com.callbackdev.thatstheword.core.designsystem.theme.ThatsTheWordTheme
 import com.callbackdev.thatstheword.core.designsystem.theme.reducedMotion
@@ -33,7 +31,8 @@ import kotlinx.coroutines.delay
 @Composable
 fun LetterTile(letter: Char, modifier: Modifier = Modifier, size: Dp = 56.dp, appearDelayMillis: Long? = null) {
     val reduced = reducedMotion()
-    val shape = RoundedCornerShape(TILE_CORNER_PERCENT)
+    val ground = MaterialTheme.colorScheme.surfaceContainerHigh
+    val edge = MaterialTheme.colorScheme.outlineVariant
     val progress = remember { Animatable(if (appearDelayMillis == null) 1f else 0f) }
     if (appearDelayMillis != null) {
         LaunchedEffect(reduced) {
@@ -54,8 +53,8 @@ fun LetterTile(letter: Char, modifier: Modifier = Modifier, size: Dp = 56.dp, ap
                     translationY = (1f - p) * size.toPx() * 0.35f
                 }
             }
-            .background(MaterialTheme.colorScheme.surfaceContainerHigh, shape)
-            .border(2.dp, MaterialTheme.colorScheme.outlineVariant, shape),
+            // A tile set down, as a letter typed in the grid: on its edge (PLANNING.md §7.2).
+            .drawBehind { drawRaisedTile(ground, edge, 2.dp.toPx(), this.size.height * TILE_LIP) },
         contentAlignment = Alignment.Center,
     ) {
         // Sized by the tile, not by the text size: the letter already stands larger than any
@@ -65,6 +64,8 @@ fun LetterTile(letter: Char, modifier: Modifier = Modifier, size: Dp = 56.dp, ap
             text = letter.toString(),
             style = ThatsTheWordTheme.type.tileLetter.copy(fontSize = letterSize, lineHeight = letterSize),
             color = MaterialTheme.colorScheme.onSurface,
+            // In the middle of the face, above the edge.
+            modifier = Modifier.graphicsLayer { translationY = -size.toPx() * TILE_LIP / 2f },
         )
     }
 }

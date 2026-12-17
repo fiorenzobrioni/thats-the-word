@@ -16,9 +16,9 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * A language's word of today as the start page draws it, in tiles without letters (PLANNING.md
- * §7.8): a word found fills them with the right place's blue, square (its light tone on a dark
- * ground, [CardPalette.found]), the brightest thing on the card; a word missed sinks them; a
+ * A language's word of today in the start page's shapes, in tiles without letters (PLANNING.md
+ * §7.8): a word found fills them with the right place's blue, square (on a dark ground its light
+ * tone, [CardPalette.found], the brightest thing on the card); a word missed sinks them; a
  * word waiting leaves them empty, framed; a word under way leads with the elsewhere's amber, round,
  * as the calendar's glyph for a game begun. One tile ([count] 1) is that glyph alone, where five
  * would be too small to read. The shapes say it with the colours, never the colours alone; the

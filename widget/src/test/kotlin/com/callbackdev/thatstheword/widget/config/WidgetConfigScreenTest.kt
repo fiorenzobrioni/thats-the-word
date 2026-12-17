@@ -114,8 +114,9 @@ class WidgetConfigScreenTest {
     @Config(qualifiers = "it-rIT-w384dp-h832dp-xxhdpi")
     fun `on a 384dp phone, the seven colours on one row`() {
         draw()
+        // Read in one scroll position: a scroll to each swatch could bring two rows to one place.
         val tops = WidgetCardColor.entries.map {
-            compose.onNodeWithTag(WidgetConfigTags.color(it)).performScrollTo().getUnclippedBoundsInRoot().top
+            compose.onNodeWithTag(WidgetConfigTags.color(it)).getUnclippedBoundsInRoot().top
         }
         assertThat(tops.distinct()).hasSize(1)
         compose.walkPage(hasTestTag(WidgetConfigTags.PAGE), "widget-config-it-384")

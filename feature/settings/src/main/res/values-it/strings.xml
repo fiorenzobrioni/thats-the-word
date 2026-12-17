@@ -71,6 +71,9 @@
     <string name="settings_title">Impostazioni</string>
     <string name="settings_back">Indietro</string>
 
+    <!-- The way to the guide (PLANNING.md §7.10), first in Settings. -->
+    <string name="settings_guide">La guida</string>
+    <string name="settings_guide_line">Ogni parte del gioco, con gli esempi.</string>
     <string name="how_title">Come si gioca</string>
     <string name="how_sample_word">piano</string>
     <string name="how_sample_description">Una riga d’esempio: %1$s</string>

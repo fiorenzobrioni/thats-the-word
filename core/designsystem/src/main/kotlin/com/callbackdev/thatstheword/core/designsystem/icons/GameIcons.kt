@@ -161,6 +161,19 @@ object GameIcons {
         }
     }
 
+    /** The guide: an i in a circle, the sign for something to read. */
+    val Guide: ImageVector by lazy {
+        icon("Guide") {
+            moveTo(12f, 3f)
+            arcTo(9f, 9f, 0f, isMoreThanHalf = true, isPositiveArc = true, x1 = 11.99f, y1 = 3f)
+            close()
+            moveTo(12f, 11f)
+            verticalLineTo(16.5f)
+            moveTo(12f, 7.5f)
+            verticalLineTo(7.6f)
+        }
+    }
+
     /** The hints: a light bulb. */
     val Hint: ImageVector by lazy {
         icon("Hint") {

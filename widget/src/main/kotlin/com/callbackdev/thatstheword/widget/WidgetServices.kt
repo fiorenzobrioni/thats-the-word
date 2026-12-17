@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import com.callbackdev.thatstheword.core.data.GameRepository
 import com.callbackdev.thatstheword.core.data.HomeScreenCards
+import com.callbackdev.thatstheword.core.data.NotebookRepository
 import com.callbackdev.thatstheword.core.data.SettingsRepository
 import com.callbackdev.thatstheword.core.domain.daily.DailyCalendar
 import com.callbackdev.thatstheword.core.domain.daily.TodayWords
@@ -49,19 +50,25 @@ constructor(
     private val games: GameRepository,
     private val settings: SettingsRepository,
     private val clock: Provider<Clock>,
+    private val notebook: NotebookRepository,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
-    /** What the card draws: a change in anything else redraws nothing. */
-    private data class Drawn(val today: TodayWords, val look: Any)
+    /**
+     * What the cards draw: today in each language, the notebook (its words, their reviews), the
+     * game language (the notebook card's, unless it names one) and the dress. A change in anything
+     * else redraws nothing.
+     */
+    private data class Drawn(val today: TodayWords, val notebook: Any, val look: Any)
 
     /** From the Application: listens for as long as the process lives. */
     fun start() {
         scope.launch {
-            combine(games.records(), settings.settings) { records, current ->
+            combine(games.records(), settings.settings, notebook.entries()) { records, current, entries ->
                 Drawn(
                     TodayWords.of(records, current.gameLanguage, DailyCalendar(clock.get())),
-                    current.palette to current.wallpaperColors,
+                    entries,
+                    Triple(current.palette, current.wallpaperColors, current.gameLanguage),
                 )
             }
                 .distinctUntilChanged()
@@ -117,14 +124,16 @@ object WidgetPreviews {
         val categories = intSetOf(AppWidgetProviderInfo.WIDGET_CATEGORY_HOME_SCREEN)
         // Bounded: this runs at every app start until it succeeds, and nothing is worth a
         // coroutine left hanging on the launcher's side of a binder call.
-        val result = runCatching {
-            withTimeoutOrNull(PUBLISH_TIMEOUT_MILLIS) {
-                GlanceAppWidgetManager(context).setWidgetPreviews(TodayCardReceiver::class, categories)
+        val results = listOf(TodayCardReceiver::class, NotebookCardReceiver::class).map { receiver ->
+            runCatching {
+                withTimeoutOrNull(PUBLISH_TIMEOUT_MILLIS) {
+                    GlanceAppWidgetManager(context).setWidgetPreviews(receiver, categories)
+                }
             }
+                .onFailure { logWidgetFailure("Publishing the picker preview failed", it) }
+                .getOrNull()
         }
-            .onFailure { logWidgetFailure("Publishing the picker preview failed", it) }
-            .getOrNull()
-        if (result == GlanceAppWidgetManager.SET_WIDGET_PREVIEWS_RESULT_SUCCESS) {
+        if (results.all { it == GlanceAppWidgetManager.SET_WIDGET_PREVIEWS_RESULT_SUCCESS }) {
             store.edit { it[PublishedFor] = appVersion }
         }
     }

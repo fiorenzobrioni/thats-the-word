@@ -6,9 +6,10 @@ import com.callbackdev.thatstheword.core.model.AppPalette
 import com.callbackdev.thatstheword.core.model.WidgetCardColor
 
 /*
- * The colours a home-screen card can wear ([WidgetCardColor]): the family's six, hex for hex
+ * The colours a home-screen card can wear ([WidgetCardColor]): the family's seven, hex for hex
  * (`docs/adr/0004-home-screen-card.md`), each a dark ground under white ink, measured against the
- * inks they carry: white never under 7.8:1, the 75% quiet ink never under 5.2:1.
+ * inks they carry: white never under 7.8:1, the 75% quiet ink never under 5.2:1. The ochre, the
+ * seventh, is the one hue the first six left out, a dark gold far from its nearest, the clay.
  *
  * They are not roles and they do not follow the dress: the player is choosing what colour a card
  * on their wallpaper is, which is a different act from the app's own colour. So this is a table
@@ -23,6 +24,7 @@ fun widgetCardContainer(color: WidgetCardColor): Color = when (color) {
     WidgetCardColor.TEAL -> Color(0xFF0F5B5B)
     WidgetCardColor.PLUM -> Color(0xFF4A2C63)
     WidgetCardColor.CLAY -> Color(0xFF7A3320)
+    WidgetCardColor.OCHRE -> Color(0xFF5C4A0E)
 }
 
 /**

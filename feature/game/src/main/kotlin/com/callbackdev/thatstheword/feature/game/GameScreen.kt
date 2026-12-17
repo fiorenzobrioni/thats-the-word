@@ -131,6 +131,7 @@ fun GameScreen(
     onLeave: () -> Unit = {},
     onKeep: () -> Unit = {},
     onOpenGrid: (Long) -> Unit = {},
+    onGuide: (() -> Unit)? = null,
 ) {
     val reduced = reducedMotion()
     val view = LocalView.current
@@ -297,6 +298,7 @@ fun GameScreen(
                             onNext = onNext,
                             onToggleNotebook = onToggleNotebook,
                             onSound = onSound,
+                            onGuide = onGuide,
                             modifier = Modifier.padding(top = 8.dp, bottom = 24.dp),
                         )
                     }
@@ -859,6 +861,7 @@ object GameTags {
     const val REFUSAL = "game_refusal"
     const val END_CARD = "game_end_card"
     const val NEXT = "game_next"
+    const val GUIDE = "game_guide"
     const val MARKS_KEY = "game_marks_key"
     const val PROMPT = "game_translate_prompt"
     const val BRIDGE = "game_bridge"

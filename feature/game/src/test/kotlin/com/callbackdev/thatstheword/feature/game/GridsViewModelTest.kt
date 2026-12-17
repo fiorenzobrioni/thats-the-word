@@ -107,11 +107,11 @@ class GridsViewModelTest {
         val (first, second) = solutions(id)
 
         val page = viewModel(id)
-        val opened = page.awaitState()
+        // The line under a first set, said once on this phone. Its state is the one awaited: the
+        // set and the tip reach the page by two flows, and a loaded run could catch the set first.
+        val opened = page.awaitState { it.tip }
         assertThat(opened.mode).isEqualTo(GameMode.Grids(2, Level.BASE))
         assertThat(opened.attempts).isEqualTo(7)
-        // The line under a first set, said once on this phone.
-        assertThat(opened.tip).isTrue()
         page.type(first.letters.first())
         page.submit()
         assertThat(page.awaitState { it.refusal != null }.refusal?.reason).isEqualTo(Refusal.TooShort)

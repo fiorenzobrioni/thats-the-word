@@ -6,6 +6,7 @@ import com.callbackdev.thatstheword.core.domain.game.LadderClimb
 import com.callbackdev.thatstheword.core.domain.game.LadderPlay
 import com.callbackdev.thatstheword.core.model.GameMode
 import com.callbackdev.thatstheword.core.model.GameState
+import com.callbackdev.thatstheword.core.model.Guess
 import com.callbackdev.thatstheword.core.model.Mark
 
 /**
@@ -39,16 +40,36 @@ object ShareText {
     fun of(game: Game, labels: Labels): String {
         require(game.state.finished) { "a game is shared once it is over" }
         val mode = when (val m = game.setup.mode) {
-            is GameMode.Daily -> "#${m.number}"
+            is GameMode.Daily -> daily(m.number)
             else -> labels.modeName
         }
         val score = if (game.state == GameState.WON) game.attemptsUsed.toString() else LOST
-        val title = listOf(labels.appName, mode, labels.languageName, "$score/${game.setup.attempts}")
         val extras = buildList {
             if (game.setup.hard) add(labels.hard)
             if (game.hints.isNotEmpty()) add(labels.hints(game.hints.size))
         }
-        val rows = game.guesses.map { guess -> guess.marks.joinToString("") { symbol(it) } }
+        return word(labels.appName, mode, labels.languageName, score, game.setup.attempts, extras, game.guesses)
+    }
+
+    /** A daily's name in a result: its number ("#123"). */
+    fun daily(number: Int): String = "#$number"
+
+    /**
+     * A word's result from its parts, as [of] writes a game's: the title line, the extras' line where
+     * there are any, a blank line, a row of symbols a guess. The guide's example is written here too,
+     * so it shows the text a player really sends.
+     */
+    fun word(
+        appName: String,
+        mode: String,
+        languageName: String,
+        score: String,
+        attempts: Int,
+        extras: List<String>,
+        guesses: List<Guess>,
+    ): String {
+        val title = listOf(appName, mode, languageName, "$score/$attempts")
+        val rows = guesses.map { guess -> guess.marks.joinToString("") { symbol(it) } }
         return buildList {
             add(title.joinToString(SEPARATOR))
             if (extras.isNotEmpty()) add(extras.joinToString(SEPARATOR))

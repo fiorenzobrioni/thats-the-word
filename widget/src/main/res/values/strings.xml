@@ -72,6 +72,19 @@
     <string name="widget_color_teal">Teal</string>
     <string name="widget_color_plum">Plum</string>
     <string name="widget_color_clay">Clay</string>
+    <string name="widget_color_ochre">Ochre</string>
+    <string name="widget_config_finish">Finish</string>
+    <string name="widget_finish_flat">Flat</string>
+    <string name="widget_finish_glow">Glow</string>
+    <string name="widget_finish_glass">Glass</string>
+    <string name="widget_finish_aurora">Aurora</string>
+    <string name="widget_config_languages">Its languages</string>
+    <string name="widget_config_languages_note">One at least. With fewer languages, the tiles have more room.</string>
+    <string name="widget_config_content">What it says</string>
+    <string name="widget_config_show_streak">Your streak</string>
+    <string name="widget_config_show_streak_note">Its line under the languages, or its column at the end of a one-row card. Shown where the card has room for it.</string>
+    <string name="widget_config_show_date">The date</string>
+    <string name="widget_config_show_date_note">Under the card’s name, on a card two rows tall or more. Shown where it has room.</string>
     <string name="widget_config_opacity">Opacity</string>
     <string name="widget_opacity_full">Solid</string>
     <string name="widget_opacity_transparent">See-through</string>
@@ -83,4 +96,39 @@
     <string name="widget_preview_eyebrow">Today’s word · #13</string>
     <string name="widget_preview_status_it">Found in 4</string>
     <string name="widget_preview_streak">6 days in a row in Italian</string>
+    <!-- The second card, «A word from your notebook» (PLANNING.md §7.9). -->
+    <string name="widget_notebook_label">A word from your notebook</string>
+    <string name="widget_notebook_desc">Each day a word you have met, and what it means.</string>
+    <!-- Drawn in capitals: "FROM YOUR NOTEBOOK · ITALIAN". -->
+    <string name="widget_notebook_eyebrow">From your notebook · %1$s</string>
+    <!-- A form's lemma before its meaning: "cantare: to sing". -->
+    <string name="widget_notebook_lemma">%1$s: %2$s</string>
+    <plurals name="widget_notebook_review">
+        <item quantity="one">%d word to review today</item>
+        <item quantity="other">%d words to review today</item>
+    </plurals>
+    <string name="widget_notebook_unavailable_title">Your notebook could not be read</string>
+    <string name="widget_notebook_empty_title">Your notebook is still empty</string>
+    <!-- The language as inside a sentence. -->
+    <string name="widget_notebook_empty_hint">The words you meet in %1$s come here.</string>
+    <string name="widget_notebook_due_title">Today they are all for review</string>
+    <!-- The day's reviews done, and the words the day's limit held back for tomorrow. -->
+    <string name="widget_notebook_reviewed_title">Today’s review is done</string>
+    <plurals name="widget_notebook_tomorrow">
+        <item quantity="one">%d word comes back tomorrow</item>
+        <item quantity="other">%d words come back tomorrow</item>
+    </plurals>
+    <!-- Words in the notebook, none with anything to say in the player's language, none to review. -->
+    <string name="widget_notebook_nothing_title">No word to show today</string>
+    <string name="widget_config_word_language">Its language</string>
+    <string name="widget_config_word_language_game">The game language</string>
+    <!-- The game language now, as inside a sentence. -->
+    <string name="widget_config_word_language_game_now">Now: %1$s</string>
+    <!-- The picker's static preview, below Android 15: a word of another language, met. -->
+    <string name="widget_notebook_preview_eyebrow">From your notebook · Italian</string>
+    <!-- The sample word's language, a tag: another language than this one. -->
+    <string name="widget_notebook_preview_language" translatable="false">it</string>
+    <string name="widget_notebook_preview_word">città</string>
+    <string name="widget_notebook_preview_translations">city, town</string>
+    <string name="widget_notebook_preview_meaning">A large and important town.</string>
 </resources>

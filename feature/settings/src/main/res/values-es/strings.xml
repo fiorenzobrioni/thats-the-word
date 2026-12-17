@@ -71,6 +71,9 @@
     <string name="settings_title">Ajustes</string>
     <string name="settings_back">Atrás</string>
 
+    <!-- The way to the guide (PLANNING.md §7.10), first in Settings. -->
+    <string name="settings_guide">La guía</string>
+    <string name="settings_guide_line">Cada parte del juego, con ejemplos.</string>
     <string name="how_title">Cómo se juega</string>
     <string name="how_sample_word">playa</string>
     <string name="how_sample_description">Una fila de ejemplo: %1$s</string>

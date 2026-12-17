@@ -59,7 +59,7 @@ keeps the words you met. It is a vocabulary exercise, not a language course, and
   <tr>
     <td align="center"><img src="docs/screenshots/notebook.png" width="250" alt="The notebook, 7 words: città, city, town, found on 13 November; torta, cake, pie, tart, kept from a game; árbol, tree, found with hints; fiume, river; nubes, cloud, missed; porta, door, goal; each with its language and how it was met, a search field and the filters All, Italian, Spanish above"><br><sub><b>The notebook</b>: the words you met, and what they mean</sub></td>
     <td align="center"><img src="docs/screenshots/progress.png" width="250" alt="Your progress in English, the daily word: 10 found out of 12, 83% of the daily words found, a current streak of 6 and a longest of 6; where the attempts went, three in three, four in four with the latest game marked, three in five, two not found"><br><sub><b>Your progress</b>, every number with its line</sub></td>
-    <td align="center"><img src="docs/screenshots/widget.png" width="250" alt="The home-screen card on a wallpaper: at four by two on blue, Today's word number 13 on Friday 13 November, English found in 4 as five ink squares with a light rim, Italian under way with an amber disc, Spanish waiting with empty frames, 6 days in a row in English; two smaller cards side by side in plum and on a light ground; a one-row card in teal with the streak's 6 in a row"><br><sub><b>A card for the home screen</b>, changed after a game and at midnight</sub></td>
+    <td align="center"><img src="docs/screenshots/widget.png" width="250" alt="The home-screen card on a wallpaper: at four by two on blue, Today's word number 13 on Friday 13 November, English found in 4 as five ink squares with a light rim, Italian under way with an amber disc, Spanish waiting with empty frames, 6 days in a row in English; two smaller cards side by side, in plum with a glow from its upper corner and on a light ground; a one-row card in teal washed with a second hue, its aurora, with the streak's 6 in a row; under them the second card in green glass, From your notebook, Italian: città, city, town, its meaning, and 3 words to review today"><br><sub><b>Two cards for the home screen</b>: today's word, and a word from your notebook</sub></td>
   </tr>
 </table>
 
@@ -93,9 +93,12 @@ What 1.0 will do ([VISION.md](./VISION.md) has the full scope):
 - 💾 **Your data**: a backup file of your games, notebook and milestones, to keep or to move.
 - 🎓 **A first game that teaches**: the rules said one at a time, the moment they happen, never a
   page of instructions.
-- 🏠 **A card for the home screen**: each language's word of today, drawn as the game draws it,
-  and your streak, at any size; a touch opens the word. It changes after a game and at midnight,
-  never on a timer.
+- 📖 **A guide for later**: every part of the game, from the marks to the ways to play, shown
+  with the game's own tiles and keys on real words. In Settings, for the day a question comes.
+- 🏠 **Two cards for the home screen**: each language's word of today, drawn as the game draws it,
+  and your streak, at any size, in the languages you choose; and a word from your notebook, a new
+  one each day, with what it means in your language. A touch opens the word. They change after a
+  game and at midnight, never on a timer, and wear the family's colours and finishes.
 - 🔔 **A daily reminder, if you want one**: one quiet notification at your hour, only while the
   day's word is still to find.
 - ✨ **Made to feel good**: every key moment has its movement, discreet haptics and sounds, each
@@ -229,7 +232,7 @@ thats-the-word/
 │   ├── reminder/           # the daily reminder: one inexact alarm, its notification
 │   ├── designsystem/       # theme, tiles, keyboard, motion, sounds
 │   └── testing/            # shared UI test helpers (accessibility, page walks)
-├── feature/                # game, home, notebook, progress, onboarding, settings
+├── feature/                # game, home, notebook, guide, progress, onboarding, settings
 ├── widget/                 # the home-screen card (Glance)
 ├── build-logic/            # convention plugins, the forbidden-permission check
 ├── tools/                  # the words' script, the sounds' script, the launcher icon, the plan's index

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  «A word from your notebook» (PLANNING.md §7.9): each day a word met, and what it means. Placed
+  four cells by two; at least one row of two cells; no maximum. Every size has its layout
+  (NotebookFit: what does not fit whole is left out, never cut).
+
+  updatePeriodMillis is 0: the card is pushed (a game saved, the midnight alarm, the exempt
+  broadcasts), never polled, as «Today's word» is. Its settings page is the same, optional.
+-->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:configure="com.callbackdev.thatstheword.widget.config.WidgetConfigActivity"
+    android:description="@string/widget_notebook_desc"
+    android:initialLayout="@layout/glance_default_loading_layout"
+    android:minWidth="250dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="110dp"
+    android:minResizeHeight="40dp"
+    android:previewLayout="@layout/widget_notebook_preview"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="4"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen"
+    android:widgetFeatures="reconfigurable|configuration_optional" />

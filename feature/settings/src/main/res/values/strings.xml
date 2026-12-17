@@ -71,6 +71,9 @@
     <string name="settings_back">Back</string>
 
     <!-- How to play (the owner, PLANNING §15, Open 17): three lines and a sample row. -->
+    <!-- The way to the guide (PLANNING.md §7.10), first in Settings. -->
+    <string name="settings_guide">The guide</string>
+    <string name="settings_guide_line">Every part of the game, with examples.</string>
     <string name="how_title">How to play</string>
     <!-- The sample row's word: five letters, written in lower case; the page draws its capitals. -->
     <string name="how_sample_word">plant</string>

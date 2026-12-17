@@ -52,9 +52,21 @@ class NotebookViewModel @Inject constructor(
         savedState[FILTER] = language?.tag
     }
 
+    /**
+     * The page opened on [word] of [language] (the notebook card's door), once: a page the system
+     * took away comes back with the player's own search, not the card's again.
+     */
+    fun openOn(language: Language, word: String?) {
+        if (savedState.get<Boolean>(OPENED_ON) == true) return
+        savedState[OPENED_ON] = true
+        savedState[FILTER] = language.tag
+        savedState[QUERY] = word.orEmpty()
+    }
+
     private companion object {
         const val QUERY = "query"
         const val FILTER = "language"
+        const val OPENED_ON = "opened_on"
 
         /** A rotation keeps the state; a page left for longer lets its flows go. */
         const val STOP_AFTER_MILLIS = 5_000L

@@ -64,6 +64,19 @@
     <string name="widget_color_teal">Petrolio</string>
     <string name="widget_color_plum">Prugna</string>
     <string name="widget_color_clay">Terracotta</string>
+    <string name="widget_color_ochre">Ocra</string>
+    <string name="widget_config_finish">Finitura</string>
+    <string name="widget_finish_flat">Piatta</string>
+    <string name="widget_finish_glow">Luce</string>
+    <string name="widget_finish_glass">Vetro</string>
+    <string name="widget_finish_aurora">Aurora</string>
+    <string name="widget_config_languages">Le sue lingue</string>
+    <string name="widget_config_languages_note">Almeno una. Con meno lingue, le tessere hanno più spazio.</string>
+    <string name="widget_config_content">Che cosa dice</string>
+    <string name="widget_config_show_streak">La tua serie</string>
+    <string name="widget_config_show_streak_note">La sua riga sotto le lingue, o la sua colonna in fondo alla scheda di una riga. Dove la scheda ha spazio.</string>
+    <string name="widget_config_show_date">La data</string>
+    <string name="widget_config_show_date_note">Sotto il nome della scheda, se è alta due righe o più. Dove c’è spazio.</string>
     <string name="widget_config_opacity">Opacità</string>
     <string name="widget_opacity_full">Piena</string>
     <string name="widget_opacity_transparent">Trasparente</string>
@@ -75,4 +88,41 @@
     <string name="widget_preview_eyebrow">La parola di oggi · #13</string>
     <string name="widget_preview_status_it">Trovata in 4</string>
     <string name="widget_preview_streak">6 giorni di fila in italiano</string>
+    <!-- The second card, «A word from your notebook» (PLANNING.md §7.9). -->
+    <string name="widget_notebook_label">Una parola dal quaderno</string>
+    <string name="widget_notebook_desc">Ogni giorno una parola che hai incontrato, e che cosa significa.</string>
+    <!-- Drawn in capitals: "FROM YOUR NOTEBOOK · ITALIAN". -->
+    <string name="widget_notebook_eyebrow">Dal quaderno · %1$s</string>
+    <!-- A form's lemma before its meaning: "cantare: to sing". -->
+    <string name="widget_notebook_lemma">%1$s: %2$s</string>
+    <plurals name="widget_notebook_review">
+        <item quantity="one">%d parola da ripassare oggi</item>
+        <item quantity="many">%d parole da ripassare oggi</item>
+        <item quantity="other">%d parole da ripassare oggi</item>
+    </plurals>
+    <string name="widget_notebook_unavailable_title">Non è stato possibile leggere il quaderno</string>
+    <string name="widget_notebook_empty_title">Il quaderno è ancora vuoto</string>
+    <!-- The language as inside a sentence. -->
+    <string name="widget_notebook_empty_hint">Le parole che incontri in %1$s arrivano qui.</string>
+    <string name="widget_notebook_due_title">Oggi sono tutte da ripassare</string>
+    <!-- The day's reviews done, and the words the day's limit held back for tomorrow. -->
+    <string name="widget_notebook_reviewed_title">Il ripasso di oggi è fatto</string>
+    <plurals name="widget_notebook_tomorrow">
+        <item quantity="one">%d parola torna domani</item>
+        <item quantity="many">%d parole tornano domani</item>
+        <item quantity="other">%d parole tornano domani</item>
+    </plurals>
+    <!-- Words in the notebook, none with anything to say in the player's language, none to review. -->
+    <string name="widget_notebook_nothing_title">Oggi nessuna parola da mostrare</string>
+    <string name="widget_config_word_language">La sua lingua</string>
+    <string name="widget_config_word_language_game">La lingua del gioco</string>
+    <!-- The game language now, as inside a sentence. -->
+    <string name="widget_config_word_language_game_now">Ora: %1$s</string>
+    <!-- The picker's static preview, below Android 15: a word of another language, met. -->
+    <string name="widget_notebook_preview_eyebrow">Dal quaderno · Inglese</string>
+    <!-- The sample word's language, a tag: another language than this one. -->
+    <string name="widget_notebook_preview_language" translatable="false">en</string>
+    <string name="widget_notebook_preview_word">city</string>
+    <string name="widget_notebook_preview_translations">città</string>
+    <string name="widget_notebook_preview_meaning">Un grande centro abitato.</string>
 </resources>

@@ -85,6 +85,7 @@ class SettingsScreenTest {
                         palette = { chosen += it },
                         font = { chosen += it },
                         playGuided = { guided++ },
+                        guide = { chosen += "guide" },
                         addCard = { chosen += "card" },
                     ),
                 )
@@ -94,12 +95,19 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun `how to play comes first, with its sample row and the first game again`() {
+    fun `the guide comes first, and a touch opens it`() {
+        draw(SettingsUiState(settings, Language.ENGLISH))
+        compose.onNodeWithTag(SettingsTags.GUIDE).assertIsDisplayed().performClick()
+        assertThat(chosen).containsExactly("guide")
+    }
+
+    @Test
+    fun `how to play comes after the guide, with its sample row and the first game again`() {
         draw(SettingsUiState(settings, Language.ENGLISH))
         compose.onNodeWithContentDescription("How to play").assertExists()
         compose.onNodeWithContentDescription(
             "An example row: P, right place; L, not in the word; A, elsewhere; N, not in the word; T, right place",
-        ).assertIsDisplayed()
+        ).performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag(SettingsTags.PLAY_GUIDED).performScrollTo().performClick()
         assertThat(guided).isEqualTo(1)
         compose.assertAccessible()

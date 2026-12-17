@@ -139,6 +139,8 @@ class GameScreenTest {
     private val toggled = mutableListOf<Int>()
     private val gridsOpened = mutableListOf<Long>()
 
+    private var guideOpened = 0
+
     private fun draw(state: GameUiState, dark: Boolean = false, hintsOpen: Boolean = false) {
         compose.setContent {
             ThatsTheWordTheme(darkTheme = dark) {
@@ -153,6 +155,7 @@ class GameScreenTest {
                     onToggleNotebook = { toggled += it },
                     hintsOpenAtStart = hintsOpen,
                     onOpenGrid = { gridsOpened += it },
+                    onGuide = { guideOpened++ },
                 )
             }
         }
@@ -900,6 +903,12 @@ class GameScreenTest {
     }
 
     @Test
+    fun `only the guided game's end offers the guide`() {
+        draw(state(game(Language.ENGLISH, "train", "train")))
+        compose.onNodeWithTag(GameTags.GUIDE).assertDoesNotExist()
+    }
+
+    @Test
     @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi")
     fun `the guided game ends with the game itself, nothing to share, in Spanish`() {
         draw(state(guided(Language.SPANISH, "mundo", "amigo")))
@@ -909,5 +918,8 @@ class GameScreenTest {
         compose.onNodeWithText("Empezar a jugar").assertExists()
         compose.onNodeWithText("Compartir el resultado").assertDoesNotExist()
         compose.walkPage(hasTestTag(GameTags.PAGE), "game-guided-end-es")
+        // The first run's last word: the guide, quiet, under the way into the game.
+        compose.onNodeWithText("Lee la guía").performScrollTo().performClick()
+        assertThat(guideOpened).isEqualTo(1)
     }
 }

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The picker's preview of «A word from your notebook» below Android 15 (from 15 the real card,
+  generated): the default blue card at four by two, with a sample word. Only views RemoteViews
+  inflates.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_preview_card"
+    android:gravity="center_vertical"
+    android:orientation="vertical"
+    android:padding="14dp">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-serif-medium"
+        android:maxLines="1"
+        android:text="@string/widget_notebook_preview_eyebrow"
+        android:textAllCaps="true"
+        android:textColor="@color/widget_preview_ink_dim"
+        android:textSize="11sp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:fontFamily="sans-serif-bold"
+        android:maxLines="1"
+        android:text="@string/widget_notebook_preview_word"
+        android:textColor="@color/widget_preview_ink"
+        android:textSize="22sp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:fontFamily="sans-serif-medium"
+        android:maxLines="1"
+        android:text="@string/widget_notebook_preview_translations"
+        android:textColor="@color/widget_preview_ink"
+        android:textSize="16sp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:maxLines="2"
+        android:text="@string/widget_notebook_preview_meaning"
+        android:textColor="@color/widget_preview_ink_dim"
+        android:textSize="13sp" />
+</LinearLayout>

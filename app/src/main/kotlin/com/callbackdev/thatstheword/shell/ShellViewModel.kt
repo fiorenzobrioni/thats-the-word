@@ -35,6 +35,12 @@ class ShellViewModel @Inject constructor(
         )
     }
 
+    /**
+     * The id of [language]'s review under way, or of its first word due today; null when none is due
+     * (PLANNING.md §4.11): the notebook card's review line, asked for after the words were reviewed.
+     */
+    suspend fun openReview(language: Language): Long? = games.reviewGame(language, interfaceLanguage.current())
+
     /** The id of the guided first game in the game language, taken up or started afresh. */
     suspend fun openGuided(): Long = games.guidedGame(settings.current().gameLanguage, interfaceLanguage.current())
 }

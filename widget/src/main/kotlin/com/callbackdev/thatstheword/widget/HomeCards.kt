@@ -5,8 +5,10 @@ import android.content.ComponentName
 import android.content.Context
 import android.os.SystemClock
 import android.util.Log
+import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import com.callbackdev.thatstheword.core.model.WidgetLook
 import com.callbackdev.thatstheword.widget.refresh.MidnightAlarm
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
@@ -16,28 +18,42 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
- * The cards on the home screens, as one household: whether one is placed, and how to redraw them.
+ * The cards on the home screens, as one household (PLANNING.md §7.8, §7.9: «Today's word» and «A
+ * word from your notebook»): whether one is placed, which an id is, and how to redraw them.
  * Redraws go by the system's own mapping of ids to providers, and always through [WidgetRefresh]
  * first, because `update()` alone wakes a live session without reloading it.
  */
 object HomeCards {
-    /** The card's provider, for a pin request. */
+    /** Each card's receiver and its widget, the first the one Settings asks the launcher to place. */
+    private val household: List<Triple<CardKind, Class<out GlanceAppWidgetReceiver>, () -> GlanceAppWidget>> = listOf(
+        Triple(CardKind.TODAY, TodayCardReceiver::class.java) { TodayCard() },
+        Triple(CardKind.NOTEBOOK, NotebookCardReceiver::class.java) { NotebookCard() },
+    )
+
+    /** «Today's word»'s provider, for a pin request. */
     fun provider(context: Context): ComponentName = ComponentName(context, TodayCardReceiver::class.java)
 
-    private fun ids(context: Context): IntArray {
+    private fun ids(context: Context, receiver: Class<out GlanceAppWidgetReceiver>): IntArray {
         val manager = runCatching { AppWidgetManager.getInstance(context) }.getOrNull() ?: return IntArray(0)
-        return runCatching { manager.getAppWidgetIds(provider(context)) }.getOrNull() ?: IntArray(0)
+        return runCatching { manager.getAppWidgetIds(ComponentName(context, receiver)) }.getOrNull() ?: IntArray(0)
     }
 
-    /** Whether a card is on a home screen. */
-    fun hasCards(context: Context): Boolean = ids(context).isNotEmpty()
+    /** Whether a card, of either kind, is on a home screen. */
+    fun hasCards(context: Context): Boolean = household.any { (_, receiver, _) -> ids(context, receiver).isNotEmpty() }
+
+    /** Which of the game's cards [appWidgetId] is; null when it is none of them. */
+    fun kindOf(context: Context, appWidgetId: Int): CardKind? {
+        val name = runCatching {
+            AppWidgetManager.getInstance(context).getAppWidgetInfo(appWidgetId)?.provider?.className
+        }.getOrNull() ?: return null
+        return household.firstOrNull { (_, receiver, _) -> receiver.name == name }?.first
+    }
 
     /** Whether [appWidgetId] is one of the game's cards. */
-    fun isCard(context: Context, appWidgetId: Int): Boolean =
-        AppWidgetManager.getInstance(context).getAppWidgetInfo(appWidgetId)?.provider?.className ==
-            TodayCardReceiver::class.java.name
+    fun isCard(context: Context, appWidgetId: Int): Boolean = kindOf(context, appWidgetId) != null
 
     /** Every placed card, with a fresh model. */
     suspend fun updateAll(context: Context) {
@@ -47,6 +63,38 @@ object HomeCards {
     /** One card, with a fresh model: its settings screen's «apply now». */
     suspend fun updateOne(context: Context, appWidgetId: Int) {
         update(context) { it == appWidgetId }
+    }
+
+    private val fromSettings = SettingsWork(CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate))
+
+    /**
+     * A look chosen in a card's settings: saved, then the card redrawn with it, whatever becomes of
+     * the page that chose it ([SettingsWork]).
+     */
+    fun applyLook(context: Context, appWidgetId: Int, look: WidgetLook) {
+        val app = context.applicationContext
+        fromSettings.apply(
+            save = { app.widgetEntryPoint().looks().set(appWidgetId, look) },
+            repaint = { redrawFromSettings(app, appWidgetId) },
+        )
+    }
+
+    /**
+     * The card redrawn once more as its settings close, after every choice still on its way: each
+     * choice redraws by itself, and this is what is left to count on if one of those did not get
+     * through. The card on the home screen is then the one the settings showed last.
+     */
+    fun settle(context: Context, appWidgetId: Int) {
+        val app = context.applicationContext
+        fromSettings.settle { redrawFromSettings(app, appWidgetId) }
+    }
+
+    /**
+     * Off the main thread, as every other redraw is: asking which cards are placed is a call to the
+     * system, and the settings ask as the player leaves, in the middle of the way out.
+     */
+    private suspend fun redrawFromSettings(app: Context, appWidgetId: Int) {
+        withContext(Dispatchers.Default) { runCatching { updateOne(app, appWidgetId) } }
     }
 
     /**
@@ -72,10 +120,12 @@ object HomeCards {
         val revision = WidgetRefresh.invalidate()
         val glance = GlanceAppWidgetManager(context)
         val updated = mutableListOf<Int>()
-        ids(context).filter(which).forEach { id ->
-            runCatching { TodayCard().update(context, glance.getGlanceIdBy(id)) }
-                .onSuccess { updated += id }
-                .onFailure { logWidgetFailure("Updating card $id failed", it) }
+        household.forEach { (_, receiver, widget) ->
+            ids(context, receiver).filter(which).forEach { id ->
+                runCatching { widget().update(context, glance.getGlanceIdBy(id)) }
+                    .onSuccess { updated += id }
+                    .onFailure { logWidgetFailure("Updating card $id failed", it) }
+            }
         }
         return revision to updated
     }
@@ -101,7 +151,7 @@ internal fun Context.widgetEntryPoint(): WidgetEntryPoint =
  * `provideContent`: Glance keeps its loading spinner on screen until it does. After each read, the
  * midnight alarm is armed (PLANNING.md §7.8): the next redraw a card needs by itself.
  */
-internal class CardModels(context: Context, private val appWidgetId: Int) {
+internal class CardModels(context: Context, private val appWidgetId: Int, private val kind: CardKind = CardKind.TODAY) {
     private val entry: WidgetEntryPoint? = try {
         context.widgetEntryPoint()
     } catch (e: Exception) {
@@ -110,14 +160,14 @@ internal class CardModels(context: Context, private val appWidgetId: Int) {
     }
 
     suspend fun load(): WidgetModel {
-        val model = entry?.loader()?.loadForCard(appWidgetId) ?: WidgetModel.unavailable()
+        val model = entry?.loader()?.loadForCard(appWidgetId, kind) ?: WidgetModel.unavailable(kind)
         runCatching { entry?.midnight()?.arm() }
         return model
     }
 }
 
 /**
- * The receiver's own duties: a removed card takes its look with it, and the last card gone takes
+ * The receivers' own duties: a removed card takes its look with it, and the last card gone takes
  * the midnight alarm with it, so nothing of the game waits on a midnight no card shows.
  */
 abstract class ThatsTheWordCardReceiver : GlanceAppWidgetReceiver() {
@@ -139,9 +189,10 @@ abstract class ThatsTheWordCardReceiver : GlanceAppWidgetReceiver() {
         }
     }
 
+    /** The last card of this kind gone: the alarm goes only with the last card of either. */
     override fun onDisabled(context: Context) {
         super.onDisabled(context)
-        runCatching { context.widgetEntryPoint().midnight().disarm() }
+        if (!HomeCards.hasCards(context)) runCatching { context.widgetEntryPoint().midnight().disarm() }
     }
 
     private companion object {

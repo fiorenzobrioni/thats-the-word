@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The home-screen card (PLANNING.md §7.8, §10): its receiver, the settings page the launcher opens
+  The home-screen cards (PLANNING.md §7.8, §7.9, §10): their receivers, the settings page the launcher opens
   on a placement and a long press, and what keeps the card fresh. No permission of its own. Glance
   brings WorkManager, with its WAKE_LOCK (held by a job while it runs), RECEIVE_BOOT_COMPLETED (to
   re-arm its jobs after a reboot), FOREGROUND_SERVICE and ACCESS_NETWORK_STATE (which lets nothing
@@ -34,6 +34,19 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_today_info" />
+        </receiver>
+
+        <!-- The second card, «A word from your notebook» (PLANNING.md §7.9). -->
+        <receiver
+            android:name=".NotebookCardReceiver"
+            android:exported="false"
+            android:label="@string/widget_notebook_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_notebook_info" />
         </receiver>
 
         <!-- The midnight alarm: the game's own pending intent, nobody else's. -->

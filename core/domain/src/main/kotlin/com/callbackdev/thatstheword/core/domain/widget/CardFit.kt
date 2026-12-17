@@ -60,8 +60,28 @@ data class CardWords(
     val hasStreak: Boolean get() = streakEm > 0f
 }
 
-/** A grant and the words to set in it; [fontScale] is the reader's text size. */
-data class CardSpec(val width: Float, val height: Float, val fontScale: Float, val words: CardWords)
+/**
+ * A grant and the words to set in it; [fontScale] is the player's text size. [showDate] and
+ * [showStreak] are the card's own switches (PLANNING.md §7.8): off, the part is never drawn and its
+ * room goes to the tiles; on, the grant still decides whether it fits. [languages] is how many
+ * languages the player chose for the card, one to three.
+ */
+data class CardSpec(
+    val width: Float,
+    val height: Float,
+    val fontScale: Float,
+    val words: CardWords,
+    val showDate: Boolean = true,
+    val showStreak: Boolean = true,
+    val languages: Int = CardPlan.LANGUAGE_COUNT,
+) {
+    init {
+        require(languages in 1..CardPlan.LANGUAGE_COUNT) { "A card shows one to three languages: $languages" }
+    }
+
+    /** Whether a streak is running and the player wants it said. */
+    val streakShown: Boolean get() = showStreak && words.hasStreak
+}
 
 /**
  * What the card draws at a size: every choice a form makes, decided here and only here, so a test
@@ -73,8 +93,8 @@ data class CardSpec(val width: Float, val height: Float, val fontScale: Float, v
  * @property eyebrow whether the eyebrow is drawn whole ("TODAY’S WORD · #13") or short ("#13").
  * @property date the date under the eyebrow; [streak] the streak's line, or its column in a row;
  *   [streakShort] the line in its short form.
- * @property languages how many languages the card shows: the three, or on one cell at a large
- *   text size the game language's alone, rather than three cut.
+ * @property languages how many languages the card shows: the ones chosen, or on one cell at a
+ *   large text size the game language's alone, rather than several cut.
  * @property rowGap the gap between a tall card's rows: the family's 6 dp, growing a little where
  *   the card is taller than its rows, so they stand apart rather than huddle in the middle.
  */
@@ -161,14 +181,15 @@ object CardFit {
 
     /** The eyebrow, a row per language, and around them the date and the streak's line where they fit. */
     private fun tall(spec: CardSpec): CardPlan {
+        val n = spec.languages
         val s = spec.fontScale
         val w = spec.words
         val inner = spec.width - CARD_PADDING * 2
         val high = spec.height - CARD_PADDING * 2
         val eyebrow = w.eyebrowEm * WidgetType.CAPTION * s <= inner
-        val dateFits = w.dateEm * WidgetType.BODY * s <= inner
-        val streakLong = w.hasStreak && w.streakEm * WidgetType.LABEL * s <= inner
-        val streakShort = !streakLong && w.hasStreak && w.streakShortEm * WidgetType.LABEL * s <= inner
+        val dateFits = spec.showDate && w.dateEm * WidgetType.BODY * s <= inner
+        val streakLong = spec.streakShown && w.streakEm * WidgetType.LABEL * s <= inner
+        val streakShort = !streakLong && spec.streakShown && w.streakShortEm * WidgetType.LABEL * s <= inner
         // Richest first; the first option whose tiles are comfortable wins, then the first readable.
         val options = TALL_ORDER
             .filter { !it.date || dateFits }
@@ -177,12 +198,13 @@ object CardFit {
             .distinct()
         for (threshold in listOf(GOOD_TILE, MIN_TILE)) {
             for (option in options) {
-                val tile = tallTile(option, inner, high, s, w) ?: continue
+                val tile = tallTile(option, inner, high, s, w, n) ?: continue
                 if (tile >= threshold) {
-                    val slot = (high - tallHeader(option, s) - 2 * ROW_GAP) / LANGUAGES
+                    val slot = (high - tallHeader(option, s) - (n - 1) * ROW_GAP) / n
                     val row =
                         max(max(tile, line(option.labelSp, s)), if (option.status) line(WidgetType.LABEL, s) else 0f)
                     return option.plan(tile, WORD_LENGTH, eyebrow).copy(
+                        languages = n,
                         streakShort = option.streak && streakShort,
                         rowGap = ROW_GAP + min(MAX_EXTRA_ROW_GAP, max(0f, slot - row)),
                     )
@@ -191,9 +213,9 @@ object CardFit {
         }
         // Too narrow for five: one tile per language, the day's glyph, beside its code.
         val bare = TallOption(date = false, streak = false, RowLabel.CODE, status = false, labelSp = WidgetType.LABEL)
-        val slot = (high - tallHeader(bare, s) - 2 * ROW_GAP) / LANGUAGES
+        val slot = (high - tallHeader(bare, s) - (n - 1) * ROW_GAP) / n
         val room = inner - w.codeEm * bare.labelSp * s - COLUMN_GAP
-        return bare.plan(min(min(slot, room), MAX_ROW_TILE).coerceAtLeast(MIN_GLYPH), 1, eyebrow)
+        return bare.plan(min(min(slot, room), MAX_ROW_TILE).coerceAtLeast(MIN_GLYPH), 1, eyebrow).copy(languages = n)
     }
 
     private data class TallOption(
@@ -222,8 +244,8 @@ object CardFit {
         (if (option.streak) SECTION_GAP + line(WidgetType.LABEL, s) else 0f)
 
     /** The tile [option] leaves, or null where its words do not fit at all. */
-    private fun tallTile(option: TallOption, inner: Float, high: Float, s: Float, w: CardWords): Float? {
-        val slot = (high - tallHeader(option, s) - 2 * ROW_GAP) / LANGUAGES
+    private fun tallTile(option: TallOption, inner: Float, high: Float, s: Float, w: CardWords, n: Int): Float? {
+        val slot = (high - tallHeader(option, s) - (n - 1) * ROW_GAP) / n
         val labelLine = line(option.labelSp, s)
         val statusLine = if (option.status) line(WidgetType.LABEL, s) else 0f
         if (slot < max(labelLine, statusLine)) return null
@@ -239,9 +261,9 @@ object CardFit {
         val w = spec.words
         val inner = spec.width - CARD_PADDING * 2
         val high = spec.height - CARD_PADDING_SNUG * 2
-        val streakColumn = w.hasStreak
+        val streakColumn = spec.streakShown
         for (streak in listOf(streakColumn, false).distinct()) {
-            val columns = LANGUAGES + if (streak) 1 else 0
+            val columns = spec.languages + if (streak) 1 else 0
             val column = (inner - (columns - 1) * COLUMN_GAP) / columns
             if (streak && !streakFitsColumn(column, high, s, w)) continue
             val label = if (w.nameEm * WidgetType.LABEL * s <= column) RowLabel.NAME else RowLabel.CODE
@@ -257,14 +279,42 @@ object CardFit {
                 val statusLine = if (status) STACK_GAP + line(WidgetType.CAPTION, s) else 0f
                 val tile = min(min(MAX_ROW_TILE, high - labelLine - statusLine), tileFor(column))
                 if (tile >= MIN_TILE) {
-                    return CardPlan(CardForm.ROW, label, labelSp, tile, WORD_LENGTH, status, streak = streak)
+                    return CardPlan(
+                        CardForm.ROW,
+                        label,
+                        labelSp,
+                        tile,
+                        WORD_LENGTH,
+                        status,
+                        streak = streak,
+                        languages = spec.languages,
+                    )
                 }
             }
             // Too narrow for five: the day's one tile under the label.
             val glyph = min(min(MAX_ROW_TILE, high - labelLine), column)
-            if (glyph >= MIN_GLYPH) return CardPlan(CardForm.ROW, label, labelSp, glyph, 1, false, streak = streak)
+            if (glyph >= MIN_GLYPH) {
+                return CardPlan(
+                    CardForm.ROW,
+                    label,
+                    labelSp,
+                    glyph,
+                    1,
+                    false,
+                    streak = streak,
+                    languages = spec.languages,
+                )
+            }
         }
-        return CardPlan(CardForm.ROW, RowLabel.CODE, WidgetType.CAPTION, MIN_GLYPH, 1, false)
+        return CardPlan(
+            CardForm.ROW,
+            RowLabel.CODE,
+            WidgetType.CAPTION,
+            MIN_GLYPH,
+            1,
+            false,
+            languages = spec.languages,
+        )
     }
 
     private fun streakFitsColumn(column: Float, high: Float, s: Float, w: CardWords): Boolean =
@@ -273,14 +323,15 @@ object CardFit {
             line(WidgetType.TITLE, s) + line(WidgetType.CAPTION, s) <= high
 
     /**
-     * One cell: the three languages, each its code and the day's one tile; where three lines do
-     * not fit (a large text size), the game language's alone.
+     * One cell: the languages chosen, each its code and the day's one tile; where their lines do not
+     * fit (a large text size), the game language's alone.
      */
     private fun cell(spec: CardSpec): CardPlan {
         val s = spec.fontScale
         val high = spec.height - CARD_PADDING_SNUG * 2
         val inner = spec.width - CELL_PADDING * 2
-        val languages = if (LANGUAGES * line(WidgetType.CAPTION, s) + 2 * STACK_GAP <= high) LANGUAGES else 1
+        val n = spec.languages
+        val languages = if (n * line(WidgetType.CAPTION, s) + (n - 1) * STACK_GAP <= high) n else 1
         val slot = (high - (languages - 1) * STACK_GAP) / languages
         val labelSp = if (line(WidgetType.LABEL, s) <= slot) WidgetType.LABEL else WidgetType.CAPTION
         val room = inner - spec.words.codeEm * labelSp * s - COLUMN_GAP
@@ -288,10 +339,9 @@ object CardFit {
         return CardPlan(CardForm.CELL, RowLabel.CODE, labelSp, tile, 1, false, eyebrow = false, languages = languages)
     }
 
-    /** How much a tall card's row gap may grow: three rows, two gaps, never more than the slots leave. */
+    /** How much a tall card's row gap may grow: never more than the slots leave. */
     private const val MAX_EXTRA_ROW_GAP = 10f
     private const val WORD_LENGTH = 5
-    private const val LANGUAGES = CardPlan.LANGUAGE_COUNT
     private const val TILE_GAP_SHARE = 0.16f
     private const val MIN_TILE_GAP = 2f
 

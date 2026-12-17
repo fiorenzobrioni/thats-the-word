@@ -153,4 +153,21 @@ class ReviewTest {
         val all = done + List(10) { review(GameState.WON) }
         assertThat(Review.due(entries, all, Language.ITALIAN, Language.ENGLISH, DAY, always)).isEmpty()
     }
+
+    @Test
+    fun `the words the day's limit holds back are counted apart, for tomorrow`() {
+        val keys = (0 until 30).map { i -> "a" + ('a' + i / 26) + ('a' + i % 26) + "aa" }
+        val entries = keys.map { entry(it).copy(reviewDue = DAY) }
+        val none = emptyList<com.callbackdev.thatstheword.core.domain.progress.GameRecord>()
+        assertThat(Review.heldBack(entries, none, Language.ITALIAN, Language.ENGLISH, DAY, always)).isEqualTo(10)
+        // The day's reviews done: every word still due waits for tomorrow, none is offered today.
+        val done = List(20) { review(GameState.WON) }
+        assertThat(Review.due(entries, done, Language.ITALIAN, Language.ENGLISH, DAY, always)).isEmpty()
+        assertThat(Review.heldBack(entries, done, Language.ITALIAN, Language.ENGLISH, DAY, always)).isEqualTo(30)
+        // Nothing is held back where nothing is due, nor in the interface's own language.
+        assertThat(Review.heldBack(entries.take(5), none, Language.ITALIAN, Language.ENGLISH, DAY, always)).isEqualTo(0)
+        assertThat(Review.heldBack(entries, done, Language.ITALIAN, Language.ITALIAN, DAY, always)).isEqualTo(0)
+        // A word with nothing to show is never waited for.
+        assertThat(Review.heldBack(entries, done, Language.ITALIAN, Language.ENGLISH, DAY) { false }).isEqualTo(0)
+    }
 }

@@ -20,7 +20,8 @@ import com.callbackdev.thatstheword.feature.game.share.ShareSheet
  * [onOpenGame] takes the id of the game the end card offers next, which stands in this one's place;
  * [onGuidedDone] is the guided first game's end: the game itself, from its start page. With
  * [askToLeave], the page opens on the question whether to leave this free word for a new one
- * (PLANNING.md §4.7), asked once.
+ * (PLANNING.md §4.7), asked once. [onOpenGuide], where the shell has the guide, is offered at the
+ * guided game's end, in that game's place (PLANNING.md §7.10).
  *
  * The sounds are decoded while the page is started and released when it stops (PLANNING.md §9).
  */
@@ -32,6 +33,7 @@ fun GameRoute(
     modifier: Modifier = Modifier,
     onGuidedDone: () -> Unit = onBack,
     askToLeave: Boolean = false,
+    onOpenGuide: (() -> Unit)? = null,
 ) {
     val viewModel = hiltViewModel<GameViewModel, GameViewModel.Factory>(
         key = "game-$gameId",
@@ -73,6 +75,7 @@ fun GameRoute(
         },
         onKeep = { asking = false },
         onOpenGrid = onOpenGame,
+        onGuide = onOpenGuide,
         modifier = modifier,
     )
     if (sharing) {

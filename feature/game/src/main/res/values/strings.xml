@@ -252,4 +252,6 @@
     <string name="lesson_hints">Stuck? The bulb above gives a hint, for one attempt.</string>
     <string name="lesson_done">That is all there is to it. A new word every day, in each language.</string>
     <string name="end_start_playing">Start playing</string>
+    <!-- The guided game's end: the way to the guide (PLANNING.md §7.10). -->
+    <string name="end_read_guide">Read the guide</string>
 </resources>

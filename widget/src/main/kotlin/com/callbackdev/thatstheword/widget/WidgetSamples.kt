@@ -1,5 +1,6 @@
 package com.callbackdev.thatstheword.widget
 
+import android.content.Context
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import com.callbackdev.thatstheword.core.domain.daily.DayStanding
@@ -31,6 +32,7 @@ object WidgetSamples {
             DayStanding(Language.SPANISH, DayStatus.NOT_PLAYED, 0, 6),
         ),
         streak = 6,
+        streaks = mapOf(Language.ITALIAN to 6, Language.ENGLISH to 3, Language.SPANISH to 0),
     )
 
     fun model(
@@ -38,4 +40,24 @@ object WidgetSamples {
         palette: AppPalette = AppPalette.VIVID,
         today: TodayWords = this.today,
     ): WidgetModel = WidgetModel(look = look, palette = palette, wallpaperColors = false, today = today)
+
+    /**
+     * The notebook card's sample (PLANNING.md §7.9): a word of another language than the player's,
+     * met, with what it means in theirs, read from the card's own resources so it speaks the
+     * interface's language; three words to review.
+     */
+    fun notebookModel(context: Context, look: WidgetLook = WidgetLook()): WidgetModel {
+        val language = Language.ofTag(context.getString(R.string.widget_notebook_preview_language)) ?: Language.ITALIAN
+        return model(look).copy(
+            kind = CardKind.NOTEBOOK,
+            notebook = NotebookCardDay(
+                language = language,
+                written = context.getString(R.string.widget_notebook_preview_word),
+                translations = context.getString(R.string.widget_notebook_preview_translations),
+                meaning = context.getString(R.string.widget_notebook_preview_meaning),
+                due = 3,
+                held = 40,
+            ),
+        )
+    }
 }

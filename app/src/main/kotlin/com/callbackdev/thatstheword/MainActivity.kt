@@ -11,6 +11,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import com.callbackdev.thatstheword.core.data.NotebookDoor
 import com.callbackdev.thatstheword.core.data.SettingsRepository
 import com.callbackdev.thatstheword.core.designsystem.theme.ThatsTheWordTheme
 import com.callbackdev.thatstheword.core.model.Language
@@ -44,6 +45,7 @@ class MainActivity : ComponentActivity() {
     @Inject lateinit var reminder: DailyReminder
 
     private val dailyRequest = MutableStateFlow<Language?>(null)
+    private val notebookRequest = MutableStateFlow<NotebookDoor.Request?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -59,6 +61,7 @@ class MainActivity : ComponentActivity() {
         }
         setContent {
             val request by dailyRequest.collectAsStateWithLifecycle()
+            val fromNotebook by notebookRequest.collectAsStateWithLifecycle()
             val chosen by settings.settings.collectAsStateWithLifecycle(initialValue = null)
             val current: UserSettings = chosen ?: return@setContent
             ThatsTheWordTheme(
@@ -76,6 +79,8 @@ class MainActivity : ComponentActivity() {
                     firstRunDone = current.firstRunDone,
                     dailyRequest = request,
                     onDailyRequestHandled = { dailyRequest.value = null },
+                    notebookRequest = fromNotebook,
+                    onNotebookRequestHandled = { notebookRequest.value = null },
                 )
             }
         }
@@ -92,8 +97,13 @@ class MainActivity : ComponentActivity() {
         takeShortcut(intent)
     }
 
-    /** The daily a shortcut or the reminder asked for, once per touch. */
+    /** The daily a shortcut or the reminder asked for, or what the notebook card did, once per touch. */
     private fun takeShortcut(intent: Intent?) {
+        NotebookDoor.requestOf(intent)?.let {
+            NotebookDoor.forget(intent)
+            notebookRequest.value = it
+            return
+        }
         val language = TodayShortcuts.languageOf(intent) ?: return
         intent?.removeExtra(TodayShortcuts.EXTRA_DAILY_LANGUAGE)
         TodayShortcuts.reportUsed(this, language)

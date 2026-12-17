@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="guide_title">La guía</string>
+    <string name="guide_back">Atrás</string>
+    <string name="guide_intro">Una palabra se esconde tras cinco fichas, y tienes seis intentos para encontrarla. Esta guía recorre el juego: qué dice cada marca, cómo pasa un día, cómo se practica un idioma, y lo que vale la pena saber y una página no puede decir sola.</string>
+
+    <string name="guide_sample_language" translatable="false">es</string>
+    <string name="guide_sample_solution">campo</string>
+    <string name="guide_sample_try">marco</string>
+    <string name="guide_sample_twice">casco</string>
+    <string name="guide_sample_next">capaz</string>
+
+    <string name="guide_example">Un ejemplo</string>
+    <string name="guide_letter_mark">%1$s, %2$s</string>
+    <string name="guide_mark_right_place">en su sitio</string>
+    <string name="guide_mark_elsewhere">en otro sitio</string>
+    <string name="guide_mark_absent">no está</string>
+    <string name="guide_mark_untried">aún sin probar</string>
+    <string name="guide_row_description">Fila de ejemplo: %1$s</string>
+
+    <string name="guide_rules_title">Una palabra en seis intentos</string>
+    <string name="guide_rules_p1">Escribe una palabra de cinco letras y envíala. Cada letra responde con una marca, con su color y su forma a la vez.</string>
+    <string name="guide_rules_caption">Un ejemplo: la palabra que buscar es %1$s, el intento fue %2$s.</string>
+    <string name="guide_rules_right_title">En su sitio</string>
+    <string name="guide_rules_right_body">Un cuadrado, en tinta: la palabra tiene esta letra, justo aquí.</string>
+    <string name="guide_rules_elsewhere_title">En otro sitio</string>
+    <string name="guide_rules_elsewhere_body">Un disco, en ámbar: la palabra tiene esta letra, en otro lugar.</string>
+    <string name="guide_rules_absent_title">No está</string>
+    <string name="guide_rules_absent_body">Hundida en la página: la palabra no la tiene, o no tantas veces.</string>
+    <string name="guide_rules_twice_title">Una letra dos veces</string>
+    <string name="guide_rules_twice_body">Cada letra se cuenta. Si la escribes dos veces y la palabra la tiene una sola, se marca una de las dos: primero la que está en su sitio, si no, la primera por la izquierda.</string>
+    <string name="guide_rules_twice_caption">La misma palabra que buscar, %1$s, y el intento %2$s: una C en su sitio, la otra hundida.</string>
+    <string name="guide_rules_words_title">Solo palabras</string>
+    <string name="guide_rules_words_body">Un intento tiene que ser una palabra del idioma del juego. La que no lo es se rechaza, y no cuesta nada.</string>
+    <string name="guide_rules_keys_title">El teclado</string>
+    <string name="guide_rules_keys_body">Cada tecla guarda la mejor marca que ha tenido su letra hasta ahora, con su color y un pequeño dibujo en la esquina.</string>
+    <string name="guide_rules_keys_caption">El teclado tras los dos intentos de arriba. Un toque en una tecla dice su marca.</string>
+    <string name="guide_rules_keys_touch">Toca una tecla</string>
+    <string name="guide_rules_hard_title">Difícil</string>
+    <string name="guide_rules_hard_body">Cada pista encontrada hay que usarla: una letra en su sitio se queda ahí, una letra encontrada en otro sitio vuelve en cada intento. Se elige antes del primer intento de una palabra, y vale para esa palabra.</string>
+
+    <string name="guide_today_title">La palabra de hoy</string>
+    <string name="guide_today_p1">A medianoche empieza una palabra nueva en cada idioma: la misma para todos los que juegan en ese idioma ese día, numerada desde la primera, del 1 de noviembre de 2026.</string>
+    <string name="guide_today_date_title">Una palabra es de su día</string>
+    <string name="guide_today_date_body">Una palabra empezada antes de medianoche y terminada después es del día anterior.</string>
+    <string name="guide_today_calendar_title">El calendario</string>
+    <string name="guide_today_calendar_body">La página de inicio guarda los días de cada idioma: encontrados, fallados, en curso, aún por jugar. Un día pasado se juega cuando quieras.</string>
+    <string name="guide_today_practice_title">Otra vez, para practicar</string>
+    <string name="guide_today_practice_body">Un día ya terminado se puede volver a jugar. No cuenta en ninguna parte: el día guarda su primer resultado.</string>
+    <string name="guide_today_streak_title">La racha</string>
+    <string name="guide_today_streak_body">Los días seguidos de un idioma con la palabra encontrada en su día, con pistas o sin ellas. Fallar la palabra del día la corta en el acto. Un día recuperado después desde el calendario cuenta en las estadísticas, nunca en la racha.</string>
+
+    <string name="guide_free_title">Juego libre</string>
+    <string name="guide_free_p1">Terminada la palabra del día, siempre hay otra. El juego libre saca una palabra del nivel que elijas, y nunca una que ya encontraste allí, hasta que el nivel se agota.</string>
+    <string name="guide_free_levels_title">Los niveles</string>
+    <string name="guide_free_levels_body">Básico, Intermedio, Avanzado y Completo: de las palabras más comunes a todas. Cada idioma tiene su propio nivel.</string>
+    <string name="guide_free_left_title">Una palabra dejada</string>
+    <string name="guide_free_left_body">Una palabra libre puede dejar su sitio a una nueva. Si ya la habías intentado, cuenta como fallada y se queda en tu cuaderno.</string>
+
+    <string name="guide_foreign_title">Jugar en otro idioma</string>
+    <string name="guide_foreign_p1">Elige un idioma de juego distinto del de la app, y el juego se vuelve práctica: llegan las pistas, y cada palabra se explica en tu idioma.</string>
+    <string name="guide_foreign_translation_title">Una traducción</string>
+    <string name="guide_foreign_translation_body">La palabra en tu idioma.</string>
+    <string name="guide_foreign_definition_title">Una definición</string>
+    <string name="guide_foreign_definition_body">Lo que significa, dicho en tu idioma.</string>
+    <string name="guide_foreign_letter_title">Una letra</string>
+    <string name="guide_foreign_letter_body">La primera letra que ningún intento ha encontrado aún, mostrada en su sitio.</string>
+    <string name="guide_foreign_cost_title">Lo que cuesta una pista</string>
+    <string name="guide_foreign_cost_body">Cada tipo una vez por palabra, cada uno un intento: se gasta la última fila vacía de la cuadrícula, y la pista se dibuja allí. Con un solo intento restante no se ofrece ninguna.</string>
+    <string name="guide_foreign_end_title">Al final</string>
+    <string name="guide_foreign_end_body">La tarjeta final dice lo que significa la palabra, y lo que significaba cada uno de tus intentos.</string>
+
+    <string name="guide_notebook_title">El cuaderno</string>
+    <string name="guide_notebook_p1">Cada palabra que buscar, encontrada o fallada, queda en el cuaderno con su significado. Una palabra que intentaste se añade desde la tarjeta final. En el cuaderno se busca como en un pequeño diccionario.</string>
+    <string name="guide_notebook_review_title">Repaso</string>
+    <string name="guide_notebook_review_body">En un idioma que no es el tuyo, las palabras del cuaderno vuelven para encontrarlas otra vez a partir de lo que significan: al día siguiente, luego a los 3, 7, 14, 30, 60 y 120 días. Encontrada, una palabra avanza; fallada, empieza de nuevo. Como mucho veinte al día en cada idioma.</string>
+
+    <string name="guide_modes_title">Otras formas de jugar</string>
+    <string name="guide_modes_p1">En la página de inicio, bajo el juego libre: unas cuantas formas de jugar el mismo juego de otra manera. Ninguna tiene calendario ni racha.</string>
+    <string name="guide_modes_translate_title">Traduce</string>
+    <string name="guide_modes_translate_body">Una palabra en tu idioma, su traducción que encontrar en el del juego, en cuatro intentos.</string>
+    <string name="guide_modes_bridge_title">Puente</string>
+    <string name="guide_modes_bridge_body">Un significado en dos o tres idiomas, una cuadrícula para cada uno, jugadas en el orden que quieras.</string>
+    <string name="guide_modes_ladder_title">Escalera</string>
+    <string name="guide_modes_ladder_body">Cinco palabras con una única reserva de dieciocho intentos. Cada palabra encontrada se vuelve la primera fila de la siguiente, dada, sin coste.</string>
+    <string name="guide_modes_ladder_caption">Un ejemplo: %1$s encontrada, y la cuadrícula de la siguiente palabra abriéndose con ella, marcada contra la palabra nueva.</string>
+    <string name="guide_modes_grids_title">Varias cuadrículas</string>
+    <string name="guide_modes_grids_body">Dos palabras en siete intentos, o cuatro en nueve. Cada palabra que escribes se juega en todas las cuadrículas aún sin encontrar.</string>
+    <string name="guide_modes_grids_caption">Una tecla con cuatro cuadrículas: su marca en cada una, en la esquina de esa cuadrícula. Aquí, en su sitio en la primera, en otro sitio en la segunda y en la cuarta.</string>
+    <string name="guide_modes_grids_key">A: en su sitio en la primera cuadrícula, en otro sitio en la segunda y en la cuarta</string>
+
+    <string name="guide_progress_title">El progreso</string>
+    <string name="guide_progress_p1">La página de progreso cuenta aparte cada idioma y cada forma de jugar: las palabras encontradas, los intentos que llevaron, las rachas, y cuánto falta para cada logro.</string>
+    <string name="guide_progress_milestones_title">Los logros</string>
+    <string name="guide_progress_milestones_body">Cuatro, cada uno dicho una vez: siete palabras del día seguidas; una primera palabra encontrada en otro idioma; cien palabras en el cuaderno; la palabra de un día encontrada en los tres idiomas.</string>
+
+    <string name="guide_share_title">Compartir un resultado</string>
+    <string name="guide_share_p1">Una palabra terminada se comparte como imagen o como texto, nunca con la palabra: una fila de formas por cada intento.</string>
+    <string name="guide_share_caption">El texto que compartiría el ejemplo de arriba, encontrada al tercer intento.</string>
+    <string name="guide_share_language">Español</string>
+
+    <string name="guide_cards_title">En la pantalla de inicio</string>
+    <string name="guide_cards_p1">Dos tarjetas: la palabra de hoy en cada idioma, dibujada como la dibuja el juego, con tu racha; y una palabra del cuaderno, una nueva cada día, con lo que significa. Cada tarjeta tiene sus ajustes: su color, su acabado, lo que muestra.</string>
+
+    <string name="guide_data_title">Tus datos</string>
+    <string name="guide_data_p1">That’s The Word no envía nada: no tiene permiso para usar internet. Guarda tus partidas, tu cuaderno y tus ajustes en el teléfono.</string>
+    <string name="guide_data_p2">La copia de seguridad de Android, si está activa, los copia con el resto del teléfono. Tus datos, en Ajustes, guarda una copia en un archivo que eliges, y la recupera.</string>
+</resources>

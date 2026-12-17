@@ -102,13 +102,15 @@ class SettingsActions(
     val font: (AppFont) -> Unit = {},
     val wallpaperColors: (Boolean) -> Unit = {},
     val playGuided: () -> Unit = {},
+    val guide: () -> Unit = {},
     val addCard: () -> Unit = {},
     val data: () -> Unit = {},
     val licences: () -> Unit = {},
 )
 
 /**
- * Settings (VISION §7, PLANNING.md §11 Phase 7), drawn from its state alone. First, how to play
+ * Settings (VISION §7, PLANNING.md §11 Phase 7), drawn from its state alone. First the way to the
+ * guide (PLANNING.md §7.10), the place a player comes back to the day the question comes; then how to play
  * (the owner, PLANNING §15, Open 17): three lines and a sample row, and the guided game again. Then
  * the game (its language, free play's level, Hard), the app's language (the system's per-app
  * picker, opened, never copied: Open 14), the daily reminder (Open 15), sound, touch and motion,
@@ -153,9 +155,10 @@ fun SettingsScreen(
                     .padding(top = 8.dp, bottom = 40.dp),
                 verticalArrangement = Arrangement.spacedBy(28.dp),
             ) {
-                HowToPlay(state.interfaceLanguage, actions.playGuided, Modifier.arrive(0, arrived))
-                GameSection(state, actions, Modifier.arrive(1, arrived))
-                SettingsSection(stringResource(R.string.settings_app_language_section), Modifier.arrive(2, arrived)) {
+                GuideCard(actions.guide, Modifier.arrive(0, arrived))
+                HowToPlay(state.interfaceLanguage, actions.playGuided, Modifier.arrive(1, arrived))
+                GameSection(state, actions, Modifier.arrive(2, arrived))
+                SettingsSection(stringResource(R.string.settings_app_language_section), Modifier.arrive(3, arrived)) {
                     LinkRow(
                         title = stringResource(languageName(state.interfaceLanguage)),
                         line = stringResource(R.string.settings_app_language_line),
@@ -164,11 +167,11 @@ fun SettingsScreen(
                         external = true,
                     )
                 }
-                ReminderSection(state, reminderBlock, actions, Modifier.arrive(3, arrived))
-                homeCard?.let { HomeCardSection(it, actions, Modifier.arrive(3, arrived)) }
-                FeelSection(state, actions, Modifier.arrive(4, arrived))
-                AppearanceSection(state, actions, Modifier.arrive(5, arrived))
-                SettingsSection(stringResource(R.string.settings_data_section), Modifier.arrive(6, arrived)) {
+                ReminderSection(state, reminderBlock, actions, Modifier.arrive(4, arrived))
+                homeCard?.let { HomeCardSection(it, actions, Modifier.arrive(4, arrived)) }
+                FeelSection(state, actions, Modifier.arrive(5, arrived))
+                AppearanceSection(state, actions, Modifier.arrive(6, arrived))
+                SettingsSection(stringResource(R.string.settings_data_section), Modifier.arrive(7, arrived)) {
                     LinkRow(
                         title = stringResource(R.string.settings_data),
                         line = stringResource(R.string.settings_data_line),
@@ -176,8 +179,40 @@ fun SettingsScreen(
                         tag = SettingsTags.DATA,
                     )
                 }
-                AboutSection(version, actions, Modifier.arrive(7, arrived))
+                AboutSection(version, actions, Modifier.arrive(8, arrived))
             }
+        }
+    }
+}
+
+/**
+ * The way to the guide (PLANNING.md §7.10), first in the list: every part of the game with its
+ * examples, for the day a question comes, which a card shown once could never be.
+ */
+@Composable
+private fun GuideCard(onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    Surface(
+        onClick = onOpen,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = GroupShape,
+        modifier = modifier.fillMaxWidth().testTag(SettingsTags.GUIDE),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+            modifier = Modifier.heightIn(min = 72.dp).padding(horizontal = 20.dp, vertical = 16.dp),
+        ) {
+            // Decoration: the words beside it name the page.
+            Icon(GameIcons.Guide, contentDescription = null, modifier = Modifier.size(26.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(stringResource(R.string.settings_guide), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(R.string.settings_guide_line),
+                    style = MaterialTheme.typography.bodyMedium.balanced(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(GameIcons.Next, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -749,6 +784,7 @@ private fun markName(mark: Mark): Int = when (mark) {
 /** What the tests find the page's parts by. */
 object SettingsTags {
     const val PAGE = "settings_page"
+    const val GUIDE = "settings_guide"
     const val HOW_TO_PLAY = "settings_how_to_play"
     const val PLAY_GUIDED = "settings_play_guided"
     const val HARD = "settings_hard"

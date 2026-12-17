@@ -16,8 +16,9 @@ import kotlin.math.max
 import kotlin.math.roundToInt
 
 /**
- * A language's word of today as the start page draws it, in tiles without letters (PLANNING.md
- * §7.8): a word found fills them with the right place's ink, square; a word missed sinks them; a
+ * A language's word of today in the start page's shapes, in tiles without letters (PLANNING.md
+ * §7.8): a word found fills them with the right place's blue, square (on a dark ground its light
+ * tone, [CardPalette.found], the brightest thing on the card); a word missed sinks them; a
  * word waiting leaves them empty, framed; a word under way leads with the elsewhere's amber, round,
  * as the calendar's glyph for a game begun. One tile ([count] 1) is that glyph alone, where five
  * would be too small to read. The shapes say it with the colours, never the colours alone; the
@@ -44,16 +45,8 @@ internal object TilesPainter {
         repeat(count) { i ->
             val box = RectF(i * (tile + gap), 0f, i * (tile + gap) + tile, tile)
             when {
-                status == DayStatus.SOLVED -> {
-                    canvas.drawRoundRect(box, radius, radius, fill.ink(FeedbackColors.RightPlace))
-                    palette.rim?.let { rim ->
-                        // A little heavier than a frame: the word found is the row to see first.
-                        val rimLine = line * RIM_WEIGHT
-                        val edge = RectF(box).apply { inset(rimLine / 2, rimLine / 2) }
-                        canvas.drawRoundRect(edge, radius, radius, stroke.ink(rim).apply { strokeWidth = rimLine })
-                        stroke.strokeWidth = line
-                    }
-                }
+                status == DayStatus.SOLVED ->
+                    canvas.drawRoundRect(box, radius, radius, fill.ink(palette.found))
 
                 status == DayStatus.MISSED -> {
                     val sunk = RectF(box).apply { inset(tile * (1 - ABSENT_SCALE) / 2, tile * (1 - ABSENT_SCALE) / 2) }
@@ -77,7 +70,6 @@ internal object TilesPainter {
     /** An outline is never thinner than this, and grows with its tile. */
     private const val FRAME_MIN_DP = 1.25f
     private const val FRAME_SHARE = 0.07f
-    private const val RIM_WEIGHT = 1.3f
 
     /** The launcher keeps every card's bitmaps in one parcel: nothing here needs to be larger. */
     private const val MAX_SIDE_PX = 1200

@@ -3,7 +3,7 @@ package com.callbackdev.thatstheword.widget
 import androidx.compose.ui.graphics.toArgb
 import com.callbackdev.thatstheword.core.designsystem.theme.FeedbackColors
 import com.callbackdev.thatstheword.core.designsystem.theme.widgetCardContainer
-import com.callbackdev.thatstheword.core.model.WidgetCardColor
+import com.callbackdev.thatstheword.core.model.WidgetLook
 import com.google.common.truth.Truth.assertThat
 import org.junit.Test
 import java.io.File
@@ -57,11 +57,11 @@ class WidgetProviderTest {
         assertThat(
             colors,
         ).contains(
-            "<color name=\"widget_preview_card\">${hex(widgetCardContainer(WidgetCardColor.BLUE).toArgb())}</color>",
+            "<color name=\"widget_preview_card\">${hex(widgetCardContainer(WidgetLook().cardColor).toArgb())}</color>",
         )
         assertThat(
             colors,
-        ).contains("<color name=\"widget_preview_found\">${hex(FeedbackColors.RightPlace.toArgb())}</color>")
+        ).contains("<color name=\"widget_preview_found\">${hex(FeedbackColors.RightPlaceRim.toArgb())}</color>")
         assertThat(
             colors,
         ).contains("<color name=\"widget_preview_amber\">${hex(FeedbackColors.Elsewhere.toArgb())}</color>")

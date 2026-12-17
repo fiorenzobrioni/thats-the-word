@@ -25,8 +25,9 @@ enum class WidgetFinish { FLAT, GLOW, GLASS, AURORA }
 /**
  * One card's look, chosen in its settings and kept per card (PLANNING.md §5, the `widgets` file,
  * not backed up: a restore renews the cards' ids), so the same card can sit on a home screen twice,
- * dressed twice. The default is the family's: a solid, flat blue card, worn before anybody
- * configures anything.
+ * dressed twice. The default is a solid, flat clay card, worn before anybody configures anything
+ * (the owner, 17 Dec 2026): the warm colour of the seven, nearest after the plum to the app's
+ * berry, and the one that sets the word found's blue tiles off by their hue.
  *
  * @property opacityPct the ground's opacity, 0 to 100; the ink never thins with it.
  * @property cardColor kept while another ground is picked, so coming back finds it.
@@ -42,7 +43,7 @@ enum class WidgetFinish { FLAT, GLOW, GLASS, AURORA }
 data class WidgetLook(
     val ground: WidgetGround = WidgetGround.COLOR,
     val opacityPct: Int = DEFAULT_OPACITY,
-    val cardColor: WidgetCardColor = WidgetCardColor.BLUE,
+    val cardColor: WidgetCardColor = WidgetCardColor.CLAY,
     val finish: WidgetFinish = WidgetFinish.FLAT,
     val showStreak: Boolean = true,
     val showDate: Boolean = true,

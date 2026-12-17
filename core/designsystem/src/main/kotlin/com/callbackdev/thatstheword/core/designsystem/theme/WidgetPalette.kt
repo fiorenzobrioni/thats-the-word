@@ -45,10 +45,3 @@ fun widgetDress(palette: AppPalette, dynamicLight: ColorScheme? = null, dynamicD
     lightScheme = dynamicLight ?: schemeFor(palette, dark = false),
     darkScheme = dynamicDark ?: schemeFor(palette, dark = true),
 )
-
-/**
- * The rim round a word found's tiles on a dark card: the right place's ink blue is as dark as the
- * card's colours, so the tiles carry a light edge, nearly white, 3:1 from every ground
- * (`ContrastTest`): crisp beside the faint frames of a word still waiting.
- */
-const val CARD_TILE_RIM_ALPHA = 0.9f

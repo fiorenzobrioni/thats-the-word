@@ -32,8 +32,9 @@ object FeedbackColors {
      * The right place's rim on a dark page (PLANNING.md §7.2, §15 "Phase 8"): the ink blue is
      * nearly as dark as a dark page and as an absent letter's ground there, and both are square,
      * so on a dark page the ink blue carries a light edge of its own hue, 3:1 from every dark
-     * ground (`ContrastTest`), as a word found's tiles do on the home-screen card. On a light page
-     * the ink blue stands out by itself, and takes none.
+     * ground (`ContrastTest`). On a light page the ink blue stands out by itself, and takes none.
+     * The home-screen card's tiles, which carry no letter, take this tone as their whole fill on a
+     * dark ground (PLANNING.md §7.8).
      */
     val RightPlaceRim = Color(0xFF9DB0EA)
 

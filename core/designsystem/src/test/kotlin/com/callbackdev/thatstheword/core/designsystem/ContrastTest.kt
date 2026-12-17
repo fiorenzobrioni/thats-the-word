@@ -4,7 +4,6 @@ import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
-import com.callbackdev.thatstheword.core.designsystem.theme.CARD_TILE_RIM_ALPHA
 import com.callbackdev.thatstheword.core.designsystem.theme.FeedbackColors
 import com.callbackdev.thatstheword.core.designsystem.theme.PictureColors
 import com.callbackdev.thatstheword.core.designsystem.theme.schemeFor
@@ -105,12 +104,11 @@ class ContrastTest {
             val ground = widgetCardContainer(color)
             expect(null, "white on the $color card", Color.White, ground)
             expect(null, "the quiet ink on the $color card", Color.White.copy(alpha = 0.75f), ground)
-            // A word found's tiles are the right place's ink blue, as dark as the cards: their
-            // rim (the card's tile rim, `TilesPainter`) stands at 3:1 from the ground, the
-            // contrast a shape needs.
-            val rim = Color.White.copy(alpha = CARD_TILE_RIM_ALPHA).compositeOver(ground)
-            assertWithMessage("the found tiles' rim on the $color card")
-                .that(contrast(rim, ground))
+            // A word found's tiles take the right place's light tone on a dark card (the ink blue
+            // is as dark as the cards: `CardPalette.found`), 3:1 from the ground, the contrast a
+            // shape needs.
+            assertWithMessage("the found tiles on the $color card")
+                .that(contrast(FeedbackColors.RightPlaceRim, ground))
                 .isAtLeast(3.0)
         }
     }

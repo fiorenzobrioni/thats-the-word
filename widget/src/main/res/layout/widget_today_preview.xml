@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  The picker's preview below Android 15 (from 15 the real card, generated): the default blue card
+  The picker's preview below Android 15 (from 15 the real card, generated): the default clay card
   at four by two, with a sample day drawn as the card draws one. Only views RemoteViews inflates.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"

@@ -9,12 +9,21 @@ enum class ThemeMode {
 
 /**
  * Which of the family's two dresses the app wears when it is not wearing the wallpaper's:
- * [PAPER], warm white and amber; [VIVID], cool white and azure, the default. The feedback's
- * colours are the game's own and never change with the dress (PLANNING.md §7).
+ * [PAPER], warm white and amber, the one a new player finds; [VIVID], cool white and azure. The
+ * feedback's colours are the game's own and never change with the dress (PLANNING.md §7).
  */
 enum class AppPalette {
     PAPER,
     VIVID,
+    ;
+
+    companion object {
+        /**
+         * The dress worn until the player chooses one (PLANNING.md §7.1; the owner, §15,
+         * 17 Dec 2026): a game's page is warm, a sheet of paper under the tiles.
+         */
+        val DEFAULT = PAPER
+    }
 }
 
 /**

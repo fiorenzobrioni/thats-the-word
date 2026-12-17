@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import com.callbackdev.thatstheword.core.designsystem.theme.FeedbackColors
 import com.callbackdev.thatstheword.core.designsystem.theme.PictureColors
+import com.callbackdev.thatstheword.core.designsystem.theme.accentOn
 import com.callbackdev.thatstheword.core.designsystem.theme.schemeFor
 import com.callbackdev.thatstheword.core.designsystem.theme.widgetCardContainer
 import com.callbackdev.thatstheword.core.model.AppPalette
@@ -52,6 +53,30 @@ class ContrastTest {
             expect(dress, "onSecondaryContainer on secondaryContainer", s.onSecondaryContainer, s.secondaryContainer)
             expect(dress, "onErrorContainer on errorContainer", s.onErrorContainer, s.errorContainer)
             expect(dress, "inverseOnSurface on inverseSurface", s.inverseOnSurface, s.inverseSurface)
+        }
+    }
+
+    @Test
+    fun `the accent reads wherever it is spent`() {
+        // The app's own colour (PLANNING.md §7.12): a line set on a page's grounds, a button's words
+        // on its ground, in every dress and theme; and on a dark page the button stands apart from
+        // the page by more than its words alone.
+        for (dress in dresses) {
+            val s = dress.scheme
+            val accent = accentOn(s.surface)
+            val grounds = listOf(
+                "surface" to s.surface,
+                "surfaceContainerLow" to s.surfaceContainerLow,
+                "surfaceContainer" to s.surfaceContainer,
+                "surfaceContainerHigh" to s.surfaceContainerHigh,
+                // A milestone's note.
+                "surfaceContainerHighest" to s.surfaceContainerHighest,
+            )
+            for ((ground, color) in grounds) expect(dress, "the accent's ink on $ground", accent.ink, color)
+            expect(dress, "a button's words on the accent", accent.onGround, accent.ground)
+            // Today's button stands on the page's group.
+            assertWithMessage("${dress.name}: the accent's button on its card")
+                .that(contrast(accent.ground, s.surfaceContainer)).isAtLeast(BUTTON_CONTRAST)
         }
     }
 
@@ -127,5 +152,8 @@ class ContrastTest {
 
     private companion object {
         const val TEXT_CONTRAST = 4.5
+
+        /** A filled button against the card it stands on: WCAG's 3:1 for a control's shape. */
+        const val BUTTON_CONTRAST = 3.0
     }
 }

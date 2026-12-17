@@ -653,7 +653,7 @@ private fun GridsEndCard(
 ) {
     val locale = LocalConfiguration.current.locales[0]
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Headline(stringResource(if (state.won) R.string.game_found else R.string.game_not_found))
+        Headline(stringResource(if (state.won) R.string.game_found else R.string.game_not_found), found = state.won)
         Spacer(Modifier.height(20.dp))
         Column(
             Modifier
@@ -746,7 +746,7 @@ private fun GridWord(grid: GridUi, first: Boolean) {
         Column(Modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = grid.solutionWritten,
-                style = MaterialTheme.typography.headlineSmall,
+                style = ThatsTheWordTheme.type.entryTitle,
                 textAlign = TextAlign.Center,
             )
             Text(

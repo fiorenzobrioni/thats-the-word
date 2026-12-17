@@ -9,6 +9,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -41,9 +42,20 @@ object FeedbackColors {
     /** Elsewhere: the family's amber. */
     val Elsewhere = Color(0xFFFDB528)
     val OnElsewhere = Color(0xFF2B1B00)
+
+    /**
+     * The edge under a marked tile's face (PLANNING.md §7.2, «A tile has a thickness»): the mark's
+     * own colour, deeper, so the tile reads as a piece set down and an absent letter's, which has
+     * none, as one pressed into the page. Never under a letter: the inks stay on the faces.
+     */
+    val RightPlaceLip = Color(0xFF16264F)
+    val ElsewhereLip = Color(0xFFC98500)
 }
 
-/** A mark's drawing: its ground, its letter's ink, its corner, its size and its rim, if any. */
+/**
+ * A mark's drawing: its ground, its letter's ink, its corner, its size, its rim, if any, and the
+ * edge under its face ([lip]) when the tile stands raised.
+ */
 @Immutable
 data class MarkStyle(
     val ground: Color,
@@ -51,6 +63,7 @@ data class MarkStyle(
     val cornerPercent: Float,
     val scale: Float,
     val rim: Color? = null,
+    val lip: Color? = null,
 )
 
 /** The right place's rim where the page is dark ([FeedbackColors.RightPlaceRim]), else none. */
@@ -67,7 +80,7 @@ fun Modifier.markGround(ground: Color, shape: Shape, rim: Color? = null, rimWidt
     background(ground, shape).then(if (rim != null) Modifier.border(rimWidth, rim, shape) else Modifier)
 
 /** A page darker than this is a dark page: the dark dresses' grounds, and the wallpaper's. */
-private const val DARK_PAGE = 0.2f
+internal const val DARK_PAGE = 0.2f
 
 /** The rim's width on a tile, a key or a badge; a small glyph takes 1dp. */
 val RIM_WIDTH: Dp = 1.5.dp
@@ -78,8 +91,28 @@ const val RIGHT_PLACE_CORNER_PERCENT = TILE_CORNER_PERCENT.toFloat()
 /** Round for *somewhere in the word*. */
 const val ELSEWHERE_CORNER_PERCENT = 50f
 
-/** An absent letter's tile sinks: a little smaller, on the quietest ground, without an outline. */
+/** An absent letter's tile sinks: a little smaller, on the quietest ground, without an outline or an edge. */
 const val ABSENT_SCALE = 0.96f
+
+/**
+ * A tile's thickness, as a share of its side (PLANNING.md §7.2): the edge under the face of a tile
+ * set down, a letter typed or a letter marked. About 4dp on the grid's 56dp tile, and the same
+ * drawing on a smaller one.
+ */
+const val TILE_LIP = 0.07f
+
+/** A key's thickness: the edge it stands on, and how far it travels under a finger. */
+val KEY_LIP: Dp = 3.dp
+
+/**
+ * The edge under a raised piece on a neutral ground (a key not yet tried): the ground's own
+ * colour, deeper. More so on a dark ground, where a little less light is not seen, and no further:
+ * there the edge must stay apart from the page under it as well as from the face above it.
+ */
+fun Color.lip(): Color = lerp(this, Color.Black, if (luminance() < DARK_PAGE) DARK_LIP_SHADE else LIGHT_LIP_SHADE)
+
+private const val LIGHT_LIP_SHADE = 0.16f
+private const val DARK_LIP_SHADE = 0.3f
 
 /**
  * How [mark] is drawn on a tile. Absent takes the dress's quietest ground and its quiet ink (the
@@ -94,9 +127,16 @@ fun markStyle(mark: Mark): MarkStyle = when (mark) {
         RIGHT_PLACE_CORNER_PERCENT,
         1f,
         rightPlaceRim(),
+        FeedbackColors.RightPlaceLip,
     )
 
-    Mark.ELSEWHERE -> MarkStyle(FeedbackColors.Elsewhere, FeedbackColors.OnElsewhere, ELSEWHERE_CORNER_PERCENT, 1f)
+    Mark.ELSEWHERE -> MarkStyle(
+        FeedbackColors.Elsewhere,
+        FeedbackColors.OnElsewhere,
+        ELSEWHERE_CORNER_PERCENT,
+        1f,
+        lip = FeedbackColors.ElsewhereLip,
+    )
 
     Mark.ABSENT -> MarkStyle(
         MaterialTheme.colorScheme.surfaceContainerHighest,

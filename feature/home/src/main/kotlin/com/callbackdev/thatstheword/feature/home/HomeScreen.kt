@@ -3,15 +3,20 @@ package com.callbackdev.thatstheword.feature.home
 import android.text.format.DateFormat
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -27,46 +32,53 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.collapse
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.expand
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
+import androidx.compose.ui.unit.sp
 import com.callbackdev.thatstheword.core.designsystem.components.Eyebrow
 import com.callbackdev.thatstheword.core.designsystem.components.GameTile
 import com.callbackdev.thatstheword.core.designsystem.components.PageGroup
+import com.callbackdev.thatstheword.core.designsystem.components.accentButtonColors
 import com.callbackdev.thatstheword.core.designsystem.components.arrive
 import com.callbackdev.thatstheword.core.designsystem.components.inkButtonColors
 import com.callbackdev.thatstheword.core.designsystem.icons.GameIcons
@@ -91,13 +103,16 @@ import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 
 /**
- * The start page (VISION §7, PLANNING.md §11 Phase 4), drawn from its state alone: the name; the
- * three game languages, each with how its word of today stands, one touch to play in another; the
- * game language's word of today, to play, take up or see; the streak; the calendar of the dailies,
- * where a past day is played from the archive; free play at a level, and the Ladder at it; Translate, where the game
- * language is not the interface's, and Review, once the notebook holds its words; Bridge, in the
- * languages chosen; and the notebook, once it holds a word. Hard is Settings' (the owner, PLANNING
- * §15, 14 Dec 2026); the cards of today's word and free play say when it holds for them.
+ * The start page (VISION §7, PLANNING.md §11 Phase 4, §7.11), drawn from its state alone, in the
+ * order of what a player comes for: the name; the three game languages, each with how its word of
+ * today stands, one touch to play in another; the game language's word of today, to play, take up
+ * or see, the page's one card with a game's button always in sight, and at its foot the streak with
+ * the way to the progress; the calendar of the dailies, where a past day is played from the
+ * archive; then the other ways to play, one group of rows that open in place (free play at a level,
+ * the Ladder at it, Several grids, Translate where the game language is not the interface's, Review
+ * once the notebook holds its words, Bridge in the languages chosen); and the notebook, once it
+ * holds a word. Hard is Settings' (the owner, PLANNING §15, 14 Dec 2026); today's word and free
+ * play say when it holds for them.
  *
  * Its sections arrive one after another the first time the page is drawn, on the family's spring;
  * a fade under reduced motion; nothing waits for them.
@@ -142,20 +157,31 @@ fun HomeScreen(
         ) {
             Header(onSettings, Modifier.arrive(0, arrived))
             LanguageSwitch(state, onLanguage, Modifier.arrive(1, arrived))
-            TodayCard(state, onPlayToday, Modifier.arrive(2, arrived))
-            StreakCard(state, onProgress, Modifier.arrive(3, arrived))
-            PageGroup(Modifier.arrive(4, arrived)) {
+            TodayCard(state, onPlayToday, onProgress, Modifier.arrive(2, arrived))
+            PageGroup(Modifier.arrive(3, arrived)) {
                 Eyebrow(stringResource(R.string.home_calendar_eyebrow))
                 Spacer(Modifier.height(4.dp))
                 Calendar(state.month, onMonth, onDay)
             }
-            FreePlayCard(state, onLevel, onPlayFree, onNewFree, Modifier.arrive(5, arrived))
-            LadderCard(state.ladder, onLadder, onNewLadder, Modifier.arrive(6, arrived))
-            GridsCard(state.grids, onGrids, onNewGrids, Modifier.arrive(7, arrived))
-            state.translate?.let { TranslateCard(state.gameLanguage, it, onTranslate, Modifier.arrive(8, arrived)) }
-            state.review?.let { ReviewCard(it, onReview, Modifier.arrive(9, arrived)) }
-            BridgeCard(state.bridge, onBridge, onBridgeLanguage, Modifier.arrive(10, arrived))
-            if (state.notebookSize > 0) NotebookCard(state.notebookSize, onNotebook, Modifier.arrive(11, arrived))
+            OtherWays(
+                state = state,
+                onLevel = onLevel,
+                onPlayFree = onPlayFree,
+                onNewFree = onNewFree,
+                onLadder = onLadder,
+                onNewLadder = onNewLadder,
+                onGrids = onGrids,
+                onNewGrids = onNewGrids,
+                onTranslate = onTranslate,
+                onReview = onReview,
+                onBridge = onBridge,
+                onBridgeLanguage = onBridgeLanguage,
+                // A section's own breath above its name, as a list's header takes.
+                modifier = Modifier
+                    .padding(top = 8.dp)
+                    .arrive(4, arrived),
+            )
+            if (state.notebookSize > 0) NotebookRow(state.notebookSize, onNotebook, Modifier.arrive(5, arrived))
         }
     }
 }
@@ -303,10 +329,11 @@ private fun statusSentence(today: LanguageToday): String = when (today.status) {
 /**
  * The game language's word of today (VISION §7, "in evidence"): its number and date, a row of
  * tiles that says how it stands without a letter (ink squares for a word found, sunk tiles for one
- * missed, empty ones for a word to find), a sentence, and the button that plays it.
+ * missed, empty ones for a word to find), a sentence, and the button that plays it; under a
+ * hairline, the streak that word keeps going ([StreakRow]).
  */
 @Composable
-private fun TodayCard(state: HomeUiState, onPlay: () -> Unit, modifier: Modifier = Modifier) {
+private fun TodayCard(state: HomeUiState, onPlay: () -> Unit, onProgress: () -> Unit, modifier: Modifier = Modifier) {
     val reduced = reducedMotion()
     PageGroup(modifier.testTag(HomeTags.TODAY)) {
         AnimatedContent(
@@ -342,9 +369,12 @@ private fun TodayCard(state: HomeUiState, onPlay: () -> Unit, modifier: Modifier
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(20.dp))
+                // The page's one button in the app's colour, while today's word is still to find:
+                // once it is over nothing presses, and the button is a page's like any other.
+                val toFind = today.status == DayStatus.NOT_PLAYED || today.status == DayStatus.IN_PROGRESS
                 Button(
                     onClick = onPlay,
-                    colors = inkButtonColors(),
+                    colors = if (toFind) accentButtonColors() else inkButtonColors(),
                     modifier = Modifier
                         .heightIn(min = 56.dp)
                         .testTag(HomeTags.PLAY_TODAY),
@@ -363,13 +393,18 @@ private fun TodayCard(state: HomeUiState, onPlay: () -> Unit, modifier: Modifier
                 }
             }
         }
+        Spacer(Modifier.height(20.dp))
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        Spacer(Modifier.height(8.dp))
+        StreakRow(state, onProgress)
     }
 }
 
 /**
  * Five tiles without letters: the word found fills them with the right place's ink, one by one
  * as a row is revealed; a word missed sinks them; a word to find leaves them empty. Drawing only:
- * the sentence under them says it.
+ * the sentence under them says it. On a window too narrow for five tiles at their size they are
+ * smaller, all five alike: a row never squeezes its last tile.
  */
 @Composable
 private fun TodayTiles(status: DayStatus) {
@@ -378,17 +413,20 @@ private fun TodayTiles(status: DayStatus) {
         DayStatus.MISSED -> Mark.ABSENT
         DayStatus.NOT_PLAYED, DayStatus.IN_PROGRESS -> null
     }
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = Modifier.clearAndSetSemantics {},
+    BoxWithConstraints(
+        modifier = Modifier.fillMaxWidth().clearAndSetSemantics {},
+        contentAlignment = Alignment.Center,
     ) {
-        repeat(GameSetup.LENGTH) { i ->
-            GameTile(
-                letter = null,
-                mark = mark,
-                size = TODAY_TILE,
-                revealDelayMillis = TILES_DELAY_MILLIS + i * ThatsTheWordMotion.TILE_STAGGER_MILLIS,
-            )
+        val tile = min(TODAY_TILE, (maxWidth - TODAY_TILE_GAP * (GameSetup.LENGTH - 1)) / GameSetup.LENGTH)
+        Row(horizontalArrangement = Arrangement.spacedBy(TODAY_TILE_GAP)) {
+            repeat(GameSetup.LENGTH) { i ->
+                GameTile(
+                    letter = null,
+                    mark = mark,
+                    size = tile,
+                    revealDelayMillis = TILES_DELAY_MILLIS + i * ThatsTheWordMotion.TILE_STAGGER_MILLIS,
+                )
+            }
         }
     }
 }
@@ -424,62 +462,255 @@ private fun longDate(date: LocalDate): String {
 }
 
 /**
- * The streak (PLANNING.md §4.8), the one number of the page, under the line that names it and
- * over the line that says what it counts.
+ * The streak (PLANNING.md §4.8), at the foot of today's card: its number beside the line that says
+ * what it counts, and the way to the progress page, the whole row one touch. With none running,
+ * the line that says so, and the same way in.
  */
 @Composable
-private fun StreakCard(state: HomeUiState, onProgress: () -> Unit, modifier: Modifier = Modifier) {
-    PageGroup(modifier.testTag(HomeTags.STREAK)) {
-        Eyebrow(stringResource(R.string.home_streak_eyebrow))
-        Spacer(Modifier.height(8.dp))
-        StreakLines(state)
-        Spacer(Modifier.height(16.dp))
-        // Outlined: the page's filled buttons are the games'; this one opens a page to read.
-        OutlinedButton(
-            onClick = onProgress,
+private fun StreakRow(state: HomeUiState, onProgress: () -> Unit) {
+    val streak = state.streak
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(
+                onClickLabel = stringResource(R.string.home_progress_open),
+                role = Role.Button,
+                onClick = onProgress,
+            )
+            .testTag(HomeTags.OPEN_PROGRESS)
+            // The touch's own ground reaches past its words, on each side.
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (streak > 0) {
+            val description = pluralStringResource(R.plurals.home_streak_description, streak, streak)
+            Text(
+                text = streak.toString(),
+                style = ThatsTheWordTheme.type.heroNumber.copy(fontSize = 44.sp, lineHeight = 48.sp),
+                modifier = Modifier.clearAndSetSemantics { contentDescription = description },
+            )
+            Spacer(Modifier.width(14.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = if (streak > 0) {
+                    pluralStringResource(R.plurals.home_streak_line, streak)
+                } else {
+                    stringResource(R.string.home_streak_none)
+                },
+                style = MaterialTheme.typography.titleSmall.balanced(),
+            )
+            val today = state.gameLanguageToday.status
+            if (streak > 0 && (today == DayStatus.NOT_PLAYED || today == DayStatus.IN_PROGRESS)) {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = stringResource(R.string.home_streak_keep),
+                    style = MaterialTheme.typography.bodySmall.balanced(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+        Spacer(Modifier.width(12.dp))
+        Icon(
+            GameIcons.Next,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(20.dp),
+        )
+    }
+}
+
+/** The other ways to play, in the page's order. */
+private enum class Way { FREE, LADDER, GRIDS, TRANSLATE, REVIEW, BRIDGE }
+
+/** The way that opens with the page: the first with a game under way, to take up; else free play. */
+private fun HomeUiState.wayToOpen(): Way = when {
+    freeUnderWay != null -> Way.FREE
+    ladder.underWay -> Way.LADDER
+    grids.underWay -> Way.GRIDS
+    translate?.underWay == true -> Way.TRANSLATE
+    review?.underWay == true -> Way.REVIEW
+    bridge.underWay -> Way.BRIDGE
+    else -> Way.FREE
+}
+
+/**
+ * The other ways to play, one group under today's word and its calendar (PLANNING.md §7.11): a row
+ * each, its name and the line that says what it is, or how its game under way stands; a touch
+ * opens it in place, on its choices and its buttons, and closes the one that was open, so the page
+ * stays short and today's word stays its one thing to do. Free play at a level, the Ladder at it,
+ * Several grids; Translate, where the game language is not the interface's, and Review, once the
+ * notebook holds its words; Bridge, in the languages chosen.
+ */
+@Composable
+private fun OtherWays(
+    state: HomeUiState,
+    onLevel: (Level) -> Unit,
+    onPlayFree: () -> Unit,
+    onNewFree: () -> Unit,
+    onLadder: () -> Unit,
+    onNewLadder: () -> Unit,
+    onGrids: () -> Unit,
+    onNewGrids: (Int) -> Unit,
+    onTranslate: () -> Unit,
+    onReview: () -> Unit,
+    onBridge: () -> Unit,
+    onBridgeLanguage: (Language) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    // Saveable, so a way opened is still open on the way back from its game.
+    var open by rememberSaveable { mutableStateOf<Way?>(state.wayToOpen()) }
+    val toggle = { way: Way -> open = if (open == way) null else way }
+    Column(modifier.fillMaxWidth()) {
+        Eyebrow(
+            stringResource(R.string.home_ways_eyebrow),
+            textAlign = TextAlign.Start,
             modifier = Modifier
-                .heightIn(min = 48.dp)
-                .testTag(HomeTags.OPEN_PROGRESS),
+                .padding(start = 20.dp, bottom = 8.dp)
+                .semantics { heading() },
+        )
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(GroupShape)
+                .background(MaterialTheme.colorScheme.surfaceContainer),
         ) {
-            Text(stringResource(R.string.home_progress_open), textAlign = TextAlign.Center)
+            FreeWay(state, open == Way.FREE, { toggle(Way.FREE) }, onLevel, onPlayFree, onNewFree)
+            WayDivider()
+            LadderWay(state.ladder, open == Way.LADDER, { toggle(Way.LADDER) }, onLadder, onNewLadder)
+            WayDivider()
+            GridsWay(state.grids, open == Way.GRIDS, { toggle(Way.GRIDS) }, onGrids, onNewGrids)
+            state.translate?.let {
+                WayDivider()
+                TranslateWay(state.gameLanguage, it, open == Way.TRANSLATE, { toggle(Way.TRANSLATE) }, onTranslate)
+            }
+            state.review?.let {
+                WayDivider()
+                ReviewWay(it, open == Way.REVIEW, { toggle(Way.REVIEW) }, onReview)
+            }
+            WayDivider()
+            BridgeWay(state.bridge, open == Way.BRIDGE, { toggle(Way.BRIDGE) }, onBridge, onBridgeLanguage)
         }
     }
 }
 
-/** The streak's number with its lines, or the line that says none is running. */
+/** The hairline between two ways, inset to their words. */
 @Composable
-private fun StreakLines(state: HomeUiState) {
-    val streak = state.streak
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        if (streak == 0) {
-            Text(
-                text = stringResource(R.string.home_streak_none),
-                style = MaterialTheme.typography.bodyLarge.balanced(),
-                textAlign = TextAlign.Center,
-            )
-            return@Column
+private fun WayDivider() {
+    HorizontalDivider(Modifier.padding(horizontal = 20.dp), color = MaterialTheme.colorScheme.outlineVariant)
+}
+
+/**
+ * A way to play, as a row of the group: its [title], its [line], and a chevron that turns as it
+ * opens on [content], its choices and its buttons. The whole row is the touch, and tells TalkBack
+ * whether it is open. A way with nothing to press ([onToggle] null) is its words alone.
+ */
+@Composable
+private fun WayRow(
+    tag: String,
+    title: String,
+    line: String,
+    open: Boolean,
+    onToggle: (() -> Unit)?,
+    lineTag: String? = null,
+    content: @Composable ColumnScope.() -> Unit = {},
+) {
+    val reduced = reducedMotion()
+    val turn by animateFloatAsState(if (open) -90f else 90f, ThatsTheWordMotion.spatialFast(reduced), label = "turn")
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 64.dp)
+                .then(
+                    if (onToggle != null) {
+                        Modifier
+                            .clickable(role = Role.Button, onClick = onToggle)
+                            .semantics {
+                                if (open) {
+                                    collapse {
+                                        onToggle()
+                                        true
+                                    }
+                                } else {
+                                    expand {
+                                        onToggle()
+                                        true
+                                    }
+                                }
+                            }
+                    } else {
+                        Modifier.semantics(mergeDescendants = true) {}
+                    },
+                )
+                .testTag(tag)
+                .padding(horizontal = 20.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(text = title, style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = line,
+                    style = MaterialTheme.typography.bodyMedium.balanced(),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = if (lineTag != null) Modifier.testTag(lineTag) else Modifier,
+                )
+            }
+            if (onToggle != null) {
+                Spacer(Modifier.width(16.dp))
+                Icon(
+                    GameIcons.Next,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier
+                        .size(20.dp)
+                        .graphicsLayer { rotationZ = turn },
+                )
+            }
         }
-        val description = pluralStringResource(R.plurals.home_streak_description, streak, streak)
-        Text(
-            text = streak.toString(),
-            style = ThatsTheWordTheme.type.heroNumber,
-            modifier = Modifier.clearAndSetSemantics { contentDescription = description },
-        )
-        Text(
-            text = pluralStringResource(R.plurals.home_streak_line, streak),
-            style = MaterialTheme.typography.bodyLarge.balanced(),
-            textAlign = TextAlign.Center,
-        )
-        val today = state.gameLanguageToday.status
-        if (today == DayStatus.NOT_PLAYED || today == DayStatus.IN_PROGRESS) {
-            Spacer(Modifier.height(8.dp))
-            Text(
-                text = stringResource(R.string.home_streak_keep),
-                style = MaterialTheme.typography.bodyMedium.balanced(),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
+        AnimatedVisibility(
+            visible = open && onToggle != null,
+            enter = ThatsTheWordMotion.enter(reduced),
+            exit = ThatsTheWordMotion.exit(reduced),
+        ) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = 20.dp, end = 20.dp, bottom = 20.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                content = content,
             )
         }
+    }
+}
+
+/** A way's first button: the game it plays or takes up. */
+@Composable
+private fun WayButton(text: String, tag: String, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        colors = inkButtonColors(),
+        modifier = Modifier
+            .heightIn(min = 56.dp)
+            .testTag(tag),
+    ) {
+        Text(text = text, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+    }
+}
+
+/** A way's second button, outlined: the game under way is the first offer; leaving it is the second. */
+@Composable
+private fun WaySecondButton(text: String, tag: String, onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        modifier = Modifier
+            .heightIn(min = 48.dp)
+            .testTag(tag),
+    ) {
+        Text(text = text, textAlign = TextAlign.Center)
     }
 }
 
@@ -490,27 +721,39 @@ private fun StreakLines(state: HomeUiState) {
  * counts as missed.
  */
 @Composable
-private fun FreePlayCard(
+private fun FreeWay(
     state: HomeUiState,
+    open: Boolean,
+    onToggle: () -> Unit,
     onLevel: (Level) -> Unit,
     onPlay: () -> Unit,
     onNew: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     val underWay = state.freeUnderWay
-    PageGroup(modifier.testTag(HomeTags.FREE)) {
-        Eyebrow(
-            stringResource(
-                if (state.hardStanding.free) R.string.home_free_eyebrow_hard else R.string.home_free_eyebrow,
-            ),
+    val line = when {
+        underWay == null -> stringResource(R.string.home_free_line)
+
+        underWay.attemptsUsed == 0 ->
+            stringResource(R.string.home_free_under_way, stringResource(levelName(underWay.level)))
+
+        else -> pluralStringResource(
+            R.plurals.home_free_under_way_tried,
+            underWay.attemptsUsed,
+            stringResource(levelName(underWay.level)),
+            underWay.attemptsUsed,
+            underWay.attempts,
         )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = stringResource(R.string.home_free_line),
-            style = MaterialTheme.typography.bodyLarge.balanced(),
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(12.dp))
+    }
+    WayRow(
+        tag = HomeTags.FREE,
+        title = stringResource(
+            if (state.hardStanding.free) R.string.home_free_eyebrow_hard else R.string.home_free_eyebrow,
+        ),
+        line = line,
+        open = open,
+        onToggle = onToggle,
+        lineTag = if (underWay != null) HomeTags.FREE_UNDER_WAY else null,
+    ) {
         Column(
             Modifier
                 .fillMaxWidth()
@@ -521,54 +764,18 @@ private fun FreePlayCard(
             }
         }
         Spacer(Modifier.height(12.dp))
-        if (underWay != null) {
-            val level = stringResource(levelName(underWay.level))
-            Text(
-                text = if (underWay.attemptsUsed == 0) {
-                    stringResource(R.string.home_free_under_way, level)
-                } else {
-                    pluralStringResource(
-                        R.plurals.home_free_under_way_tried,
-                        underWay.attemptsUsed,
-                        level,
-                        underWay.attemptsUsed,
-                        underWay.attempts,
-                    )
-                },
-                style = MaterialTheme.typography.bodyMedium.balanced(),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.testTag(HomeTags.FREE_UNDER_WAY),
-            )
-            Spacer(Modifier.height(12.dp))
-        }
-        Button(
-            onClick = onPlay,
-            colors = inkButtonColors(),
-            modifier = Modifier
-                .heightIn(min = 56.dp)
-                .testTag(HomeTags.PLAY_FREE),
-        ) {
-            Text(
-                text = stringResource(if (underWay != null) R.string.home_free_take_up else R.string.home_free_play),
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center,
-            )
-        }
+        WayButton(
+            stringResource(if (underWay != null) R.string.home_free_take_up else R.string.home_free_play),
+            HomeTags.PLAY_FREE,
+            onPlay,
+        )
         if (underWay != null) {
             Spacer(Modifier.height(8.dp))
-            // Outlined: the word under way is the first offer; leaving it is the second.
-            OutlinedButton(
-                onClick = onNew,
-                modifier = Modifier
-                    .heightIn(min = 48.dp)
-                    .testTag(HomeTags.NEW_FREE),
-            ) {
-                Text(
-                    text = stringResource(R.string.home_free_new, stringResource(levelName(state.level))),
-                    textAlign = TextAlign.Center,
-                )
-            }
+            WaySecondButton(
+                stringResource(R.string.home_free_new, stringResource(levelName(state.level))),
+                HomeTags.NEW_FREE,
+                onNew,
+            )
         }
     }
 }
@@ -579,63 +786,40 @@ private fun FreePlayCard(
  * and is taken up; or left for a new one, asked first once it is tried, as a free word.
  */
 @Composable
-private fun LadderCard(
+private fun LadderWay(
     standing: LadderStanding,
+    open: Boolean,
+    onToggle: () -> Unit,
     onPlay: () -> Unit,
     onNew: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
-    PageGroup(modifier.testTag(HomeTags.LADDER)) {
-        Eyebrow(stringResource(R.string.home_ladder_eyebrow))
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = pluralStringResource(R.plurals.home_ladder_line, LadderPlay.POOL, LadderPlay.RUNGS, LadderPlay.POOL),
-            style = MaterialTheme.typography.bodyLarge.balanced(),
-            textAlign = TextAlign.Center,
+    val begun = standing.underWay && standing.begun
+    WayRow(
+        tag = HomeTags.LADDER,
+        title = stringResource(R.string.home_ladder_eyebrow),
+        line = if (begun) {
+            pluralStringResource(
+                R.plurals.home_ladder_under_way,
+                standing.poolLeft,
+                standing.rung,
+                LadderPlay.RUNGS,
+                standing.poolLeft,
+            )
+        } else {
+            pluralStringResource(R.plurals.home_ladder_line, LadderPlay.POOL, LadderPlay.RUNGS, LadderPlay.POOL)
+        },
+        open = open,
+        onToggle = onToggle,
+        lineTag = if (begun) HomeTags.LADDER_UNDER_WAY else null,
+    ) {
+        WayButton(
+            stringResource(if (standing.underWay) R.string.home_ladder_take_up else R.string.home_ladder_play),
+            HomeTags.PLAY_LADDER,
+            onPlay,
         )
-        if (standing.underWay && standing.begun) {
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = pluralStringResource(
-                    R.plurals.home_ladder_under_way,
-                    standing.poolLeft,
-                    standing.rung,
-                    LadderPlay.RUNGS,
-                    standing.poolLeft,
-                ),
-                style = MaterialTheme.typography.bodyMedium.balanced(),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.testTag(HomeTags.LADDER_UNDER_WAY),
-            )
-        }
-        Spacer(Modifier.height(16.dp))
-        Button(
-            onClick = onPlay,
-            colors = inkButtonColors(),
-            modifier = Modifier
-                .heightIn(min = 56.dp)
-                .testTag(HomeTags.PLAY_LADDER),
-        ) {
-            Text(
-                text = stringResource(
-                    if (standing.underWay) R.string.home_ladder_take_up else R.string.home_ladder_play,
-                ),
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center,
-            )
-        }
-        if (standing.underWay && standing.begun) {
+        if (begun) {
             Spacer(Modifier.height(8.dp))
-            // Outlined: the ladder under way is the first offer; leaving it is the second.
-            OutlinedButton(
-                onClick = onNew,
-                modifier = Modifier
-                    .heightIn(min = 48.dp)
-                    .testTag(HomeTags.NEW_LADDER),
-            ) {
-                Text(text = stringResource(R.string.home_ladder_new), textAlign = TextAlign.Center)
-            }
+            WaySecondButton(stringResource(R.string.home_ladder_new), HomeTags.NEW_LADDER, onNew)
         }
     }
 }
@@ -646,53 +830,35 @@ private fun LadderCard(
  * or left for a new one of either count, asked first once it is tried, as a free word.
  */
 @Composable
-private fun GridsCard(
+private fun GridsWay(
     standing: GridsStanding,
+    open: Boolean,
+    onToggle: () -> Unit,
     onTakeUp: () -> Unit,
     onNew: (Int) -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     val begun = standing.underWay && standing.begun
-    PageGroup(modifier.testTag(HomeTags.GRIDS)) {
-        Eyebrow(stringResource(R.string.home_grids_eyebrow))
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = stringResource(R.string.home_grids_line),
-            style = MaterialTheme.typography.bodyLarge.balanced(),
-            textAlign = TextAlign.Center,
-        )
-        if (begun) {
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = pluralStringResource(
-                    R.plurals.home_grids_under_way,
-                    standing.attemptsLeft,
-                    standing.found,
-                    standing.count,
-                    standing.attemptsLeft,
-                ),
-                style = MaterialTheme.typography.bodyMedium.balanced(),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.testTag(HomeTags.GRIDS_UNDER_WAY),
+    WayRow(
+        tag = HomeTags.GRIDS,
+        title = stringResource(R.string.home_grids_eyebrow),
+        line = if (begun) {
+            pluralStringResource(
+                R.plurals.home_grids_under_way,
+                standing.attemptsLeft,
+                standing.found,
+                standing.count,
+                standing.attemptsLeft,
             )
-            Spacer(Modifier.height(16.dp))
-            Button(
-                onClick = onTakeUp,
-                colors = inkButtonColors(),
-                modifier = Modifier
-                    .heightIn(min = 56.dp)
-                    .testTag(HomeTags.TAKE_UP_GRIDS),
-            ) {
-                Text(
-                    text = stringResource(R.string.home_grids_take_up),
-                    style = MaterialTheme.typography.titleMedium,
-                    textAlign = TextAlign.Center,
-                )
-            }
-            Spacer(Modifier.height(8.dp))
         } else {
-            Spacer(Modifier.height(16.dp))
+            stringResource(R.string.home_grids_line)
+        },
+        open = open,
+        onToggle = onToggle,
+        lineTag = if (begun) HomeTags.GRIDS_UNDER_WAY else null,
+    ) {
+        if (begun) {
+            WayButton(stringResource(R.string.home_grids_take_up), HomeTags.TAKE_UP_GRIDS, onTakeUp)
+            Spacer(Modifier.height(8.dp))
         }
         // The two counts side by side, one under the other when the text is large.
         FlowRow(
@@ -701,27 +867,10 @@ private fun GridsCard(
         ) {
             GridsPlay.COUNTS.forEach { count ->
                 val label = stringResource(gridsLabel(count, new = begun))
-                val tag = HomeTags.playGrids(count)
                 if (begun) {
-                    // Outlined: the set under way is the first offer; leaving it is the second.
-                    OutlinedButton(
-                        onClick = { onNew(count) },
-                        modifier = Modifier
-                            .heightIn(min = 48.dp)
-                            .testTag(tag),
-                    ) {
-                        Text(text = label, textAlign = TextAlign.Center)
-                    }
+                    WaySecondButton(label, HomeTags.playGrids(count)) { onNew(count) }
                 } else {
-                    Button(
-                        onClick = { onNew(count) },
-                        colors = inkButtonColors(),
-                        modifier = Modifier
-                            .heightIn(min = 56.dp)
-                            .testTag(tag),
-                    ) {
-                        Text(text = label, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-                    }
+                    WayButton(label, HomeTags.playGrids(count)) { onNew(count) }
                 }
             }
         }
@@ -739,98 +888,69 @@ private fun gridsLabel(count: Int, new: Boolean): Int = when (count) {
  * attempts. A word under way is taken up; it is never left for another.
  */
 @Composable
-private fun TranslateCard(
+private fun TranslateWay(
     language: Language,
     standing: TranslateStanding,
+    open: Boolean,
+    onToggle: () -> Unit,
     onPlay: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
-    PageGroup(modifier.testTag(HomeTags.TRANSLATE)) {
-        Eyebrow(stringResource(R.string.home_translate_eyebrow))
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = stringResource(translateLine(language)),
-            style = MaterialTheme.typography.bodyLarge.balanced(),
-            textAlign = TextAlign.Center,
+    WayRow(
+        tag = HomeTags.TRANSLATE,
+        title = stringResource(R.string.home_translate_eyebrow),
+        line = if (standing.underWay && standing.attemptsUsed > 0) {
+            pluralStringResource(
+                R.plurals.home_translate_under_way,
+                standing.attemptsUsed,
+                standing.attemptsUsed,
+                standing.attempts,
+            )
+        } else {
+            stringResource(translateLine(language))
+        },
+        open = open,
+        onToggle = onToggle,
+    ) {
+        WayButton(
+            stringResource(if (standing.underWay) R.string.home_free_take_up else R.string.home_translate_play),
+            HomeTags.PLAY_TRANSLATE,
+            onPlay,
         )
-        if (standing.underWay && standing.attemptsUsed > 0) {
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = pluralStringResource(
-                    R.plurals.home_translate_under_way,
-                    standing.attemptsUsed,
-                    standing.attemptsUsed,
-                    standing.attempts,
-                ),
-                style = MaterialTheme.typography.bodyMedium.balanced(),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-        }
-        Spacer(Modifier.height(16.dp))
-        Button(
-            onClick = onPlay,
-            colors = inkButtonColors(),
-            modifier = Modifier
-                .heightIn(min = 56.dp)
-                .testTag(HomeTags.PLAY_TRANSLATE),
-        ) {
-            Text(
-                text = stringResource(
-                    if (standing.underWay) R.string.home_free_take_up else R.string.home_translate_play,
-                ),
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center,
-            )
-        }
     }
 }
 
 /**
  * Review (VISION §8, PLANNING.md §4.11): how many of the game language's words come back today,
- * and the way in; when none does, the day the next comes back, and no button (nothing to press).
+ * and the way in; when none does, the day the next comes back, and nothing to open (nothing to
+ * press).
  */
 @Composable
-private fun ReviewCard(standing: ReviewStanding, onReview: () -> Unit, modifier: Modifier = Modifier) {
+private fun ReviewWay(standing: ReviewStanding, open: Boolean, onToggle: () -> Unit, onReview: () -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
-    PageGroup(modifier.testTag(HomeTags.REVIEW)) {
-        Eyebrow(stringResource(R.string.home_review_eyebrow))
-        Spacer(Modifier.height(8.dp))
-        val line = when {
-            standing.due > 0 -> pluralStringResource(R.plurals.home_review_due, standing.due, standing.due)
+    val line = when {
+        standing.due > 0 -> pluralStringResource(R.plurals.home_review_due, standing.due, standing.due)
 
-            standing.next != null -> stringResource(
-                R.string.home_review_none_until,
-                DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale)
-                    .format(standing.next),
-            )
-
-            else -> stringResource(R.string.home_review_none)
-        }
-        Text(
-            text = line,
-            style = MaterialTheme.typography.bodyLarge.balanced(),
-            textAlign = TextAlign.Center,
-            modifier = Modifier.testTag(HomeTags.REVIEW_LINE),
+        standing.next != null -> stringResource(
+            R.string.home_review_none_until,
+            DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM"), locale)
+                .format(standing.next),
         )
-        if (standing.due > 0 || standing.underWay) {
-            Spacer(Modifier.height(16.dp))
-            Button(
-                onClick = onReview,
-                colors = inkButtonColors(),
-                modifier = Modifier
-                    .heightIn(min = 56.dp)
-                    .testTag(HomeTags.PLAY_REVIEW),
-            ) {
-                Text(
-                    text = stringResource(
-                        if (standing.underWay) R.string.home_free_take_up else R.string.home_review_play,
-                    ),
-                    style = MaterialTheme.typography.titleMedium,
-                    textAlign = TextAlign.Center,
-                )
-            }
-        }
+
+        else -> stringResource(R.string.home_review_none)
+    }
+    val playable = standing.due > 0 || standing.underWay
+    WayRow(
+        tag = HomeTags.REVIEW,
+        title = stringResource(R.string.home_review_eyebrow),
+        line = line,
+        open = open,
+        onToggle = if (playable) onToggle else null,
+    ) {
+        WayButton(
+            stringResource(if (standing.underWay) R.string.home_free_take_up else R.string.home_review_play),
+            HomeTags.PLAY_REVIEW,
+            onReview,
+        )
     }
 }
 
@@ -840,21 +960,24 @@ private fun ReviewCard(standing: ReviewStanding, onReview: () -> Unit, modifier:
  * of its words are found, and is taken up.
  */
 @Composable
-private fun BridgeCard(
+private fun BridgeWay(
     standing: BridgeStanding,
+    open: Boolean,
+    onToggle: () -> Unit,
     onPlay: () -> Unit,
     onLanguage: (Language) -> Unit,
-    modifier: Modifier = Modifier,
 ) {
-    PageGroup(modifier.testTag(HomeTags.BRIDGE)) {
-        Eyebrow(stringResource(R.string.home_bridge_eyebrow))
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = stringResource(R.string.home_bridge_line),
-            style = MaterialTheme.typography.bodyLarge.balanced(),
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(12.dp))
+    WayRow(
+        tag = HomeTags.BRIDGE,
+        title = stringResource(R.string.home_bridge_eyebrow),
+        line = if (standing.underWay) {
+            pluralStringResource(R.plurals.home_bridge_under_way, standing.found, standing.found, standing.grids)
+        } else {
+            stringResource(R.string.home_bridge_line)
+        },
+        open = open,
+        onToggle = onToggle,
+    ) {
         // Wrapped, not cut, at a large text size.
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
@@ -880,36 +1003,12 @@ private fun BridgeCard(
                 )
             }
         }
-        if (standing.underWay) {
-            Spacer(Modifier.height(12.dp))
-            Text(
-                text = pluralStringResource(
-                    R.plurals.home_bridge_under_way,
-                    standing.found,
-                    standing.found,
-                    standing.grids,
-                ),
-                style = MaterialTheme.typography.bodyMedium.balanced(),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-        }
         Spacer(Modifier.height(16.dp))
-        Button(
-            onClick = onPlay,
-            colors = inkButtonColors(),
-            modifier = Modifier
-                .heightIn(min = 56.dp)
-                .testTag(HomeTags.PLAY_BRIDGE),
-        ) {
-            Text(
-                text = stringResource(
-                    if (standing.underWay) R.string.home_bridge_take_up else R.string.home_bridge_play,
-                ),
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center,
-            )
-        }
+        WayButton(
+            stringResource(if (standing.underWay) R.string.home_bridge_take_up else R.string.home_bridge_play),
+            HomeTags.PLAY_BRIDGE,
+            onPlay,
+        )
     }
 }
 
@@ -961,33 +1060,42 @@ private fun levelLine(level: Level): Int = when (level) {
 }
 
 /**
- * The notebook (VISION §9): how many words it holds, and the way in. Drawn once it holds one: a
- * notebook with nothing in it has nothing to say yet.
+ * The notebook (VISION §9): how many words it holds, and the way in, the whole row one touch.
+ * Drawn once it holds one: a notebook with nothing in it has nothing to say yet.
  */
 @Composable
-private fun NotebookCard(size: Int, onOpen: () -> Unit, modifier: Modifier = Modifier) {
-    PageGroup(modifier.testTag(HomeTags.NOTEBOOK)) {
-        Eyebrow(stringResource(R.string.home_notebook_eyebrow))
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = pluralStringResource(R.plurals.home_notebook_line, size, size),
-            style = MaterialTheme.typography.bodyLarge.balanced(),
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(16.dp))
-        Button(
-            onClick = onOpen,
-            colors = inkButtonColors(),
-            modifier = Modifier
-                .heightIn(min = 56.dp)
-                .testTag(HomeTags.OPEN_NOTEBOOK),
-        ) {
+private fun NotebookRow(size: Int, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .clip(GroupShape)
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .clickable(
+                onClickLabel = stringResource(R.string.home_notebook_open),
+                role = Role.Button,
+                onClick = onOpen,
+            )
+            .testTag(HomeTags.NOTEBOOK)
+            .padding(horizontal = 20.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(text = stringResource(R.string.home_notebook_eyebrow), style = MaterialTheme.typography.titleMedium)
+            Spacer(Modifier.height(2.dp))
             Text(
-                text = stringResource(R.string.home_notebook_open),
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center,
+                text = pluralStringResource(R.plurals.home_notebook_line, size, size),
+                style = MaterialTheme.typography.bodyMedium.balanced(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        Spacer(Modifier.width(16.dp))
+        Icon(
+            GameIcons.Next,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(20.dp),
+        )
     }
 }
 
@@ -997,7 +1105,6 @@ object HomeTags {
     const val SETTINGS = "home_settings"
     const val TODAY = "home_today"
     const val PLAY_TODAY = "home_play_today"
-    const val STREAK = "home_streak"
     const val FREE = "home_free"
     const val PLAY_FREE = "home_play_free"
     const val FREE_UNDER_WAY = "home_free_under_way"
@@ -1005,7 +1112,6 @@ object HomeTags {
     const val TRANSLATE = "home_translate"
     const val PLAY_TRANSLATE = "home_play_translate"
     const val REVIEW = "home_review"
-    const val REVIEW_LINE = "home_review_line"
     const val PLAY_REVIEW = "home_play_review"
     const val BRIDGE = "home_bridge"
     const val PLAY_BRIDGE = "home_play_bridge"
@@ -1023,7 +1129,6 @@ object HomeTags {
     fun bridgeLanguage(language: Language) = "home_bridge_${language.tag}"
     const val MONTH = "home_month"
     const val NOTEBOOK = "home_notebook"
-    const val OPEN_NOTEBOOK = "home_open_notebook"
     const val OPEN_PROGRESS = "home_open_progress"
 
     fun language(language: Language) = "home_language_${language.tag}"
@@ -1033,7 +1138,8 @@ object HomeTags {
 
 private val SECTION_GAP = 16.dp
 private val ChoiceShape = RoundedCornerShape(20.dp)
-private val TODAY_TILE = 40.dp
+private val TODAY_TILE = 48.dp
+private val TODAY_TILE_GAP = 6.dp
 
 /** The tiles fill once the card has arrived. */
 private const val TILES_DELAY_MILLIS = 350L

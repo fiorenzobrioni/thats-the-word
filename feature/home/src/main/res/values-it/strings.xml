@@ -36,7 +36,6 @@
     <string name="home_take_up">Riprendi la parola di oggi</string>
     <string name="home_see">Guarda com’è andata</string>
 
-    <string name="home_streak_eyebrow">La tua serie</string>
     <plurals name="home_streak_line">
         <item quantity="one">giorno di fila, la parola trovata nel suo giorno.</item>
         <item quantity="many">giorni di fila, ogni parola trovata nel suo giorno.</item>
@@ -91,6 +90,8 @@
     <string name="home_key_under_way">In corso</string>
     <string name="home_key_not_played">Non giocata</string>
     <string name="home_key_later">Recuperata dopo</string>
+
+    <string name="home_ways_eyebrow">Altri modi di giocare</string>
 
     <string name="home_free_eyebrow">Gioco libero</string>
     <string name="home_free_eyebrow_hard">Gioco libero · difficile</string>

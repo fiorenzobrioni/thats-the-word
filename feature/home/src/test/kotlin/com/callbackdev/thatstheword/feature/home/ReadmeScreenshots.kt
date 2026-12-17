@@ -105,7 +105,7 @@ class ReadmeScreenshots {
         haptics = true,
         reducedMotion = null,
         themeMode = ThemeMode.SYSTEM,
-        palette = AppPalette.VIVID,
+        palette = AppPalette.DEFAULT,
         font = AppFont.GOOGLE_SANS,
         wallpaperColors = false,
         firstRunDone = true,

@@ -21,8 +21,10 @@ and more motion, haptics and sound, its own fixed feedback colours, light and da
    regenerates, they are copied again), `Type.kt` (Google Sans by default, Inter, the phone's sans;
    the same scale and line breaks), `Shape.kt`, `Motion.kt` (springs, a 100 ms fade under reduced
    motion, read live), `PageWidth.kt` (the centred column on an open foldable). Vivid is the
-   default and dynamic colour is off by default, as in the family. Both fonts are the same files
-   (OFL, credited in `licenses/`); Google Sans covers Italian's accents and Spanish's ñ, ¿ and ¡
+   default and dynamic colour is off by default, as in the family (the default dress is Paper
+   since 17 Dec 2026, the game's own choice: ADR 0007, decision 6). Both fonts are the same files
+   (OFL, credited in `licenses/`; a third face, the serif Newsreader, is the game's own, for a
+   word and its meaning: ADR 0007, decision 9); Google Sans covers Italian's accents and Spanish's ñ, ¿ and ¡
    (checked on 12 Nov 2026). Not carried: the widget palette (no widget), the settings rows and
    status cards (they come with the phase that draws them).
 2. **The game's own type roles**, next to Material's: `wordmark` (the name, bold, tracked
@@ -72,7 +74,8 @@ and more motion, haptics and sound, its own fixed feedback colours, light and da
    overlapping contours merged, cut out of their tiles, so the ground shows through them in the
    themed icon too, written into the script as data so it keeps to the standard library. Measured:
    26.7 units of the 28, centred by its weight. The ground is the berry (`D86BBE` to `AE3790` to
-   `7E1D68`), the owner's choice among berry, raspberry, deep teal and ink, the free hues that are
+   `7E1D68`; its light end lowered to `C351A7` on 17 Dec 2026, the upper left corner reading as
+   pink on the owner's phone: PLANNING §7.12), the owner's choice among berry, raspberry, deep teal and ink, the free hues that are
    not violet; the README's badges take its deep tone, `7E1D68`. The script's XML, drawn, matches
    the board's drawing pixel for pixel.
 7. **Tests carried over**: `TypographyTest` (every Material role and the game's own follow the

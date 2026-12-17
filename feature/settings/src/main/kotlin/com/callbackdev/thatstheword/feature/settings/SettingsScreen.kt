@@ -106,6 +106,7 @@ class SettingsActions(
     val addCard: () -> Unit = {},
     val data: () -> Unit = {},
     val licences: () -> Unit = {},
+    val openLink: (String) -> Unit = {},
 )
 
 /**
@@ -114,8 +115,9 @@ class SettingsActions(
  * (the owner, PLANNING §15, Open 17): three lines and a sample row, and the guided game again. Then
  * the game (its language, free play's level, Hard), the app's language (the system's per-app
  * picker, opened, never copied: Open 14), the daily reminder (Open 15), sound, touch and motion,
- * the appearance (the family's: theme, dress, typeface, the wallpaper's colours), your data, and
- * about: what the game sends (nothing), the licences and the sources.
+ * the appearance (the family's: theme, dress, typeface, the wallpaper's colours), your data,
+ * about (what the game sends, nothing; its version, who makes it, whose it is, its licence and
+ * where its code is) and the credits (the typefaces, the words, and the page with every source).
  *
  * [reminderBlock] is what stands between the reminder and the player, read by the route from the
  * system; a switch that is on while Android drops what it sends says so, and opens the page that
@@ -180,6 +182,7 @@ fun SettingsScreen(
                     )
                 }
                 AboutSection(version, actions, Modifier.arrive(8, arrived))
+                CreditsSection(actions, Modifier.arrive(9, arrived))
             }
         }
     }
@@ -678,6 +681,60 @@ private fun AboutSection(version: String, actions: SettingsActions, modifier: Mo
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        if (version.isNotEmpty()) {
+            RowDivider()
+            TextRow(stringResource(R.string.settings_version), version, SettingsTags.VERSION)
+        }
+        RowDivider()
+        TextRow(
+            title = stringResource(R.string.settings_developer),
+            line = stringResource(R.string.settings_developer_name),
+            tag = SettingsTags.DEVELOPER,
+        )
+        RowDivider()
+        TextRow(
+            title = stringResource(R.string.settings_copyright),
+            line = stringResource(R.string.settings_copyright_line),
+            tag = SettingsTags.COPYRIGHT,
+        )
+        RowDivider()
+        LinkRow(
+            title = stringResource(R.string.settings_licence),
+            line = stringResource(R.string.settings_licence_line),
+            onClick = { actions.openLink(LICENCE_URL) },
+            tag = SettingsTags.LICENCE,
+            external = true,
+        )
+        RowDivider()
+        LinkRow(
+            title = stringResource(R.string.settings_source),
+            line = stringResource(R.string.settings_source_line),
+            onClick = { actions.openLink(SOURCE_URL) },
+            tag = SettingsTags.SOURCE,
+            external = true,
+        )
+    }
+}
+
+/**
+ * Whose work the game stands on, said in two rows where a player looks for it, and the way to the
+ * page that gives every source its version and its licence. The icons and the sounds are the
+ * game's own, so nobody is owed a line for them.
+ */
+@Composable
+private fun CreditsSection(actions: SettingsActions, modifier: Modifier = Modifier) {
+    SettingsSection(stringResource(R.string.settings_credits), modifier) {
+        TextRow(
+            title = stringResource(R.string.settings_credit_typefaces),
+            line = stringResource(R.string.settings_credit_typefaces_line),
+            tag = SettingsTags.CREDIT_TYPEFACES,
+        )
+        RowDivider()
+        TextRow(
+            title = stringResource(R.string.settings_credit_words),
+            line = stringResource(R.string.settings_credit_words_line),
+            tag = SettingsTags.CREDIT_WORDS,
+        )
         RowDivider()
         LinkRow(
             title = stringResource(R.string.settings_licences),
@@ -685,17 +742,12 @@ private fun AboutSection(version: String, actions: SettingsActions, modifier: Mo
             onClick = actions.licences,
             tag = SettingsTags.LICENCES,
         )
-        if (version.isNotEmpty()) {
-            RowDivider()
-            Text(
-                text = stringResource(R.string.settings_version, version),
-                style = MaterialTheme.typography.bodyMedium.balanced(),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
-            )
-        }
     }
 }
+
+/** The licence's own text, and the game's code: pages outside the app, opened by the phone's browser. */
+internal const val LICENCE_URL = "https://www.gnu.org/licenses/gpl-3.0.html"
+internal const val SOURCE_URL = "https://github.com/fiorenzobrioni/thats-the-word"
 
 /** The motion's three answers: as the phone says (null), less, full. */
 private val MOTIONS: List<Boolean?> = listOf(null, true, false)
@@ -798,6 +850,13 @@ object SettingsTags {
     const val WALLPAPER = "settings_wallpaper"
     const val DATA = "settings_data"
     const val PRIVACY = "settings_privacy"
+    const val VERSION = "settings_version"
+    const val DEVELOPER = "settings_developer"
+    const val COPYRIGHT = "settings_copyright"
+    const val LICENCE = "settings_licence"
+    const val SOURCE = "settings_source"
+    const val CREDIT_TYPEFACES = "settings_credit_typefaces"
+    const val CREDIT_WORDS = "settings_credit_words"
     const val LICENCES = "settings_licences"
     const val LICENCES_PAGE = "settings_licences_page"
 

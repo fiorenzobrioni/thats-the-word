@@ -21,6 +21,9 @@ All notable changes to That's The Word are documented here. The format follows
   each letter's mark by colour and shape (an ink square where it belongs, an amber disc when it
   is elsewhere in the word, a sunken tile when it is not in it), a keyboard that keeps every
   letter's best mark, Ñ beside L in Spanish, and a hardware keyboard that types too.
+- Tiles and keys with a thickness: a letter typed is a tile set down, a mark stands on an edge
+  of its own colour, a letter that is not in the word lies sunk in the page, and a key goes
+  down under your finger.
 - A word refused is said in one line above the keyboard, and the row shakes; a word found is
   greeted with «That’s the word.», then the card with the word as it is written, your words and
   the result to share.
@@ -30,14 +33,31 @@ All notable changes to That's The Word are documented here. The format follows
   movement is a short fade.
 - The start page: today's word in each of the three languages, how each stands (waiting, under
   way, found in so many, missed), and one touch to play in another.
-- Your streak in the game language, the days in a row with the word found on its own day.
+- Your streak in the game language, the days in a row with the word found on its own day, said
+  at the foot of today's word, where it is kept going.
 - The calendar of the dailies: every day from the first word to today, found, missed, under way
   or not played, each drawn as the game draws a letter; touch a past day to play it from the
   archive. Days caught up later carry a dot, and count everywhere but in the streak.
 - Free play, at the level you choose: Base, Intermediate, Advanced or Complete, each language its
   own. A word left halfway is waiting for you when you come back.
-- Hard, from Settings, for today's word and free play; their cards on the start page say when it
-  holds for them.
+- Hard, from Settings, for today's word and free play; the start page says when it holds for
+  them.
+- A start page around today's word: under it the calendar, then every other way to play as one
+  short list. Touch a way and it opens in place, with its choices and its button.
+- A dictionary's face: a word found, what it means, the words you tried and the notebook's
+  entries are set in a serif, Newsreader, as a dictionary would print them. With the phone's
+  own typeface chosen in Settings, they stay in it.
+- Settings say whose game this is: its version, who develops it, its copyright, its licence
+  and where its code is, each on a row of About. Credits name the typefaces and the words'
+  sources, with every licence one touch away.
+- A word found has its moment: the rows not played close, «That’s the word.» is said larger,
+  and the word stands large on its card with what it means right under it.
+- Small gestures: a tile turns a little as its letter is set down, and the progress page's
+  numbers grow to their value with its bars.
+- A warm page: a new player finds the Paper dress, where the marks' ink blue and amber are the
+  only colours. Vivid is still in Settings, and a dress already chosen is kept.
+- The game's own colour, a deep berry, on the three things it is kept for: the button of today's
+  word while it is still to find, «That’s the word.» when it is found, and a milestone reached.
 - When a day's word is over, play it again as practice: the day keeps its first result. When a
   free word is over, another one.
 - The start page sees midnight come while it is open, and shows the new day's word.
@@ -102,7 +122,7 @@ All notable changes to That's The Word are documented here. The format follows
 - The word to find is always a noun, an adjective or a verb, and its meaning says which, as a
   dictionary does.
 - Translate: when you play in a language that is not the app's, a word in your own language to
-  find in the one you are learning, at your level, in four attempts. It has its own card on the
+  find in the one you are learning, at your level, in four attempts. It has its own row on the
   start page and its own statistics, and every word you translate joins your notebook.
 - Review: the words of your notebook come back to you, the day after you met them, then after
   three days, a week, two weeks, a month, two months and four. Each is shown by what it means, to
@@ -110,4 +130,4 @@ All notable changes to That's The Word are documented here. The format follows
   quiet count on the start page, no reminder, and nothing counted against you.
 - Bridge: one meaning, a word in each of your languages (*zio*, *uncle*, *tío*), each in its own
   grid, of its own length. Play them in any order: every word found is shown above the others.
-  Choose two languages or all three on its card; its meanings are told once the Bridge is over.
+  Choose two languages or all three in its row; its meanings are told once the Bridge is over.

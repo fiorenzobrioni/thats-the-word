@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -46,13 +47,16 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.callbackdev.thatstheword.core.designsystem.icons.GameIcons
 import com.callbackdev.thatstheword.core.designsystem.sound.GameSound
 import com.callbackdev.thatstheword.core.designsystem.theme.GroupShape
 import com.callbackdev.thatstheword.core.designsystem.theme.ThatsTheWordMotion
 import com.callbackdev.thatstheword.core.designsystem.theme.ThatsTheWordTheme
+import com.callbackdev.thatstheword.core.designsystem.theme.accent
 import com.callbackdev.thatstheword.core.designsystem.theme.balanced
 import com.callbackdev.thatstheword.core.designsystem.theme.reducedMotion
 import com.callbackdev.thatstheword.core.domain.game.LadderPlay
@@ -83,7 +87,7 @@ internal fun EndCard(
     val locale = LocalConfiguration.current.locales[0]
     val won = state.state == GameState.WON
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Headline(stringResource(if (won) R.string.game_found else R.string.game_not_found))
+        Headline(stringResource(if (won) R.string.game_found else R.string.game_not_found), found = won)
         Spacer(Modifier.height(20.dp))
         Column(
             Modifier
@@ -101,13 +105,32 @@ internal fun EndCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.clearAndSetSemantics { contentDescription = theWord },
             )
-            // As it is written, with its accents: the key form is only how it is typed.
+            // As it is written, with its accents: the key form is only how it is typed. The largest
+            // word of the game, on one line: a long one is drawn smaller, never broken.
+            val wordStyle = ThatsTheWordTheme.type.foundWord
             Text(
                 text = state.solutionWritten,
-                style = MaterialTheme.typography.displaySmall,
+                style = wordStyle,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.semantics { heading() },
+                maxLines = 1,
+                softWrap = false,
+                autoSize = TextAutoSize.StepBased(
+                    minFontSize = MaterialTheme.typography.headlineSmall.fontSize,
+                    maxFontSize = wordStyle.fontSize,
+                    stepSize = 2.sp,
+                ),
+                // Room for an accent under the line above: the serif's capitals and accents stand tall.
+                modifier = Modifier.padding(top = 4.dp).semantics { heading() },
             )
+            // The word and what it means read as one entry; how the game went comes after it.
+            val meaning = state.solutionMeaning?.takeIf { it.known }
+            if (meaning != null) {
+                SolutionMeaning(meaning)
+                HorizontalDivider(
+                    Modifier.padding(top = 14.dp, bottom = 8.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                )
+            }
             Text(
                 text = if (won) {
                     pluralStringResource(R.plurals.end_found_in, state.attemptsUsed, state.attemptsUsed, state.attempts)
@@ -121,7 +144,6 @@ internal fun EndCard(
                 textAlign = TextAlign.Center,
             )
             state.ladder?.let { LadderLine(it) }
-            state.solutionMeaning?.let { SolutionMeaning(it) }
             if (state.solutionKept && !state.practice) {
                 KeptLine()
             }
@@ -237,16 +259,25 @@ private fun LadderLine(ladder: LadderUi) {
     )
 }
 
-/** The end's line: it rises a little and settles, as on the start page; a fade under reduced motion. */
+/**
+ * The end's line: it rises a little and settles, as on the start page; a fade under reduced motion.
+ * The line a word [found] is greeted with, the one the game is named after, is said in the app's
+ * own colour (PLANNING.md §7.12) and a size up, firmly; a word missed is said in the page's ink,
+ * quietly.
+ */
 @Composable
-internal fun Headline(text: String) {
+internal fun Headline(text: String, found: Boolean) {
     val reduced = reducedMotion()
     val progress = remember { Animatable(0f) }
     LaunchedEffect(Unit) { progress.animateTo(1f, ThatsTheWordMotion.playful(reduced)) }
     Text(
         text = text,
-        style = MaterialTheme.typography.headlineSmall.balanced(),
-        color = MaterialTheme.colorScheme.primary,
+        style = if (found) {
+            MaterialTheme.typography.headlineMedium.balanced().copy(fontWeight = FontWeight.SemiBold)
+        } else {
+            MaterialTheme.typography.headlineSmall.balanced()
+        },
+        color = if (found) accent().ink else MaterialTheme.colorScheme.onSurface,
         textAlign = TextAlign.Center,
         modifier = Modifier.graphicsLayer {
             alpha = progress.value.coerceIn(0f, 1f)
@@ -271,10 +302,11 @@ internal fun SolutionMeaning(meaning: MeaningUi) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
+        // In the dictionary's face (PLANNING.md §7.13), as the word above it.
         meaning.translations?.let {
             Text(
                 text = it,
-                style = MaterialTheme.typography.titleMedium.balanced(),
+                style = ThatsTheWordTheme.type.entryWord,
                 textAlign = TextAlign.Center,
             )
         }
@@ -282,8 +314,7 @@ internal fun SolutionMeaning(meaning: MeaningUi) {
             // As a dictionary writes it: the part of speech in italics, before the definition.
             Text(
                 text = it,
-                style = MaterialTheme.typography.bodySmall,
-                fontStyle = FontStyle.Italic,
+                style = ThatsTheWordTheme.type.entryKind,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
@@ -291,7 +322,7 @@ internal fun SolutionMeaning(meaning: MeaningUi) {
         meaning.meaning?.let {
             Text(
                 text = it,
-                style = MaterialTheme.typography.bodyMedium.balanced(),
+                style = ThatsTheWordTheme.type.entryMeaning.balanced(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
@@ -348,7 +379,7 @@ private fun TriedWord(word: TriedWordUi, onToggle: (Int) -> Unit) {
                 .semantics(mergeDescendants = true) {},
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            Text(meaning.written, style = MaterialTheme.typography.titleMedium)
+            Text(meaning.written, style = ThatsTheWordTheme.type.entryWord)
             meaning.lemma?.let {
                 Text(
                     text = stringResource(R.string.end_form_of, it),
@@ -356,19 +387,18 @@ private fun TriedWord(word: TriedWordUi, onToggle: (Int) -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            meaning.translations?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            meaning.translations?.let { Text(it, style = ThatsTheWordTheme.type.entryMeaning) }
             meaning.partOfSpeech?.let {
                 Text(
                     text = it,
-                    style = MaterialTheme.typography.bodySmall,
-                    fontStyle = FontStyle.Italic,
+                    style = ThatsTheWordTheme.type.entryKind,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             meaning.meaning?.let {
                 Text(
                     text = it,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = ThatsTheWordTheme.type.entryMeaning,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
@@ -450,7 +480,8 @@ internal fun MilestoneNote(milestone: Milestone, onSound: (GameSound) -> Unit) {
         Text(
             text = eyebrow.uppercase(locale),
             style = ThatsTheWordTheme.type.eyebrow,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            // A milestone is the app's own moment: its short line in the app's colour.
+            color = accent().ink,
             modifier = Modifier.clearAndSetSemantics { contentDescription = eyebrow },
         )
         Spacer(Modifier.height(4.dp))

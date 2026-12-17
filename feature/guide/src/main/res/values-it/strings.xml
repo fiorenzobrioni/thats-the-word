@@ -76,7 +76,7 @@
     <string name="guide_notebook_review_body">In una lingua che non è la tua, le parole del quaderno tornano, da ritrovare a partire da che cosa significano: il giorno dopo, poi dopo 3, 7, 14, 30, 60 e 120 giorni. Trovata, una parola va avanti; mancata, ricomincia. Al massimo venti al giorno per lingua.</string>
 
     <string name="guide_modes_title">Altri modi di giocare</string>
-    <string name="guide_modes_p1">Nella pagina iniziale, sotto il gioco libero: qualche modo di giocare lo stesso gioco in un altro modo. Nessuno ha un calendario o una serie.</string>
+    <string name="guide_modes_p1">Nella pagina iniziale, nell’elenco sotto il calendario, con il gioco libero: qualche modo di giocare lo stesso gioco in un altro modo. Nessuno ha un calendario o una serie.</string>
     <string name="guide_modes_translate_title">Traduci</string>
     <string name="guide_modes_translate_body">Una parola nella tua lingua, la sua traduzione da trovare in quella di gioco, in quattro tentativi.</string>
     <string name="guide_modes_bridge_title">Ponte</string>

@@ -163,8 +163,19 @@
     <string name="settings_privacy_title">That’s The Word non invia nulla</string>
     <string name="settings_privacy_line">Nessun permesso di internet, nessun account, nessuna pubblicità, nessun tracciamento. Una copia lascia il telefono solo se la salvi tu, o se la prende il backup di Android.</string>
     <string name="settings_licences">Licenze e fonti</string>
-    <string name="settings_licences_line">Il codice, i caratteri e le parole, ciascuno con il suo credito.</string>
-    <string name="settings_version">Versione %1$s</string>
+    <string name="settings_licences_line">Ogni fonte con la sua versione e la sua licenza, come ciascuna chiede.</string>
+    <string name="settings_version">Versione</string>
+    <string name="settings_developer">Sviluppo</string>
+    <string name="settings_copyright">Copyright</string>
+    <string name="settings_licence">Licenza</string>
+    <string name="settings_licence_line">GPL-3.0 o successiva: libera di usare, studiare, modificare e condividere, senza garanzia.</string>
+    <string name="settings_source">Codice sorgente</string>
+    <string name="settings_source_line">Software libero, su GitHub.</string>
+    <string name="settings_credits">Riconoscimenti</string>
+    <string name="settings_credit_typefaces">Caratteri</string>
+    <string name="settings_credit_typefaces_line">Google Sans di Google, Inter di Rasmus Andersson e Newsreader di Production Type, tutti con la SIL Open Font License 1.1.</string>
+    <string name="settings_credit_words">Le parole</string>
+    <string name="settings_credit_words_line">I dizionari di Hunspell, SCOWL, wordfreq e Wiktionary: fonti libere, ciascuna con la sua licenza.</string>
 
     <string name="licences_title">Licenze e fonti</string>
     <string name="licences_intro">That’s The Word è software libero, e le sue parole vengono da fonti libere. Ciascuna è citata qui, come chiede la sua licenza.</string>
@@ -173,6 +184,7 @@
     <string name="licences_section_typefaces">Caratteri</string>
     <string name="licences_google_sans_gives">Il carattere predefinito, incluso, ridotto alle lettere che il gioco stampa.</string>
     <string name="licences_inter_gives">Il secondo carattere, incluso.</string>
+    <string name="licences_newsreader_gives">Il carattere di una parola e del suo significato, incluso.</string>
     <string name="licences_section_words">Le parole</string>
     <string name="licences_hunspell_it_gives">Le parole italiane che un tentativo può essere.</string>
     <string name="licences_hunspell_es_gives">Le parole spagnole che un tentativo può essere.</string>

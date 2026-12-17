@@ -157,13 +157,14 @@ internal fun LinkRow(title: String, line: String?, onClick: () -> Unit, tag: Str
     }
 }
 
-/** A row that only says something: its words, no control. */
+/** A row that only says something: its words, no control. TalkBack reads the two as one line. */
 @Composable
 internal fun TextRow(title: String, line: String?, tag: String) {
     Row(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 64.dp)
+            .semantics(mergeDescendants = true) {}
             .testTag(tag)
             .padding(horizontal = 20.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,

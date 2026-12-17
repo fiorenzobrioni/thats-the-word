@@ -47,7 +47,7 @@ keeps the words you met. It is a vocabulary exercise, not a language course, and
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="docs/screenshots/home.png" width="250" alt="The start page on Friday 13 November: the name in wide capitals, then today's word in each language, Italian under way with an amber disc, English found in four with an ink square, Spanish waiting with an empty frame; the card of today's word, number 13, its five tiles in ink blue and the line Found in 4 attempts of 6; the streak, 6 days in a row, each word found on its own day"><br><sub><b>The start page</b>: today's word in three languages</sub></td>
+    <td align="center" width="33%"><img src="docs/screenshots/home.png" width="250" alt="The start page on Friday 13 November: the name in wide capitals, then today's word in each language, Italian under way with an amber disc, English found in four with an ink square, Spanish waiting with an empty frame; the card of today's word, number 13, its five tiles in ink blue and the line Found in 4 attempts of 6; at its foot the streak, 6 days in a row, each word found on its own day"><br><sub><b>The start page</b>: today's word in three languages</sub></td>
     <td align="center" width="33%"><img src="docs/screenshots/game.png" width="250" alt="Today's English word, two rows in: GREAT with R in its place as an ink square, E and A elsewhere as amber discs, G and T sunk; TRACE with R, A and E in their places; B R A being typed in the third row; under the grid the key of the three marks; the keyboard below with E, R and A in ink, the letters not in the word faded"><br><sub><b>The game</b>: each mark by colour and by shape</sub></td>
     <td align="center" width="33%"><img src="docs/screenshots/word-found.png" width="250" alt="Today's Italian word found from an English phone in three attempts: TORTA, PASTA, CITTA; under the grid the line That's the word.; the card with the word written città, Found in 3 attempts of 6, its translation city, town, Kept in your notebook, and the milestone Your first word found in another language"><br><sub><b>That's the word.</b> Its meaning in your language</sub></td>
   </tr>
@@ -269,7 +269,8 @@ game. Each stands alone.
 [GPL-3.0-or-later](./LICENSE) © 2026 Fiorenzo Brioni. The name *That's The Word* and its mark are
 not covered by the licence.
 
-[Google Sans](https://fonts.google.com/specimen/Google+Sans) and
-[Inter](https://github.com/rsms/inter) under the SIL Open Font License 1.1. The word data will
+[Google Sans](https://fonts.google.com/specimen/Google+Sans),
+[Inter](https://github.com/rsms/inter) and
+[Newsreader](https://github.com/productiontype/Newsreader) under the SIL Open Font License 1.1. The word data will
 come from free sources, each credited with its licence. Full attributions in
 [licenses/](./licenses/).

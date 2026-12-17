@@ -1,5 +1,6 @@
 package com.callbackdev.thatstheword.feature.home
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
@@ -43,10 +44,11 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 
 /**
- * The start page drawn from its states (PLANNING.md §11 Phase 4, §12): today's word in each
- * language, the streak, a month of the calendar with solved, missed, unplayed and archive days,
- * free play and Hard; in the three languages, dark, on a small phone, at twice the text size and
- * on an open foldable; each checked for TalkBack's labels and a finger's targets.
+ * The start page drawn from its states (PLANNING.md §11 Phase 4, §7.11, §12): today's word in each
+ * language with the streak at its card's foot, a month of the calendar with solved, missed,
+ * unplayed and archive days, the other ways to play as one group of rows that open in place, free
+ * play and Hard; in the three languages, dark, on a small phone, at twice the text size and on an
+ * open foldable; each checked for TalkBack's labels and a finger's targets.
  */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -180,6 +182,13 @@ class HomeScreenTest {
         compose.mainClock.advanceTimeBy(3_000)
     }
 
+    /** A way to play opened in its group, as a touch on its row does; left alone when it is open. */
+    private fun open(way: String) {
+        val row = compose.onNodeWithTag(way).performScrollTo()
+        if (SemanticsActions.Expand in row.fetchSemanticsNode().config) row.performClick()
+        compose.mainClock.advanceTimeBy(1_000)
+    }
+
     @Test
     fun `the state reads the day right`() {
         val state = state()
@@ -210,8 +219,10 @@ class HomeScreenTest {
     }
 
     @Test
-    fun `the streak is the page's one number, with its line`() {
+    fun `the streak is the page's one number, with its line, at the foot of today's card`() {
         draw()
+        // In sight with today's word, on a phone's first screen: nothing to scroll to.
+        compose.onNodeWithTag(HomeTags.OPEN_PROGRESS).assertIsDisplayed()
         compose.onNodeWithContentDescription("A streak of 3 days").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("days in a row, each word found on its own day.").assertIsDisplayed()
         compose.onNodeWithText("Find today’s word to keep it going.").assertIsDisplayed()
@@ -289,7 +300,7 @@ class HomeScreenTest {
     }
 
     @Test
-    fun `free play at a level, and no switch for Hard on the page`() {
+    fun `free play, open with the page, at a level, and no switch for Hard on the page`() {
         draw()
         compose.onNodeWithText("Intermediate").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("Play a word").performScrollTo().performClick()
@@ -332,7 +343,7 @@ class HomeScreenTest {
     fun `a free word under way, in Italian`() {
         draw(state(records = records + freeUnderWay(attemptsUsed = 2)))
         compose.onNodeWithText("Una nuova parola, livello Intermedio").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithTag(HomeTags.FREE_UNDER_WAY).performScrollTo()
+        compose.onNodeWithTag(HomeTags.FREE_UNDER_WAY, useUnmergedTree = true).performScrollTo()
         compose.writeScreenshot("home-free-under-way-it")
     }
 
@@ -341,24 +352,25 @@ class HomeScreenTest {
     fun `a free word under way, in Spanish`() {
         draw(state(records = records + freeUnderWay(attemptsUsed = 2)))
         compose.onNodeWithText("Una palabra nueva, nivel Intermedio").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithTag(HomeTags.FREE_UNDER_WAY).performScrollTo()
+        compose.onNodeWithTag(HomeTags.FREE_UNDER_WAY, useUnmergedTree = true).performScrollTo()
         compose.writeScreenshot("home-free-under-way-es")
     }
 
     @Test
-    fun `Hard on says on the cards which words it holds for, and a word begun keeps its own`() {
+    fun `Hard on says which words it holds for, and a word begun keeps its own`() {
         // Today's Italian word not played, and a free word tried without Hard: the switch turned on.
         val noToday = records.filterNot { it.language == Language.ITALIAN && it.daily?.date == today }
         draw(state(settings = settings.copy(hard = true), records = noToday + freeUnderWay(attemptsUsed = 2)))
         compose.onNodeWithContentDescription("Today’s word · #28 · Hard").assertIsDisplayed()
-        compose.onNodeWithContentDescription("Free play").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag(HomeTags.FREE).performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Free play").assertIsDisplayed()
         compose.writeScreenshot("home-hard-kept")
     }
 
     @Test
     fun `Hard on, nothing begun - it holds for every word`() {
         draw(state(settings = settings.copy(hard = true)))
-        compose.onNodeWithContentDescription("Free play · Hard").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Free play · Hard").performScrollTo().assertIsDisplayed()
         compose.writeScreenshot("home-hard")
     }
 
@@ -412,6 +424,13 @@ class HomeScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "en-rGB-w320dp-h640dp-xhdpi")
+    fun `on the narrowest phone, today's five tiles are still five squares`() {
+        draw()
+        compose.walkPage(hasTestTag(HomeTags.PAGE), "home-narrow")
+    }
+
+    @Test
     @Config(qualifiers = "en-rGB-w411dp-h891dp-xxhdpi", fontScale = 2f)
     fun `at twice the text size`() {
         draw()
@@ -426,17 +445,17 @@ class HomeScreenTest {
     }
 
     @Test
-    fun `the notebook's card says how many words it holds, and opens it`() {
+    fun `the notebook's row says how many words it holds, and opens it`() {
         draw()
         compose.onNodeWithText("12 words met, with what they mean.").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithTag(HomeTags.OPEN_NOTEBOOK).performScrollTo().performClick()
+        compose.onNodeWithTag(HomeTags.NOTEBOOK).performScrollTo().performClick()
         assertThat(notebook).isEqualTo(1)
         compose.assertAccessible()
         compose.writeScreenshot("home-notebook")
     }
 
     @Test
-    fun `the streak's card opens the progress`() {
+    fun `the streak's row opens the progress`() {
         draw()
         compose.onNodeWithTag(HomeTags.OPEN_PROGRESS).performScrollTo().assertIsDisplayed().performClick()
         assertThat(progress).isEqualTo(1)
@@ -457,10 +476,31 @@ class HomeScreenTest {
     )
 
     @Test
-    fun `Translate's card, where the game language is not the interface's, plays a word`() {
+    fun `the other ways to play are one group, a row each, one open at a time`() {
+        draw(state(interfaceLanguage = Language.ENGLISH))
+        compose.onNodeWithContentDescription("Other ways to play").performScrollTo().assertIsDisplayed()
+        // Free play opens with the page; the others wait, their buttons not drawn.
+        compose.onNodeWithTag(HomeTags.PLAY_FREE).assertExists()
+        compose.onNodeWithTag(HomeTags.PLAY_LADDER).assertDoesNotExist()
+        compose.onNodeWithTag(HomeTags.PLAY_BRIDGE).assertDoesNotExist()
+        open(HomeTags.LADDER)
+        compose.onNodeWithTag(HomeTags.PLAY_LADDER).assertExists()
+        compose.onNodeWithTag(HomeTags.PLAY_FREE).assertDoesNotExist()
+        // The row open closes at a touch, and the group is its rows alone.
+        compose.onNodeWithTag(HomeTags.LADDER).performScrollTo().performClick()
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.onNodeWithTag(HomeTags.PLAY_LADDER).assertDoesNotExist()
+        compose.onNodeWithTag(HomeTags.NOTEBOOK).performScrollTo()
+        compose.assertAccessible()
+        compose.writeScreenshot("home-ways")
+    }
+
+    @Test
+    fun `Translate's row, where the game language is not the interface's, plays a word`() {
         draw(state(interfaceLanguage = Language.ENGLISH))
         compose.onNodeWithText("A word in English, to find in Italian at your level. Four attempts.").performScrollTo()
             .assertIsDisplayed()
+        open(HomeTags.TRANSLATE)
         compose.onNodeWithTag(HomeTags.PLAY_TRANSLATE).performScrollTo().assertTextEquals("Translate a word")
             .performClick()
         assertThat(translate).isEqualTo(1)
@@ -485,9 +525,10 @@ class HomeScreenTest {
 
     @Test
     @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
-    fun `Translate's card in Italian`() {
+    fun `Translate's row in Italian`() {
         val english = settings.copy(gameLanguage = Language.ENGLISH)
         draw(state(settings = english, interfaceLanguage = Language.ITALIAN))
+        open(HomeTags.TRANSLATE)
         compose.onNodeWithText("Traduci una parola").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag(HomeTags.TRANSLATE).performScrollTo()
         compose.writeScreenshot("home-translate-it")
@@ -495,8 +536,9 @@ class HomeScreenTest {
 
     @Test
     @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi", fontScale = 2f)
-    fun `Translate's card in Spanish, at twice the text size`() {
+    fun `Translate's row in Spanish, at twice the text size`() {
         draw(state(interfaceLanguage = Language.SPANISH))
+        open(HomeTags.TRANSLATE)
         compose.onNodeWithText("Traduce una palabra").performScrollTo().assertIsDisplayed()
         compose.walkPage(hasTestTag(HomeTags.PAGE), "home-translate-large-text-es")
     }
@@ -515,13 +557,14 @@ class HomeScreenTest {
     )
 
     @Test
-    fun `Review's card says how many words come back today, and opens the first`() {
+    fun `Review's row says how many words come back today, and opens the first`() {
         val entries = listOf(entry("cuore", today), entry("gatto", today.minusDays(2)), entry("verde", today))
         val words = entries.map { it.word }
         val review = ReviewStanding.of(Language.ITALIAN, Language.ENGLISH, entries, records, words, today, all)
         assertThat(review).isEqualTo(ReviewStanding(due = 3, underWay = false, next = null))
         draw(state(interfaceLanguage = Language.ENGLISH, review = review))
         compose.onNodeWithText("3 words from your notebook come back today.").performScrollTo().assertIsDisplayed()
+        open(HomeTags.REVIEW)
         compose.onNodeWithTag(HomeTags.PLAY_REVIEW).performScrollTo().assertTextEquals("Review a word").performClick()
         assertThat(reviews).isEqualTo(1)
         compose.assertAccessible()
@@ -529,7 +572,7 @@ class HomeScreenTest {
     }
 
     @Test
-    fun `Review's card is there only for a language the notebook holds, not the interface's`() {
+    fun `Review's row is there only for a language the notebook holds, not the interface's`() {
         val entries = listOf(entry("cuore", today))
         val words = entries.map { it.word }
         assertThat(ReviewStanding.of(Language.ITALIAN, Language.ITALIAN, entries, records, words, today, all)).isNull()
@@ -546,10 +589,13 @@ class HomeScreenTest {
         val entries = listOf(entry("cuore", LocalDate.of(2026, 12, 4)), entry("gatto", LocalDate.of(2026, 12, 9)))
         val review = ReviewStanding.of(Language.ITALIAN, Language.ENGLISH, entries, records, emptyList(), today, all)
         assertThat(review?.next).isEqualTo(LocalDate.of(2026, 12, 4))
-        // The card alone: the page's Translate card would want its interface to be Italian's.
+        // The row alone: the page's Translate row would want its interface to be Italian's.
         draw(state(review = review))
         compose.onNodeWithText("Niente da ripassare oggi. La prossima parola torna venerdì 4 dicembre.")
             .performScrollTo().assertIsDisplayed()
+        // Its words alone: nothing opens, at a touch or for TalkBack.
+        open(HomeTags.REVIEW)
+        compose.onNodeWithTag(HomeTags.REVIEW).performClick()
         compose.onNodeWithTag(HomeTags.PLAY_REVIEW).assertDoesNotExist()
         compose.writeScreenshot("home-review-none-it")
     }
@@ -605,7 +651,7 @@ class HomeScreenTest {
 
     @Test
     @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi", fontScale = 2f)
-    fun `Review's card in Spanish, at twice the text size`() {
+    fun `Review's row in Spanish, at twice the text size`() {
         val review = ReviewStanding(due = 1, underWay = true, next = null)
         draw(state(interfaceLanguage = Language.ENGLISH, review = review))
         compose.onNodeWithText("1 palabra de tu cuaderno vuelve hoy.").performScrollTo().assertIsDisplayed()
@@ -614,10 +660,11 @@ class HomeScreenTest {
     }
 
     @Test
-    fun `Bridge's card - the game language and the interface's at first, a third a touch away`() {
+    fun `Bridge's row - the game language and the interface's at first, a third a touch away`() {
         val state = state(interfaceLanguage = Language.ENGLISH)
         assertThat(state.bridge.languages).containsExactly(Language.ITALIAN, Language.ENGLISH).inOrder()
         draw(state)
+        open(HomeTags.BRIDGE)
         compose.onNodeWithTag(HomeTags.bridgeLanguage(Language.SPANISH)).performScrollTo().assertIsNotSelected()
             .performClick()
         // The last two stay: a Bridge needs two languages.
@@ -665,8 +712,9 @@ class HomeScreenTest {
 
     @Test
     @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi", fontScale = 2f)
-    fun `Bridge's card in Spanish, at twice the text size`() {
+    fun `Bridge's row in Spanish, at twice the text size`() {
         draw(state(interfaceLanguage = Language.ITALIAN))
+        open(HomeTags.BRIDGE)
         compose.onNodeWithText("Cruza un puente").performScrollTo().assertIsDisplayed()
         compose.walkPage(hasTestTag(HomeTags.PAGE), "home-bridge-large-text-es")
     }
@@ -687,11 +735,12 @@ class HomeScreenTest {
     )
 
     @Test
-    fun `the Ladder's card offers a ladder under free play's, in every language`() {
+    fun `the Ladder's row offers a ladder under free play's, in every language`() {
         val state = state()
         assertThat(state.ladder.underWay).isFalse()
         draw(state)
-        compose.onNodeWithTag(HomeTags.LADDER_UNDER_WAY).assertDoesNotExist()
+        open(HomeTags.LADDER)
+        compose.onNodeWithTag(HomeTags.LADDER_UNDER_WAY, useUnmergedTree = true).assertDoesNotExist()
         compose.onNodeWithTag(HomeTags.NEW_LADDER).assertDoesNotExist()
         compose.onNodeWithTag(HomeTags.PLAY_LADDER).performScrollTo().assertTextEquals("Climb a ladder").performClick()
         assertThat(ladders).isEqualTo(1)
@@ -719,6 +768,7 @@ class HomeScreenTest {
         ).isEqualTo(LadderStanding(underWay = true, rung = 2, climbed = 1, poolLeft = 13, begun = true))
         draw(state)
         compose.onNodeWithText("Gradino 2 di 5, restano 13 tentativi.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag(HomeTags.LADDER_UNDER_WAY, useUnmergedTree = true).assertExists()
         compose.onNodeWithText("Riprendi la tua scala").performScrollTo().assertIsDisplayed()
         compose.onNodeWithTag(HomeTags.NEW_LADDER).performScrollTo().performClick()
         assertThat(newLadders).isEqualTo(1)
@@ -727,7 +777,7 @@ class HomeScreenTest {
 
     @Test
     @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi", fontScale = 2f)
-    fun `the Ladder's card in Spanish, at twice the text size`() {
+    fun `the Ladder's row in Spanish, at twice the text size`() {
         val with = records + rung(50, GameState.WON, 4, 18) + rung(50, GameState.PLAYING, 1, 14)
         draw(state(records = with, interfaceLanguage = Language.SPANISH))
         compose.onNodeWithText("Sigue con tu escalera").performScrollTo().assertIsDisplayed()
@@ -750,11 +800,12 @@ class HomeScreenTest {
     )
 
     @Test
-    fun `Several grids' card offers two grids or four, under the Ladder's`() {
+    fun `Several grids' row offers two grids or four, under the Ladder's`() {
         val state = state()
         assertThat(state.grids.underWay).isFalse()
         draw(state)
-        compose.onNodeWithTag(HomeTags.GRIDS_UNDER_WAY).assertDoesNotExist()
+        open(HomeTags.GRIDS)
+        compose.onNodeWithTag(HomeTags.GRIDS_UNDER_WAY, useUnmergedTree = true).assertDoesNotExist()
         compose.onNodeWithTag(HomeTags.TAKE_UP_GRIDS).assertDoesNotExist()
         compose.onNodeWithTag(HomeTags.playGrids(2)).performScrollTo().assertTextEquals("Two grids").performClick()
         compose.onNodeWithTag(HomeTags.playGrids(4)).performScrollTo().assertTextEquals("Four grids").performClick()
@@ -774,6 +825,7 @@ class HomeScreenTest {
         ).isEqualTo(GridsStanding(underWay = true, count = 4, found = 1, attemptsLeft = 6, begun = true))
         draw(state)
         compose.onNodeWithText("Griglie trovate: 1 di 4. Restano 6 tentativi.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag(HomeTags.GRIDS_UNDER_WAY, useUnmergedTree = true).assertExists()
         compose.onNodeWithTag(
             HomeTags.TAKE_UP_GRIDS,
         ).performScrollTo().assertTextEquals("Riprendi le tue griglie").performClick()
@@ -800,7 +852,7 @@ class HomeScreenTest {
 
     @Test
     @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi", fontScale = 2f)
-    fun `Several grids' card in Spanish, at twice the text size`() {
+    fun `Several grids' row in Spanish, at twice the text size`() {
         val with = records + grid(60, "gatto", GameState.WON, 2) + grid(60, "pasta", GameState.PLAYING, 3) +
             grid(60, "porta", GameState.PLAYING, 3) + grid(60, "salto", GameState.PLAYING, 3)
         draw(state(records = with, interfaceLanguage = Language.SPANISH))
@@ -809,7 +861,7 @@ class HomeScreenTest {
     }
 
     @Test
-    fun `an empty notebook has no card`() {
+    fun `an empty notebook has no row`() {
         draw(state(notebookSize = 0))
         compose.onNodeWithTag(HomeTags.NOTEBOOK).assertDoesNotExist()
     }

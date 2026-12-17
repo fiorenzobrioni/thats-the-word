@@ -34,6 +34,7 @@ import com.callbackdev.thatstheword.core.designsystem.icons.GameIcons
 import com.callbackdev.thatstheword.core.designsystem.theme.GroupShape
 import com.callbackdev.thatstheword.core.designsystem.theme.ThatsTheWordMotion
 import com.callbackdev.thatstheword.core.designsystem.theme.ThatsTheWordTheme
+import com.callbackdev.thatstheword.core.designsystem.theme.accent
 import com.callbackdev.thatstheword.core.designsystem.theme.padding
 import com.callbackdev.thatstheword.core.designsystem.theme.pageGutter
 import com.callbackdev.thatstheword.core.designsystem.theme.reducedMotion
@@ -79,6 +80,15 @@ fun inkButtonColors(): ButtonColors = ButtonDefaults.buttonColors(
     containerColor = MaterialTheme.colorScheme.inverseSurface,
     contentColor = MaterialTheme.colorScheme.inverseOnSurface,
 )
+
+/**
+ * The one button in the app's own colour (PLANNING.md §7.12): the thing to do today. A page has
+ * one at most, and none once it is done; every other button keeps the ink.
+ */
+@Composable
+fun accentButtonColors(): ButtonColors = accent().let {
+    ButtonDefaults.buttonColors(containerColor = it.ground, contentColor = it.onGround)
+}
 
 /**
  * A page's top: Back, and the page's name, with a short line in capitals above it when there is one

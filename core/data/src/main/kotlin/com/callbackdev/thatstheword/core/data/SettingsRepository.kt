@@ -54,7 +54,7 @@ class SettingsRepository @Inject constructor(
         haptics = p[HAPTICS] ?: true,
         reducedMotion = p[REDUCED_MOTION],
         themeMode = p[THEME].enumOr(ThemeMode.SYSTEM),
-        palette = p[PALETTE].enumOr(AppPalette.VIVID),
+        palette = p[PALETTE].enumOr(AppPalette.DEFAULT),
         font = p[FONT].enumOr(AppFont.GOOGLE_SANS),
         wallpaperColors = p[WALLPAPER_COLORS] ?: false,
         firstRunDone = p[FIRST_RUN_DONE] ?: false,

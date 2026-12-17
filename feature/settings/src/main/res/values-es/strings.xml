@@ -163,8 +163,19 @@
     <string name="settings_privacy_title">That’s The Word no envía nada</string>
     <string name="settings_privacy_line">Sin permiso de internet, sin cuenta, sin anuncios, sin rastreo. Una copia sale del teléfono solo si la guardas tú, o si la toma la copia de seguridad de Android.</string>
     <string name="settings_licences">Licencias y fuentes</string>
-    <string name="settings_licences_line">El código, las tipografías y las palabras, cada uno con su crédito.</string>
-    <string name="settings_version">Versión %1$s</string>
+    <string name="settings_licences_line">Cada fuente con su versión y su licencia, como pide cada una.</string>
+    <string name="settings_version">Versión</string>
+    <string name="settings_developer">Desarrollo</string>
+    <string name="settings_copyright">Copyright</string>
+    <string name="settings_licence">Licencia</string>
+    <string name="settings_licence_line">GPL-3.0 o posterior: libre de usar, estudiar, modificar y compartir, sin garantía.</string>
+    <string name="settings_source">Código fuente</string>
+    <string name="settings_source_line">Software libre, en GitHub.</string>
+    <string name="settings_credits">Reconocimientos</string>
+    <string name="settings_credit_typefaces">Tipografías</string>
+    <string name="settings_credit_typefaces_line">Google Sans de Google, Inter de Rasmus Andersson y Newsreader de Production Type, todas con la SIL Open Font License 1.1.</string>
+    <string name="settings_credit_words">Las palabras</string>
+    <string name="settings_credit_words_line">Los diccionarios de Hunspell, SCOWL, wordfreq y Wiktionary: fuentes libres, cada una con su licencia.</string>
 
     <string name="licences_title">Licencias y fuentes</string>
     <string name="licences_intro">That’s The Word es software libre, y sus palabras vienen de fuentes libres. Cada una se cita aquí, como pide su licencia.</string>
@@ -173,6 +184,7 @@
     <string name="licences_section_typefaces">Tipografías</string>
     <string name="licences_google_sans_gives">La tipografía predeterminada, incluida, reducida a las letras que imprime el juego.</string>
     <string name="licences_inter_gives">La segunda tipografía, incluida.</string>
+    <string name="licences_newsreader_gives">La tipografía de una palabra y de su significado, incluida.</string>
     <string name="licences_section_words">Las palabras</string>
     <string name="licences_hunspell_it_gives">Las palabras italianas que puede ser un intento.</string>
     <string name="licences_hunspell_es_gives">Las palabras españolas que puede ser un intento.</string>

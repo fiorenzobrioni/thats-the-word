@@ -7,6 +7,7 @@ import androidx.compose.ui.text.ExperimentalTextApi
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontVariation
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineBreak
@@ -16,11 +17,12 @@ import com.callbackdev.thatstheword.core.designsystem.R
 import com.callbackdev.thatstheword.core.model.AppFont
 
 /*
- * The type (`docs/adr/0002-design-language.md`): two faces and one scale. Both bundled faces are
- * variable fonts under the SIL Open Font License 1.1 (`licenses/`), Google Sans cut down to the
- * scripts the app prints (Italian's accents and Spanish's ñ, ¿ and ¡ among them). Bundled, not
- * fetched from a font provider: that would be a runtime dependency on Play Services, and the app
- * has no network anyway.
+ * The type (`docs/adr/0002-design-language.md`): two faces and one scale for the app's own voice,
+ * and a third face, a serif, for a word and what it means (`docs/adr/0007-a-games-hand.md`). The
+ * bundled faces are variable fonts under the SIL Open Font License 1.1 (`licenses/`), Google Sans
+ * cut down to the scripts the app prints (Italian's accents and Spanish's ñ, ¿ and ¡ among them).
+ * Bundled, not fetched from a font provider: that would be a runtime dependency on Play Services,
+ * and the app has no network anyway.
  */
 
 // The variationSettings overload is still experimental. Without it Android would synthesise
@@ -50,6 +52,54 @@ private val InterFamily = FontFamily(
 
 /** The phone's own sans: a different font on every device, with whatever weights it has. */
 private val SystemFamily = FontFamily.Default
+
+/**
+ * Newsreader, the dictionary's face. It has an optical size axis: the outlines drawn for a
+ * headline are finer and tighter than those drawn for a line of text, so each use names its own.
+ */
+@OptIn(ExperimentalTextApi::class)
+private fun newsreader(weight: Int, opticalSize: Float, italic: Boolean = false) = Font(
+    resId = if (italic) R.font.newsreader_italic_variable else R.font.newsreader_variable,
+    weight = FontWeight(weight),
+    style = if (italic) FontStyle.Italic else FontStyle.Normal,
+    variationSettings = FontVariation.Settings(
+        FontVariation.weight(weight),
+        FontVariation.Setting(OPTICAL_SIZE, opticalSize),
+    ),
+)
+
+private const val OPTICAL_SIZE = "opsz"
+private const val HEADLINE_SIZE = 60f
+private const val TEXT_SIZE = 16f
+
+/** A word that heads its entry. */
+private val NewsreaderHeadline = FontFamily(
+    newsreader(500, HEADLINE_SIZE),
+    newsreader(600, HEADLINE_SIZE),
+)
+
+/** A word in a list, its kind in italics, its meaning. */
+private val NewsreaderText = FontFamily(
+    newsreader(400, TEXT_SIZE),
+    newsreader(600, TEXT_SIZE),
+    newsreader(400, TEXT_SIZE, italic = true),
+)
+
+/** The faces a word and its meaning are set in: [headline] where the word is large, [text] under it. */
+internal class EntryFaces(val headline: FontFamily, val text: FontFamily)
+
+private val NewsreaderFaces = EntryFaces(NewsreaderHeadline, NewsreaderText)
+private val SystemFaces = EntryFaces(SystemFamily, SystemFamily)
+
+/**
+ * The dictionary's face beside [font]: Newsreader with either bundled sans. A player who chose the
+ * phone's own face chose it for every line (it may be the one they read best), so their words and
+ * meanings stay in it.
+ */
+internal fun entryFacesFor(font: AppFont): EntryFaces = when (font) {
+    AppFont.GOOGLE_SANS, AppFont.INTER -> NewsreaderFaces
+    AppFont.SYSTEM -> SystemFaces
+}
 
 /** The face of [font], for a page that shows each in its own drawing (Settings, Appearance). */
 fun fontFamilyOf(font: AppFont): FontFamily = familyFor(font)
@@ -113,6 +163,20 @@ private fun TextStyle.heading(family: FontFamily): TextStyle = copy(fontFamily =
  *   the text size's, so a row of tiles keeps its drawing at any text size.
  * @property heroNumber the one number a page is for (a streak, a score): bold, tracked in, tabular
  *   so the figures do not wobble as they change (64sp on a 68sp line, −0.02em).
+ * @property foundWord the word a game ends on, written as it is written (*città*): the largest
+ *   word of the game, 56sp, on a line that follows its size (a long word is drawn smaller to stay
+ *   on one line, and its line with it).
+ * @property entryTitle a word that heads its entry where several end a game together (Several
+ *   grids): 28sp on a 34sp line.
+ * @property entryWord a word in a list of words (the words tried, the notebook) and a word's
+ *   translation under it: semi-bold, 19sp on a 24sp line.
+ * @property entryKind what kind of word it is (*noun*), as a dictionary writes it: italic, 14sp on
+ *   an 18sp line.
+ * @property entryMeaning what a word means: 16sp on a 22sp line, broken by the paragraph.
+ *
+ * The four roles of an entry and [foundWord] are set in the dictionary's face ([entryFacesFor]), a
+ * serif: the game speaks in its sans, a word is quoted from a dictionary. Their sizes are a step
+ * above the sans roles they stand beside, the serif's letters being smaller on the same body.
  */
 @Immutable
 data class ThatsTheWordType(
@@ -120,9 +184,14 @@ data class ThatsTheWordType(
     val eyebrow: TextStyle,
     val tileLetter: TextStyle,
     val heroNumber: TextStyle,
+    val foundWord: TextStyle,
+    val entryTitle: TextStyle,
+    val entryWord: TextStyle,
+    val entryKind: TextStyle,
+    val entryMeaning: TextStyle,
 )
 
-private fun typeFor(family: FontFamily) = ThatsTheWordType(
+private fun typeFor(family: FontFamily, entry: EntryFaces) = ThatsTheWordType(
     wordmark = TextStyle(
         fontFamily = family,
         fontWeight = FontWeight.Bold,
@@ -153,17 +222,52 @@ private fun typeFor(family: FontFamily) = ThatsTheWordType(
         letterSpacing = (-0.02).em,
         fontFeatureSettings = TABULAR,
     ),
+    foundWord = TextStyle(
+        fontFamily = entry.headline,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 56.sp,
+        lineHeight = 1.15.em,
+        letterSpacing = (-0.01).em,
+    ),
+    entryTitle = TextStyle(
+        fontFamily = entry.headline,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 28.sp,
+        lineHeight = 34.sp,
+        lineBreak = LineBreak.Heading,
+    ),
+    entryWord = TextStyle(
+        fontFamily = entry.text,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 19.sp,
+        lineHeight = 24.sp,
+        lineBreak = LineBreak.Heading,
+    ),
+    entryKind = TextStyle(
+        fontFamily = entry.text,
+        fontWeight = FontWeight.Normal,
+        fontStyle = FontStyle.Italic,
+        fontSize = 14.sp,
+        lineHeight = 18.sp,
+    ),
+    entryMeaning = TextStyle(
+        fontFamily = entry.text,
+        fontWeight = FontWeight.Normal,
+        fontSize = 16.sp,
+        lineHeight = 22.sp,
+        lineBreak = LineBreak.Paragraph,
+    ),
 )
 
 private val typographies = AppFont.entries.associateWith { typographyFor(familyFor(it)) }
-private val types = AppFont.entries.associateWith { typeFor(familyFor(it)) }
+private val types = AppFont.entries.associateWith { typeFor(familyFor(it), entryFacesFor(it)) }
 
 /** Built once per face and picked: the player changes this about once. */
 internal fun thatsTheWordTypography(font: AppFont): Typography = typographies.getValue(font)
 
 internal fun thatsTheWordType(font: AppFont): ThatsTheWordType = types.getValue(font)
 
-val LocalThatsTheWordType = staticCompositionLocalOf { typeFor(GoogleSansFamily) }
+val LocalThatsTheWordType = staticCompositionLocalOf { typeFor(GoogleSansFamily, NewsreaderFaces) }
 
 /** Any style, with tabular figures. */
 fun TextStyle.tabular(): TextStyle = copy(fontFeatureSettings = TABULAR)

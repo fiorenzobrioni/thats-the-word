@@ -37,7 +37,7 @@ object WidgetSamples {
 
     fun model(
         look: WidgetLook = WidgetLook(),
-        palette: AppPalette = AppPalette.VIVID,
+        palette: AppPalette = AppPalette.DEFAULT,
         today: TodayWords = this.today,
     ): WidgetModel = WidgetModel(look = look, palette = palette, wallpaperColors = false, today = today)
 

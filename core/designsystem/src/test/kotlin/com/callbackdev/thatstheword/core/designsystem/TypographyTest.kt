@@ -2,6 +2,8 @@ package com.callbackdev.thatstheword.core.designsystem
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontStyle
+import com.callbackdev.thatstheword.core.designsystem.theme.entryFacesFor
 import com.callbackdev.thatstheword.core.designsystem.theme.familyFor
 import com.callbackdev.thatstheword.core.designsystem.theme.thatsTheWordType
 import com.callbackdev.thatstheword.core.designsystem.theme.thatsTheWordTypography
@@ -42,5 +44,23 @@ class TypographyTest {
             }
             assertThat(type.heroNumber.fontFeatureSettings).isEqualTo("tnum")
         }
+    }
+
+    @Test
+    fun `a word and its meaning are in the dictionary's face, the phone's own when the player chose it`() {
+        for (font in AppFont.entries) {
+            val type = thatsTheWordType(font)
+            val faces = entryFacesFor(font)
+            assertThat(type.foundWord.fontFamily).isEqualTo(faces.headline)
+            assertThat(type.entryTitle.fontFamily).isEqualTo(faces.headline)
+            for (style in listOf(type.entryWord, type.entryKind, type.entryMeaning)) {
+                assertThat(style.fontFamily).isEqualTo(faces.text)
+            }
+            assertThat(type.entryKind.fontStyle).isEqualTo(FontStyle.Italic)
+        }
+        // Neither bundled sans draws a word's entry; the phone's own face draws all of its player's.
+        assertThat(entryFacesFor(AppFont.GOOGLE_SANS).text).isNotEqualTo(familyFor(AppFont.GOOGLE_SANS))
+        assertThat(entryFacesFor(AppFont.INTER).text).isEqualTo(entryFacesFor(AppFont.GOOGLE_SANS).text)
+        assertThat(entryFacesFor(AppFont.SYSTEM).text).isEqualTo(familyFor(AppFont.SYSTEM))
     }
 }

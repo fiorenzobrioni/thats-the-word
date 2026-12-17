@@ -42,7 +42,9 @@ KEYLINE = 28.0
 
 # The family's palette, the tones this mark uses: (light, base, deep). BERRY is the app's colour:
 # the free hue farthest from the sisters' green, coral and indigo (PLANNING.md §15, «The mark»).
-BERRY = ("D86BBE", "AE3790", "7E1D68")
+# Its light tone is halfway between the first one (D86BBE) and the base: on the owner's phone the
+# upper left corner read as pink, not as berry (PLANNING.md §15, 17 Dec 2026, «The accent»).
+BERRY = ("C351A7", "AE3790", "7E1D68")
 SUN = ("FFD36A", "FDB528", "F28C17")
 WHITE = ("FFFFFF", "F4F7FB", "E3EAF4")
 

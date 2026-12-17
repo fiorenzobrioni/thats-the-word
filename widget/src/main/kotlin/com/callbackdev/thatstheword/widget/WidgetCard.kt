@@ -51,7 +51,7 @@ import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
 import androidx.glance.unit.ColorProvider
-import com.callbackdev.thatstheword.core.designsystem.theme.CARD_TILE_RIM_ALPHA
+import com.callbackdev.thatstheword.core.designsystem.theme.FeedbackColors
 import com.callbackdev.thatstheword.core.designsystem.theme.FinishedGround
 import com.callbackdev.thatstheword.core.designsystem.theme.WidgetDress
 import com.callbackdev.thatstheword.core.designsystem.theme.finishedGround
@@ -85,15 +85,16 @@ fun widgetDressFor(context: Context, palette: AppPalette, wallpaperColors: Boole
  * @property primary a language's name, the eyebrow's words; [secondary] the quieter lines.
  * @property frame an empty tile's outline: the ink, thinned, so it reads on any ground.
  * @property sunk a word missed's tiles: the ink, faint, sunk into whatever ground is under it.
- * @property rim the light edge round a word found's tiles where the ground is dark: the right
- *   place's ink blue is as dark as the cards' colours; null on a light ground.
+ * @property found a word found's tiles: the right place's ink blue on a light ground; on a dark
+ *   one its light tone, as the ink blue is the cards' own darkness (1.05:1 from the blue). The
+ *   ink blue is there to carry a white letter, and the card's tiles carry none.
  */
 data class CardPalette(
     val primary: Color,
     val secondary: Color,
     val frame: Color,
     val sunk: Color,
-    val rim: Color?,
+    val found: Color,
     val darkGround: Boolean,
 ) {
     val primaryInk: ColorProvider get() = ColorProvider(primary)
@@ -116,7 +117,7 @@ fun cardPaletteFor(ink: WidgetInk, dress: WidgetDress): CardPalette {
         secondary = secondary,
         frame = primary.copy(alpha = FRAME_ALPHA),
         sunk = primary.copy(alpha = SUNK_ALPHA),
-        rim = if (ink.darkGround) Color.White.copy(alpha = CARD_TILE_RIM_ALPHA) else null,
+        found = if (ink.darkGround) FeedbackColors.RightPlaceRim else FeedbackColors.RightPlace,
         darkGround = ink.darkGround,
     )
 }

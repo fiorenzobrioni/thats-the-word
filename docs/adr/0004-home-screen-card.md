@@ -3,7 +3,8 @@
 - Status: accepted (the owner asked for the card in 1.0, PLANNING §15, Open 15)
 - Date: 2026-11-13
 - Amended: 16 Dec 2026 (owner: the card's settings made the family's; decisions 1, 3, 6, 8 and 9,
-  PLANNING §15, 16 Dec 2026)
+  PLANNING §15, 16 Dec 2026); 17 Dec 2026 (owner: the found tiles' light tone and the clay card
+  by default; decisions 1 and 3, PLANNING §15, 17 Dec 2026)
 
 ## Context
 
@@ -25,8 +26,8 @@ three languages, drawn as its own tiles.
    launcher's face (`textEm`, a 6% margin); the guarded load that never leaves Glance's spinner on
    screen; `WidgetRefresh`'s revision, so a live session reloads; the receiver's cleanup that never
    finishes a pending result twice. The seven colours are the family's, hex for hex, in the design
-   system's `WidgetPalette.kt`: blue `#0F3B6B` (the default), azure `#0F5580`, green `#17572E`,
-   teal `#0F5B5B`, plum `#4A2C63`, clay `#7A3320`, ochre `#5C4A0E` (the seventh since 16 Dec 2026,
+   system's `WidgetPalette.kt`: blue `#0F3B6B`, azure `#0F5580`, green `#17572E`,
+   teal `#0F5B5B`, plum `#4A2C63`, clay `#7A3320` (the default since 17 Dec 2026, blue's before), ochre `#5C4A0E` (the seventh since 16 Dec 2026,
    the family's since 15 Nov), each a dark ground under white ink.
 
 2. **One card, «Today's word»** (amended 16 Dec 2026: and a second, decision 10). Not the family's pair: the game has one thing to say on a home
@@ -38,9 +39,13 @@ three languages, drawn as its own tiles.
    at the size shown (`TilesPainter`): rounded corners in the game's proportion, a circle and an
    outline are the drawings boxes cannot build, and a see-through card has no ground of its own
    to fake them with. The feedback's colours stay the game's own on every ground. Because the
-   right place's ink blue is as dark as the card's colours, a word found's tiles carry a light rim
-   on a dark ground, 3:1 from each of the seven colours (`ContrastTest`) and from every shade a
-   finish lays under it (`WidgetFinishTest`). A word under way leads with
+   right place's ink blue is as dark as the card's colours (1.05:1 from the blue), a word found's
+   tiles on a dark ground are filled with the right place's light tone, `#9DB0EA`
+   (`FeedbackColors.RightPlaceRim`, the game's own), with no rim: the ink blue is there to carry a
+   white letter, and the card's tiles carry none (amended 17 Dec 2026; a white rim round ink-blue
+   tiles before, which on the blue card read as five outlines, near a word waiting's). They stand
+   3:1 from each of the seven colours (`ContrastTest`) and from every shade a finish lays under
+   them (`WidgetFinishTest`); on a light ground they keep the ink blue. A word under way leads with
    the elsewhere's amber circle, the calendar's glyph for a game begun, so waiting and under way
    differ by shape as well as by their words. Every row says its state in words too, and TalkBack
    reads it as one sentence.
@@ -97,7 +102,7 @@ three languages, drawn as its own tiles.
      sliver of its run stretched between them (the whole strip where a card reads right to left).
      A flat card is painted exactly as before, and so is a card at no opacity.
    - **The tiles do not change**: the feedback's colours stay the game's own, and a word found's
-     rim keeps 3:1 from every shade a finish paints. The ink rule (`widgetInk`) does not change: a
+     tiles keep 3:1 from every shade a finish paints. The ink rule (`widgetInk`) does not change: a
      finish never decides an ink.
    - The settings offer it as a group of its own after the ground: four tiles side by side, each
      the card's own ground so finished, the name under it (two over two at a large text size).

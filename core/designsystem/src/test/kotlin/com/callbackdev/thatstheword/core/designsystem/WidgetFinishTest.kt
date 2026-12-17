@@ -3,7 +3,7 @@ package com.callbackdev.thatstheword.core.designsystem
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
-import com.callbackdev.thatstheword.core.designsystem.theme.CARD_TILE_RIM_ALPHA
+import com.callbackdev.thatstheword.core.designsystem.theme.FeedbackColors
 import com.callbackdev.thatstheword.core.designsystem.theme.contrastRatio
 import com.callbackdev.thatstheword.core.designsystem.theme.finishedGround
 import com.callbackdev.thatstheword.core.designsystem.theme.oklabDistance
@@ -204,16 +204,16 @@ class WidgetFinishTest {
     }
 
     @Test
-    fun `a word found's rim stands out on every colour a finish paints`() {
-        // The right place's ink blue is as dark as the card colours: its tiles' light rim keeps
-        // 3:1 from every shade a finish lays under it, as from the flat card (`ContrastTest`).
-        for (ground in colourGrounds) {
+    fun `a word found stands out on every colour a finish paints`() {
+        // On a dark card a word found's tiles are the right place's light tone (`CardPalette.found`):
+        // 3:1 from every shade a finish lays under it, as from the flat card (`ContrastTest`), on
+        // the seven colours and on every dark dress's surface.
+        for (ground in colourGrounds + surfaceGrounds.filter { it.base.luminance() < 0.5f }) {
             for (finish in finishes) {
                 val painted = requireNotNull(finishedGround(finish, ground.base, ground.inks, ground.appHue))
                 for (color in painted.colors) {
-                    val rim = Color.White.copy(alpha = CARD_TILE_RIM_ALPHA).compositeOver(color)
-                    val ratio = contrastRatio(rim, color)
-                    assertTrue("$finish on ${ground.name}: the rim is $ratio:1", ratio >= 3f)
+                    val ratio = contrastRatio(FeedbackColors.RightPlaceRim, color)
+                    assertTrue("$finish on ${ground.name}: the found tiles are $ratio:1", ratio >= 3f)
                 }
             }
         }

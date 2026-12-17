@@ -1,6 +1,7 @@
 package com.callbackdev.thatstheword.widget
 
 import androidx.compose.ui.graphics.Color
+import com.callbackdev.thatstheword.core.designsystem.theme.FeedbackColors
 import com.callbackdev.thatstheword.core.designsystem.theme.widgetDress
 import com.callbackdev.thatstheword.core.model.AppPalette
 import com.callbackdev.thatstheword.core.model.WidgetGround
@@ -45,11 +46,11 @@ class WidgetInkTest {
     }
 
     @Test
-    fun `a word found's tiles carry a rim wherever the ground is dark, and only there`() {
+    fun `a word found's tiles take the light tone wherever the ground is dark, and only there`() {
         val dress = widgetDress(AppPalette.VIVID)
-        assertThat(cardPaletteFor(WidgetInk.OVER_COLOR, dress).rim).isNotNull()
-        assertThat(cardPaletteFor(WidgetInk.ON_DARK, dress).rim).isNotNull()
-        assertThat(cardPaletteFor(WidgetInk.ON_LIGHT, dress).rim).isNull()
+        assertThat(cardPaletteFor(WidgetInk.OVER_COLOR, dress).found).isEqualTo(FeedbackColors.RightPlaceRim)
+        assertThat(cardPaletteFor(WidgetInk.ON_DARK, dress).found).isEqualTo(FeedbackColors.RightPlaceRim)
+        assertThat(cardPaletteFor(WidgetInk.ON_LIGHT, dress).found).isEqualTo(FeedbackColors.RightPlace)
         assertThat(cardPaletteFor(WidgetInk.OVER_COLOR, dress).primary).isEqualTo(Color.White)
         assertThat(cardPaletteFor(WidgetInk.ON_LIGHT, dress).primary).isEqualTo(dress.lightScheme.onSurface)
     }

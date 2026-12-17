@@ -69,7 +69,7 @@ class WidgetConfigScreenTest {
     fun `a ground and a colour, chosen and kept`() {
         draw(placed = DpSize(340.dp, 189.dp))
         compose.onNodeWithText("As placed").assertIsSelected()
-        compose.onNodeWithTag(WidgetConfigTags.color(WidgetCardColor.BLUE)).assertIsSelected()
+        compose.onNodeWithTag(WidgetConfigTags.color(WidgetCardColor.CLAY)).assertIsSelected()
         compose.onNodeWithTag(WidgetConfigTags.color(WidgetCardColor.PLUM)).performScrollTo().performClick()
         assertThat(look.cardColor).isEqualTo(WidgetCardColor.PLUM)
         compose.onNodeWithText("Plum").assertExists()

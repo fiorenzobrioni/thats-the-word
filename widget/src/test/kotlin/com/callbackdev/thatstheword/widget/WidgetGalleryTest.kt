@@ -66,7 +66,7 @@ class WidgetGalleryTest {
             WidgetLook(ground = WidgetGround.SYSTEM),
             WidgetLook(ground = WidgetGround.LIGHT, opacityPct = 70),
             WidgetLook(ground = WidgetGround.COLOR, opacityPct = 30),
-        ) + WidgetCardColor.entries.drop(1).map { WidgetLook(cardColor = it) }
+        ) + WidgetCardColor.entries.filter { it != WidgetLook().cardColor }.map { WidgetLook(cardColor = it) }
         listOf(false, true).forEach { lightWallpaper ->
             val board = HomeBoard(context)
             looks.forEach { look ->

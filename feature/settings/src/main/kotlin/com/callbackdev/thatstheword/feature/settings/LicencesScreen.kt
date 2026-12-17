@@ -47,6 +47,7 @@ private val GAME =
 private val TYPEFACES = listOf(
     Credit(R.string.licences_google_sans, R.string.licences_google_sans_gives, R.string.licences_ofl),
     Credit(R.string.licences_inter, R.string.licences_inter_gives, R.string.licences_ofl),
+    Credit(R.string.licences_newsreader, R.string.licences_newsreader_gives, R.string.licences_ofl),
 )
 
 private val WORDS = listOf(

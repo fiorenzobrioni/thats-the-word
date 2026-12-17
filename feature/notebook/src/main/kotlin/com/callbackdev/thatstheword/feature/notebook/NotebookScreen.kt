@@ -270,7 +270,7 @@ private fun WordRow(
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(word.written, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                    Text(word.written, style = ThatsTheWordTheme.type.entryWord, modifier = Modifier.weight(1f))
                     if (showLanguage) {
                         val name = stringResource(languageName(word.language))
                         Text(
@@ -284,7 +284,7 @@ private fun WordRow(
                 first?.let {
                     Text(
                         text = it,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = ThatsTheWordTheme.type.entryMeaning,
                         maxLines = if (open) Int.MAX_VALUE else 2,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -307,13 +307,12 @@ private fun WordRow(
                     word.partOfSpeech?.let {
                         Text(
                             text = it,
-                            style = MaterialTheme.typography.bodySmall,
-                            fontStyle = FontStyle.Italic,
+                            style = ThatsTheWordTheme.type.entryKind,
                             color = colors.onSurfaceVariant,
                         )
                     }
                     if (word.translations != null && word.meaning != null) {
-                        Text(word.meaning, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+                        Text(word.meaning, style = ThatsTheWordTheme.type.entryMeaning, color = colors.onSurfaceVariant)
                     }
                     Text(
                         text = pluralStringResource(

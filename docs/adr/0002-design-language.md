@@ -23,7 +23,8 @@ and more motion, haptics and sound, its own fixed feedback colours, light and da
    motion, read live), `PageWidth.kt` (the centred column on an open foldable). Vivid is the
    default and dynamic colour is off by default, as in the family (the default dress is Paper
    since 17 Dec 2026, the game's own choice: ADR 0007, decision 6). Both fonts are the same files
-   (OFL, credited in `licenses/`); Google Sans covers Italian's accents and Spanish's ñ, ¿ and ¡
+   (OFL, credited in `licenses/`; a third face, the serif Newsreader, is the game's own, for a
+   word and its meaning: ADR 0007, decision 9); Google Sans covers Italian's accents and Spanish's ñ, ¿ and ¡
    (checked on 12 Nov 2026). Not carried: the widget palette (no widget), the settings rows and
    status cards (they come with the phase that draws them).
 2. **The game's own type roles**, next to Material's: `wordmark` (the name, bold, tracked

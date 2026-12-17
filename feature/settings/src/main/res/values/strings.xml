@@ -182,6 +182,7 @@
     <string name="licences_section_typefaces">Typefaces</string>
     <string name="licences_google_sans_gives">The default typeface, bundled, cut down to the letters the game prints.</string>
     <string name="licences_inter_gives">The second typeface, bundled.</string>
+    <string name="licences_newsreader_gives">The face of a word and of what it means, bundled.</string>
     <string name="licences_section_words">The words</string>
     <string name="licences_hunspell_it_gives">The Italian words a guess may be.</string>
     <string name="licences_hunspell_es_gives">The Spanish words a guess may be.</string>
@@ -199,6 +200,7 @@
     <string name="licences_game_licence" translatable="false">GNU General Public License v3.0 or later</string>
     <string name="licences_google_sans" translatable="false">Google Sans</string>
     <string name="licences_inter" translatable="false">Inter, by Rasmus Andersson</string>
+    <string name="licences_newsreader" translatable="false">Newsreader, by Production Type</string>
     <string name="licences_ofl" translatable="false">SIL Open Font License 1.1</string>
     <string name="licences_hunspell_it" translatable="false">Hunspell Italian dictionary, LibreItalia (5.1.1)</string>
     <string name="licences_hunspell_es" translatable="false">Hunspell Spanish dictionaries, RLA-ES (2.9)</string>

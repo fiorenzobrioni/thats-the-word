@@ -119,7 +119,8 @@ internal fun EndCard(
                     maxFontSize = wordStyle.fontSize,
                     stepSize = 2.sp,
                 ),
-                modifier = Modifier.semantics { heading() },
+                // Room for an accent under the line above: the serif's capitals and accents stand tall.
+                modifier = Modifier.padding(top = 4.dp).semantics { heading() },
             )
             // The word and what it means read as one entry; how the game went comes after it.
             val meaning = state.solutionMeaning?.takeIf { it.known }
@@ -301,10 +302,11 @@ internal fun SolutionMeaning(meaning: MeaningUi) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
+        // In the dictionary's face (PLANNING.md §7.13), as the word above it.
         meaning.translations?.let {
             Text(
                 text = it,
-                style = MaterialTheme.typography.titleMedium.balanced(),
+                style = ThatsTheWordTheme.type.entryWord,
                 textAlign = TextAlign.Center,
             )
         }
@@ -312,8 +314,7 @@ internal fun SolutionMeaning(meaning: MeaningUi) {
             // As a dictionary writes it: the part of speech in italics, before the definition.
             Text(
                 text = it,
-                style = MaterialTheme.typography.bodySmall,
-                fontStyle = FontStyle.Italic,
+                style = ThatsTheWordTheme.type.entryKind,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
@@ -321,7 +322,7 @@ internal fun SolutionMeaning(meaning: MeaningUi) {
         meaning.meaning?.let {
             Text(
                 text = it,
-                style = MaterialTheme.typography.bodyMedium.balanced(),
+                style = ThatsTheWordTheme.type.entryMeaning.balanced(),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
             )
@@ -378,7 +379,7 @@ private fun TriedWord(word: TriedWordUi, onToggle: (Int) -> Unit) {
                 .semantics(mergeDescendants = true) {},
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            Text(meaning.written, style = MaterialTheme.typography.titleMedium)
+            Text(meaning.written, style = ThatsTheWordTheme.type.entryWord)
             meaning.lemma?.let {
                 Text(
                     text = stringResource(R.string.end_form_of, it),
@@ -386,19 +387,18 @@ private fun TriedWord(word: TriedWordUi, onToggle: (Int) -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            meaning.translations?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            meaning.translations?.let { Text(it, style = ThatsTheWordTheme.type.entryMeaning) }
             meaning.partOfSpeech?.let {
                 Text(
                     text = it,
-                    style = MaterialTheme.typography.bodySmall,
-                    fontStyle = FontStyle.Italic,
+                    style = ThatsTheWordTheme.type.entryKind,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
             meaning.meaning?.let {
                 Text(
                     text = it,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = ThatsTheWordTheme.type.entryMeaning,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }

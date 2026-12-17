@@ -269,7 +269,8 @@ game. Each stands alone.
 [GPL-3.0-or-later](./LICENSE) © 2026 Fiorenzo Brioni. The name *That's The Word* and its mark are
 not covered by the licence.
 
-[Google Sans](https://fonts.google.com/specimen/Google+Sans) and
-[Inter](https://github.com/rsms/inter) under the SIL Open Font License 1.1. The word data will
+[Google Sans](https://fonts.google.com/specimen/Google+Sans),
+[Inter](https://github.com/rsms/inter) and
+[Newsreader](https://github.com/productiontype/Newsreader) under the SIL Open Font License 1.1. The word data will
 come from free sources, each credited with its licence. Full attributions in
 [licenses/](./licenses/).

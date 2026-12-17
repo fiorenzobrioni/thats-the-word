@@ -173,6 +173,7 @@
     <string name="licences_section_typefaces">Tipografías</string>
     <string name="licences_google_sans_gives">La tipografía predeterminada, incluida, reducida a las letras que imprime el juego.</string>
     <string name="licences_inter_gives">La segunda tipografía, incluida.</string>
+    <string name="licences_newsreader_gives">La tipografía de una palabra y de su significado, incluida.</string>
     <string name="licences_section_words">Las palabras</string>
     <string name="licences_hunspell_it_gives">Las palabras italianas que puede ser un intento.</string>
     <string name="licences_hunspell_es_gives">Las palabras españolas que puede ser un intento.</string>

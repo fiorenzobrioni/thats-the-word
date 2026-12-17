@@ -173,6 +173,7 @@
     <string name="licences_section_typefaces">Caratteri</string>
     <string name="licences_google_sans_gives">Il carattere predefinito, incluso, ridotto alle lettere che il gioco stampa.</string>
     <string name="licences_inter_gives">Il secondo carattere, incluso.</string>
+    <string name="licences_newsreader_gives">Il carattere di una parola e del suo significato, incluso.</string>
     <string name="licences_section_words">Le parole</string>
     <string name="licences_hunspell_it_gives">Le parole italiane che un tentativo può essere.</string>
     <string name="licences_hunspell_es_gives">Le parole spagnole che un tentativo può essere.</string>

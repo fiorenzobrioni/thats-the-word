@@ -746,7 +746,7 @@ private fun GridWord(grid: GridUi, first: Boolean) {
         Column(Modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
                 text = grid.solutionWritten,
-                style = MaterialTheme.typography.headlineSmall,
+                style = ThatsTheWordTheme.type.entryTitle,
                 textAlign = TextAlign.Center,
             )
             Text(

@@ -2,8 +2,8 @@
 
 - Status: decisions 1 to 5 accepted by the owner (PLANNING §15, 17 Dec 2026, «The premium pass: a
   thickness, and the start page's order» and «The accent, and the mark's light corner»);
-  decisions 6 to 8 too («The warm dress by default», «The win moment, and the small gestures»);
-  decision 9 names what the owner confirmed and is not built yet (Open 38).
+  decisions 6 to 9 too («The warm dress by default», «The win moment, and the small gestures»,
+  «The dictionary's face»). Nothing of it waits to be built.
   Adds to ADR 0002, whose decisions stand.
 - Date: 2026-12-17
 
@@ -62,14 +62,17 @@ hand of a small suite of games.
    badge, no sound added: the page is rearranged around the word.
 8. **A piece moves as a hand would move it**: a tile set down turns a little before it lies
    straight. A page's numbers may grow to their value, never past it.
-9. **Confirmed, to build** (Open 38): a serif voice for a word and its meaning. It amends this
-   ADR when it is built.
+9. **A word is quoted, in a face of its own.** The game speaks in its sans; a word and what it
+   means are set in a serif, Newsreader, through type roles of their own (PLANNING §7.13): the
+   word a game ends on, the entries under it, the notebook. Two voices, never mixed in one
+   line; the app's own lines stay in the sans. A player who chose the phone's own face keeps
+   it everywhere.
 
 ## For a second game
 
 The roles live in `:core:designsystem`, with no word game in their names where none is needed:
 `TILE_LIP`, `KEY_LIP`, `Color.lip()`, `MarkStyle.lip`, `drawRaisedTile`, `accent()`,
-`accentButtonColors()`. A second game copies the
+`accentButtonColors()`, the entry's type roles. A second game copies the
 design system as this one copied the family's (ADR 0002, decision 1) and keeps: the two layers,
 the edge and its proportions, the piece that sinks when it is out, the key that travels, the page
 around one thing, the accent's three uses. It brings its own: its launcher colour and the tone

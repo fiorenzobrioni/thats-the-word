@@ -44,6 +44,9 @@ All notable changes to That's The Word are documented here. The format follows
   them.
 - A start page around today's word: under it the calendar, then every other way to play as one
   short list. Touch a way and it opens in place, with its choices and its button.
+- A dictionary's face: a word found, what it means, the words you tried and the notebook's
+  entries are set in a serif, Newsreader, as a dictionary would print them. With the phone's
+  own typeface chosen in Settings, they stay in it.
 - A word found has its moment: the rows not played close, «That’s the word.» is said larger,
   and the word stands large on its card with what it means right under it.
 - Small gestures: a tile turns a little as its letter is set down, and the progress page's

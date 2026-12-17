@@ -424,6 +424,13 @@ class HomeScreenTest {
     }
 
     @Test
+    @Config(qualifiers = "en-rGB-w320dp-h640dp-xhdpi")
+    fun `on the narrowest phone, today's five tiles are still five squares`() {
+        draw()
+        compose.walkPage(hasTestTag(HomeTags.PAGE), "home-narrow")
+    }
+
+    @Test
     @Config(qualifiers = "en-rGB-w411dp-h891dp-xxhdpi", fontScale = 2f)
     fun `at twice the text size`() {
         draw()

@@ -14,6 +14,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
@@ -72,6 +73,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import com.callbackdev.thatstheword.core.designsystem.components.Eyebrow
 import com.callbackdev.thatstheword.core.designsystem.components.GameTile
@@ -401,7 +403,8 @@ private fun TodayCard(state: HomeUiState, onPlay: () -> Unit, onProgress: () -> 
 /**
  * Five tiles without letters: the word found fills them with the right place's ink, one by one
  * as a row is revealed; a word missed sinks them; a word to find leaves them empty. Drawing only:
- * the sentence under them says it.
+ * the sentence under them says it. On a window too narrow for five tiles at their size they are
+ * smaller, all five alike: a row never squeezes its last tile.
  */
 @Composable
 private fun TodayTiles(status: DayStatus) {
@@ -410,17 +413,20 @@ private fun TodayTiles(status: DayStatus) {
         DayStatus.MISSED -> Mark.ABSENT
         DayStatus.NOT_PLAYED, DayStatus.IN_PROGRESS -> null
     }
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = Modifier.clearAndSetSemantics {},
+    BoxWithConstraints(
+        modifier = Modifier.fillMaxWidth().clearAndSetSemantics {},
+        contentAlignment = Alignment.Center,
     ) {
-        repeat(GameSetup.LENGTH) { i ->
-            GameTile(
-                letter = null,
-                mark = mark,
-                size = TODAY_TILE,
-                revealDelayMillis = TILES_DELAY_MILLIS + i * ThatsTheWordMotion.TILE_STAGGER_MILLIS,
-            )
+        val tile = min(TODAY_TILE, (maxWidth - TODAY_TILE_GAP * (GameSetup.LENGTH - 1)) / GameSetup.LENGTH)
+        Row(horizontalArrangement = Arrangement.spacedBy(TODAY_TILE_GAP)) {
+            repeat(GameSetup.LENGTH) { i ->
+                GameTile(
+                    letter = null,
+                    mark = mark,
+                    size = tile,
+                    revealDelayMillis = TILES_DELAY_MILLIS + i * ThatsTheWordMotion.TILE_STAGGER_MILLIS,
+                )
+            }
         }
     }
 }
@@ -1133,6 +1139,7 @@ object HomeTags {
 private val SECTION_GAP = 16.dp
 private val ChoiceShape = RoundedCornerShape(20.dp)
 private val TODAY_TILE = 48.dp
+private val TODAY_TILE_GAP = 6.dp
 
 /** The tiles fill once the card has arrived. */
 private const val TILES_DELAY_MILLIS = 350L

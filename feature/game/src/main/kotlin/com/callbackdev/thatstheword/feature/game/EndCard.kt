@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -46,8 +47,10 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.callbackdev.thatstheword.core.designsystem.icons.GameIcons
 import com.callbackdev.thatstheword.core.designsystem.sound.GameSound
 import com.callbackdev.thatstheword.core.designsystem.theme.GroupShape
@@ -102,13 +105,31 @@ internal fun EndCard(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.clearAndSetSemantics { contentDescription = theWord },
             )
-            // As it is written, with its accents: the key form is only how it is typed.
+            // As it is written, with its accents: the key form is only how it is typed. The largest
+            // word of the game, on one line: a long one is drawn smaller, never broken.
+            val wordStyle = ThatsTheWordTheme.type.foundWord
             Text(
                 text = state.solutionWritten,
-                style = MaterialTheme.typography.displaySmall,
+                style = wordStyle,
                 textAlign = TextAlign.Center,
+                maxLines = 1,
+                softWrap = false,
+                autoSize = TextAutoSize.StepBased(
+                    minFontSize = MaterialTheme.typography.headlineSmall.fontSize,
+                    maxFontSize = wordStyle.fontSize,
+                    stepSize = 2.sp,
+                ),
                 modifier = Modifier.semantics { heading() },
             )
+            // The word and what it means read as one entry; how the game went comes after it.
+            val meaning = state.solutionMeaning?.takeIf { it.known }
+            if (meaning != null) {
+                SolutionMeaning(meaning)
+                HorizontalDivider(
+                    Modifier.padding(top = 14.dp, bottom = 8.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                )
+            }
             Text(
                 text = if (won) {
                     pluralStringResource(R.plurals.end_found_in, state.attemptsUsed, state.attemptsUsed, state.attempts)
@@ -122,7 +143,6 @@ internal fun EndCard(
                 textAlign = TextAlign.Center,
             )
             state.ladder?.let { LadderLine(it) }
-            state.solutionMeaning?.let { SolutionMeaning(it) }
             if (state.solutionKept && !state.practice) {
                 KeptLine()
             }
@@ -241,7 +261,8 @@ private fun LadderLine(ladder: LadderUi) {
 /**
  * The end's line: it rises a little and settles, as on the start page; a fade under reduced motion.
  * The line a word [found] is greeted with, the one the game is named after, is said in the app's
- * own colour (PLANNING.md §7.12); a word missed is said in the page's ink, quietly.
+ * own colour (PLANNING.md §7.12) and a size up, firmly; a word missed is said in the page's ink,
+ * quietly.
  */
 @Composable
 internal fun Headline(text: String, found: Boolean) {
@@ -250,7 +271,11 @@ internal fun Headline(text: String, found: Boolean) {
     LaunchedEffect(Unit) { progress.animateTo(1f, ThatsTheWordMotion.playful(reduced)) }
     Text(
         text = text,
-        style = MaterialTheme.typography.headlineSmall.balanced(),
+        style = if (found) {
+            MaterialTheme.typography.headlineMedium.balanced().copy(fontWeight = FontWeight.SemiBold)
+        } else {
+            MaterialTheme.typography.headlineSmall.balanced()
+        },
         color = if (found) accent().ink else MaterialTheme.colorScheme.onSurface,
         textAlign = TextAlign.Center,
         modifier = Modifier.graphicsLayer {

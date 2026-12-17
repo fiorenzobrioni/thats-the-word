@@ -44,6 +44,7 @@ import com.callbackdev.thatstheword.core.designsystem.theme.markStyle
 import com.callbackdev.thatstheword.core.designsystem.theme.reducedMotion
 import com.callbackdev.thatstheword.core.model.Mark
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlin.math.hypot
 
 /**
@@ -54,7 +55,8 @@ import kotlin.math.hypot
  * mark keeps it, in its own colour, deeper; an absent letter loses it and sinks, and an empty tile
  * is a place still to fill, flat. The letter stands in the middle of the face, above the edge.
  *
- * The motion is the game's: a letter typed pops (1.08 and back) on the game's spring; a mark is
+ * The motion is the game's: a letter typed pops (1.08 and back) on the game's spring, and turns a
+ * little as it does, a tile set down by a hand, never twice quite the same way; a mark is
  * revealed by its colour filling the tile from its centre while the corner moves to its shape,
  * never a flip; [celebrateDelayMillis] lifts the tile and lets it settle, for a word found. Under
  * reduced motion every one of these is a fade at the same moment. Everything happens on the tile's
@@ -87,13 +89,25 @@ fun GameTile(
             reveal.animateTo(1f, ThatsTheWordMotion.playful(reduced))
         }
     }
-    // A letter typed pops; deleted, the tile is empty again at once.
+    // A letter typed pops, and turns a little as it is set down; deleted, the tile is empty and
+    // straight again at once.
     val pop = remember { Animatable(1f) }
+    val turn = remember { Animatable(0f) }
     LaunchedEffect(letter) {
         if (letter != null && mark == null && !reduced) {
             pop.snapTo(1f)
+            turn.snapTo(0f)
+            // The letter decides the side, so a row is not five tiles leaning the same way.
+            val side = if (letter.code % 2 == 0) SET_DOWN_TURN else -SET_DOWN_TURN
+            launch {
+                turn.animateTo(side, spring(dampingRatio = 1f, stiffness = 2400f))
+                turn.animateTo(0f, ThatsTheWordMotion.playful())
+            }
             pop.animateTo(POP_SCALE, spring(dampingRatio = 1f, stiffness = 2400f))
             pop.animateTo(1f, ThatsTheWordMotion.playful())
+        } else {
+            pop.snapTo(1f)
+            turn.snapTo(0f)
         }
     }
     val lift = remember { Animatable(0f) }
@@ -127,6 +141,7 @@ fun GameTile(
                 val scale = markScale * pop.value
                 scaleX = scale
                 scaleY = scale
+                rotationZ = turn.value
                 translationY = -lift.value * LIFT.toPx()
             }
             .drawBehind {
@@ -223,6 +238,9 @@ private const val LETTER_TO_TILE = 0.5f
 
 /** A letter typed: the tile pops this much and comes back. */
 private const val POP_SCALE = 1.08f
+
+/** A letter typed: how far its tile turns, in degrees, before it settles straight. */
+private const val SET_DOWN_TURN = 5f
 
 /** A word found: how high each tile of its row lifts. */
 private val LIFT = 10.dp

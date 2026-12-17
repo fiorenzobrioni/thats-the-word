@@ -113,6 +113,9 @@ private fun TextStyle.heading(family: FontFamily): TextStyle = copy(fontFamily =
  *   the text size's, so a row of tiles keeps its drawing at any text size.
  * @property heroNumber the one number a page is for (a streak, a score): bold, tracked in, tabular
  *   so the figures do not wobble as they change (64sp on a 68sp line, −0.02em).
+ * @property foundWord the word a game ends on, written as it is written (*città*): the largest
+ *   word of the game, 52sp, on a line that follows its size (a long word is drawn smaller to stay
+ *   on one line, and its line with it).
  */
 @Immutable
 data class ThatsTheWordType(
@@ -120,6 +123,7 @@ data class ThatsTheWordType(
     val eyebrow: TextStyle,
     val tileLetter: TextStyle,
     val heroNumber: TextStyle,
+    val foundWord: TextStyle,
 )
 
 private fun typeFor(family: FontFamily) = ThatsTheWordType(
@@ -152,6 +156,13 @@ private fun typeFor(family: FontFamily) = ThatsTheWordType(
         lineHeight = 68.sp,
         letterSpacing = (-0.02).em,
         fontFeatureSettings = TABULAR,
+    ),
+    foundWord = TextStyle(
+        fontFamily = family,
+        fontWeight = FontWeight.Medium,
+        fontSize = 52.sp,
+        lineHeight = 1.15.em,
+        letterSpacing = (-0.01).em,
     ),
 )
 

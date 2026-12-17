@@ -3,8 +3,10 @@ package com.callbackdev.thatstheword.feature.progress
 import androidx.annotation.StringRes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -122,6 +124,26 @@ internal fun LadderDistribution(statistics: Statistics, latestClimbed: Int?, mod
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         rows.forEachIndexed { index, row -> DistributionBar(row, row.count.toFloat() / most, index) }
     }
+}
+
+/**
+ * A number growing to [value], as the bars grow to their length: from nothing the first time it is
+ * drawn, from where it stood when a game changes it. Never past its value (no spring's bounce: a
+ * number that overshoots says something false), and at once under reduced motion.
+ */
+@Composable
+internal fun grown(value: Float): Float {
+    val reduced = reducedMotion()
+    val shown = remember { Animatable(0f) }
+    LaunchedEffect(value, reduced) {
+        if (reduced) {
+            shown.snapTo(value)
+        } else {
+            if (shown.value == 0f) delay(BAR_DELAY_MILLIS)
+            shown.animateTo(value, spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = GROWTH_STIFFNESS))
+        }
+    }
+    return shown.value
 }
 
 private data class DistributionRow(
@@ -400,3 +422,6 @@ private val LINE_WIDTH = 160.dp
 private const val MAX_TILES = 7
 private const val BAR_DELAY_MILLIS = 250L
 private const val BAR_STAGGER_MILLIS = 45L
+
+/** A number's growth: slow enough to be seen counting, over before the last bar has grown. */
+private const val GROWTH_STIFFNESS = 90f

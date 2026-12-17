@@ -67,6 +67,7 @@ import com.callbackdev.thatstheword.core.model.Language
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+import kotlin.math.roundToInt
 
 /**
  * The progress page (VISION §11, PLANNING.md §11 Phase 6), drawn from its state alone: the
@@ -74,8 +75,9 @@ import java.time.format.DateTimeFormatter
  * streaks, the distribution of the attempts and the hints and Hard counted apart; the milestones,
  * each reached on its date or with how near it is; and the way to your data.
  *
- * Its sections arrive one after another the first time it is drawn, its bars grow to their length;
- * a fade under reduced motion; nothing waits for them.
+ * Its sections arrive one after another the first time it is drawn, its bars grow to their length
+ * and its numbers to their value; under reduced motion they are there at once; nothing waits for
+ * them.
  */
 @Composable
 fun ProgressScreen(
@@ -205,10 +207,10 @@ private fun ModeStatistics(state: ProgressUiState) {
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(16.dp))
-        val share =
-            remember(statistics.winShare, locale) {
-                NumberFormat.getPercentInstance(locale).format(statistics.winShare)
-            }
+        val percent = remember(locale) { NumberFormat.getPercentInstance(locale) }
+        val share = remember(statistics.winShare, percent) { percent.format(statistics.winShare) }
+        // The number grows to its value with the bars; TalkBack is told the value itself.
+        val growing = grown(statistics.winShare.toFloat())
         val shareLine = stringResource(
             when (state.mode) {
                 ProgressMode.DAILY -> R.string.progress_share_daily
@@ -226,7 +228,7 @@ private fun ModeStatistics(state: ProgressUiState) {
                 .testTag(ProgressTags.SHARE),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(text = share, style = ThatsTheWordTheme.type.heroNumber)
+            Text(text = percent.format(growing), style = ThatsTheWordTheme.type.heroNumber)
             Text(
                 text = shareLine,
                 style = MaterialTheme.typography.bodyLarge.balanced(),
@@ -326,7 +328,10 @@ private fun FigureRow(vararg figures: Figure) {
                     .clearAndSetSemantics { contentDescription = "$text, ${figure.label}" },
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(text = text, style = MaterialTheme.typography.headlineMedium.tabular())
+                Text(
+                    text = grown(figure.value.toFloat()).roundToInt().toString(),
+                    style = MaterialTheme.typography.headlineMedium.tabular(),
+                )
                 Text(
                     text = figure.label,
                     style = MaterialTheme.typography.bodyMedium.balanced(),

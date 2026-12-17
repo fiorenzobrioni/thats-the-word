@@ -4,6 +4,7 @@ import android.view.HapticFeedbackConstants
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
@@ -268,7 +269,7 @@ fun GameScreen(
                         val climbing = remember { state.rows.isEmpty() && state.spentOnHints == 0 && !state.finished }
                         GivenRow(given, tile, climbing, reduced)
                     }
-                    Grid(state, tile, rowsAtStart, hintsAtStart, endedHere, revealMillis, reduced)
+                    Grid(state, tile, rowsAtStart, hintsAtStart, endedHere, revealMillis, reduced, ending)
                     when {
                         state.guided -> Coach(state.lessons, visible = !ending)
                         state.ladderTip -> LadderTip(visible = !ending)
@@ -444,10 +445,14 @@ private fun Grid(
     endedHere: Boolean,
     revealMillis: Long,
     reduced: Boolean,
+    ending: Boolean,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(TILE_GAP), modifier = Modifier.padding(vertical = 8.dp)) {
+    // Each row keeps its own gap above it, so the rows that close leave no gap behind.
+    Column(Modifier.padding(vertical = 8.dp)) {
         val rows = state.gridRows
+        var openDrawn = false
         for (row in 0 until rows) {
+            val gap = Modifier.padding(top = if (row > 0) TILE_GAP else 0.dp)
             val revealed = state.rows.getOrNull(row)
             val spent = row >= rows - state.spentOnHints
             when {
@@ -459,7 +464,7 @@ private fun Grid(
                     androidx.compose.runtime.key(row, "revealed") {
                         Row(
                             horizontalArrangement = Arrangement.spacedBy(TILE_GAP),
-                            modifier = Modifier.clearAndSetSemantics { contentDescription = sentence },
+                            modifier = gap.clearAndSetSemantics { contentDescription = sentence },
                         ) {
                             revealed.letters.forEachIndexed { i, letter ->
                                 GameTile(
@@ -474,33 +479,59 @@ private fun Grid(
                     }
                 }
 
-                row == state.rows.size && !state.finished && !spent -> TypingRow(state, row, tile, reduced)
+                row == state.rows.size && !state.finished && !spent -> TypingRow(state, row, tile, reduced, gap)
 
                 // A row spent on a hint: the first hint the last row, the next the row above, so
                 // a hint stays where it was drawn (PLANNING.md §7.3).
                 spent && state.takenHints.getOrNull(rows - 1 - row) != null -> {
                     val index = rows - 1 - row
                     androidx.compose.runtime.key(row, "hint") {
-                        HintRow(
-                            hint = state.takenHints[index],
-                            number = row + 1,
-                            length = state.length,
-                            tile = tile,
-                            animate = index >= hintsAtStart,
-                            reduced = reduced,
-                        )
+                        Box(gap) {
+                            HintRow(
+                                hint = state.takenHints[index],
+                                number = row + 1,
+                                length = state.length,
+                                tile = tile,
+                                animate = index >= hintsAtStart,
+                                reduced = reduced,
+                            )
+                        }
                     }
                 }
 
-                else -> {
-                    val description = if (spent) stringResource(R.string.row_spent, row + 1) else ""
+                spent -> {
+                    val description = stringResource(R.string.row_spent, row + 1)
                     Row(
                         horizontalArrangement = Arrangement.spacedBy(TILE_GAP),
-                        modifier = Modifier
-                            .graphicsLayer { alpha = if (spent) SPENT_ALPHA else 1f }
-                            .clearAndSetSemantics { if (spent) contentDescription = description },
+                        modifier = gap
+                            .graphicsLayer { alpha = SPENT_ALPHA }
+                            .clearAndSetSemantics { contentDescription = description },
                     ) {
                         repeat(state.length) { GameTile(letter = null, mark = null, size = tile) }
+                    }
+                }
+
+                // The rows not played, all of them as one: they close when the game is over, so
+                // the grid is the game as it went and the end's card comes up to it
+                // (PLANNING.md §7.4). A game opened when it was over never shows them.
+                !openDrawn -> {
+                    openDrawn = true
+                    val open = rows - state.spentOnHints - row
+                    AnimatedVisibility(
+                        visible = !ending,
+                        enter = EnterTransition.None,
+                        exit = ThatsTheWordMotion.exit(reduced),
+                    ) {
+                        Column(Modifier.clearAndSetSemantics {}) {
+                            repeat(open) { i ->
+                                Row(
+                                    horizontalArrangement = Arrangement.spacedBy(TILE_GAP),
+                                    modifier = Modifier.padding(top = if (row + i > 0) TILE_GAP else 0.dp),
+                                ) {
+                                    repeat(state.length) { GameTile(letter = null, mark = null, size = tile) }
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -510,7 +541,7 @@ private fun Grid(
 
 /** The row being typed: it shakes sideways when its word is refused (PLANNING.md §7.4). */
 @Composable
-private fun TypingRow(state: GameUiState, row: Int, tile: Dp, reduced: Boolean) {
+private fun TypingRow(state: GameUiState, row: Int, tile: Dp, reduced: Boolean, modifier: Modifier = Modifier) {
     val shake = remember { Animatable(0f) }
     val velocity = with(LocalDensity.current) { SHAKE_VELOCITY.toPx() }
     LaunchedEffect(state.refusal?.id) {
@@ -533,7 +564,7 @@ private fun TypingRow(state: GameUiState, row: Int, tile: Dp, reduced: Boolean) 
     }
     Row(
         horizontalArrangement = Arrangement.spacedBy(TILE_GAP),
-        modifier = Modifier
+        modifier = modifier
             .bringIntoViewRequester(inSight)
             .graphicsLayer { translationX = shake.value }
             .clearAndSetSemantics {

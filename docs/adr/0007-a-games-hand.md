@@ -2,8 +2,8 @@
 
 - Status: decisions 1 to 5 accepted by the owner (PLANNING §15, 17 Dec 2026, «The premium pass: a
   thickness, and the start page's order» and «The accent, and the mark's light corner»);
-  decision 6 too («The warm dress by default»); decision 7 lists what the owner confirmed and is
-  not built yet (Open 38).
+  decisions 6 to 8 too («The warm dress by default», «The win moment, and the small gestures»);
+  decision 9 names what the owner confirmed and is not built yet (Open 38).
   Adds to ADR 0002, whose decisions stand.
 - Date: 2026-12-17
 
@@ -56,8 +56,14 @@ hand of a small suite of games.
    family's Vivid (`AppPalette.DEFAULT`): on a warm, almost neutral ground the pieces' colours
    are the only colours on the page. Both dresses stay the family's, unchanged, and the
    player's choice in Settings is kept.
-7. **Confirmed, to build** (Open 38): the win moment; a serif voice for a word and its meaning;
-   the small gestures. Each amends this ADR when it is built.
+7. **The end of a game is a moment, made of what is already there.** The rows not played
+   close, the line a word found is greeted with is said larger, and the word stands as the
+   largest thing of the game with its meaning as one entry (PLANNING §7.4). No confetti, no
+   badge, no sound added: the page is rearranged around the word.
+8. **A piece moves as a hand would move it**: a tile set down turns a little before it lies
+   straight. A page's numbers may grow to their value, never past it.
+9. **Confirmed, to build** (Open 38): a serif voice for a word and its meaning. It amends this
+   ADR when it is built.
 
 ## For a second game
 

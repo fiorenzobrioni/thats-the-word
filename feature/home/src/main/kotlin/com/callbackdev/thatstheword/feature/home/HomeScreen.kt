@@ -76,6 +76,7 @@ import androidx.compose.ui.unit.sp
 import com.callbackdev.thatstheword.core.designsystem.components.Eyebrow
 import com.callbackdev.thatstheword.core.designsystem.components.GameTile
 import com.callbackdev.thatstheword.core.designsystem.components.PageGroup
+import com.callbackdev.thatstheword.core.designsystem.components.accentButtonColors
 import com.callbackdev.thatstheword.core.designsystem.components.arrive
 import com.callbackdev.thatstheword.core.designsystem.components.inkButtonColors
 import com.callbackdev.thatstheword.core.designsystem.icons.GameIcons
@@ -366,9 +367,12 @@ private fun TodayCard(state: HomeUiState, onPlay: () -> Unit, onProgress: () -> 
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(20.dp))
+                // The page's one button in the app's colour, while today's word is still to find:
+                // once it is over nothing presses, and the button is a page's like any other.
+                val toFind = today.status == DayStatus.NOT_PLAYED || today.status == DayStatus.IN_PROGRESS
                 Button(
                     onClick = onPlay,
-                    colors = inkButtonColors(),
+                    colors = if (toFind) accentButtonColors() else inkButtonColors(),
                     modifier = Modifier
                         .heightIn(min = 56.dp)
                         .testTag(HomeTags.PLAY_TODAY),

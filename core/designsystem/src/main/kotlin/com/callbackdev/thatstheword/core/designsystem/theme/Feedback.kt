@@ -80,7 +80,7 @@ fun Modifier.markGround(ground: Color, shape: Shape, rim: Color? = null, rimWidt
     background(ground, shape).then(if (rim != null) Modifier.border(rimWidth, rim, shape) else Modifier)
 
 /** A page darker than this is a dark page: the dark dresses' grounds, and the wallpaper's. */
-private const val DARK_PAGE = 0.2f
+internal const val DARK_PAGE = 0.2f
 
 /** The rim's width on a tile, a key or a badge; a small glyph takes 1dp. */
 val RIM_WIDTH: Dp = 1.5.dp

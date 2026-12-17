@@ -1,8 +1,8 @@
 # ADR 0007: A game's own hand (a thickness, a page around one thing)
 
-- Status: decisions 1 to 4 accepted by the owner (PLANNING §15, 17 Dec 2026, «The premium pass: a
-  thickness, and the start page's order»); decision 5 lists what the owner confirmed and is not
-  built yet (Open 38), and the accent's tone waits for an answer (Open 37).
+- Status: decisions 1 to 5 accepted by the owner (PLANNING §15, 17 Dec 2026, «The premium pass: a
+  thickness, and the start page's order» and «The accent, and the mark's light corner»);
+  decision 6 lists what the owner confirmed and is not built yet (Open 38).
   Adds to ADR 0002, whose decisions stand.
 - Date: 2026-12-17
 
@@ -46,17 +46,23 @@ hand of a small suite of games.
    game's button always in sight, today's word, and its stake (the streak) is said there;
    everything else that can be played is one group of rows that open in place, one at a time. A
    way to play is added as a row, never as one more card.
-5. **Confirmed, to build** (Open 38): the app's colour used sparingly inside it (the tone, Open
-   37); the warm dress by default; the win moment; a serif voice for a word and its meaning; the
-   small gestures. Each amends this ADR when it is built.
+5. **The app's colour is spent inside the app, on very little** (PLANNING §7.12): one step
+   deeper than on the launcher (the «mora», `#96297C`), fixed like the feedback's colours, with
+   lighter tones of the same hue on a dark page. It marks the one thing to do today, a word
+   found, a milestone reached, and nothing else: a page never shows two buttons in it, and none
+   once the day's thing is done. The buttons of a page stay ink (ADR 0002).
+6. **Confirmed, to build** (Open 38): the warm dress by default; the win moment; a serif voice
+   for a word and its meaning; the small gestures. Each amends this ADR when it is built.
 
 ## For a second game
 
 The roles live in `:core:designsystem`, with no word game in their names where none is needed:
-`TILE_LIP`, `KEY_LIP`, `Color.lip()`, `MarkStyle.lip`, `drawRaisedTile`. A second game copies the
+`TILE_LIP`, `KEY_LIP`, `Color.lip()`, `MarkStyle.lip`, `drawRaisedTile`, `accent()`,
+`accentButtonColors()`. A second game copies the
 design system as this one copied the family's (ADR 0002, decision 1) and keeps: the two layers,
 the edge and its proportions, the piece that sinks when it is out, the key that travels, the page
-around one thing. It brings its own: its launcher colour, its pieces' shapes, its feedback.
+around one thing, the accent's three uses. It brings its own: its launcher colour and the tone
+of it that stands on a page, its pieces' shapes, its feedback.
 
 ## Consequences
 

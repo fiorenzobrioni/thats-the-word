@@ -53,6 +53,7 @@ import com.callbackdev.thatstheword.core.designsystem.sound.GameSound
 import com.callbackdev.thatstheword.core.designsystem.theme.GroupShape
 import com.callbackdev.thatstheword.core.designsystem.theme.ThatsTheWordMotion
 import com.callbackdev.thatstheword.core.designsystem.theme.ThatsTheWordTheme
+import com.callbackdev.thatstheword.core.designsystem.theme.accent
 import com.callbackdev.thatstheword.core.designsystem.theme.balanced
 import com.callbackdev.thatstheword.core.designsystem.theme.reducedMotion
 import com.callbackdev.thatstheword.core.domain.game.LadderPlay
@@ -83,7 +84,7 @@ internal fun EndCard(
     val locale = LocalConfiguration.current.locales[0]
     val won = state.state == GameState.WON
     Column(modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Headline(stringResource(if (won) R.string.game_found else R.string.game_not_found))
+        Headline(stringResource(if (won) R.string.game_found else R.string.game_not_found), found = won)
         Spacer(Modifier.height(20.dp))
         Column(
             Modifier
@@ -237,16 +238,20 @@ private fun LadderLine(ladder: LadderUi) {
     )
 }
 
-/** The end's line: it rises a little and settles, as on the start page; a fade under reduced motion. */
+/**
+ * The end's line: it rises a little and settles, as on the start page; a fade under reduced motion.
+ * The line a word [found] is greeted with, the one the game is named after, is said in the app's
+ * own colour (PLANNING.md §7.12); a word missed is said in the page's ink, quietly.
+ */
 @Composable
-internal fun Headline(text: String) {
+internal fun Headline(text: String, found: Boolean) {
     val reduced = reducedMotion()
     val progress = remember { Animatable(0f) }
     LaunchedEffect(Unit) { progress.animateTo(1f, ThatsTheWordMotion.playful(reduced)) }
     Text(
         text = text,
         style = MaterialTheme.typography.headlineSmall.balanced(),
-        color = MaterialTheme.colorScheme.primary,
+        color = if (found) accent().ink else MaterialTheme.colorScheme.onSurface,
         textAlign = TextAlign.Center,
         modifier = Modifier.graphicsLayer {
             alpha = progress.value.coerceIn(0f, 1f)
@@ -450,7 +455,8 @@ internal fun MilestoneNote(milestone: Milestone, onSound: (GameSound) -> Unit) {
         Text(
             text = eyebrow.uppercase(locale),
             style = ThatsTheWordTheme.type.eyebrow,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            // A milestone is the app's own moment: its short line in the app's colour.
+            color = accent().ink,
             modifier = Modifier.clearAndSetSemantics { contentDescription = eyebrow },
         )
         Spacer(Modifier.height(4.dp))

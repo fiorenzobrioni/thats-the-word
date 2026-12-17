@@ -72,7 +72,8 @@ and more motion, haptics and sound, its own fixed feedback colours, light and da
    overlapping contours merged, cut out of their tiles, so the ground shows through them in the
    themed icon too, written into the script as data so it keeps to the standard library. Measured:
    26.7 units of the 28, centred by its weight. The ground is the berry (`D86BBE` to `AE3790` to
-   `7E1D68`), the owner's choice among berry, raspberry, deep teal and ink, the free hues that are
+   `7E1D68`; its light end lowered to `C351A7` on 17 Dec 2026, the upper left corner reading as
+   pink on the owner's phone: PLANNING §7.12), the owner's choice among berry, raspberry, deep teal and ink, the free hues that are
    not violet; the README's badges take its deep tone, `7E1D68`. The script's XML, drawn, matches
    the board's drawing pixel for pixel.
 7. **Tests carried over**: `TypographyTest` (every Material role and the game's own follow the

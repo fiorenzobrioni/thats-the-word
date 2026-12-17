@@ -382,7 +382,7 @@ Every length from 3 to 8 is built with the same rules, measured in the report's 
 
 ### 7.1 The family's language, and where a game departs
 
-The family's design system, copied (ADR 0002): the generated dresses (Paper and Vivid), Google Sans, Inter or the phone's sans, the shapes, the springs, the page gutter, the accessibility checks; one sentence before a number; every number with the line that says what it means; no dead control. A game departs where it must (VISION §12): capitals with wide tracking for the name and the short lines above a title (`wordmark`, `eyebrow`), tiles, a keyboard, livelier springs for the game's moments (`ThatsTheWordMotion.playful`), sound, and colours of its own for the feedback that never follow the dress or the wallpaper. And, from the premium pass (the owner, §15, 17 Dec 2026; ADR 0007): what is played with has a thickness (the tiles and the keys, §7.2, §7.3), where the family's pages are flat, and the start page is ordered around its one thing to do (§7.11).
+The family's design system, copied (ADR 0002): the generated dresses (Paper and Vivid), Google Sans, Inter or the phone's sans, the shapes, the springs, the page gutter, the accessibility checks; one sentence before a number; every number with the line that says what it means; no dead control. A game departs where it must (VISION §12): capitals with wide tracking for the name and the short lines above a title (`wordmark`, `eyebrow`), tiles, a keyboard, livelier springs for the game's moments (`ThatsTheWordMotion.playful`), sound, and colours of its own for the feedback that never follow the dress or the wallpaper. And, from the premium pass (the owner, §15, 17 Dec 2026; ADR 0007): what is played with has a thickness (the tiles and the keys, §7.2, §7.3), where the family's pages are flat, and the start page is ordered around its one thing to do (§7.11); and the app's own colour is spent inside it, on very little (§7.12).
 
 ### 7.2 The feedback: colour and shape together (the owner's direction, 12 Nov 2026)
 
@@ -480,6 +480,25 @@ The start page (`HomeScreen`) had grown a card a mode, ten of the same weight un
 - **The notebook**, once it holds a word: one row, how many words it holds, the whole row the way in.
 
 No way to play lost a choice or a sentence; none is more than one touch further than it was, and free play, open with the page, is where it was. No glyph was drawn for the ways: their names say them, and a row of six small pictures would be noise.
+
+### 7.12 The accent (the owner, §15, 17 Dec 2026)
+
+The app's own colour, the launcher mark's berry, was nowhere inside the app. It is now, **one step deeper where it stands on a page**: the «mora», `#96297C` (`AccentColors`, `accent()`, `accentButtonColors()`). Like the feedback's colours it follows neither the dress nor the wallpaper: it is the game's signature. The hue is the only one free (the ink blue and the amber are the marks', green is the genre's, red reads as an error; the page's azure beside the marks would be a third colour, which is why the buttons are ink, §7.1).
+
+| Where the page is | A button's ground | Its words | The ink of a line |
+|---|---|---|---|
+| light | the mora, `#96297C` | white, 7.2:1 | the mora, 5.6:1 at the least |
+| dark | `#B23B95`, the launcher's middle tone a touch lighter, 3:1 from its card | white, 5.3:1 | the mora, lit, `#E48FCF`, 5.4:1 at the least |
+
+`ContrastTest` pins them on every dress's grounds. **It is spent on three things, and on no other without the owner's word**:
+
+- **the thing to do today**: the start page's button while today's word is to play or to take up. Once the word is found or missed nothing presses, and the button is ink like any other; a page never has two;
+- **a word found**: the line the game is named after, «That's the word.» / «Ecco la parola.» / «Esa es la palabra.», on the end card of every mode. A word missed is said in the page's ink;
+- **a milestone**, the moment it is reached: its short line in capitals on the end card.
+
+Everything else keeps the ink and the dress: the other ways' buttons, the level's choice, the progress page, Settings. The shared picture keeps the launcher's berry, as the mark does.
+
+**The launcher mark** keeps its berry; only the light end of its ground was lowered, from `#D86BBE` to `#C351A7` (halfway to the base tone): on the owner's phone the upper left corner read as pink. The ground now runs `#C351A7` to `#7E1D68`, still lit from the upper left, and the mora lies within it (`tools/draw_launcher_icon.py`).
 
 ---
 
@@ -733,7 +752,7 @@ As the family's: the same key, the store listing, the data safety form ("no data
 
 ### Open
 
-What is still to decide or to do, in one place, besides the steps of the phases in §11 (which keep their boxes there): a box opens here, with the reference to the log entry it comes from, and closes here, with the one that closes it. A new question is written here and asked before it is built. The owner answered 1 to 9, 11, 12 and 13 on 12 Nov 2026, and 14 to 17 on 13 Nov 2026, 27 and 28 on 14 Dec 2026; 23 to 26, 29 and 30 were closed on 15 Dec 2026, the owner leaving them to the review's advice, and 31 and 32 the same day, the owner taking their proposals; 33, 34 and 35 on 16 Dec 2026, 36 on 17 Dec 2026. Open: 37 (a question) and 38 (steps confirmed, still to build).
+What is still to decide or to do, in one place, besides the steps of the phases in §11 (which keep their boxes there): a box opens here, with the reference to the log entry it comes from, and closes here, with the one that closes it. A new question is written here and asked before it is built. The owner answered 1 to 9, 11, 12 and 13 on 12 Nov 2026, and 14 to 17 on 13 Nov 2026, 27 and 28 on 14 Dec 2026; 23 to 26, 29 and 30 were closed on 15 Dec 2026, the owner leaving them to the review's advice, and 31 and 32 the same day, the owner taking their proposals; 33, 34 and 35 on 16 Dec 2026, 36 and 37 on 17 Dec 2026. Open: 38 (steps confirmed, still to build: 4 to 7).
 
 From this review (§15, 12 Nov 2026, «The repository, the vision's review and this plan»), each with a proposal:
 
@@ -824,8 +843,8 @@ From the card looked at on the owner's phone (§15, 17 Dec 2026, «The card's co
 
 From the premium pass (§15, 17 Dec 2026, «The premium pass: a thickness, and the start page's order»):
 
-- [ ] **37. The accent's tone inside the app.** The owner asked whether the berry is honestly the right colour for the app, to change it on advice if not. The advice: **the hue is right, and the only one free** (the ink blue and the amber are the marks'; green is the genre's; red reads as an error and would make a primary-colour triad with the marks; the sisters hold sky, green, coral, indigo and teal), but the launcher's middle tone (`#AE3790`) is a little sweet for a game of words when it stands on a page. Proposed: inside the app the accent is the berry **one step deeper, `#96297C`** («mora»: 7.9:1 under white, where `#AE3790` has 5.6), used sparingly when step 3 below is built; the launcher mark stays as it is (its gradient already ends deeper, `#7E1D68`), and so does the shared picture until the owner has seen the tone. The alternative on the board: `#7E1D68`, more wine than berry, the most serious and the furthest from the mark. Shown on the mockups' page beside the family's colours; to be answered before step 3.
-- [ ] **38. The premium pass's steps still to build**, confirmed by the owner with the first two («Confermo tutte le tue proposte»), each on its own turn and shown before it is built where it draws something new: **3.** the accent used sparingly (today's button, the line a word found is greeted with, a milestone), in Open 37's tone; **4.** the warm Paper dress by default (a new install only: a player's choice is kept); **5.** the win moment (the rows not played close, the word stands large); **6.** a dictionary's voice, a serif face for a word found, its meaning and the notebook (a font file is a new dependency: its name and its licence, OFL, are asked first); **7.** the small things (a tile set down with a little turn, the progress page's bars and numbers growing).
+- [x] **37. The accent's tone inside the app** (answered: the mora, and the mark's light corner lowered; the owner, §15, 17 Dec 2026, «The accent, and the mark's light corner»). The owner asked whether the berry is honestly the right colour for the app, to change it on advice if not. The advice: **the hue is right, and the only one free** (the ink blue and the amber are the marks'; green is the genre's; red reads as an error and would make a primary-colour triad with the marks; the sisters hold sky, green, coral, indigo and teal), but the launcher's middle tone (`#AE3790`) is a little sweet for a game of words when it stands on a page. Proposed: inside the app the accent is the berry **one step deeper, `#96297C`** («mora»: 7.2:1 under white, where `#AE3790` has 5.6), used sparingly when step 3 below is built; the launcher mark stays as it is (its gradient already ends deeper, `#7E1D68`), and so does the shared picture until the owner has seen the tone. The alternative on the board: `#7E1D68`, more wine than berry, the most serious and the furthest from the mark. Shown on the mockups' page beside the family's colours; to be answered before step 3.
+- [ ] **38. The premium pass's steps still to build**, confirmed by the owner with the first two («Confermo tutte le tue proposte»), each on its own turn and shown before it is built where it draws something new: **3.** the accent used sparingly (today's button, the line a word found is greeted with, a milestone), in Open 37's tone (**built**, §15, 17 Dec 2026, «The accent, and the mark's light corner»; §7.12); **4.** the warm Paper dress by default (a new install only: a player's choice is kept); **5.** the win moment (the rows not played close, the word stands large); **6.** a dictionary's voice, a serif face for a word found, its meaning and the notebook (a font file is a new dependency: its name and its licence, OFL, are asked first); **7.** the small things (a tile set down with a little turn, the progress page's bars and numbers growing).
 
 The log of 12 and 13 November 2026, with Phases 0, 1 and 2, is archived in `docs/planning/01-2026-11-12-to-13.md` (14 Nov 2026: it had passed 80 KB).
 
@@ -1069,3 +1088,11 @@ The owner left Open 23 to 26, 29 and 30 to the review's advice, after reading th
 - **A game may depart from the family, and a second game may follow this one** (ADR 0007): the pages keep the family's language (ADR 0002 stands); what is played with is the game's own, and is written as roles in `:core:designsystem` (`TILE_LIP`, `KEY_LIP`, `Color.lip()`, `MarkStyle.lip`), so another game can take the same hand.
 - **The berry**, asked by the owner: the hue is right, the tone a little sweet on a page; the advice and its alternative are Open 37, to answer before the accent is built.
 - The README's pictures that show tiles, keys or the start page drawn again.
+
+### 17 Dec 2026 — The accent, and the mark's light corner (owner, on Open 37: "Mora, come da tuo consiglio va bene. Per l'icona cosa mi consigli?"; then, the advice being to leave the mark and at most lower its light end: "Parti con la proposta 3 sullo stesso ramo. Riguardo all'icona sul telefono in effetti l'angolo in alto è un filino rosa, sistema come dici tu questa sfumatura.")
+
+- **The accent is the mora**, `#96297C`, inside the app (§7.12; `Accent.kt`): Open 37 closed. Its contrast under white is 7.2:1; the 7.9 written in Open 37 was a slip, corrected there.
+- **Step 3 of the premium pass** (Open 38): the accent on the start page's button while today's word is to find (`accentButtonColors()`), on the line a word found is greeted with (`Headline`, the single game's and Several grids'), and on a milestone's short line (`MilestoneNote`). The line of a word missed, which took the dress's primary as the found one did, is the page's ink now. On a dark page the button's ground and the line's ink are lighter tones of the same hue, each pinned by `ContrastTest`; the dark button's is `#B23B95` rather than the launcher's `#AE3790`, which stood 2.9:1 from its card.
+- **Kept out, so that it stays an accent**: the other ways' buttons, the selected level (the mockup's board drew its ring in the accent: not built), the progress page, the shared picture.
+- **The mark**: the advice was to leave it (the mora already lies within its ground's ramp; on a launcher the colour must be found at a glance, beside the sisters' brighter ones; a deeper mark would be the darkest of the row), and to lower only the light end if the corner read as pink on the phone. It did: `BERRY`'s light tone is `#C351A7`, halfway between the first (`#D86BBE`) and the base, chosen on a drawing of four (the first, `#C95AAD`, `#C351A7`, `#B9449B`): the first to lose the pink, the last to keep the light from the upper left. The script run again; only `ic_launcher_background.xml` changed. ADR 0002's decision on the mark amended, ADR 0007's fifth.
+- The README's picture of a word found drawn again.

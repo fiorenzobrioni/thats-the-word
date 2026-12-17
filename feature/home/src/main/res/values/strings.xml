@@ -40,8 +40,7 @@
     <string name="home_take_up">Take up today’s word</string>
     <string name="home_see">See how it went</string>
 
-    <!-- The streak (PLANNING.md §4.8): the one number of the page, with the line that says it. -->
-    <string name="home_streak_eyebrow">Your streak</string>
+    <!-- The streak (PLANNING.md §4.8), at the foot of today's card: its number, with the line that says it. -->
     <plurals name="home_streak_line">
         <item quantity="one">day in a row, the word found on its own day.</item>
         <item quantity="other">days in a row, each word found on its own day.</item>
@@ -97,6 +96,9 @@
     <string name="home_key_under_way">Under way</string>
     <string name="home_key_not_played">Not played</string>
     <string name="home_key_later">Caught up later</string>
+
+    <!-- The other ways to play, one group under the calendar (PLANNING.md §7.11): its name. -->
+    <string name="home_ways_eyebrow">Other ways to play</string>
 
     <!-- Free play (VISION §8) and its levels (VISION §9). -->
     <string name="home_free_eyebrow">Free play</string>

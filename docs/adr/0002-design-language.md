@@ -21,7 +21,8 @@ and more motion, haptics and sound, its own fixed feedback colours, light and da
    regenerates, they are copied again), `Type.kt` (Google Sans by default, Inter, the phone's sans;
    the same scale and line breaks), `Shape.kt`, `Motion.kt` (springs, a 100 ms fade under reduced
    motion, read live), `PageWidth.kt` (the centred column on an open foldable). Vivid is the
-   default and dynamic colour is off by default, as in the family. Both fonts are the same files
+   default and dynamic colour is off by default, as in the family (the default dress is Paper
+   since 17 Dec 2026, the game's own choice: ADR 0007, decision 6). Both fonts are the same files
    (OFL, credited in `licenses/`); Google Sans covers Italian's accents and Spanish's ñ, ¿ and ¡
    (checked on 12 Nov 2026). Not carried: the widget palette (no widget), the settings rows and
    status cards (they come with the phase that draws them).

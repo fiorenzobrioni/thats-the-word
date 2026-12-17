@@ -143,7 +143,7 @@ fun WidgetConfigScreen(
     onOpacityDrag: (Int) -> Unit,
     onOpacityDone: () -> Unit,
     onDone: () -> Unit,
-    palette: AppPalette = AppPalette.VIVID,
+    palette: AppPalette = AppPalette.DEFAULT,
     wallpaperColors: Boolean = false,
 ) {
     Surface(Modifier.fillMaxSize()) {

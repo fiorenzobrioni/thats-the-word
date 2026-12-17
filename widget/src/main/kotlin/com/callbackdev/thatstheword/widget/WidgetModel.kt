@@ -75,7 +75,7 @@ data class WidgetModel(
     companion object {
         /** A card that says it could not read the games, in the default dress. */
         fun unavailable(kind: CardKind = CardKind.TODAY): WidgetModel =
-            WidgetModel(WidgetLook(), AppPalette.VIVID, false, today = null, kind = kind)
+            WidgetModel(WidgetLook(), AppPalette.DEFAULT, false, today = null, kind = kind)
     }
 }
 

@@ -27,7 +27,7 @@ import com.callbackdev.thatstheword.core.model.AppPalette
 fun ThatsTheWordTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Boolean = false,
-    palette: AppPalette = AppPalette.VIVID,
+    palette: AppPalette = AppPalette.DEFAULT,
     font: AppFont = AppFont.GOOGLE_SANS,
     reducedMotion: Boolean? = null,
     content: @Composable () -> Unit,

@@ -2,7 +2,8 @@
 
 - Status: decisions 1 to 5 accepted by the owner (PLANNING §15, 17 Dec 2026, «The premium pass: a
   thickness, and the start page's order» and «The accent, and the mark's light corner»);
-  decision 6 lists what the owner confirmed and is not built yet (Open 38).
+  decision 6 too («The warm dress by default»); decision 7 lists what the owner confirmed and is
+  not built yet (Open 38).
   Adds to ADR 0002, whose decisions stand.
 - Date: 2026-12-17
 
@@ -51,8 +52,12 @@ hand of a small suite of games.
    lighter tones of the same hue on a dark page. It marks the one thing to do today, a word
    found, a milestone reached, and nothing else: a page never shows two buttons in it, and none
    once the day's thing is done. The buttons of a page stay ink (ADR 0002).
-6. **Confirmed, to build** (Open 38): the warm dress by default; the win moment; a serif voice
-   for a word and its meaning; the small gestures. Each amends this ADR when it is built.
+6. **A game's page is warm.** Of the family's two dresses a new player finds Paper, not the
+   family's Vivid (`AppPalette.DEFAULT`): on a warm, almost neutral ground the pieces' colours
+   are the only colours on the page. Both dresses stay the family's, unchanged, and the
+   player's choice in Settings is kept.
+7. **Confirmed, to build** (Open 38): the win moment; a serif voice for a word and its meaning;
+   the small gestures. Each amends this ADR when it is built.
 
 ## For a second game
 

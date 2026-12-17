@@ -55,7 +55,7 @@ Ladder, was built the same way on Open 31's proposals, which the owner took (PLA
 Several grids, was built the same way on Open 32's proposals (PLANNING §4.14, §15, 15 Dec 2026):
 two grids on seven attempts or four on nine, every word typed played in every grid not yet found,
 on a page of its own (`GridsScreen`, `GridSet`, the database's version 5), its attempts still to be
-felt on a phone; the premium pass (the owner, PLANNING §15, 17 Dec 2026, ADR 0007) gave the tiles and the keys a thickness (§7.2, §7.3) and the start page its order (§7.11), and spent the app's colour inside it, the «mora», on three things (§7.12), its other steps confirmed and still to build (Open 38); Phase 9 (the 1.0.0 release) waits for the owner. The modules in the build are `:app`, `:core:model`, `:core:domain`, `:core:words`,
+felt on a phone; the premium pass (the owner, PLANNING §15, 17 Dec 2026, ADR 0007) gave the tiles and the keys a thickness (§7.2, §7.3) and the start page its order (§7.11), and spent the app's colour inside it, the «mora», on three things (§7.12), and made the warm Paper dress the one a new player finds (`AppPalette.DEFAULT`), its other steps confirmed and still to build (Open 38); Phase 9 (the 1.0.0 release) waits for the owner. The modules in the build are `:app`, `:core:model`, `:core:domain`, `:core:words`,
 `:core:data`, `:core:reminder`, `:core:designsystem`, `:core:testing`, `:feature:game`,
 `:feature:guide`, `:feature:home`, `:feature:notebook`, `:feature:onboarding`, `:feature:progress`,
 `:feature:settings` and `:widget`. The owner answered every question of the review (16, the Italian

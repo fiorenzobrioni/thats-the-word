@@ -44,6 +44,8 @@ All notable changes to That's The Word are documented here. The format follows
   them.
 - A start page around today's word: under it the calendar, then every other way to play as one
   short list. Touch a way and it opens in place, with its choices and its button.
+- A warm page: a new player finds the Paper dress, where the marks' ink blue and amber are the
+  only colours. Vivid is still in Settings, and a dress already chosen is kept.
 - The game's own colour, a deep berry, on the three things it is kept for: the button of today's
   word while it is still to find, «That’s the word.» when it is found, and a milestone reached.
 - When a day's word is over, play it again as practice: the day keeps its first result. When a

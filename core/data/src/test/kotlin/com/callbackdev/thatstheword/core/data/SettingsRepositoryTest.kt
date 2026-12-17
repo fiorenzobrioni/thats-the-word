@@ -34,7 +34,8 @@ class SettingsRepositoryTest {
         assertThat(settings.haptics).isTrue()
         assertThat(settings.reducedMotion).isNull()
         assertThat(settings.themeMode).isEqualTo(ThemeMode.SYSTEM)
-        assertThat(settings.palette).isEqualTo(AppPalette.VIVID)
+        // The warm dress, until the player chooses (the owner, PLANNING §15, 17 Dec 2026).
+        assertThat(settings.palette).isEqualTo(AppPalette.PAPER)
         assertThat(settings.firstRunDone).isFalse()
         // The reminder, off until the player turns it on (PLANNING.md §8).
         assertThat(settings.reminder).isFalse()

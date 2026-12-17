@@ -240,7 +240,7 @@ private fun BackupFile.toBackup(): Backup {
         haptics = chosen.haptics,
         reducedMotion = chosen.reducedMotion,
         themeMode = enumOf<ThemeMode>(chosen.theme) ?: ThemeMode.SYSTEM,
-        palette = enumOf<AppPalette>(chosen.palette) ?: AppPalette.VIVID,
+        palette = enumOf<AppPalette>(chosen.palette) ?: AppPalette.DEFAULT,
         font = enumOf<AppFont>(chosen.font) ?: AppFont.GOOGLE_SANS,
         wallpaperColors = chosen.wallpaperColors,
         firstRunDone = true,

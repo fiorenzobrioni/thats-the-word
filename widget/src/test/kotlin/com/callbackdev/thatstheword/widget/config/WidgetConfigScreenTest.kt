@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -107,6 +108,17 @@ class WidgetConfigScreenTest {
     fun `in Spanish, on a narrow phone`() {
         draw()
         compose.walkPage(hasTestTag(WidgetConfigTags.PAGE), "widget-config-es-narrow")
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w384dp-h832dp-xxhdpi")
+    fun `on a 384dp phone, the seven colours on one row`() {
+        draw()
+        val tops = WidgetCardColor.entries.map {
+            compose.onNodeWithTag(WidgetConfigTags.color(it)).performScrollTo().getUnclippedBoundsInRoot().top
+        }
+        assertThat(tops.distinct()).hasSize(1)
+        compose.walkPage(hasTestTag(WidgetConfigTags.PAGE), "widget-config-it-384")
     }
 
     @Test

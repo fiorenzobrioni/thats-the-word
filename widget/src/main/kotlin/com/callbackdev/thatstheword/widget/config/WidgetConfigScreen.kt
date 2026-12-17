@@ -274,7 +274,7 @@ private fun LanguageChoices(chosen: Set<Language>, onChange: (Set<Language>) -> 
                         onValueChange = { onChange(if (it) chosen + language else chosen - language) },
                     )
                     .testTag(WidgetConfigTags.language(language))
-                    .padding(start = 8.dp, end = 20.dp),
+                    .padding(start = 4.dp, end = 20.dp),
             ) {
                 Checkbox(
                     checked = on,
@@ -318,7 +318,7 @@ private fun WordLanguageChoices(chosen: Language?, gameLanguage: Language, onPic
                     .heightIn(min = 56.dp)
                     .selectable(selected = chosen == language, onClick = { onPick(language) }, role = Role.RadioButton)
                     .testTag(WidgetConfigTags.wordLanguage(language))
-                    .padding(start = 8.dp, end = 20.dp),
+                    .padding(start = 4.dp, end = 20.dp),
             ) {
                 RadioButton(
                     selected = chosen == language,
@@ -439,7 +439,7 @@ private fun GroundChoices(
                         onLook(look.copy(ground = ground))
                     }, role = Role.RadioButton)
                     .testTag(WidgetConfigTags.ground(ground))
-                    .padding(start = 8.dp, end = 20.dp),
+                    .padding(start = 4.dp, end = 20.dp),
             ) {
                 RadioButton(
                     selected = look.ground == ground,
@@ -483,10 +483,11 @@ private fun GroundChoices(
 
 @Composable
 private fun ColorSwatches(selected: WidgetCardColor, onPick: (WidgetCardColor) -> Unit) {
-    Column(modifier = Modifier.padding(start = 16.dp, end = 12.dp, bottom = 14.dp)) {
+    Column(modifier = Modifier.padding(start = 12.dp, bottom = 14.dp)) {
         // Each colour is a 48dp target around its 36dp disc, side by side: the gaps between the
         // discs are the targets' own. The strip starts under the radio buttons, so the first disc
-        // lines up with them and seven fit one row from a 384dp phone; where they do not (a 360dp
+        // lines up with their circles, and runs to the group's edge, where the last target's own
+        // air is the margin: seven fit one row from a 380dp phone. Where they do not (a 360dp
         // phone, a larger display size), the rows are balanced, four over three, never one alone.
         BoxWithConstraints {
             FlowRow(

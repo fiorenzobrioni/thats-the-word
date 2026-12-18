@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.callbackdev.thatstheword.core.designsystem.theme.MarkStyle
@@ -135,7 +136,7 @@ fun GameTile(
             .graphicsLayer {
                 val p = reveal.value
                 val s = currentStyle
-                shape = RoundedCornerShape(CornerSize(cornerPercent(s, p, reduced)))
+                shape = RoundedCornerShape(TileCorner(cornerPercent(s, p, reduced)))
                 clip = true
                 val markScale = if (s == null) 1f else 1f + (s.scale - 1f) * p.coerceIn(0f, 1f)
                 val scale = markScale * pop.value
@@ -148,7 +149,7 @@ fun GameTile(
                 val p = reveal.value
                 val s = currentStyle
                 val lip = this.size.height * TILE_LIP
-                val outlineShape = RoundedCornerShape(CornerSize(RIGHT_PLACE_CORNER_PERCENT))
+                val outlineShape = RoundedCornerShape(TileCorner(RIGHT_PLACE_CORNER_PERCENT))
                     .createOutline(this.size, layoutDirection, this)
                 if (s == null || p < 1f) {
                     if (lettered) {
@@ -204,6 +205,16 @@ fun GameTile(
             )
         }
     }
+}
+
+/**
+ * A tile's corner as a share of its side (PLANNING.md §7.2), which a mark's arrival moves from one
+ * shape to another. A share, never a length: a tile is the same square, and the same circle, at
+ * every size and on every screen. (The shapes' own percent is a whole number, and a number that is
+ * not one is read as pixels: a round tile was a circle on no phone.)
+ */
+private data class TileCorner(private val percent: Float) : CornerSize {
+    override fun toPx(shapeSize: Size, density: Density): Float = shapeSize.minDimension * percent / 100f
 }
 
 /** The tile's corner as its mark arrives: from the tile's own to the mark's. */

@@ -33,6 +33,7 @@ fun HomeRoute(
         onDay = { viewModel.openDaily(it, onOpenGame) },
         onMonth = viewModel::showMonth,
         onLevel = viewModel::setLevel,
+        onLetters = viewModel::toggleLetters,
         onPlayFree = { viewModel.openFree(onOpenGame) },
         onNewFree = { viewModel.newFree(onOpenGame, onAskToLeave) },
         onTranslate = { viewModel.openTranslate(onOpenGame) },

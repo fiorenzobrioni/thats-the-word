@@ -2,6 +2,7 @@ package com.callbackdev.thatstheword.feature.game
 
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
@@ -28,6 +29,29 @@ internal fun languageName(language: Language): Int = when (language) {
     Language.ITALIAN -> R.string.language_it
     Language.ENGLISH -> R.string.language_en
     Language.SPANISH -> R.string.language_es
+}
+
+/**
+ * A game's [title] as TalkBack hears it when the word's length is something to tell (PLANNING.md
+ * §7.4): the title, then the grid's shape, «Free play. A word of seven letters. Six attempts.». What
+ * the eye is told by the first row arriving, and by the grid itself.
+ */
+@Composable
+internal fun titleWithShape(title: String, letters: Int, attempts: Int): String {
+    val locale = LocalConfiguration.current.locales[0]
+    // The attempts open a sentence: their capital is drawn, as every capital is.
+    val down = numberWord(attempts).replaceFirstChar { it.titlecase(locale) }
+    return stringResource(R.string.game_title_shape, title, numberWord(letters), down)
+}
+
+/** A length or its attempts in words, as a sentence says them; a number the game has no word for, in figures. */
+@Composable
+private fun numberWord(number: Int): String = when (number) {
+    4 -> stringResource(R.string.game_number_four)
+    5 -> stringResource(R.string.game_number_five)
+    6 -> stringResource(R.string.game_number_six)
+    7 -> stringResource(R.string.game_number_seven)
+    else -> number.toString()
 }
 
 /** A mark's name in the key under the grid: a word or two, capitalised as a label. */

@@ -99,6 +99,92 @@ class HomeViewModelTest {
     }
 
     @Test
+    fun `a length turned on is the page's, with the words it opens, and the last one on stays`() {
+        val model = viewModel()
+        val keep = kotlinx.coroutines.GlobalScope.launch(Dispatchers.Unconfined) { model.state.collect {} }
+        try {
+            val five = model.await()
+            assertThat(five.letters).containsExactly(5)
+            assertThat(five.freeWords).isEqualTo(games.freeWords(Language.ITALIAN, Level.BASE, setOf(5)))
+            model.toggleLetters(7)
+            val both = model.await { it.letters.size == 2 }
+            assertThat(both.letters).containsExactly(5, 7).inOrder()
+            assertThat(both.freeWords).isEqualTo(games.freeWords(Language.ITALIAN, Level.BASE, setOf(5, 7)))
+            assertThat(both.freeWords).isGreaterThan(five.freeWords)
+            // A level changed is counted again, at the same letters.
+            model.setLevel(Level.COMPLETE)
+            assertThat(model.await { it.level == Level.COMPLETE }.freeWords)
+                .isEqualTo(games.freeWords(Language.ITALIAN, Level.COMPLETE, setOf(5, 7)))
+            model.toggleLetters(5)
+            assertThat(model.await { it.letters.size == 1 }.letters).containsExactly(7)
+            model.toggleLetters(7)
+            // Each language keeps its own: English is where it was.
+            model.selectLanguage(Language.ENGLISH)
+            assertThat(model.await { it.gameLanguage == Language.ENGLISH }.letters).containsExactly(5)
+            assertThat(runBlocking { settings.current() }.lettersOf(Language.ITALIAN)).containsExactly(7)
+        } finally {
+            keep.cancel()
+        }
+    }
+
+    @Test
+    fun `free play opens a word of the letters chosen, on its length's attempts`() {
+        runBlocking {
+            settings.toggleLetters(Language.ITALIAN, 4)
+            settings.toggleLetters(Language.ITALIAN, 5)
+        }
+        val model = viewModel()
+        val keep = kotlinx.coroutines.GlobalScope.launch(Dispatchers.Unconfined) { model.state.collect {} }
+        try {
+            model.await()
+            val id = model.opened { openFree(it) }
+            val setup = runBlocking { games.load(id)!!.game.setup }
+            assertThat(setup.length).isEqualTo(4)
+            assertThat(setup.attempts).isEqualTo(7)
+            // The line for the word under way says the attempts it has, not six.
+            assertThat(model.await { it.freeUnderWay != null }.freeUnderWay)
+                .isEqualTo(FreeUnderWay(Level.BASE, attemptsUsed = 0, attempts = 7, hard = false))
+            // A new word asked for, the first never tried: another of four letters.
+            val next = model.opened { newFree(it) {} }
+            assertThat(next).isNotEqualTo(id)
+            assertThat(runBlocking { games.load(next)!!.game.setup.length }).isEqualTo(4)
+        } finally {
+            keep.cancel()
+        }
+    }
+
+    @Test
+    fun `Translate opens a word of free play's letters, on its four attempts`() {
+        // English at seven letters alone, for a player of Italian.
+        runBlocking {
+            settings.toggleLetters(Language.ENGLISH, 7)
+            settings.toggleLetters(Language.ENGLISH, 5)
+        }
+        val model = viewModel()
+        val keep = kotlinx.coroutines.GlobalScope.launch(Dispatchers.Unconfined) { model.state.collect {} }
+        try {
+            model.selectLanguage(Language.ENGLISH)
+            val english = model.await { it.gameLanguage == Language.ENGLISH }
+            assertThat(english.letters).containsExactly(7)
+            assertThat(english.translate).isEqualTo(TranslateStanding(underWay = false))
+            val id = model.opened { openTranslate(it) }
+            val setup = runBlocking { games.load(id)!!.game.setup }
+            assertThat(setup.mode).isEqualTo(GameMode.Translate(Level.BASE))
+            assertThat(setup.length).isEqualTo(7)
+            assertThat(setup.attempts).isEqualTo(4)
+            // Its row says the word under way on the attempts it has: four, whatever its letters.
+            assertThat(model.await { it.translate?.underWay == true }.translate)
+                .isEqualTo(TranslateStanding(underWay = true, attemptsUsed = 0, attempts = 4))
+            // Taken up as it is, whatever the letters chosen since.
+            model.toggleLetters(4)
+            model.await { it.letters.size == 2 }
+            assertThat(model.opened { openTranslate(it) }).isEqualTo(id)
+        } finally {
+            keep.cancel()
+        }
+    }
+
+    @Test
     fun `today's word, a day from the archive and free play open their games`() {
         val model = viewModel()
         val keep = kotlinx.coroutines.GlobalScope.launch(Dispatchers.Unconfined) { model.state.collect {} }

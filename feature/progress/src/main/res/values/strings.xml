@@ -60,6 +60,19 @@
 
     <!-- The distribution of the games won by the attempts they used, a hint being one. -->
     <string name="progress_found_in">Found in</string>
+    <!-- Free play's words by their letters (PLANNING.md §7.15), once two lengths were played: a row a
+         length with the share found, and the choice of whose distribution is shown under it. -->
+    <string name="progress_by_letters">Found, by letters</string>
+    <!-- A length's row for TalkBack, by how many were found: "5 letters: 22 found out of 25, 88%." -->
+    <plurals name="progress_letters_row">
+        <item quantity="one">%3$d letters: %1$d found out of %2$d, %4$s.</item>
+        <item quantity="other">%3$d letters: %1$d found out of %2$d, %4$s.</item>
+    </plurals>
+    <!-- Whose distribution it is, before "Found in": "5 letters · Found in". -->
+    <plurals name="progress_letters">
+        <item quantity="one">%d letter</item>
+        <item quantity="other">%d letters</item>
+    </plurals>
     <string name="progress_not_found_mark" translatable="false">X</string>
     <plurals name="progress_row_attempts">
         <item quantity="one">In %d attempt</item>
@@ -105,6 +118,8 @@
     <string name="progress_milestone_hundred_line">A hundred words met, kept in your notebook.</string>
     <string name="progress_milestone_three">Three in a day</string>
     <string name="progress_milestone_three_line">One day’s word found in all three languages.</string>
+    <string name="progress_milestone_lengths">Every length</string>
+    <string name="progress_milestone_lengths_line">A word found at every length, from four letters to seven.</string>
     <string name="progress_reached_on">Reached on %1$s</string>
     <!-- How near a milestone is: "3 of 7". -->
     <string name="progress_near">%1$d of %2$d</string>

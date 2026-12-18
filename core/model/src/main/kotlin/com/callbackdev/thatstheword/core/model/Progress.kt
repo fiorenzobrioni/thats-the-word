@@ -40,4 +40,7 @@ enum class Milestone {
 
     /** One date's daily won in all three languages. */
     ONE_DAY_THREE_LANGUAGES,
+
+    /** A word found at each of free play's lengths, four letters to seven, in one language. */
+    EVERY_LENGTH,
 }

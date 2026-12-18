@@ -95,7 +95,7 @@
 
     <string name="home_free_eyebrow">Juego libre</string>
     <string name="home_free_eyebrow_hard">Juego libre · difícil</string>
-    <string name="home_free_line">Todas las palabras que quieras, al nivel que elijas.</string>
+    <string name="home_free_line">Todas las palabras que quieras, al nivel que elijas, cortas o largas.</string>
     <string name="home_level_base">Básico</string>
     <string name="home_level_base_line">Las palabras de cada día.</string>
     <string name="home_level_intermediate">Intermedio</string>
@@ -104,6 +104,19 @@
     <string name="home_level_advanced_line">Palabras más raras, para un oído entrenado.</string>
     <string name="home_level_complete">Completo</string>
     <string name="home_level_complete_line">Todas las palabras que el juego conoce.</string>
+    <!-- Free play's letters (PLANNING.md §4.7, §7.14). A small grid is read by TalkBack as its
+         letters and its attempts, each a number in words (its capital drawn); the line under the
+         grids says the letters chosen, one by one or as a stretch, then how many words they hold. -->
+    <string name="home_letters_four">cuatro</string>
+    <string name="home_letters_five">cinco</string>
+    <string name="home_letters_six">seis</string>
+    <string name="home_letters_seven">siete</string>
+    <string name="home_letters_grid">%1$s letras, %2$s intentos</string>
+    <string name="home_letters_words">Palabras de %1$s letras.</string>
+    <string name="home_letters_words_two">Palabras de %1$s y %2$s letras.</string>
+    <string name="home_letters_words_three">Palabras de %1$s, %2$s y %3$s letras.</string>
+    <string name="home_letters_words_stretch">Palabras de %1$s a %2$s letras.</string>
+    <string name="home_letters_count">%1$s en este nivel.</string>
     <string name="home_free_under_way">Hay una palabra en curso, en el nivel %1$s.</string>
     <plurals name="home_free_under_way_tried">
         <item quantity="one">Hay una palabra en curso, en el nivel %1$s: %2$d intento de %3$d.</item>

@@ -2,8 +2,11 @@ package com.callbackdev.thatstheword.feature.home
 
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
@@ -16,6 +19,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.callbackdev.thatstheword.core.designsystem.theme.ThatsTheWordTheme
 import com.callbackdev.thatstheword.core.domain.daily.DailyCalendar
+import com.callbackdev.thatstheword.core.domain.game.FreePlay
 import com.callbackdev.thatstheword.core.domain.progress.GameRecord
 import com.callbackdev.thatstheword.core.domain.words.Alphabet
 import com.callbackdev.thatstheword.core.model.AppFont
@@ -124,6 +128,7 @@ class HomeScreenTest {
         notebookSize: Int = 12,
         interfaceLanguage: Language? = null,
         review: ReviewStanding? = null,
+        freeWords: Int = 0,
     ) = HomeUiState.of(
         settings,
         records,
@@ -133,6 +138,7 @@ class HomeScreenTest {
         notebookSize = notebookSize,
         interfaceLanguage = interfaceLanguage,
         review = review,
+        freeWords = freeWords,
     )
 
     private val opened = mutableListOf<LocalDate>()
@@ -147,6 +153,7 @@ class HomeScreenTest {
     private var gridsTakenUp = 0
     private val newGrids = mutableListOf<Int>()
     private val bridgeLanguages = mutableListOf<Language>()
+    private val letters = mutableListOf<Int>()
     private var notebook = 0
     private var progress = 0
 
@@ -168,6 +175,7 @@ class HomeScreenTest {
                     onReview = { reviews++ },
                     onBridge = { bridges++ },
                     onBridgeLanguage = { bridgeLanguages += it },
+                    onLetters = { letters += it },
                     onLadder = { ladders++ },
                     onNewLadder = { newLadders++ },
                     onGrids = { gridsTakenUp++ },
@@ -309,6 +317,108 @@ class HomeScreenTest {
         compose.onNodeWithText("Hard").assertDoesNotExist()
         compose.assertAccessible()
         compose.writeScreenshot("home-free")
+    }
+
+    /** The page with the game language's letters chosen, and the words the level holds of them. */
+    private fun lettersState(vararg lengths: Int, words: Int = 0) =
+        state(settings = settings.copy(letters = mapOf(Language.ITALIAN to lengths.toSet())), freeWords = words)
+
+    @Test
+    fun `free play's letters - five alone until chosen, a touch turns a length on, the last one on stays`() {
+        val state = state(freeWords = 407)
+        assertThat(state.letters).containsExactly(5)
+        draw(state)
+        // The row says its second choice before it is opened.
+        compose.onNodeWithText("As many words as you like, at the level you choose, short or long.").performScrollTo()
+            .assertIsDisplayed()
+        // Each grid is a box ticked or not, read with its letters and its attempts.
+        compose.onNodeWithContentDescription("Five letters, six attempts").performScrollTo().assertIsOn()
+            .assertIsNotEnabled()
+        compose.onNodeWithContentDescription(
+            "Four letters, seven attempts",
+        ).assertIsOff().assertIsEnabled().performClick()
+        compose.onNodeWithContentDescription("Six letters, six attempts").assertIsOff()
+        compose.onNodeWithTag(HomeTags.letters(7)).assertIsOff().performClick()
+        // The only one on is not turned off: a word has to have a length.
+        compose.onNodeWithTag(HomeTags.letters(5)).performClick()
+        assertThat(letters).containsExactly(4, 7).inOrder()
+        compose.onNodeWithTag(HomeTags.LETTERS_LINE).assertTextEquals("Words of five letters. 407 at this level.")
+        compose.assertAccessible()
+        compose.writeScreenshot("home-letters")
+    }
+
+    @Test
+    fun `the four lengths chosen are said as a stretch, each one to turn off, the words counted as the locale does`() {
+        val state = lettersState(4, 5, 6, 7, words = 1_848)
+        assertThat(state.letters).containsExactly(4, 5, 6, 7).inOrder()
+        draw(state)
+        FreePlay.LENGTHS.forEach {
+            compose.onNodeWithTag(HomeTags.letters(it)).performScrollTo().assertIsOn().assertIsEnabled()
+        }
+        compose.onNodeWithTag(HomeTags.letters(6)).performClick()
+        assertThat(letters).containsExactly(6)
+        compose.onNodeWithTag(
+            HomeTags.LETTERS_LINE,
+        ).assertTextEquals("Words of four to seven letters. 1,848 at this level.")
+        compose.assertAccessible()
+        compose.writeScreenshot("home-letters-all")
+    }
+
+    @Test
+    fun `the letters are the game language's own, and say themselves alone where the words were not counted`() {
+        // English's letters are not Italian's.
+        assertThat(state(settings = settings.copy(letters = mapOf(Language.ENGLISH to setOf(7)))).letters)
+            .containsExactly(5)
+        draw(lettersState(5, 6))
+        compose.onNodeWithTag(
+            HomeTags.LETTERS_LINE,
+        ).performScrollTo().assertTextEquals("Words of five and six letters.")
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `the letters, in Italian - lengths not in a row are listed`() {
+        draw(lettersState(4, 6, 7, words = 1_441), dark = true)
+        compose.onNodeWithContentDescription("Quattro lettere, sette tentativi").performScrollTo().assertIsOn()
+        compose.onNodeWithContentDescription("Cinque lettere, sei tentativi").assertIsOff()
+        compose.onNodeWithTag(HomeTags.LETTERS_LINE)
+            .assertTextEquals("Parole di quattro, sei e sette lettere. 1.441 a questo livello.")
+        compose.onNodeWithText("Tutte le parole che vuoi, al livello che scegli, corte o lunghe.").assertExists()
+        compose.onNodeWithTag(HomeTags.PLAY_FREE).performScrollTo()
+        compose.assertAccessible()
+        compose.writeScreenshot("home-letters-it")
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi", fontScale = 2f)
+    fun `the letters, in Spanish at twice the text size - the grids keep their size, nothing is cut`() {
+        draw(lettersState(5, 6, 7, words = 562))
+        compose.onNodeWithContentDescription("Siete letras, seis intentos").performScrollTo().assertIsOn()
+        compose.onNodeWithContentDescription("Cuatro letras, siete intentos").assertIsOff()
+        compose.onNodeWithTag(
+            HomeTags.LETTERS_LINE,
+        ).assertTextEquals("Palabras de cinco a siete letras. 562 en este nivel.")
+        compose.onNodeWithText("Todas las palabras que quieras, al nivel que elijas, cortas o largas.").assertExists()
+        compose.onNodeWithTag(HomeTags.PLAY_FREE).performScrollTo()
+        compose.assertAccessible()
+        compose.writeScreenshot("home-letters-large-text-es")
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w320dp-h640dp-xhdpi")
+    fun `the letters on the narrowest phone - four grids side by side, each a finger wide`() {
+        draw(lettersState(4, 7, words = 266))
+        compose.onNodeWithTag(HomeTags.LETTERS_LINE).performScrollTo()
+            .assertTextEquals("Palabras de cuatro y siete letras. 266 en este nivel.")
+        val cells = FreePlay.LENGTHS.map {
+            compose.onNodeWithTag(HomeTags.letters(it)).fetchSemanticsNode().boundsInRoot
+        }
+        // One row, left to right, none under another.
+        assertThat(cells.map { it.top }.distinct()).hasSize(1)
+        assertThat(cells.map { it.left }).isInStrictOrder()
+        compose.onNodeWithTag(HomeTags.PLAY_FREE).performScrollTo()
+        compose.assertAccessible()
+        compose.writeScreenshot("home-letters-narrow-es")
     }
 
     private fun freeUnderWay(attemptsUsed: Int, hard: Boolean = false) = GameRecord(

@@ -6,6 +6,7 @@ import com.callbackdev.thatstheword.core.domain.daily.DailyCalendar
 import com.callbackdev.thatstheword.core.domain.daily.DayStanding
 import com.callbackdev.thatstheword.core.domain.daily.DayStatus
 import com.callbackdev.thatstheword.core.domain.game.BridgePlay
+import com.callbackdev.thatstheword.core.domain.game.FreePlay
 import com.callbackdev.thatstheword.core.domain.notebook.Review
 import com.callbackdev.thatstheword.core.domain.progress.GameRecord
 import com.callbackdev.thatstheword.core.domain.progress.GridSets
@@ -200,6 +201,9 @@ data class HardStanding(val today: Boolean, val free: Boolean) {
  * @property streak the game language's streak running today (PLANNING.md §4.8).
  * @property month the calendar's month shown, in the game language.
  * @property level free play's level in the game language.
+ * @property letters the letters of free play's words in the game language (PLANNING.md §4.7).
+ * @property freeWords how many words free play draws among, at the level and the letters chosen;
+ *   zero when they were not counted, and the page then says the letters alone.
  * @property freeUnderWay the game language's free game left unfinished, if one is.
  * @property hard the Hard option, for every word not yet begun (PLANNING.md §4.4).
  * @property hardStanding which of the page's games Hard holds for.
@@ -218,6 +222,8 @@ data class HomeUiState(
     val freeUnderWay: FreeUnderWay?,
     val hard: Boolean,
     val notebookSize: Int = 0,
+    val letters: Set<Int> = FreePlay.FIVE_LETTERS,
+    val freeWords: Int = 0,
     val hardStanding: HardStanding = HardStanding(today = hard, free = hard),
     /** Translate's card, or null when the game language is the interface's: nothing to translate. */
     val translate: TranslateStanding? = null,
@@ -237,7 +243,8 @@ data class HomeUiState(
          * The page for [settings] and [records] on the [calendar]'s today; [month] is the
          * calendar's month asked for (null: today's), [scheduleLength] how many dailies the game
          * language's schedule holds; [interfaceLanguage] the one the page speaks, which decides
-         * whether Translate is offered (null: not asked, none).
+         * whether Translate is offered (null: not asked, none); [freeWords] counts free play's words
+         * at the level and the letters of the settings, as the words' files hold them.
          */
         fun of(
             settings: UserSettings,
@@ -248,6 +255,7 @@ data class HomeUiState(
             notebookSize: Int = 0,
             interfaceLanguage: Language? = null,
             review: ReviewStanding? = null,
+            freeWords: Int = 0,
         ): HomeUiState {
             val today = calendar.today()
             val language = settings.gameLanguage
@@ -275,6 +283,8 @@ data class HomeUiState(
                 },
                 hard = settings.hard,
                 notebookSize = notebookSize,
+                letters = settings.lettersOf(language),
+                freeWords = freeWords,
                 hardStanding = HardStanding.of(settings.hard, daily, free),
                 translate = if (interfaceLanguage == null || interfaceLanguage == language) {
                     null

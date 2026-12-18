@@ -16,9 +16,10 @@ data class SampleLetter(val letter: Char, val mark: Mark?)
 
 /**
  * The guide's examples (PLANNING.md §7.10), in the interface's language: a word to find, a try,
- * a try with a letter twice, and a Ladder's next word, every one a word of the game (`GuideSamplesTest`
- * reads them against the words' files). Their marks are the engine's ([Feedback]), never written by
- * hand, so the guide shows exactly what the game would.
+ * a try with a letter twice, a Ladder's next word, and a short word with two tries one letter from
+ * it, every one a word of the game (`GuideSamplesTest` reads them against the words' files). Their
+ * marks are the engine's ([Feedback]), never written by hand, so the guide shows exactly what the
+ * game would.
  */
 @Immutable
 class GuideSamples private constructor(
@@ -27,6 +28,8 @@ class GuideSamples private constructor(
     private val attempt: Word,
     private val twice: Word,
     private val next: Word,
+    private val short: Word,
+    private val neighbours: List<Word>,
     private val locale: Locale,
 ) {
     val solutionShown: String get() = shown(solution)
@@ -39,6 +42,16 @@ class GuideSamples private constructor(
     /** A Ladder's rung found, and the next rung's row given: the same word, marked against the next. */
     val foundRow: List<SampleLetter> get() = row(solution, solution)
     val givenRow: List<SampleLetter> get() = row(solution, next)
+
+    /** The short word to find, and the words one letter from it that were tried, in their order. */
+    val shortShown: String get() = shown(short)
+    val neighboursShown: List<String> get() = neighbours.map(::shown)
+
+    /**
+     * A short word's tries, each one letter from it: three letters in their place and one sunk, row
+     * after row, the word no nearer. Why a word of four letters has a row more (PLANNING.md §4.7).
+     */
+    val neighbourRows: List<List<SampleLetter>> get() = neighbours.map { row(it, short) }
 
     /**
      * The keys the two tries touched, in the order they were first typed, each in its letter's best
@@ -89,12 +102,24 @@ class GuideSamples private constructor(
             attempt: String,
             twice: String,
             next: String,
+            short: String,
+            shortTry: String,
+            shortNext: String,
             locale: Locale,
         ): GuideSamples {
             val language = Language.ofTag(tag) ?: Language.ENGLISH
             val alphabet = Alphabet.of(language)
             fun word(form: String) = requireNotNull(alphabet.parse(form)) { "«$form» is not a word of $language" }
-            return GuideSamples(alphabet, word(solution), word(attempt), word(twice), word(next), locale)
+            return GuideSamples(
+                alphabet = alphabet,
+                solution = word(solution),
+                attempt = word(attempt),
+                twice = word(twice),
+                next = word(next),
+                short = word(short),
+                neighbours = listOf(word(shortTry), word(shortNext)),
+                locale = locale,
+            )
         }
     }
 }

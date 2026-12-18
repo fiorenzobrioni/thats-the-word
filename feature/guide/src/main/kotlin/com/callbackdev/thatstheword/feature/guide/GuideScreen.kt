@@ -59,6 +59,7 @@ object GuideTags {
     const val RULES_ROW = "guide_rules_row"
     const val TWICE_ROW = "guide_twice_row"
     const val KEYS = "guide_keys"
+    const val SHORT = "guide_short"
     const val LADDER = "guide_ladder"
     const val GRIDS_KEY = "guide_grids_key"
     const val SHARE = "guide_share"
@@ -102,7 +103,7 @@ fun GuideScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 Paragraph(stringResource(R.string.guide_intro), Modifier.arrive(0, arrived))
                 Rules(samples)
                 Today()
-                FreePlay()
+                FreePlay(samples)
                 Foreign()
                 Notebook()
                 Modes(samples)
@@ -155,10 +156,23 @@ private fun Today() {
 }
 
 @Composable
-private fun FreePlay() {
+private fun FreePlay(samples: GuideSamples) {
     Chapter(R.string.guide_free_title)
     Paragraph(stringResource(R.string.guide_free_p1))
     Feature(R.string.guide_free_levels_title, R.string.guide_free_levels_body)
+    Feature(R.string.guide_free_letters_title, R.string.guide_free_letters_body)
+    Feature(R.string.guide_free_short_title, R.string.guide_free_short_body)
+    val (first, second) = samples.neighboursShown
+    Sample(stringResource(R.string.guide_free_short_caption, samples.shortShown, first, second)) {
+        // One grid's rows, as near as the game sets them.
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.testTag(GuideTags.SHORT),
+        ) {
+            samples.neighbourRows.forEach { TileRow(it, tag = null) }
+        }
+    }
     Feature(R.string.guide_free_left_title, R.string.guide_free_left_body)
 }
 
@@ -219,6 +233,7 @@ private fun Modes(samples: GuideSamples) {
 private fun Progress() {
     Chapter(R.string.guide_progress_title)
     Paragraph(stringResource(R.string.guide_progress_p1))
+    Feature(R.string.guide_progress_letters_title, R.string.guide_progress_letters_body)
     Feature(R.string.guide_progress_milestones_title, R.string.guide_progress_milestones_body)
 }
 
@@ -379,8 +394,11 @@ private fun rememberGuideSamples(): GuideSamples {
     val attempt = stringResource(R.string.guide_sample_try)
     val twice = stringResource(R.string.guide_sample_twice)
     val next = stringResource(R.string.guide_sample_next)
-    return remember(tag, solution, attempt, twice, next, locale) {
-        GuideSamples.of(tag, solution, attempt, twice, next, locale)
+    val short = stringResource(R.string.guide_sample_short)
+    val shortTry = stringResource(R.string.guide_sample_short_try)
+    val shortNext = stringResource(R.string.guide_sample_short_next)
+    return remember(tag, solution, attempt, twice, next, short, shortTry, shortNext, locale) {
+        GuideSamples.of(tag, solution, attempt, twice, next, short, shortTry, shortNext, locale)
     }
 }
 

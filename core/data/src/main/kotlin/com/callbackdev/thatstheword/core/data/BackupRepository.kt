@@ -118,7 +118,7 @@ class BackupRepository @Inject constructor(
      * Whether [backup]'s games are this version's words (PLANNING.md §6.5): every daily is the
      * frozen schedule's word of its date, which is never changed once published, so a daily that is
      * not is a file changed by hand; free play's and Translate's words are solutions of their
-     * language, Translate's in a language not the interface's (§4.10). A file that fails this is
+     * language at their own length, Translate's in a language not the interface's (§4.10). A file that fails this is
      * damaged, and is not restored.
      */
     fun fits(backup: Backup): Boolean = backup.games.all { game ->
@@ -127,18 +127,17 @@ class BackupRepository @Inject constructor(
             is GameMode.Daily ->
                 mode.number in 1..lexicon.daily.size && lexicon.daily.word(mode.number) == game.solution
 
-            is GameMode.Free -> lexicon.solutions.levelOf(game.solution) != null
+            is GameMode.Free -> own(game).solutions.levelOf(game.solution) != null
 
             is GameMode.Translate ->
-                game.language != game.interfaceLanguage && lexicon.solutions.levelOf(game.solution) != null
+                game.language != game.interfaceLanguage && own(game).solutions.levelOf(game.solution) != null
 
             // A review's word is any the notebook can hold: a guess kept by hand too.
             GameMode.Review ->
-                game.language != game.interfaceLanguage &&
-                    game.solution in lexicons.of(game.language, game.solution.length).accepted
+                game.language != game.interfaceLanguage && game.solution in own(game).accepted
 
             // A Bridge's word is a solution of its length (PLANNING.md §4.12).
-            GameMode.Bridge -> lexicons.of(game.language, game.solution.length).solutions.levelOf(game.solution) != null
+            GameMode.Bridge -> own(game).solutions.levelOf(game.solution) != null
 
             // A ladder's words are free play's (PLANNING.md §4.13).
             is GameMode.Ladder -> lexicon.solutions.levelOf(game.solution) != null
@@ -149,6 +148,9 @@ class BackupRepository @Inject constructor(
             GameMode.Guided -> true
         }
     }
+
+    /** The words of [game]'s language at its own word's length: a free word is not always five letters. */
+    private fun own(game: BackupGame) = lexicons.of(game.language, game.solution.length)
 
     /**
      * Replaces this phone's games, notebook and milestones with [backup]'s, in one transaction, then

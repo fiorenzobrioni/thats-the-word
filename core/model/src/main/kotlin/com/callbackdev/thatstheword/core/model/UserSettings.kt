@@ -22,6 +22,9 @@ import java.time.LocalTime
  * [ladderTipSeen] says whether the line that explains a Ladder's row given was said (PLANNING.md
  * §4.13): once, the first time a row is given. This phone's, as [tipsSeen]. [gridsTipSeen] says the
  * same of the line under a first set of Several grids (§4.14): one word, played in every grid.
+ *
+ * [letters] holds, a game language, the lengths free play's words have (PLANNING.md §4.7): four
+ * letters to seven, any of them together; a language with none plays five alone, 1.0's game.
  */
 data class UserSettings(
     val gameLanguage: Language,
@@ -42,6 +45,10 @@ data class UserSettings(
     val bridgeLanguages: Set<Language> = emptySet(),
     val ladderTipSeen: Boolean = false,
     val gridsTipSeen: Boolean = false,
+    val letters: Map<Language, Set<Int>> = emptyMap(),
 ) {
     fun levelOf(language: Language): Level = levels[language] ?: Level.BASE
+
+    /** The lengths of free play's words in [language]: five alone until the player chooses. */
+    fun lettersOf(language: Language): Set<Int> = letters[language] ?: setOf(GameSetup.LENGTH)
 }

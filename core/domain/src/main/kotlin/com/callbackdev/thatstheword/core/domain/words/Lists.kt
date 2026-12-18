@@ -42,6 +42,11 @@ class Solutions(file: WordsFile) {
         val slot = file.slot(i)
         if (level.includes(Level.ofCode((slot and 3L).toInt()))) alphabet.unpack(slot ushr 2, file.length) else null
     }
+
+    /** How many words [at] gives for [level], counted without reading one. */
+    fun count(level: Level): Int = (0 until file.count).count { i ->
+        level.includes(Level.ofCode((file.slot(i) and 3L).toInt()))
+    }
 }
 
 /**

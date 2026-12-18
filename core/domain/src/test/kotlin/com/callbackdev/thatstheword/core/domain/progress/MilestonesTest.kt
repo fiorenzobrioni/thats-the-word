@@ -5,6 +5,9 @@ import com.callbackdev.thatstheword.core.domain.daily
 import com.callbackdev.thatstheword.core.domain.free
 import com.callbackdev.thatstheword.core.domain.grids
 import com.callbackdev.thatstheword.core.domain.ladder
+import com.callbackdev.thatstheword.core.domain.translate
+import com.callbackdev.thatstheword.core.domain.word
+import com.callbackdev.thatstheword.core.model.GameMode
 import com.callbackdev.thatstheword.core.model.GameState
 import com.callbackdev.thatstheword.core.model.Language
 import com.callbackdev.thatstheword.core.model.Milestone
@@ -96,6 +99,9 @@ class MilestonesTest {
         assertThat(progress.getValue(Milestone.ONE_DAY_THREE_LANGUAGES).reached).isEqualTo(1)
         assertThat(progress.getValue(Milestone.FIRST_FOREIGN_WIN).done).isFalse()
 
+        // The dailies are five letters: one length of the four.
+        assertThat(progress.getValue(Milestone.EVERY_LENGTH)).isEqualTo(Milestones.Progress(1, 4))
+
         val full = Milestones.progress(Milestones.Facts(emptyList(), notebookSize = 140))
         assertThat(full.getValue(Milestone.HUNDRED_WORDS).reached).isEqualTo(100)
         assertThat(full.getValue(Milestone.HUNDRED_WORDS).done).isTrue()
@@ -111,5 +117,80 @@ class MilestonesTest {
         val progress = Milestones.progress(Milestones.Facts(games, 0)).getValue(Milestone.ONE_DAY_THREE_LANGUAGES)
         assertThat(progress.reached).isEqualTo(2)
         assertThat(progress.target).isEqualTo(3)
+    }
+
+    @Test
+    fun `every length - a word found at four, five, six and seven letters in one language`() {
+        // The daily gives the five.
+        val three = listOf(free(solution = "lago"), daily(DAY), free(solution = "strada"))
+        assertThat(Milestones.everyLength(emptyList())).isEqualTo(Milestones.Progress(0, 4))
+        assertThat(Milestones.everyLength(three)).isEqualTo(Milestones.Progress(3, 4))
+        assertThat(Milestones.everyLength(three).done).isFalse()
+        // A second word of a length found adds nothing.
+        assertThat(Milestones.everyLength(three + free(solution = "naso")).reached).isEqualTo(3)
+        assertThat(Milestones.everyLength(three + free(solution = "mattina")).done).isTrue()
+    }
+
+    @Test
+    fun `every length is a milestone like the others - reached with the fourth length, once`() {
+        val three = listOf(free(solution = "naso"), free(), free(solution = "strada"))
+        assertThat(reached(three)).doesNotContain(Milestone.EVERY_LENGTH)
+        val four = three + free(solution = "mattina")
+        assertThat(reached(four)).contains(Milestone.EVERY_LENGTH)
+        val facts = Milestones.Facts(four, notebookSize = 0)
+        assertThat(Milestones.newlyReached(facts, unlocked = emptySet())).containsExactly(Milestone.EVERY_LENGTH)
+        assertThat(Milestones.newlyReached(facts, unlocked = setOf(Milestone.EVERY_LENGTH))).isEmpty()
+        assertThat(Milestones.progress(facts).getValue(Milestone.EVERY_LENGTH).done).isTrue()
+    }
+
+    @Test
+    fun `every length is one language's, and how near it is the nearest language's`() {
+        val italian = listOf(free(solution = "lago"), daily(DAY), free(solution = "strada"))
+        val english = listOf(
+            free(solution = "morning", language = Language.ENGLISH),
+            free(solution = "cake", language = Language.ENGLISH),
+        )
+        // The seven letters found in English do not close Italian's four.
+        val progress = Milestones.everyLength(italian + english)
+        assertThat(progress.done).isFalse()
+        assertThat(progress.reached).isEqualTo(3)
+        assertThat(Milestones.everyLength(english).reached).isEqualTo(2)
+    }
+
+    @Test
+    fun `every length counts a game of any mode, a Bridge's grid by the length it has`() {
+        val games = listOf(
+            translate().copy(solution = word("strada", Language.ITALIAN)),
+            free(solution = "lago").copy(mode = GameMode.Bridge, bridge = 1),
+            free(solution = "mattina").copy(mode = GameMode.Bridge, bridge = 1),
+            daily(DAY.minusDays(3), startedOn = DAY),
+        )
+        assertThat(Milestones.everyLength(games).done).isTrue()
+        // A Bridge's words of three letters and of eight are not among the four.
+        val outside = listOf(
+            free(solution = "blu").copy(mode = GameMode.Bridge, bridge = 2),
+            free(solution = "montagna").copy(mode = GameMode.Bridge, bridge = 2),
+        )
+        assertThat(Milestones.everyLength(outside).reached).isEqualTo(0)
+    }
+
+    @Test
+    fun `every length - a word missed, a replay, a review and a lesson give nothing`() {
+        val games = listOf(
+            free(GameState.LOST, solution = "lago"),
+            daily(DAY, practice = true),
+            free(solution = "strada").copy(mode = GameMode.Review),
+            free(solution = "mattina").copy(mode = GameMode.Guided),
+            free(GameState.PLAYING, solution = "naso"),
+        )
+        assertThat(Milestones.everyLength(games).reached).isEqualTo(0)
+    }
+
+    @Test
+    fun `every length - a ladder's words give the five once it reaches the top, a set's once it is found`() {
+        assertThat(Milestones.everyLength(ladder(1, 3, 4, null)).reached).isEqualTo(0)
+        assertThat(Milestones.everyLength(ladder(1, 3, 4, 2, 3, 3)).reached).isEqualTo(1)
+        assertThat(Milestones.everyLength(grids(1, 3, 5, 2, null)).reached).isEqualTo(0)
+        assertThat(Milestones.everyLength(grids(1, 3, 5)).reached).isEqualTo(1)
     }
 }

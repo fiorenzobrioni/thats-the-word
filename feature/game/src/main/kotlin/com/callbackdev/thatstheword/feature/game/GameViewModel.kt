@@ -118,6 +118,16 @@ class GameViewModel @AssistedInject constructor(
 
     private val ladder = combine(ladderRungs, ladderTip, ::LadderExtras)
 
+    /**
+     * The letters chosen in the game's language (PLANNING.md §4.7), for a game played at them; null
+     * for any other. Read once, and written before the game is the page's, so that the page's first
+     * state already knows whether its word opens by saying its length (§7.4): a flow of its own
+     * could reach the state a moment after the game, and the first row would have been drawn.
+     * Nothing on this page changes them.
+     */
+    @Volatile
+    private var letters: Set<Int>? = null
+
     /** The interface's language, read once a page: the end card's meanings speak it. */
     private val speaks = interfaceLanguage.current()
 
@@ -163,6 +173,7 @@ class GameViewModel @AssistedInject constructor(
                         LadderUi.of(it.id, rungs.map { r -> r.id to r.game }, it.game)
                     },
                     ladderTip = ladder.tip,
+                    letters = letters,
                 )
             }
         }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
@@ -190,6 +201,9 @@ class GameViewModel @AssistedInject constructor(
                 savedState[LADDER_TIP] = tip
                 ladderTip.value = tip
                 if (tip) settings.setLadderTipSeen()
+            }
+            letters = loaded?.game?.setup?.takeIf { it.mode.playedAtLetters }?.let { setup ->
+                settings.current().lettersOf(setup.language)
             }
             saved.value = loaded
         }
@@ -327,11 +341,15 @@ class GameViewModel @AssistedInject constructor(
                     current.levelOf(language),
                     interfaceLanguage.current(),
                     current.hard,
+                    letters = current.lettersOf(language),
                 )
 
-                is GameMode.Translate ->
-                    games.translateGame(language, current.levelOf(language), interfaceLanguage.current())
-                        ?: return@launch
+                is GameMode.Translate -> games.translateGame(
+                    language,
+                    current.levelOf(language),
+                    interfaceLanguage.current(),
+                    letters = current.lettersOf(language),
+                ) ?: return@launch
 
                 GameMode.Review -> games.reviewGame(language, interfaceLanguage.current()) ?: return@launch
 
@@ -410,6 +428,13 @@ class GameViewModel @AssistedInject constructor(
     )
 
     private data class LadderExtras(val rungs: List<SavedGame>?, val tip: Boolean)
+
+    /**
+     * Whether a game of this mode is a word of the letters its language's player chose
+     * (PLANNING.md §4.7): free play's, and Translate's, which follows them (§4.10). Any other mode
+     * has a length of its own.
+     */
+    private val GameMode.playedAtLetters: Boolean get() = this is GameMode.Free || this is GameMode.Translate
 
     private companion object {
         const val TYPED = "typed"

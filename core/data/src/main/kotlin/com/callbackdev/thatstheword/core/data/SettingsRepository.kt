@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import com.callbackdev.thatstheword.core.domain.game.BridgePlay
+import com.callbackdev.thatstheword.core.domain.game.FreePlay
 import com.callbackdev.thatstheword.core.domain.reminder.ReminderSchedule
 import com.callbackdev.thatstheword.core.model.AppFont
 import com.callbackdev.thatstheword.core.model.AppPalette
@@ -27,7 +28,8 @@ import javax.inject.Inject
  * its default, and the defaults are written here only:
  *
  * - the game language: the interface's, until the player chooses another (the first run, Phase 7);
- * - every level Base (PLANNING.md §4.7); Hard off; motion as the system says;
+ * - every level Base, and free play's words of five letters alone (PLANNING.md §4.7); Hard off;
+ *   motion as the system says;
  * - sound and haptics on, the phone's silent mode and touch-feedback setting still followed (the
  *   owner, PLANNING §15, Open 13);
  * - the look the theme has worn since Phase 0: the phone's light or dark, the Vivid dress, Google
@@ -66,6 +68,10 @@ class SettingsRepository @Inject constructor(
         bridgeLanguages = p[BRIDGE_LANGUAGES].orEmpty().mapNotNullTo(HashSet()) { Language.ofTag(it) },
         ladderTipSeen = p[LADDER_TIP_SEEN] ?: false,
         gridsTipSeen = p[GRIDS_TIP_SEEN] ?: false,
+        // What the file holds is read through free play's own rule: a length it does not play is dropped.
+        letters = Language.entries.mapNotNull { language ->
+            p[lettersKey(language)]?.let { kept -> language to FreePlay.letters(kept.mapNotNull(String::toIntOrNull)) }
+        }.toMap(),
     )
 
     /** A Bridge's languages (PLANNING.md §4.12): two or three, else the choice is not kept. */
@@ -102,6 +108,17 @@ class SettingsRepository @Inject constructor(
 
     suspend fun setLevel(language: Language, level: Level) {
         store.edit { it[levelKey(language)] = level.code }
+    }
+
+    /**
+     * A length of [language]'s free words turned on or off (PLANNING.md §4.7), from the letters as
+     * they are in the same edit that writes them: a second touch before the first is seen starts
+     * from the first. One at least stays ([FreePlay.toggle]).
+     */
+    suspend fun toggleLetters(language: Language, length: Int) {
+        store.edit { p ->
+            p[lettersKey(language)] = FreePlay.toggle(settingsOf(p).lettersOf(language), length).stored()
+        }
     }
 
     suspend fun setHard(hard: Boolean) {
@@ -170,8 +187,8 @@ class SettingsRepository @Inject constructor(
 
     /**
      * The player's choices from a backup (PLANNING.md §5), in one edit: every choice the file holds
-     * replaces this phone's, a level the file has none for goes back to Base, and the first run reads
-     * as done. Whether the first-day tips and the Ladder's and the grids' lines were seen, and whether
+     * replaces this phone's, a level the file has none for goes back to Base and its letters to five
+     * alone, and the first run reads as done. Whether the first-day tips and the Ladder's and the grids' lines were seen, and whether
      * the phone was asked for notifications, are the phone's, not the player's, and stay.
      */
     suspend fun restore(settings: UserSettings) {
@@ -180,6 +197,8 @@ class SettingsRepository @Inject constructor(
             Language.entries.forEach { language ->
                 val level = settings.levels[language]
                 if (level == null) p.remove(levelKey(language)) else p[levelKey(language)] = level.code
+                val letters = settings.letters[language]
+                if (letters == null) p.remove(lettersKey(language)) else p[lettersKey(language)] = letters.stored()
             }
             p[HARD] = settings.hard
             p[SOUND] = settings.sound
@@ -224,6 +243,11 @@ class SettingsRepository @Inject constructor(
         const val MINUTES_A_DAY = 24 * 60
 
         fun levelKey(language: Language) = intPreferencesKey("level_${language.tag}")
+
+        fun lettersKey(language: Language) = stringSetPreferencesKey("letters_${language.tag}")
+
+        /** The letters as the file keeps them: each length's number. */
+        fun Set<Int>.stored(): Set<String> = mapTo(HashSet()) { it.toString() }
 
         inline fun <reified E : Enum<E>> String?.enumOr(default: E): E =
             this?.let { name -> enumValues<E>().firstOrNull { it.name == name } } ?: default

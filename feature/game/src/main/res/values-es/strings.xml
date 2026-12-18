@@ -95,6 +95,11 @@
     </plurals>
     <string name="game_back">Atrás</string>
     <string name="game_eyebrow_hard">%1$s · difícil</string>
+    <string name="game_title_shape">%1$s. Una palabra de %2$s letras. %3$s intentos.</string>
+    <string name="game_number_four">cuatro</string>
+    <string name="game_number_five">cinco</string>
+    <string name="game_number_six">seis</string>
+    <string name="game_number_seven">siete</string>
     <string name="key_right_place">En su sitio</string>
     <string name="key_elsewhere">En otro sitio</string>
     <string name="key_absent">No está</string>
@@ -204,6 +209,7 @@
     <string name="milestone_first_foreign_win">Tu primera palabra hallada en otro idioma.</string>
     <string name="milestone_hundred_words">Cien palabras en tu cuaderno.</string>
     <string name="milestone_three_languages">La palabra del día hallada en los tres idiomas.</string>
+    <string name="milestone_every_length">Una palabra hallada de cada longitud, de cuatro letras a siete.</string>
     <!-- La primera partida guiada: cada regla dicha una vez, la primera vez que ocurre. -->
     <plurals name="lesson_attempts">
         <item quantity="one">Encuentra la palabra oculta en %d intento.</item>

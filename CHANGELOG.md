@@ -131,3 +131,9 @@ All notable changes to That's The Word are documented here. The format follows
 - Bridge: one meaning, a word in each of your languages (*zio*, *uncle*, *tío*), each in its own
   grid, of its own length. Play them in any order: every word found is shown above the others.
   Choose two languages or all three in its row; its meanings are told once the Bridge is over.
+- Free play at other lengths: words of four letters, five, six or seven, one length or several
+  together, each language with its own choice, on the start page and in Settings, drawn as the
+  grids they are played on. Six attempts as ever, seven for a word of four letters. With several
+  lengths a new word says its own first, its tiles arriving one by one. Translate follows the
+  letters you chose; your progress counts each length apart, and a fifth milestone, «Every
+  length», waits for a word found at each.

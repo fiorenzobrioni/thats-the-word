@@ -95,7 +95,7 @@
 
     <string name="home_free_eyebrow">Gioco libero</string>
     <string name="home_free_eyebrow_hard">Gioco libero · difficile</string>
-    <string name="home_free_line">Tutte le parole che vuoi, al livello che scegli.</string>
+    <string name="home_free_line">Tutte le parole che vuoi, al livello che scegli, corte o lunghe.</string>
     <string name="home_level_base">Base</string>
     <string name="home_level_base_line">Le parole di ogni giorno.</string>
     <string name="home_level_intermediate">Intermedio</string>
@@ -104,6 +104,19 @@
     <string name="home_level_advanced_line">Parole più rare, per un orecchio allenato.</string>
     <string name="home_level_complete">Completo</string>
     <string name="home_level_complete_line">Tutte le parole che il gioco conosce.</string>
+    <!-- Free play's letters (PLANNING.md §4.7, §7.14). A small grid is read by TalkBack as its
+         letters and its attempts, each a number in words (its capital drawn); the line under the
+         grids says the letters chosen, one by one or as a stretch, then how many words they hold. -->
+    <string name="home_letters_four">quattro</string>
+    <string name="home_letters_five">cinque</string>
+    <string name="home_letters_six">sei</string>
+    <string name="home_letters_seven">sette</string>
+    <string name="home_letters_grid">%1$s lettere, %2$s tentativi</string>
+    <string name="home_letters_words">Parole di %1$s lettere.</string>
+    <string name="home_letters_words_two">Parole di %1$s e %2$s lettere.</string>
+    <string name="home_letters_words_three">Parole di %1$s, %2$s e %3$s lettere.</string>
+    <string name="home_letters_words_stretch">Parole da %1$s a %2$s lettere.</string>
+    <string name="home_letters_count">%1$s a questo livello.</string>
     <string name="home_free_under_way">Una parola è in corso, al livello %1$s.</string>
     <plurals name="home_free_under_way_tried">
         <item quantity="one">Una parola è in corso, al livello %1$s: %2$d tentativo su %3$d.</item>

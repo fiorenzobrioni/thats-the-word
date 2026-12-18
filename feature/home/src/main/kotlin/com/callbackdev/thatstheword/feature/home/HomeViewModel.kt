@@ -78,9 +78,10 @@ class HomeViewModel @Inject constructor(
                     today = LocalDate.now(clock.get()),
                     reviewable = games.reviewable(language, speaks),
                 ),
+                freeWords = games.freeWords(language, settings.levelOf(language), settings.lettersOf(language)),
             )
         }
-            // The reviews read the words' files: off the main thread.
+            // The reviews and the words counted read the words' files: off the main thread.
             .flowOn(Dispatchers.Default)
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), null)
 
@@ -92,6 +93,11 @@ class HomeViewModel @Inject constructor(
 
     fun setLevel(level: Level) {
         viewModelScope.launch { settings.setLevel(settings.current().gameLanguage, level) }
+    }
+
+    /** A length of the game language's free words turned on or off (PLANNING.md §4.7): the last one on stays. */
+    fun toggleLetters(length: Int) {
+        viewModelScope.launch { settings.toggleLetters(settings.current().gameLanguage, length) }
     }
 
     fun showMonth(month: YearMonth) {
@@ -122,6 +128,7 @@ class HomeViewModel @Inject constructor(
                     current.levelOf(current.gameLanguage),
                     interfaceLanguage.current(),
                     current.hard,
+                    letters = current.lettersOf(current.gameLanguage),
                 )
             ) {
                 is NewFree.Drawn -> onOpened(next.id)
@@ -202,8 +209,8 @@ class HomeViewModel @Inject constructor(
     }
 
     /**
-     * The game language's Translate word under way, or a new one at free play's level (PLANNING.md
-     * §4.10); nothing when there is none to draw.
+     * The game language's Translate word under way, or a new one at free play's level and among free
+     * play's letters (PLANNING.md §4.10); nothing when there is none to draw.
      */
     fun openTranslate(onOpened: (Long) -> Unit) {
         if (opening?.isActive == true) return
@@ -213,6 +220,7 @@ class HomeViewModel @Inject constructor(
                 current.gameLanguage,
                 current.levelOf(current.gameLanguage),
                 interfaceLanguage.current(),
+                letters = current.lettersOf(current.gameLanguage),
             )
                 ?.let(onOpened)
         }
@@ -252,6 +260,7 @@ class HomeViewModel @Inject constructor(
             current.levelOf(current.gameLanguage),
             interfaceLanguage.current(),
             current.hard,
+            letters = current.lettersOf(current.gameLanguage),
         )
     }
 

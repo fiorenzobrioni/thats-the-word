@@ -1,6 +1,7 @@
 package com.callbackdev.thatstheword.feature.game
 
 import androidx.compose.runtime.Immutable
+import com.callbackdev.thatstheword.core.domain.game.FreePlay
 import com.callbackdev.thatstheword.core.domain.game.Game
 import com.callbackdev.thatstheword.core.domain.game.Lesson
 import com.callbackdev.thatstheword.core.domain.game.Refusal
@@ -186,6 +187,11 @@ data class GameUiState(
     val ladder: LadderUi? = null,
     /** Whether the line that explains the row given is said: once, the first time a row is given. */
     val ladderTip: Boolean = false,
+    /**
+     * The letters chosen in the game's language when the page opened (PLANNING.md §4.7), for a
+     * game that is played at them; null for any other, whose length is its mode's.
+     */
+    val letters: Set<Int>? = null,
 ) {
     val review: Boolean get() = mode == GameMode.Review
 
@@ -195,6 +201,17 @@ data class GameUiState(
     val translate: Boolean get() = mode is GameMode.Translate
 
     val guided: Boolean get() = mode == GameMode.Guided
+
+    /**
+     * Whether the word opens by saying its length (PLANNING.md §7.4): one of several lengths, and
+     * nothing played nor typed yet. Its first row then arrives tile by tile.
+     */
+    val opens: Boolean
+        get() = letters != null && FreePlay.several(letters) &&
+            rows.isEmpty() && spentOnHints == 0 && typed.isEmpty() && !finished
+
+    /** Whether the page's title says the grid's shape to TalkBack (PLANNING.md §7.4): its letters, its attempts. */
+    val shapeSaid: Boolean get() = letters != null && FreePlay.saysShape(letters, length)
 
     /**
      * The rows the grid draws, the row given apart: a game's attempts; a Ladder's rung, whose pool
@@ -284,6 +301,7 @@ data class GameUiState(
             bridge: BridgeUi? = null,
             ladder: LadderUi? = null,
             ladderTip: Boolean = false,
+            letters: Set<Int>? = null,
         ): GameUiState {
             val language = game.setup.language
             val alphabet = Alphabet.of(language)
@@ -360,6 +378,7 @@ data class GameUiState(
                 given = game.given?.let { RowUi(capitals(it.word, language), it.marks) },
                 ladder = ladder,
                 ladderTip = ladderTip && game.given != null,
+                letters = letters,
             )
         }
 

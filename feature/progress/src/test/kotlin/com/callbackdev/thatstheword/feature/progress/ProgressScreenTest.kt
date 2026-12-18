@@ -1,7 +1,10 @@
 package com.callbackdev.thatstheword.feature.progress
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -11,6 +14,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.callbackdev.thatstheword.core.designsystem.theme.ThatsTheWordTheme
+import com.callbackdev.thatstheword.core.domain.game.FreePlay
 import com.callbackdev.thatstheword.core.domain.progress.GameRecord
 import com.callbackdev.thatstheword.core.domain.progress.ProgressMode
 import com.callbackdev.thatstheword.core.domain.words.Alphabet
@@ -101,10 +105,12 @@ class ProgressScreenTest {
             Milestone.SEVEN_DAILIES_IN_A_ROW to today.minusDays(14),
         ),
         notebook: Int = 42,
-    ) = ProgressUiState.of(records, notebook, unlocked, today, Language.ITALIAN, language, mode)
+        letters: Int? = null,
+    ) = ProgressUiState.of(records, notebook, unlocked, today, Language.ITALIAN, language, mode, letters)
 
     private var language: Language? = null
     private var mode: ProgressMode? = null
+    private var letters: Int? = null
     private var data = false
 
     private fun draw(state: ProgressUiState, dark: Boolean = false) {
@@ -116,6 +122,7 @@ class ProgressScreenTest {
                     onLanguage = { language = it },
                     onMode = { mode = it },
                     onOpenData = { data = true },
+                    onLetters = { letters = it },
                 )
             }
         }
@@ -158,7 +165,176 @@ class ProgressScreenTest {
         compose.onNodeWithContentDescription("50%, of the free words found").assertIsDisplayed()
         compose.onNodeWithContentDescription("4, current streak").assertDoesNotExist()
         compose.onNodeWithContentDescription("Not found: 1 game. Your latest game.").assertExists()
+        // Five letters alone: the page is as it was, with nothing to set beside anything.
+        compose.onNodeWithContentDescription("Found in").assertExists()
+        compose.onNodeWithContentDescription("Found, by letters").assertDoesNotExist()
+        compose.onNodeWithTag(ProgressTags.row("7")).assertDoesNotExist()
         compose.writeScreenshot("progress-free")
+    }
+
+    /** A free word of [solution]'s letters, found in [found] attempts or missed (null), on its length's attempts. */
+    private fun freeWord(solution: String, found: Int?, language: Language = Language.ITALIAN) = GameRecord(
+        language = language,
+        interfaceLanguage = Language.ENGLISH,
+        mode = GameMode.Free(Level.BASE),
+        solution = Alphabet.of(language).parse(solution)!!,
+        state = if (found == null) GameState.LOST else GameState.WON,
+        attemptsUsed = found ?: FreePlay.attempts(solution.length),
+        attempts = FreePlay.attempts(solution.length),
+        hints = 0,
+        hard = false,
+        startedOn = today,
+    )
+
+    /**
+     * An Italian player of every length, the short words the hard ones: three of five found at
+     * four letters, five of six at five, every word at six and at seven. The latest has seven.
+     */
+    private val everyLength: List<GameRecord> = listOf(
+        freeWord("naso", 4),
+        freeWord("vaso", null),
+        freeWord("caso", 7),
+        freeWord("mano", 6),
+        freeWord("nave", null),
+        freeWord("carta", 3),
+        freeWord("cuore", 4),
+        freeWord("mondo", 4),
+        freeWord("porta", null),
+        freeWord("tempo", 5),
+        freeWord("fiore", 2),
+        freeWord("strada", 3),
+        freeWord("giorno", 4),
+        freeWord("lavoro", 3),
+        freeWord("numero", 5),
+        freeWord("mattone", 4),
+        freeWord("giovane", 3),
+        freeWord("lettera", 2),
+        freeWord("storico", 3),
+        freeWord("mattina", 3),
+    )
+
+    /** What a player of every length has reached: the milestone is unlocked by the game that finds the fourth. */
+    private val withEveryLength = mapOf(
+        Milestone.FIRST_FOREIGN_WIN to today.minusDays(20),
+        Milestone.EVERY_LENGTH to today,
+    )
+
+    @Test
+    fun `free play's words by their letters, and the latest game's length shown`() {
+        val shown = state(records = records.take(3) + everyLength, mode = ProgressMode.FREE, unlocked = withEveryLength)
+        assertThat(shown.letters).isEqualTo(7)
+        draw(shown)
+        // The mode's numbers are over every length.
+        compose.onNodeWithText("Free words: 17 found out of 20.").assertIsDisplayed()
+        compose.onNodeWithContentDescription("85%, of the free words found").assertIsDisplayed()
+        // A row a length played, the shortest first: where the short words are the hard ones, it is seen.
+        compose.onNodeWithContentDescription("Found, by letters").assertExists()
+        compose.onNodeWithContentDescription("4 letters: 3 found out of 5, 60%.").assertExists()
+        compose.onNodeWithContentDescription("5 letters: 5 found out of 6, 83%.").assertExists()
+        compose.onNodeWithContentDescription("6 letters: 4 found out of 4, 100%.").assertExists()
+        compose.onNodeWithContentDescription("7 letters: 5 found out of 5, 100%.").assertExists()
+        compose.onNodeWithTag(ProgressTags.letters(7)).assertIsSelected()
+        compose.onNodeWithTag(ProgressTags.letters(4)).assertIsNotSelected()
+        // The distribution is the seven-letter words': on six rows, the latest game's lit.
+        compose.onNodeWithContentDescription("7 letters · Found in").assertExists()
+        compose.onNodeWithContentDescription("In 3 attempts: 3 games. Your latest game.").assertExists()
+        compose.onNodeWithContentDescription("In 4 attempts: 1 game.").assertExists()
+        compose.onNodeWithContentDescription("Not found: 0 games.").assertExists()
+        compose.onNodeWithTag(ProgressTags.row("7")).assertDoesNotExist()
+        // A touch on a length asks for its distribution.
+        compose.onNodeWithTag(ProgressTags.letters(4)).performScrollTo().performClick()
+        assertThat(letters).isEqualTo(4)
+        compose.assertAccessible()
+        compose.walkPage(hasTestTag(ProgressTags.PAGE), "progress-letters")
+    }
+
+    @Test
+    fun `a four-letter word's distribution has its seventh row, and lights no game that is not the latest`() {
+        val shown = state(records = everyLength, mode = ProgressMode.FREE, letters = 4, unlocked = withEveryLength)
+        assertThat(shown.attempts).isEqualTo(7)
+        draw(shown)
+        compose.onNodeWithTag(ProgressTags.letters(4)).assertIsSelected()
+        compose.onNodeWithTag(ProgressTags.letters(7)).assertIsNotSelected()
+        compose.onNodeWithContentDescription("4 letters · Found in").assertExists()
+        compose.onNodeWithContentDescription("In 7 attempts: 1 game.").assertExists()
+        compose.onNodeWithContentDescription("In 6 attempts: 1 game.").assertExists()
+        compose.onNodeWithContentDescription("Not found: 2 games.").assertExists()
+        // The latest game was a seven-letter word: no row of these is the latest's.
+        compose.onAllNodes(hasContentDescription("Your latest game", substring = true)).assertCountEquals(0)
+        compose.assertAccessible()
+        compose.writeScreenshot("progress-letters-four")
+    }
+
+    @Test
+    fun `the length shown is the one chosen while it is played, else the latest game's, and free play's alone`() {
+        val every = records.take(3) + everyLength
+        assertThat(state(records = every, mode = ProgressMode.FREE, letters = 6).letters).isEqualTo(6)
+        // A length never played, or none that free play has: the latest game's.
+        val fourAndFive = everyLength.filter { it.solution.length < 6 }
+        assertThat(state(records = fourAndFive, mode = ProgressMode.FREE, letters = 7).letters).isEqualTo(5)
+        assertThat(state(records = every, mode = ProgressMode.FREE, letters = 9).letters).isEqualTo(7)
+        // The daily has no letters to choose: its distribution is its own, on six rows.
+        val daily = state(records = every, mode = ProgressMode.DAILY, letters = 4)
+        assertThat(daily.letters).isNull()
+        assertThat(daily.byLetters.several).isFalse()
+        assertThat(daily.attempts).isEqualTo(6)
+        assertThat(daily.lettersSaid).isFalse()
+        assertThat(daily.distribution).isEqualTo(daily.shown.statistics)
+        // Free play's whole numbers stay the mode's; the distribution alone is the length's.
+        val four = state(records = every, mode = ProgressMode.FREE, letters = 4)
+        assertThat(four.shown.statistics.played).isEqualTo(20)
+        assertThat(four.distribution.played).isEqualTo(5)
+        assertThat(four.latestWon).isNull()
+        val seven = state(records = every, mode = ProgressMode.FREE)
+        assertThat(seven.latestWon).isTrue()
+        assertThat(seven.latestAttempts).isEqualTo(3)
+    }
+
+    @Test
+    fun `one length alone that is not five says whose distribution it is, with nothing beside it`() {
+        val four = everyLength.filter { it.solution.length == 4 }
+        val shown = state(records = four, mode = ProgressMode.FREE)
+        assertThat(shown.byLetters.several).isFalse()
+        draw(shown)
+        compose.onNodeWithContentDescription("Found, by letters").assertDoesNotExist()
+        compose.onNodeWithContentDescription("4 letters · Found in").assertExists()
+        compose.onNodeWithContentDescription("In 7 attempts: 1 game.").assertExists()
+        // The latest four-letter word was missed, and it is the latest game.
+        compose.onNodeWithContentDescription("Not found: 2 games. Your latest game.").assertExists()
+        compose.writeScreenshot("progress-letters-four-alone")
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `by letters in Italian, dark`() {
+        val every = records.take(3) + everyLength
+        draw(state(records = every, mode = ProgressMode.FREE, letters = 5, unlocked = withEveryLength), dark = true)
+        compose.onNodeWithContentDescription("Trovate, per lettere").assertExists()
+        compose.onNodeWithContentDescription("4 lettere: 3 trovate su 5, 60%.").assertExists()
+        compose.onNodeWithContentDescription("5 lettere · Trovate in").assertExists()
+        compose.onNodeWithTag(ProgressTags.letters(5)).assertIsSelected()
+        compose.assertAccessible()
+        compose.walkPage(hasTestTag(ProgressTags.PAGE), "progress-letters-it")
+    }
+
+    @Test
+    @Config(qualifiers = "en-rGB-w841dp-h701dp-xxhdpi")
+    fun `by letters on an open foldable`() {
+        draw(state(records = records.take(3) + everyLength, mode = ProgressMode.FREE, unlocked = withEveryLength))
+        compose.onNodeWithTag(ProgressTags.letters(7)).assertIsSelected()
+        compose.assertAccessible()
+        compose.walkPage(hasTestTag(ProgressTags.PAGE), "progress-letters-foldable")
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w320dp-h640dp-xhdpi", fontScale = 2f)
+    fun `by letters in Spanish, on the narrowest phone at twice the text size`() {
+        draw(state(records = everyLength, mode = ProgressMode.FREE, letters = 4, unlocked = withEveryLength))
+        compose.onNodeWithContentDescription("Encontradas, por letras").assertExists()
+        compose.onNode(hasContentDescription("4 letras: 3 encontradas de 5", substring = true)).assertExists()
+        compose.onNodeWithContentDescription("4 letras · Encontradas en").assertExists()
+        compose.assertAccessible()
+        compose.walkPage(hasTestTag(ProgressTags.PAGE), "progress-letters-large-text-es")
     }
 
     private fun translated(state: GameState = GameState.WON, attempts: Int = 2) = GameRecord(
@@ -321,12 +497,37 @@ class ProgressScreenTest {
     fun `the milestones, each reached on its date or with how near it is`() {
         draw(state())
         compose.onNodeWithTag(ProgressTags.MILESTONES).performScrollTo()
-        compose.onNodeWithText("2 of 4 reached. They stay for good.").assertIsDisplayed()
+        compose.onNodeWithText("2 of 5 reached. They stay for good.").assertIsDisplayed()
         compose.onNodeWithText("Reached on 6 November").assertExists()
         compose.onNodeWithText("42 of 100").assertExists()
         // One date with Italian's and English's dailies found: two of three.
         compose.onNodeWithText("2 of 3").assertExists()
+        // Every length: the dailies and the free words are five letters, one length of the four.
+        compose.onNodeWithText("Every length").assertExists()
+        compose.onNodeWithText("A word found at every length, from four letters to seven.").assertExists()
+        compose.onNodeWithText("1 of 4").assertExists()
         compose.writeScreenshot("progress-milestones")
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `every length reached, in Italian`() {
+        val reached = state(
+            records = records + everyLength,
+            unlocked = mapOf(
+                Milestone.FIRST_FOREIGN_WIN to today.minusDays(20),
+                Milestone.SEVEN_DAILIES_IN_A_ROW to today.minusDays(14),
+                Milestone.EVERY_LENGTH to today,
+            ),
+        )
+        assertThat(reached.milestones.single { it.milestone == Milestone.EVERY_LENGTH }.reached).isEqualTo(4)
+        draw(reached)
+        compose.onNodeWithTag(ProgressTags.milestone("every_length")).performScrollTo()
+        compose.onNodeWithText("Ogni lunghezza").assertIsDisplayed()
+        compose.onNodeWithText("Una parola trovata per ogni lunghezza, da quattro lettere a sette.").assertIsDisplayed()
+        compose.onNodeWithText("Raggiunto il 20 novembre").assertExists()
+        compose.assertAccessible()
+        compose.writeScreenshot("progress-milestone-lengths-it")
     }
 
     @Test

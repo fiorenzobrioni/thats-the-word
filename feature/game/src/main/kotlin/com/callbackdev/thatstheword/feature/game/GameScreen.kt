@@ -6,6 +6,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -44,6 +45,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -76,9 +78,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.min
 import com.callbackdev.thatstheword.core.designsystem.components.ChoiceSegments
 import com.callbackdev.thatstheword.core.designsystem.components.GameTile
 import com.callbackdev.thatstheword.core.designsystem.icons.GameIcons
@@ -99,7 +101,9 @@ import com.callbackdev.thatstheword.core.model.HintKind
 import com.callbackdev.thatstheword.core.model.Language
 import com.callbackdev.thatstheword.core.model.Letter
 import com.callbackdev.thatstheword.core.model.Mark
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 
@@ -110,7 +114,8 @@ import java.time.format.FormatStyle
  *
  * The motion is played for what happens while the page is open (a row revealed, a word refused, a
  * word found); a game taken up is drawn at rest. No animation gates information: a row's marks
- * are in its sentence for TalkBack the moment it is accepted.
+ * are in its sentence for TalkBack the moment it is accepted. A new word whose letters may be
+ * several opens by saying its length ([Opening]).
  */
 @Composable
 fun GameScreen(
@@ -148,6 +153,15 @@ fun GameScreen(
     val endedHere = remember { !state.finished }.let { it && state.finished }
     val revealMillis = (state.length - 1) * ThatsTheWordMotion.TILE_STAGGER_MILLIS + REVEAL_SETTLE_MILLIS
     val endMillis = if (endedHere) revealMillis + if (state.state == GameState.WON) WAVE_MILLIS else 0L else 0L
+
+    // A new word whose letters may be several says its length first (PLANNING.md §7.4). Saved: the
+    // phone turned, or the page come back to, does not say it again.
+    var opened by rememberSaveable { mutableStateOf(false) }
+    val opening = remember { Opening(state.length, plays = state.opens && !opened && !reduced) }
+    LaunchedEffect(Unit) {
+        opened = true
+        opening.play()
+    }
 
     // The keyboard leaves when the end card arrives, not before: the last row is revealed above it.
     var ending by remember { mutableStateOf(state.finished) }
@@ -220,9 +234,10 @@ fun GameScreen(
         ) {
             TopBar(state, onBack, hintsOpen = hintsOpen, onHints = { hintsOpen = !hintsOpen })
             BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-                // The tiles as large as the column allows (56dp, never under 44): the keyboard's
-                // height is counted whether it is there or not, so the grid keeps its size when
-                // the keyboard leaves.
+                // The tiles as large as the room allows (56dp; never under 44 for want of height,
+                // smaller only where the word is too long for the column): the keyboard's height
+                // is counted whether it is there or not, so the grid keeps its size when the
+                // keyboard leaves.
                 val keyboard = if (ending) KEYBOARD_HEIGHT else 0.dp
                 // The guided game keeps a lesson's room under the grid, so the grid does not move
                 // when one is said.
@@ -239,12 +254,16 @@ fun GameScreen(
                     state.mode is GameMode.Ladder -> LADDER_HEADER + if (state.given != null) GIVEN_GAP else 0.dp
                     else -> 0.dp
                 }
-                val tile = tileSize(
-                    maxWidth,
-                    maxHeight - keyboard - REFUSAL_LINE - under - above,
-                    state.length,
-                    state.gridRows + if (state.given != null) 1 else 0,
-                )
+                val tile = with(LocalDensity.current) {
+                    // What the page keeps around the grid, each part rounded as it is laid out.
+                    val around = listOf(keyboard, REFUSAL_LINE, under, above).sumOf { it.roundToPx() }
+                    tileSize(
+                        constraints.maxWidth,
+                        constraints.maxHeight - around - pageOwnPx(),
+                        state.length,
+                        state.gridRows + if (state.given != null) 1 else 0,
+                    )
+                }
                 // While the game is played the grid stands in the middle of the room above the
                 // keyboard; once it is over, the end card follows it down the page.
                 val viewport = maxHeight
@@ -255,7 +274,7 @@ fun GameScreen(
                         .verticalScroll(rememberScrollState())
                         .heightIn(min = if (ending) 0.dp else viewport)
                         .padding(pageGutter(sideInsets = false))
-                        .padding(horizontal = ScreenMargin, vertical = 8.dp),
+                        .padding(horizontal = ScreenMargin, vertical = PAGE_PADDING),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = if (ending) Arrangement.Top else Arrangement.Center,
                 ) {
@@ -269,7 +288,7 @@ fun GameScreen(
                         val climbing = remember { state.rows.isEmpty() && state.spentOnHints == 0 && !state.finished }
                         GivenRow(given, tile, climbing, reduced)
                     }
-                    Grid(state, tile, rowsAtStart, hintsAtStart, endedHere, revealMillis, reduced, ending)
+                    Grid(state, tile, rowsAtStart, hintsAtStart, endedHere, revealMillis, reduced, ending, opening)
                     when {
                         state.guided -> Coach(state.lessons, visible = !ending)
                         state.ladderTip -> LadderTip(visible = !ending)
@@ -278,7 +297,7 @@ fun GameScreen(
                     RefusalLine(state)
                     Box(
                         Modifier
-                            .size(1.dp)
+                            .size(ANNOUNCER)
                             .semantics {
                                 contentDescription = announcement
                                 liveRegion = LiveRegionMode.Polite
@@ -407,7 +426,15 @@ private fun TopBar(state: GameUiState, onBack: () -> Unit, hintsOpen: Boolean, o
                 textAlign = TextAlign.Center,
                 modifier = Modifier.clearAndSetSemantics { contentDescription = eyebrow },
             )
-            Text(text = title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+            // TalkBack hears the grid's shape with the title when the word's length is something to
+            // tell (PLANNING.md §7.4): the eye has the first row arriving, and the grid itself.
+            val said = if (state.shapeSaid) titleWithShape(title, state.length, state.attempts) else null
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                textAlign = TextAlign.Center,
+                modifier = if (said != null) Modifier.semantics { contentDescription = said } else Modifier,
+            )
         }
         if (state.hintsAvailable && !state.finished) {
             // The hints, in a game whose language is not the interface's (VISION §5).
@@ -446,9 +473,10 @@ private fun Grid(
     revealMillis: Long,
     reduced: Boolean,
     ending: Boolean,
+    opening: Opening,
 ) {
     // Each row keeps its own gap above it, so the rows that close leave no gap behind.
-    Column(Modifier.padding(vertical = 8.dp)) {
+    Column(Modifier.padding(vertical = GRID_PADDING)) {
         val rows = state.gridRows
         var openDrawn = false
         for (row in 0 until rows) {
@@ -479,7 +507,9 @@ private fun Grid(
                     }
                 }
 
-                row == state.rows.size && !state.finished && !spent -> TypingRow(state, row, tile, reduced, gap)
+                // A new word's first row is the one that arrives: the row typed in before any other.
+                row == state.rows.size && !state.finished && !spent ->
+                    TypingRow(state, row, tile, reduced, gap, opening.tiles.takeIf { opening.plays && row == 0 })
 
                 // A row spent on a hint: the first hint the last row, the next the row above, so
                 // a hint stays where it was drawn (PLANNING.md §7.3).
@@ -522,7 +552,17 @@ private fun Grid(
                         enter = EnterTransition.None,
                         exit = ThatsTheWordMotion.exit(reduced),
                     ) {
-                        Column(Modifier.clearAndSetSemantics {}) {
+                        // A new word's opening: they come down into place together, after its first row.
+                        val together = if (opening.plays) {
+                            Modifier.graphicsLayer {
+                                val arrived = opening.rest.value
+                                alpha = arrived.coerceIn(0f, 1f)
+                                translationY = (arrived - 1f) * OPENING_DROP.toPx()
+                            }
+                        } else {
+                            Modifier
+                        }
+                        Column(Modifier.clearAndSetSemantics {}.then(together)) {
                             repeat(open) { i ->
                                 Row(
                                     horizontalArrangement = Arrangement.spacedBy(TILE_GAP),
@@ -539,9 +579,20 @@ private fun Grid(
     }
 }
 
-/** The row being typed: it shakes sideways when its word is refused (PLANNING.md §7.4). */
+/**
+ * The row being typed: it shakes sideways when its word is refused (PLANNING.md §7.4). A new word's
+ * first row has its tiles [arriving], each as far as its own value says; a letter typed is on its
+ * tile at once, wherever the opening is.
+ */
 @Composable
-private fun TypingRow(state: GameUiState, row: Int, tile: Dp, reduced: Boolean, modifier: Modifier = Modifier) {
+private fun TypingRow(
+    state: GameUiState,
+    row: Int,
+    tile: Dp,
+    reduced: Boolean,
+    modifier: Modifier = Modifier,
+    arriving: List<Animatable<Float, AnimationVector1D>>? = null,
+) {
     val shake = remember { Animatable(0f) }
     val velocity = with(LocalDensity.current) { SHAKE_VELOCITY.toPx() }
     LaunchedEffect(state.refusal?.id) {
@@ -573,7 +624,58 @@ private fun TypingRow(state: GameUiState, row: Int, tile: Dp, reduced: Boolean, 
             },
     ) {
         repeat(state.length) { i ->
-            GameTile(letter = state.typed.getOrNull(i), mark = null, size = tile, active = i == state.typed.size)
+            val letter = state.typed.getOrNull(i)
+            val arrival = arriving?.getOrNull(i)?.let { arrived ->
+                Modifier.graphicsLayer {
+                    val p = if (letter != null) 1f else arrived.value
+                    alpha = p.coerceIn(0f, 1f)
+                    val scale = OPENING_SCALE + (1f - OPENING_SCALE) * p
+                    scaleX = scale
+                    scaleY = scale
+                }
+            }
+            GameTile(
+                letter = letter,
+                mark = null,
+                modifier = arrival ?: Modifier,
+                size = tile,
+                active = i == state.typed.size,
+            )
+        }
+    }
+}
+
+/**
+ * A new word's opening (PLANNING.md §7.4), when its letters are several: its length is the first
+ * thing the word says. Once the page itself has come in, the first row's tiles arrive one by one,
+ * left to right, a tile's beat apart, each growing from its centre on the game's spring, so the eye
+ * counts them as they land; then the rows under it come down into place together, and say the
+ * attempts. Nothing waits for it: a key typed lands at once, on a tile that is there for it.
+ *
+ * At rest from the start when it does not play ([plays]): a word taken up, one length alone, less
+ * motion asked for.
+ */
+@Stable
+private class Opening(length: Int, val plays: Boolean) {
+    /** Each tile of the first row, from nothing (0) to its place (1). */
+    val tiles = List(length) { Animatable(if (plays) 0f else 1f) }
+
+    /** The rows under the first one, as one. */
+    val rest = Animatable(if (plays) 0f else 1f)
+
+    suspend fun play() {
+        if (!plays) return
+        // The page slides in first: tiles landing while it moves would not be counted.
+        delay(OPENING_WAIT_MILLIS)
+        coroutineScope {
+            tiles.forEachIndexed { i, tile ->
+                launch {
+                    delay(i * ThatsTheWordMotion.TILE_STAGGER_MILLIS)
+                    tile.animateTo(1f, ThatsTheWordMotion.playful())
+                }
+            }
+            delay(tiles.size * ThatsTheWordMotion.TILE_STAGGER_MILLIS)
+            rest.animateTo(1f, ThatsTheWordMotion.spatial())
         }
     }
 }
@@ -879,11 +981,22 @@ private fun RefusalLine(state: GameUiState) {
     }
 }
 
-/** The tiles' side: as large as the column allows, 56dp at most, 44dp at least (PLANNING.md §7.3). */
-internal fun tileSize(width: Dp, height: Dp, length: Int, attempts: Int): Dp {
-    val across = (width - ScreenMargin * 2 - TILE_GAP * (length - 1)) / length
-    val down = (height - TILE_GAP * (attempts - 1) - 16.dp) / attempts
-    return min(MAX_TILE, min(across, down)).coerceAtLeast(MIN_TILE)
+/**
+ * The tiles' side (PLANNING.md §7.3) in a column [width] pixels wide with [height] pixels of room:
+ * as large as the room allows, 56dp at most. Down it is never under 44dp: where the rows have too
+ * little room (a large text, a short window) the page scrolls. Across it is what the column gives,
+ * whatever that is, since nothing scrolls sideways: a long word's row (a Bridge's eight letters, a
+ * review's seven) takes smaller tiles and stays whole.
+ *
+ * Counted in whole pixels, the margins and the gaps rounded as the layout rounds them: a tile half
+ * a pixel too large, a row long, would take its width from the row's last one, and seven rows of
+ * them would leave the page a few pixels to scroll.
+ */
+internal fun Density.tileSize(width: Int, height: Int, length: Int, attempts: Int): Dp {
+    val gap = TILE_GAP.roundToPx()
+    val across = (width - ScreenMargin.roundToPx() * 2 - gap * (length - 1)) / length
+    val down = (height - gap * (attempts - 1) - GRID_PADDING.roundToPx() * 2) / attempts
+    return minOf(across, MAX_TILE.roundToPx(), maxOf(down, MIN_TILE.roundToPx())).coerceAtLeast(0).toDp()
 }
 
 /** What the tests find the page's parts by. */
@@ -921,6 +1034,21 @@ object GameTags {
 private val MAX_TILE = 56.dp
 private val MIN_TILE = 44.dp
 internal val TILE_GAP = 6.dp
+
+/**
+ * The page's own padding above and below its column: counted with the grid's room, so a grid as
+ * tall as its room leaves the page still.
+ */
+internal val PAGE_PADDING = 8.dp
+
+/** The node that says a row to TalkBack once it is revealed: a pixel of the column, counted too. */
+internal val ANNOUNCER = 1.dp
+
+/** What a page's column takes for itself, in pixels: its padding above and below, and the announcer. */
+internal fun Density.pageOwnPx(): Int = PAGE_PADDING.roundToPx() * 2 + ANNOUNCER.roundToPx()
+
+/** The grid's own padding above its first row and under its last. */
+private val GRID_PADDING = 8.dp
 internal val REFUSAL_LINE = 40.dp
 internal val MARKS_KEY = 32.dp
 private val PROMPT = 72.dp
@@ -936,6 +1064,15 @@ private val GIVEN_GAP = 20.dp
 private val MARK_SAMPLE = 12.dp
 internal val SHAKE_VELOCITY = 900.dp
 internal const val SPENT_ALPHA = 0.4f
+
+/** A new word's opening: the time the page takes to come in, before its first tile. */
+internal const val OPENING_WAIT_MILLIS = 200L
+
+/** A new word's opening: a tile of its first row grows from this share of its size. */
+private const val OPENING_SCALE = 0.6f
+
+/** A new word's opening: how far above their place the rows under the first one start. */
+private val OPENING_DROP = 12.dp
 
 /** After the last tile of a row starts, the time its spring takes to settle. */
 internal const val REVEAL_SETTLE_MILLIS = 420L

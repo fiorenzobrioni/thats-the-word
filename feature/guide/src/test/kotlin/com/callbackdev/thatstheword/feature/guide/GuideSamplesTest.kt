@@ -4,11 +4,13 @@ import android.content.Context
 import android.content.res.Configuration
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.callbackdev.thatstheword.core.domain.game.FreePlay
 import com.callbackdev.thatstheword.core.domain.game.LadderPlay
 import com.callbackdev.thatstheword.core.domain.words.Alphabet
 import com.callbackdev.thatstheword.core.domain.words.Lexicon
 import com.callbackdev.thatstheword.core.model.Language
 import com.callbackdev.thatstheword.core.model.Mark
+import com.callbackdev.thatstheword.core.model.Milestone
 import com.callbackdev.thatstheword.core.words.AssetWordFiles
 import com.google.common.truth.Truth.assertThat
 import com.google.common.truth.Truth.assertWithMessage
@@ -60,7 +62,34 @@ class GuideSamplesTest {
                     .that(lexicon.solutions.levelOf(checkNotNull(alphabet.parse(form))))
                     .isNotNull()
             }
-            val samples = GuideSamples.of(language.tag, forms[0], forms[1], forms[2], forms[3], locale)
+            // The short word and its two tries, in the files of its own length.
+            val shortForms = listOf(
+                R.string.guide_sample_short,
+                R.string.guide_sample_short_try,
+                R.string.guide_sample_short_next,
+            ).map { c.getString(it) }
+            val shortLexicon = Lexicon(files, language, SHORT)
+            for (form in shortForms) {
+                val word = alphabet.parse(form)
+                assertWithMessage("«$form» in $language").that(word?.length).isEqualTo(SHORT)
+                assertWithMessage(
+                    "«$form» is accepted in $language",
+                ).that(shortLexicon.accepted.contains(checkNotNull(word))).isTrue()
+            }
+            assertWithMessage("«${shortForms[0]}» is a solution in $language")
+                .that(shortLexicon.solutions.levelOf(checkNotNull(alphabet.parse(shortForms[0]))))
+                .isNotNull()
+            val samples = GuideSamples.of(
+                tag = language.tag,
+                solution = forms[0],
+                attempt = forms[1],
+                twice = forms[2],
+                next = forms[3],
+                short = shortForms[0],
+                shortTry = shortForms[1],
+                shortNext = shortForms[2],
+                locale = locale,
+            )
             // The first try shows the three marks, each beside its words in the guide.
             assertWithMessage("$language's try").that(samples.tryRow.map { it.mark }.toSet())
                 .containsExactly(Mark.RIGHT_PLACE, Mark.ELSEWHERE, Mark.ABSENT)
@@ -78,6 +107,27 @@ class GuideSamplesTest {
                 LadderPlay.fits(checkNotNull(alphabet.parse(forms[0])), checkNotNull(alphabet.parse(forms[3]))),
             ).isTrue()
             assertThat(samples.foundRow.all { it.mark == Mark.RIGHT_PLACE }).isTrue()
+            // The short word's tries: two words, each one letter from it, and the second one that
+            // the first left as likely as the word itself (the same letter is the one to find).
+            assertWithMessage("$language's short word's tries").that(shortForms.toSet()).hasSize(3)
+            val rows = samples.neighbourRows
+            assertThat(rows).hasSize(2)
+            for (row in rows) {
+                assertWithMessage("$language's short word, a try one letter from it")
+                    .that(row.map { it.mark })
+                    .containsExactly(Mark.RIGHT_PLACE, Mark.RIGHT_PLACE, Mark.RIGHT_PLACE, Mark.ABSENT)
+            }
+            assertWithMessage("$language's short word, the letter still to find")
+                .that(rows.map { row -> row.indexOfFirst { it.mark == Mark.ABSENT } }.toSet())
+                .hasSize(1)
+            // What the chapters say in words is the game's: the attempts, and the milestones' count.
+            val (seven, six, five) = checkNotNull(NUMBERS[locale.language])
+            val shortBody = c.getString(R.string.guide_free_short_body)
+            assertWithMessage("$language's short word's attempts").that(shortBody).contains(seven)
+            assertWithMessage("$language's other words' attempts").that(shortBody).contains(six)
+            assertWithMessage("$language's milestones, counted")
+                .that(c.getString(R.string.guide_progress_milestones_body))
+                .startsWith(five)
             // The shared text: the three tries, the last all in place, and never the word.
             val text = samples.shareText("That’s The Word", "x")
             assertThat(text.lines()).hasSize(5)
@@ -86,13 +136,36 @@ class GuideSamplesTest {
     }
 
     @Test
+    fun `the numbers the guide writes out are the game's`() {
+        // «Seven attempts for four letters, where the others have six», and «Five» milestones: a
+        // rule changed in the domain is a sentence to change in the guide, in the three languages.
+        assertThat(FreePlay.LENGTHS.first()).isEqualTo(SHORT)
+        assertThat(FreePlay.LENGTHS.last()).isEqualTo(7)
+        assertThat(FreePlay.LENGTHS.associateWith { FreePlay.attempts(it) })
+            .containsExactly(4, 7, 5, 6, 6, 6, 7, 6)
+        assertThat(Milestone.entries).hasSize(5)
+    }
+
+    @Test
     fun `a key keeps its letter's best mark`() {
-        val samples = GuideSamples.of("en", "plant", "train", "paper", "panel", Locale.ENGLISH)
+        val samples = GuideSamples.of("en", "plant", "train", "paper", "panel", "cake", "lake", "take", Locale.ENGLISH)
         val keys = samples.keys.associate { it.letter to it.mark }
         // A: in its place in TRAIN, elsewhere in PAPER: the key keeps its place.
         assertThat(keys['A']).isEqualTo(Mark.RIGHT_PLACE)
         assertThat(keys['P']).isEqualTo(Mark.RIGHT_PLACE)
         assertThat(keys['R']).isEqualTo(Mark.ABSENT)
         assertThat(keys['T']).isEqualTo(Mark.ELSEWHERE)
+    }
+
+    private companion object {
+        /** The shortest of free play's words: the one with a row more. */
+        const val SHORT = 4
+
+        /** Seven, six and five as each language's guide writes them: mid-sentence, and a sentence's first word. */
+        val NUMBERS = mapOf(
+            "en" to Triple("seven", "six", "Five"),
+            "it" to Triple("sette", "sei", "Cinque"),
+            "es" to Triple("siete", "seis", "Cinco"),
+        )
     }
 }

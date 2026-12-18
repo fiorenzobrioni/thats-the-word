@@ -499,6 +499,7 @@ internal fun milestoneSentence(milestone: Milestone): Int = when (milestone) {
     Milestone.FIRST_FOREIGN_WIN -> R.string.milestone_first_foreign_win
     Milestone.HUNDRED_WORDS -> R.string.milestone_hundred_words
     Milestone.ONE_DAY_THREE_LANGUAGES -> R.string.milestone_three_languages
+    Milestone.EVERY_LENGTH -> R.string.milestone_every_length
 }
 
 private val MilestoneShape = RoundedCornerShape(20.dp)

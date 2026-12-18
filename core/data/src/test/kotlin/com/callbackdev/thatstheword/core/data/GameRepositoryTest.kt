@@ -8,6 +8,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.callbackdev.thatstheword.core.data.db.GameEntity
 import com.callbackdev.thatstheword.core.data.db.ThatsTheWordDatabase
 import com.callbackdev.thatstheword.core.domain.daily.DailyCalendar
+import com.callbackdev.thatstheword.core.domain.game.FreePlay
 import com.callbackdev.thatstheword.core.domain.game.Game
 import com.callbackdev.thatstheword.core.domain.game.GridSet
 import com.callbackdev.thatstheword.core.domain.game.GridsPlay
@@ -16,6 +17,7 @@ import com.callbackdev.thatstheword.core.domain.game.GuidedGame
 import com.callbackdev.thatstheword.core.domain.game.LadderClimb
 import com.callbackdev.thatstheword.core.domain.game.LadderPlay
 import com.callbackdev.thatstheword.core.domain.game.Submission
+import com.callbackdev.thatstheword.core.domain.game.TranslatePlay
 import com.callbackdev.thatstheword.core.model.GameMode
 import com.callbackdev.thatstheword.core.model.GameState
 import com.callbackdev.thatstheword.core.model.HintKind
@@ -25,6 +27,7 @@ import com.callbackdev.thatstheword.core.model.Mark
 import com.callbackdev.thatstheword.core.model.Word
 import com.callbackdev.thatstheword.core.words.AssetWordFiles
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -276,6 +279,82 @@ class GameRepositoryTest {
     }
 
     @Test
+    fun `free play draws among the letters chosen, each word on its length's attempts`() = runTest {
+        suspend fun draw(seed: Int, vararg letters: Int) = repository()
+            .freeGame(Language.ENGLISH, Level.BASE, Language.ENGLISH, false, Random(seed), letters.toSet())
+        // Four letters alone: a four-letter word, on seven attempts.
+        val short = draw(1, 4)
+        val four = repository().load(short)!!.game.setup
+        assertThat(four.length).isEqualTo(4)
+        assertThat(four.attempts).isEqualTo(7)
+        assertThat(lexicons.of(Language.ENGLISH, 4).solutions.levelOf(four.solution)).isEqualTo(Level.BASE)
+        // Under way: taken up as it is, though the letters chosen now are others.
+        assertThat(draw(2, 7)).isEqualTo(short)
+        finish(short, won = true)
+        // The next word comes at the letters chosen now: seven, on six attempts.
+        val long = draw(2, 7)
+        val seven = repository().load(long)!!.game.setup
+        assertThat(seven.length).isEqualTo(7)
+        assertThat(seven.attempts).isEqualTo(6)
+        assertThat(lexicons.of(Language.ENGLISH, 7).solutions.levelOf(seven.solution)).isEqualTo(Level.BASE)
+        finish(long, won = true)
+        // Several lengths are one pool: each comes, and none that was not chosen.
+        val lengths = (0 until 12).map { seed ->
+            val id = draw(seed, 4, 6, 7)
+            finish(id, won = true)
+            repository().load(id)!!.game.setup.length
+        }
+        assertThat(lengths.toSet()).containsExactly(4, 6, 7)
+        // No word found comes back while the pool has others, whatever its length.
+        val words = database.games().freeGames(Language.ENGLISH.tag).map { it.solution }
+        assertThat(words).containsNoDuplicates()
+        // Nothing chosen: five letters on six attempts, as before there was a choice.
+        val plain = repository().load(repository().freeGame(Language.ENGLISH, Level.BASE, Language.ENGLISH, false))!!
+        assertThat(plain.game.setup.length).isEqualTo(5)
+        assertThat(plain.game.setup.attempts).isEqualTo(6)
+    }
+
+    @Test
+    fun `a new free word is drawn at the letters chosen`() = runTest {
+        val drawn = repository()
+            .newFreeGame(Language.SPANISH, Level.BASE, Language.SPANISH, hard = false, letters = setOf(6))
+        assertThat(drawn).isInstanceOf(NewFree.Drawn::class.java)
+        assertThat(repository().load(drawn.id)!!.game.setup.length).isEqualTo(6)
+    }
+
+    @Test
+    fun `the words free play draws among are counted, at each level and the letters chosen`() {
+        Language.entries.forEach { language ->
+            Level.entries.forEach { level ->
+                val each = FreePlay.LENGTHS.associateWith { lexicons.of(language, it).solutions.at(level).size }
+                assertThat(repository().freeWords(language, level, setOf(5))).isEqualTo(each.getValue(5))
+                assertThat(repository().freeWords(language, level, setOf(4, 7)))
+                    .isEqualTo(each.getValue(4) + each.getValue(7))
+                assertThat(
+                    repository().freeWords(language, level, FreePlay.LENGTHS.toSet()),
+                ).isEqualTo(each.values.sum())
+                // Nothing chosen is five alone, as the draw reads it.
+                assertThat(repository().freeWords(language, level, emptySet())).isEqualTo(each.getValue(5))
+            }
+            // A length opens words at every level: the line never says fewer for one more length.
+            assertThat(repository().freeWords(language, Level.BASE, FreePlay.LENGTHS.toSet()))
+                .isGreaterThan(repository().freeWords(language, Level.BASE, setOf(5)))
+        }
+    }
+
+    @Test
+    fun `a long word's hints are read in its own length's files`() = runTest {
+        val drawn = repository()
+            .freeGame(Language.ITALIAN, Level.BASE, Language.ENGLISH, false, Random(1), letters = setOf(7))
+        val setup = repository().load(drawn)!!.game.setup
+        assertThat(setup.hintKinds)
+            .isEqualTo(lexicons.of(Language.ITALIAN, 7).hintKinds(setup.solution, Language.ENGLISH))
+        // *società*: its meaning is found by its written form, which the seven-letter file alone holds.
+        val accented = database.games().insertGame(database.games().game(drawn)!!.copy(id = 0, solution = "societa"))
+        assertThat(repository().load(accented)!!.game.setup.hintKinds).contains(HintKind.TRANSLATION)
+    }
+
+    @Test
     fun `a Translate word is drawn among those with a translation, taken up, and counted apart`() = runTest {
         val first = repository().translateGame(Language.ITALIAN, Level.BASE, Language.ENGLISH, Random(1))!!
         val game = repository().load(first)!!.game
@@ -295,6 +374,46 @@ class GameRepositoryTest {
         assertThat(record.attemptsUsed).isEqualTo(4)
         val second = repository().translateGame(Language.ITALIAN, Level.BASE, Language.ENGLISH, Random(1))
         assertThat(second).isNotEqualTo(first)
+    }
+
+    @Test
+    fun `a Translate word is drawn among free play's letters, on four attempts at every length`() = runTest {
+        suspend fun draw(seed: Int, vararg letters: Int) = repository()
+            .translateGame(Language.ITALIAN, Level.BASE, Language.ENGLISH, Random(seed), letters.toSet())!!
+        // Seven letters alone: a seven-letter word with a translation to show, on Translate's four attempts.
+        val long = draw(1, 7)
+        val seven = repository().load(long)!!.game.setup
+        assertThat(seven.length).isEqualTo(7)
+        assertThat(seven.attempts).isEqualTo(4)
+        assertThat(seven.mode).isEqualTo(GameMode.Translate(Level.BASE))
+        val lexicon = lexicons.of(Language.ITALIAN, 7)
+        assertThat(lexicon.solutions.levelOf(seven.solution)).isEqualTo(Level.BASE)
+        assertThat(lexicon.gloss(seven.solution, Language.ENGLISH)?.translations).isNotEmpty()
+        // Under way: taken up as it is, though the letters chosen now are others.
+        assertThat(draw(2, 4)).isEqualTo(long)
+        finish(long, won = true)
+        // The next word comes at the letters chosen now: four, still on four attempts.
+        val short = draw(2, 4)
+        val four = repository().load(short)!!.game.setup
+        assertThat(four.length).isEqualTo(4)
+        assertThat(four.attempts).isEqualTo(4)
+        finish(short, won = true)
+        // Several lengths are one pool: only the lengths chosen come, each of them does, and no word twice.
+        val lengths = List(40) { seed ->
+            val id = draw(seed, 4, 6, 7)
+            finish(id, won = true)
+            repository().load(id)!!.game.setup.length
+        }
+        assertThat(lengths.toSet()).containsExactly(4, 6, 7)
+        val words = database.games().translateGames(Language.ITALIAN.tag).map { it.solution }
+        assertThat(words).containsNoDuplicates()
+        // Nothing chosen: five letters, as before there was a choice.
+        val plain = repository().load(repository().translateGame(Language.ITALIAN, Level.BASE, Language.ENGLISH)!!)!!
+        assertThat(plain.game.setup.length).isEqualTo(5)
+        assertThat(plain.game.setup.attempts).isEqualTo(4)
+        // Free play's word is another game, drawn from its own history.
+        assertThat(repository().freeGame(Language.ITALIAN, Level.BASE, Language.ENGLISH, false, letters = setOf(7)))
+            .isNotEqualTo(plain.id)
     }
 
     @Test
@@ -409,6 +528,28 @@ class GameRepositoryTest {
     @Test
     fun `there is nothing to translate in the interface's own language`() = runTest {
         assertThat(repository().translateGame(Language.ITALIAN, Level.BASE, Language.ITALIAN)).isNull()
+    }
+
+    @Test
+    fun `every language pair has words to translate at every level and every length free play has`() {
+        for (language in Language.entries) {
+            for (shown in Language.entries.filter { it != language }) {
+                for (level in Level.entries) {
+                    val each = FreePlay.LENGTHS.associateWith { length ->
+                        TranslatePlay.words(lexicons.of(language, length), level, shown)
+                    }
+                    // No choice of letters leaves Translate's button with nothing to open.
+                    each.forEach { (length, words) ->
+                        assertWithMessage("$language for $shown, $level, $length letters").that(words).isNotEmpty()
+                    }
+                    // The letters chosen are one pool, the shortest first: each length's words, whole.
+                    val pool = TranslatePlay.words(FreePlay.LENGTHS.toSet(), level, shown) { lexicons.of(language, it) }
+                    assertThat(pool).containsExactlyElementsIn(each.values.flatten()).inOrder()
+                    assertThat(TranslatePlay.words(setOf(6), level, shown) { lexicons.of(language, it) })
+                        .containsExactlyElementsIn(each.getValue(6)).inOrder()
+                }
+            }
+        }
     }
 
     @Test

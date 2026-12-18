@@ -12,6 +12,10 @@
     <string name="guide_sample_try">train</string>
     <string name="guide_sample_twice">paper</string>
     <string name="guide_sample_next">panel</string>
+    <!-- A short word to find, and two tries each one letter from it: four letters, all words of the game. -->
+    <string name="guide_sample_short">cake</string>
+    <string name="guide_sample_short_try">lake</string>
+    <string name="guide_sample_short_next">take</string>
 
     <string name="guide_example">An example</string>
     <string name="guide_letter_mark">%1$s, %2$s</string>
@@ -61,6 +65,11 @@
     <string name="guide_free_p1">When the day’s word is done, there is always another. Free play draws a word at the level you choose, and never one you have found there before, until the level runs out.</string>
     <string name="guide_free_levels_title">The levels</string>
     <string name="guide_free_levels_body">Base, Intermediate, Advanced and Complete: from the commonest words to every one. Each language has its own level.</string>
+    <string name="guide_free_letters_title">The letters</string>
+    <string name="guide_free_letters_body">A free word has four letters to seven: one length or several, as you choose, and each word comes at one of them. Each language has its own letters, five until you choose. Today’s word always has five.</string>
+    <string name="guide_free_short_title">A short word</string>
+    <string name="guide_free_short_body">A word of four letters has seven attempts, where the others have six. Short words sit close together: many are one letter from another, and each takes a try to set aside.</string>
+    <string name="guide_free_short_caption">An example: the word to find is %1$s. %2$s, then %3$s: three letters in their place each time, and the word still to find.</string>
     <string name="guide_free_left_title">A word left</string>
     <string name="guide_free_left_body">A free word can give way to a new one. Once tried, it is counted as missed, and kept in your notebook.</string>
 
@@ -88,7 +97,7 @@
     <string name="guide_modes_title">Other ways to play</string>
     <string name="guide_modes_p1">On the start page, in the list under the calendar, with free play: a few ways to play the same game differently. None has a calendar or a streak.</string>
     <string name="guide_modes_translate_title">Translate</string>
-    <string name="guide_modes_translate_body">A word in your language, its translation to find in the game’s, in four attempts.</string>
+    <string name="guide_modes_translate_body">A word in your language, its translation to find in the game’s, in four attempts, at free play’s level and letters.</string>
     <string name="guide_modes_bridge_title">Bridge</string>
     <string name="guide_modes_bridge_body">One meaning in two or three languages, a grid for each, played in any order.</string>
     <string name="guide_modes_ladder_title">Ladder</string>
@@ -102,8 +111,10 @@
     <!-- Progress. -->
     <string name="guide_progress_title">Progress</string>
     <string name="guide_progress_p1">The progress page counts each language and each way of playing apart: the words found, the attempts they took, the streaks, and how near each milestone is.</string>
+    <string name="guide_progress_letters_title">Free play, by letters</string>
+    <string name="guide_progress_letters_body">Once you have played more than one length, free play’s words are counted by their letters too: how many of each length you found, and in how many attempts.</string>
     <string name="guide_progress_milestones_title">The milestones</string>
-    <string name="guide_progress_milestones_body">Four, each said once: seven daily words in a row; a first word found in another language; a hundred words in the notebook; one day’s word found in all three languages.</string>
+    <string name="guide_progress_milestones_body">Five, each said once: seven daily words in a row; a first word found in another language; a hundred words in the notebook; one day’s word found in all three languages; a word found at every length, from four letters to seven.</string>
 
     <!-- Sharing. -->
     <string name="guide_share_title">Sharing a result</string>

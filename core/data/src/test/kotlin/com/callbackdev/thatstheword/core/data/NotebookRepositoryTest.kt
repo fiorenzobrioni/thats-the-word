@@ -10,6 +10,7 @@ import com.callbackdev.thatstheword.core.domain.game.Game
 import com.callbackdev.thatstheword.core.domain.game.Submission
 import com.callbackdev.thatstheword.core.model.HintKind
 import com.callbackdev.thatstheword.core.model.Language
+import com.callbackdev.thatstheword.core.model.Level
 import com.callbackdev.thatstheword.core.model.Milestone
 import com.callbackdev.thatstheword.core.model.Word
 import com.callbackdev.thatstheword.core.words.AssetWordFiles
@@ -86,6 +87,28 @@ class NotebookRepositoryTest {
         // Saved again, the game finished already: nothing written twice, nothing unlocked twice.
         assertThat(games().save(id, won)).isEmpty()
         assertThat(notebook().entries().first().single().timesMet).isEqualTo(1)
+    }
+
+    @Test
+    fun `a word found at the fourth of free play's lengths unlocks Every length, once`() = runTest {
+        suspend fun find(length: Int): Set<Milestone> {
+            val id = games()
+                .freeGame(Language.ENGLISH, Level.BASE, Language.ENGLISH, hard = false, letters = setOf(length))
+            val game = games().load(id)!!.game
+            assertThat(game.setup.length).isEqualTo(length)
+            val accepted = lexicons.of(Language.ENGLISH, length).accepted
+            return games().save(id, (game.submit(game.setup.solution, accepted) as Submission.Accepted).game)
+        }
+        assertThat(find(4)).isEmpty()
+        assertThat(find(5)).isEmpty()
+        assertThat(find(7)).isEmpty()
+        // A second word of a length found already brings it no nearer.
+        assertThat(find(7)).isEmpty()
+        // The fourth length: the end card of this word says it, and of no word after it.
+        assertThat(find(6)).containsExactly(Milestone.EVERY_LENGTH)
+        assertThat(notebook().milestones().first().keys).containsExactly(Milestone.EVERY_LENGTH)
+        assertThat(find(6)).isEmpty()
+        assertThat(find(4)).isEmpty()
     }
 
     @Test

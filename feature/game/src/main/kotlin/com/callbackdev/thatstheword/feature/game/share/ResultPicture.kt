@@ -52,6 +52,10 @@ data class PictureGrid(val rows: List<List<Mark>>, val found: Boolean)
  * The marks keep their shapes as in the grid: an ink square for the right place, an amber disc for
  * elsewhere, a sunk tile for absent (VISION §6). A row spent on a hint is a quiet band, a row not
  * played an empty frame.
+ *
+ * A tile is as large as the picture's width and its height both allow, whatever the word's letters
+ * and its attempts: a seven-letter word's row and a four-letter word's seven rows stand whole, the
+ * picture's margin on every side.
  */
 object ResultPicture {
     const val WIDTH = 1080
@@ -90,7 +94,7 @@ object ResultPicture {
         val tile = minOf(
             MAX_TILE,
             (WIDTH - 2 * MARGIN - (across - 1) * PAIR_GAP) / (across * (spec.length + (spec.length - 1) * GAP_SHARE)),
-            if (sets == null) MAX_TILE else room / pairRows.sumOf { (it + (it - 1) * GAP_SHARE).toDouble() }.toFloat(),
+            room / pairRows.sumOf { (it + (it - 1) * GAP_SHARE).toDouble() }.toFloat(),
         )
         val gap = tile * GAP_SHARE
         val gridWidth = spec.length * tile + (spec.length - 1) * gap

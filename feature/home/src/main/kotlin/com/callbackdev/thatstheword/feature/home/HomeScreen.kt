@@ -77,6 +77,8 @@ import androidx.compose.ui.unit.min
 import androidx.compose.ui.unit.sp
 import com.callbackdev.thatstheword.core.designsystem.components.Eyebrow
 import com.callbackdev.thatstheword.core.designsystem.components.GameTile
+import com.callbackdev.thatstheword.core.designsystem.components.GridShape
+import com.callbackdev.thatstheword.core.designsystem.components.LettersChoice
 import com.callbackdev.thatstheword.core.designsystem.components.PageGroup
 import com.callbackdev.thatstheword.core.designsystem.components.accentButtonColors
 import com.callbackdev.thatstheword.core.designsystem.components.arrive
@@ -91,6 +93,7 @@ import com.callbackdev.thatstheword.core.designsystem.theme.padding
 import com.callbackdev.thatstheword.core.designsystem.theme.pageGutter
 import com.callbackdev.thatstheword.core.designsystem.theme.reducedMotion
 import com.callbackdev.thatstheword.core.domain.daily.DayStatus
+import com.callbackdev.thatstheword.core.domain.game.FreePlay
 import com.callbackdev.thatstheword.core.domain.game.GridsPlay
 import com.callbackdev.thatstheword.core.domain.game.LadderPlay
 import com.callbackdev.thatstheword.core.model.GameMode
@@ -98,6 +101,7 @@ import com.callbackdev.thatstheword.core.model.GameSetup
 import com.callbackdev.thatstheword.core.model.Language
 import com.callbackdev.thatstheword.core.model.Level
 import com.callbackdev.thatstheword.core.model.Mark
+import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -139,6 +143,7 @@ fun HomeScreen(
     onNotebook: () -> Unit = {},
     onProgress: () -> Unit = {},
     onSettings: () -> Unit = {},
+    onLetters: (Int) -> Unit = {},
 ) {
     // Saveable, so the sections arrive once in the page's life, not at every return from a game.
     val arrived = rememberSaveable { mutableStateOf(false) }
@@ -166,6 +171,7 @@ fun HomeScreen(
             OtherWays(
                 state = state,
                 onLevel = onLevel,
+                onLetters = onLetters,
                 onPlayFree = onPlayFree,
                 onNewFree = onNewFree,
                 onLadder = onLadder,
@@ -548,6 +554,7 @@ private fun HomeUiState.wayToOpen(): Way = when {
 private fun OtherWays(
     state: HomeUiState,
     onLevel: (Level) -> Unit,
+    onLetters: (Int) -> Unit,
     onPlayFree: () -> Unit,
     onNewFree: () -> Unit,
     onLadder: () -> Unit,
@@ -577,7 +584,7 @@ private fun OtherWays(
                 .clip(GroupShape)
                 .background(MaterialTheme.colorScheme.surfaceContainer),
         ) {
-            FreeWay(state, open == Way.FREE, { toggle(Way.FREE) }, onLevel, onPlayFree, onNewFree)
+            FreeWay(state, open == Way.FREE, { toggle(Way.FREE) }, onLevel, onLetters, onPlayFree, onNewFree)
             WayDivider()
             LadderWay(state.ladder, open == Way.LADDER, { toggle(Way.LADDER) }, onLadder, onNewLadder)
             WayDivider()
@@ -715,10 +722,11 @@ private fun WaySecondButton(text: String, tag: String, onClick: () -> Unit) {
 }
 
 /**
- * Free play (VISION §8, §9): the level of the game language, chosen among four, and a word to play.
- * A word under way is taken up; or left for a new one at the level chosen (PLANNING.md §4.7; the
- * owner, §15, 13 Nov 2026): a word tried opens with the question, over its rows, since it then
- * counts as missed.
+ * Free play (VISION §8, §9): the level of the game language, chosen among four, the letters of its
+ * words, any of four lengths (PLANNING.md §4.7, §7.14), and a word to play. A word under way is
+ * taken up; or left for a new one at the level chosen (PLANNING.md §4.7; the owner, §15,
+ * 13 Nov 2026): a word tried opens with the question, over its rows, since it then counts as
+ * missed.
  */
 @Composable
 private fun FreeWay(
@@ -726,6 +734,7 @@ private fun FreeWay(
     open: Boolean,
     onToggle: () -> Unit,
     onLevel: (Level) -> Unit,
+    onLetters: (Int) -> Unit,
     onPlay: () -> Unit,
     onNew: () -> Unit,
 ) {
@@ -763,7 +772,24 @@ private fun FreeWay(
                 LevelRow(level, selected = level == state.level, onClick = { onLevel(level) })
             }
         }
+        Spacer(Modifier.height(16.dp))
+        LettersChoice(
+            grids = remember { FreePlay.LENGTHS.map { GridShape(it, FreePlay.attempts(it)) } },
+            chosen = state.letters,
+            label = { lettersGrid(it) },
+            onToggle = onLetters,
+            tag = HomeTags::letters,
+        )
         Spacer(Modifier.height(12.dp))
+        // What the two choices above come to, said before the button that plays it.
+        Text(
+            text = lettersLine(state.letters, state.freeWords),
+            style = MaterialTheme.typography.bodyMedium.balanced(),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.testTag(HomeTags.LETTERS_LINE),
+        )
+        Spacer(Modifier.height(16.dp))
         WayButton(
             stringResource(if (underWay != null) R.string.home_free_take_up else R.string.home_free_play),
             HomeTags.PLAY_FREE,
@@ -1043,6 +1069,48 @@ private fun LevelRow(level: Level, selected: Boolean, onClick: () -> Unit) {
     }
 }
 
+/** A small grid for TalkBack: «Four letters, seven attempts», the numbers in words, the capital drawn. */
+@Composable
+private fun lettersGrid(grid: GridShape): String {
+    val locale = LocalConfiguration.current.locales[0]
+    return stringResource(R.string.home_letters_grid, numberWord(grid.across), numberWord(grid.down))
+        .replaceFirstChar { it.titlecase(locale) }
+}
+
+/**
+ * The line under the grids: the letters chosen, as a stretch when three or more stand in a row and
+ * one by one otherwise ([FreePlay.stretch]), then how many [words] the level holds of them.
+ */
+@Composable
+private fun lettersLine(letters: Set<Int>, words: Int): String {
+    val stretch = FreePlay.stretch(letters)
+    val names = FreePlay.letters(letters).map { numberWord(it) }
+    val said = when {
+        stretch != null ->
+            stringResource(R.string.home_letters_words_stretch, numberWord(stretch.first), numberWord(stretch.last))
+
+        names.size == 1 -> stringResource(R.string.home_letters_words, names[0])
+
+        names.size == 2 -> stringResource(R.string.home_letters_words_two, names[0], names[1])
+
+        else -> stringResource(R.string.home_letters_words_three, names[0], names[1], names[2])
+    }
+    if (words <= 0) return said
+    val locale = LocalConfiguration.current.locales[0]
+    val count = remember(words, locale) { NumberFormat.getIntegerInstance(locale).format(words) }
+    return said + " " + stringResource(R.string.home_letters_count, count)
+}
+
+/** A length or its attempts in words, as a sentence says them; a number the game has no word for, in figures. */
+@Composable
+private fun numberWord(number: Int): String = when (number) {
+    4 -> stringResource(R.string.home_letters_four)
+    5 -> stringResource(R.string.home_letters_five)
+    6 -> stringResource(R.string.home_letters_six)
+    7 -> stringResource(R.string.home_letters_seven)
+    else -> number.toString()
+}
+
 @StringRes
 private fun levelName(level: Level): Int = when (level) {
     Level.BASE -> R.string.home_level_base
@@ -1109,6 +1177,10 @@ object HomeTags {
     const val PLAY_FREE = "home_play_free"
     const val FREE_UNDER_WAY = "home_free_under_way"
     const val NEW_FREE = "home_new_free"
+    const val LETTERS_LINE = "home_letters_line"
+
+    /** The small grid of free play's words of [length] letters. */
+    fun letters(length: Int): String = "home_letters_$length"
     const val TRANSLATE = "home_translate"
     const val PLAY_TRANSLATE = "home_play_translate"
     const val REVIEW = "home_review"

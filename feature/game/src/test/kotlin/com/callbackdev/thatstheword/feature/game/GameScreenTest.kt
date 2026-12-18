@@ -4,20 +4,29 @@ import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.junit4.StateRestorationTester
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.callbackdev.thatstheword.core.designsystem.theme.ScreenMargin
 import com.callbackdev.thatstheword.core.designsystem.theme.ThatsTheWordTheme
 import com.callbackdev.thatstheword.core.domain.game.Game
 import com.callbackdev.thatstheword.core.domain.game.GuidedGame
@@ -32,6 +41,7 @@ import com.callbackdev.thatstheword.core.model.GameSetup
 import com.callbackdev.thatstheword.core.model.HintKind
 import com.callbackdev.thatstheword.core.model.Language
 import com.callbackdev.thatstheword.core.model.Letter
+import com.callbackdev.thatstheword.core.model.Level
 import com.callbackdev.thatstheword.core.model.Milestone
 import com.callbackdev.thatstheword.core.model.NotebookEntry
 import com.callbackdev.thatstheword.core.model.Word
@@ -40,12 +50,14 @@ import com.callbackdev.thatstheword.core.testing.walkPage
 import com.callbackdev.thatstheword.core.testing.writeScreenshot
 import com.callbackdev.thatstheword.core.words.AssetWordFiles
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.LocalDate
+import kotlin.math.roundToInt
 
 /**
  * The game page drawn from its states (PLANNING.md §12): a game being played, a word refused, a
@@ -114,13 +126,14 @@ class GameScreenTest {
         bridge: BridgeUi? = null,
         ladder: LadderUi? = null,
         ladderTip: Boolean = false,
+        letters: Set<Int>? = null,
     ): GameUiState {
         val alphabet = Alphabet.of(game.setup.language)
         return GameUiState.of(
             game = game,
             typed = typed.map { alphabet.letterOf(it)!! },
             refusal = refusal?.let { RefusalUi(it, letter, 1) },
-            lexicon = Lexicon(files, game.setup.language),
+            lexicon = Lexicon(files, game.setup.language, game.setup.length),
             practice = practice,
             notebook = notebook,
             milestones = milestones,
@@ -129,6 +142,7 @@ class GameScreenTest {
             bridge = bridge,
             ladder = ladder,
             ladderTip = ladderTip,
+            letters = letters,
         )
     }
 
@@ -291,6 +305,75 @@ class GameScreenTest {
         draw(state(translate(Language.ENGLISH, "heart", "earth", ui = Language.SPANISH)))
         compose.onNodeWithText("Encuéntrala en inglés").assertExists()
         compose.walkPage(hasTestTag(GameTags.PAGE), "game-translate-large-text-es")
+    }
+
+    @Test
+    @Config(qualifiers = "en-rGB-w360dp-h760dp-xhdpi")
+    fun `a Translate word of seven letters says its length first, as a free word does, on its four rows`() {
+        val new = state(translate(Language.ITALIAN, "mattina", ui = Language.ENGLISH), letters = everyLength)
+        assertThat(new.opens).isTrue()
+        drawStill({ new })
+        val first = "Row 1 of 4: type a word"
+        // TalkBack has the shape with the title from the first instant; the eye waits for the page.
+        compose.onNodeWithContentDescription("Translate. A word of seven letters. Four attempts.").assertExists()
+        compose.mainClock.advanceTimeBy(OPENING_WAIT_MILLIS - 20)
+        assertThat(tilesDrawn(first, 0, 7)).doesNotContain(true)
+        compose.mainClock.advanceTimeBy(285)
+        assertThat(tilesDrawn(first, 0, 7)).containsExactly(true, true, true, true, false, false, false).inOrder()
+        assertThat(tilesDrawn(first, 1, 7)).doesNotContain(true)
+        compose.mainClock.autoAdvance = true
+        compose.mainClock.advanceTimeBy(3_000)
+        assertThat(tilesDrawn(first, 3, 7)).doesNotContain(false)
+        // The word asked stands above the grid as it does at five letters, and the row is whole.
+        compose.onNodeWithText("Find it in Italian").assertIsDisplayed()
+        compose.onNodeWithText("morning", substring = true).assertIsDisplayed()
+        assertRowOfSquares(first, 7)
+        assertPageStill()
+        compose.assertAccessible()
+        compose.writeScreenshot("game-translate-seven")
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w320dp-h640dp-xhdpi")
+    fun `a Translate word of four letters on the narrowest phone, in Italian`() {
+        val game = translate(Language.ENGLISH, "lake", "cake", ui = Language.ITALIAN)
+        val four = state(game, typed = "la", letters = setOf(4, 5))
+        // A word under way has said its length already; its title still says the grid's shape.
+        assertThat(four.opens).isFalse()
+        draw(four)
+        compose.onNodeWithContentDescription("Traduci. Una parola di quattro lettere. Quattro tentativi.")
+            .assertExists()
+        compose.onNodeWithText("Trovala in inglese").assertIsDisplayed()
+        compose.onNodeWithText("lago", substring = true).assertIsDisplayed()
+        assertRowOfSquares(context.getString(R.string.row_typing, 2, 4, "L A"), 4)
+        compose.assertAccessible()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "game-translate-four-it")
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w320dp-h640dp-xhdpi", fontScale = 2f)
+    fun `a Translate word of seven letters found, on the narrowest phone at twice the text size, in Spanish`() {
+        val found = state(
+            translate(Language.ENGLISH, "morning", "medical", "morning", ui = Language.SPANISH),
+            letters = everyLength,
+        )
+        draw(found)
+        compose.onNodeWithContentDescription("Traduce. Una palabra de siete letras. Cuatro intentos.").assertExists()
+        compose.onNodeWithText("Encontrada en 2 intentos de 4.").assertExists()
+        compose.assertAccessible()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "game-translate-seven-large-text-es")
+    }
+
+    @Test
+    fun `Translate at five letters alone says no shape and opens at rest, as it did`() {
+        val five = state(translate(Language.ITALIAN, "cuore", ui = Language.ENGLISH), letters = setOf(5))
+        assertThat(five.opens).isFalse()
+        assertThat(five.shapeSaid).isFalse()
+        // Before the letters were read for it, and for a page that has none: the same.
+        assertThat(state(translate(Language.ITALIAN, "cuore", ui = Language.ENGLISH)).shapeSaid).isFalse()
+        draw(five)
+        compose.onNodeWithText("Translate").assertIsDisplayed()
+        compose.onAllNodes(hasContentDescription("A word of", substring = true)).assertCountEquals(0)
     }
 
     /** A review (PLANNING.md §4.11) of [solution] in [language], for a player speaking [ui], played to [guesses]. */
@@ -750,6 +833,283 @@ class GameScreenTest {
         compose.walkPage(hasTestTag(GameTags.PAGE), "game-foldable")
     }
 
+    @Test
+    fun `a tile is as large as its room, and a long word's row never wider than its column`() {
+        with(Density(2f)) {
+            val room = 500.dp.roundToPx()
+            // A phone 360dp wide: five letters at the largest, then what the column gives.
+            assertThat(tileSize(360.dp.roundToPx(), room, 5, 6)).isEqualTo(56.dp)
+            assertThat(tileSize(360.dp.roundToPx(), room, 6, 6)).isEqualTo(49.5.dp)
+            assertThat(tileSize(360.dp.roundToPx(), room, 7, 6)).isEqualTo(41.5.dp)
+            assertThat(tileSize(360.dp.roundToPx(), room, 8, 6)).isEqualTo(35.5.dp)
+            assertThat(tileSize(320.dp.roundToPx(), room, 7, 6)).isEqualTo(36.dp)
+            // Seven rows in the room they have: a tile and its gap less for each.
+            assertThat(tileSize(360.dp.roundToPx(), 425.dp.roundToPx(), 4, 7)).isEqualTo(53.dp)
+            // Too little room down: never under 44dp, and the page scrolls...
+            assertThat(tileSize(360.dp.roundToPx(), 200.dp.roundToPx(), 5, 6)).isEqualTo(44.dp)
+            // ...but a long word's row is the column's before it is anything else.
+            assertThat(tileSize(320.dp.roundToPx(), 200.dp.roundToPx(), 8, 6)).isEqualTo(30.5.dp)
+        }
+        // Whatever the screen, a row is its tiles and their gaps as the layout rounds them, and
+        // never a pixel wider than the column.
+        for (density in listOf(1f, 1.5f, 2f, 2.625f, 2.75f, 3f, 3.5f)) {
+            with(Density(density)) {
+                for (width in 280..460) {
+                    for (length in 3..8) {
+                        val column = width.dp.roundToPx()
+                        val tile = tileSize(column, 600.dp.roundToPx(), length, 6)
+                        val row = tile.roundToPx() * length + TILE_GAP.roundToPx() * (length - 1)
+                        assertWithMessage("$length letters, ${width}dp at density $density")
+                            .that(row).isAtMost(column - ScreenMargin.roundToPx() * 2)
+                    }
+                }
+            }
+        }
+    }
+
+    /** A free word of any length (PLANNING.md §11 Phase 13) in [language], on [attempts], played to [guesses]. */
+    private fun free(language: Language, solution: String, attempts: Int, vararg guesses: String): Game {
+        val alphabet = Alphabet.of(language)
+        var game = Game.start(
+            GameSetup(
+                language = language,
+                mode = GameMode.Free(Level.BASE),
+                solution = alphabet.parse(solution)!!,
+                attempts = attempts,
+                interfaceLanguage = language,
+            ),
+        )
+        for (guess in guesses) game = (game.submit(alphabet.parse(guess)!!, anyWord) as Submission.Accepted).game
+        return game
+    }
+
+    /**
+     * The row TalkBack reads as [description] is [length] squares and their gaps: as tall as one
+     * tile and as wide as all of them, so none gave its width to the others.
+     */
+    private fun assertRowOfSquares(description: String, length: Int) {
+        val row = compose.onNodeWithContentDescription(description).fetchSemanticsNode().boundsInRoot
+        val gap = with(compose.density) { TILE_GAP.roundToPx() }
+        assertWithMessage("«$description»: $length tiles, each as wide as it is tall")
+            .that(row.width).isEqualTo(row.height * length + gap * (length - 1))
+    }
+
+    /** The page has nothing to scroll: the grid, and what stands around it, fit above the keyboard. */
+    private fun assertPageStill() {
+        val page = compose.onNodeWithTag(GameTags.PAGE).fetchSemanticsNode()
+        assertThat(page.config[SemanticsProperties.VerticalScrollAxisRange].maxValue()).isEqualTo(0f)
+    }
+
+    @Test
+    @Config(qualifiers = "en-rGB-w360dp-h760dp-xhdpi")
+    fun `a Bridge's word of eight letters is whole on a phone`() {
+        val italian = grid(Language.ITALIAN, "montagna", "montagna")
+        val english = grid(Language.ENGLISH, "mountain", "building")
+        val spanish = grid(Language.SPANISH, "montaña")
+        draw(state(english, typed = "moun", bridge = bridgeOf(2, italian, english, spanish)))
+        assertRowOfSquares("Row 2 of 6, typing: M O U N", 8)
+        compose.assertAccessible()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "game-bridge-eight")
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w320dp-h640dp-xhdpi", fontScale = 2f)
+    fun `a Bridge's long word on the narrowest phone at twice the text size, in Spanish`() {
+        val italian = grid(Language.ITALIAN, "montagna", "medicina", ui = Language.SPANISH)
+        val spanish = grid(Language.SPANISH, "montaña", ui = Language.SPANISH)
+        draw(state(italian, typed = "mon", bridge = bridgeOf(1, italian, spanish)))
+        compose.walkPage(hasTestTag(GameTags.PAGE), "game-bridge-eight-large-text-es")
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w320dp-h640dp-xhdpi")
+    fun `a review's word of seven letters on the narrowest phone, in Italian`() {
+        draw(state(review(Language.SPANISH, "montaña", "medalla", ui = Language.ITALIAN), typed = "mon"))
+        assertRowOfSquares(context.getString(R.string.row_typing, 2, 4, "M O N"), 7)
+        compose.walkPage(hasTestTag(GameTags.PAGE), "game-review-seven-it")
+    }
+
+    @Test
+    @Config(qualifiers = "en-rGB-w360dp-h760dp-xhdpi")
+    fun `four letters on seven rows keep their room above the keyboard`() {
+        draw(state(free(Language.ENGLISH, "lake", 7, "cake", "take"), typed = "ma"))
+        assertRowOfSquares("Row 3 of 7, typing: M A", 4)
+        assertPageStill()
+        compose.assertAccessible()
+        compose.writeScreenshot("game-four-letters")
+    }
+
+    @Test
+    @Config(qualifiers = "en-rGB-w320dp-h640dp-xhdpi")
+    fun `seven letters on six rows on the narrowest phone`() {
+        draw(state(free(Language.ENGLISH, "morning", 6, "medical", "mention"), typed = "mor"))
+        assertRowOfSquares("Row 3 of 6, typing: M O R", 7)
+        compose.assertAccessible()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "game-seven-letters-narrow")
+    }
+
+    private val everyLength = setOf(4, 5, 6, 7)
+
+    /** The page of [state] drawn with the clock in the test's hand, so an opening is seen as it goes. */
+    private fun drawStill(state: () -> GameUiState, reducedMotion: Boolean? = null) {
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            ThatsTheWordTheme(reducedMotion = reducedMotion) {
+                GameScreen(state = state(), onBack = {}, onLetter = {}, onDelete = {}, onEnter = {}, onShare = {})
+            }
+        }
+    }
+
+    /**
+     * Which tiles of the grid's row [row] (0 its first) are drawn now, read from the page's picture:
+     * a tile that has not arrived leaves the page's ground where it will stand. [first] is the first
+     * row as TalkBack reads it, there from the first instant whatever the eye is shown.
+     */
+    private fun tilesDrawn(first: String, row: Int, length: Int): List<Boolean> {
+        val bounds = compose.onNodeWithContentDescription(first).fetchSemanticsNode().boundsInRoot
+        val pixels = compose.onRoot().captureToImage().toPixelMap()
+        val tile = bounds.height.roundToInt()
+        val step = tile + with(compose.density) { TILE_GAP.roundToPx() }
+        val left = bounds.left.roundToInt()
+        val middle = bounds.top.roundToInt() + row * step + tile / 2
+        // The page's margin beside the row: the ground a tile is drawn on.
+        val ground = pixels[left - 3, middle]
+        return List(length) { i -> (0 until tile).any { x -> pixels[left + i * step + x, middle] != ground } }
+    }
+
+    @Test
+    @Config(qualifiers = "en-rGB-w360dp-h760dp-xhdpi")
+    fun `a new word of several lengths says its length first, a tile at a time, then its rows`() {
+        val new = state(free(Language.ENGLISH, "morning", 6), letters = everyLength)
+        assertThat(new.opens).isTrue()
+        drawStill({ new })
+        val first = "Row 1 of 6: type a word"
+        // TalkBack has the row, and the title, from the first instant: no animation gates them.
+        compose.onNodeWithContentDescription(first).assertExists()
+        compose.onNodeWithContentDescription("Free play. A word of seven letters. Six attempts.").assertExists()
+        assertThat(tilesDrawn(first, 0, 7)).doesNotContain(true)
+        compose.writeScreenshot("game-opening-1")
+        // The page comes in first.
+        compose.mainClock.advanceTimeBy(OPENING_WAIT_MILLIS - 20)
+        assertThat(tilesDrawn(first, 0, 7)).doesNotContain(true)
+        // Then a tile's beat apart, left to right: a quarter of a second on four are there, three to come.
+        compose.mainClock.advanceTimeBy(285)
+        assertThat(tilesDrawn(first, 0, 7)).containsExactly(true, true, true, true, false, false, false).inOrder()
+        assertThat(tilesDrawn(first, 1, 7)).doesNotContain(true)
+        compose.writeScreenshot("game-opening-2")
+        // The last one lands, and only then the rows under it, together.
+        compose.mainClock.advanceTimeBy(200)
+        assertThat(tilesDrawn(first, 0, 7)).doesNotContain(false)
+        assertThat(tilesDrawn(first, 1, 7)).doesNotContain(true)
+        compose.mainClock.advanceTimeBy(120)
+        assertThat(tilesDrawn(first, 1, 7)).doesNotContain(false)
+        assertThat(tilesDrawn(first, 5, 7)).doesNotContain(false)
+        compose.writeScreenshot("game-opening-3")
+        compose.mainClock.autoAdvance = true
+        compose.mainClock.advanceTimeBy(3_000)
+        assertRowOfSquares(first, 7)
+        compose.assertAccessible()
+        compose.writeScreenshot("game-opening-4")
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w360dp-h760dp-xhdpi")
+    fun `a key typed while a word opens is on its tile at once, in Italian`() {
+        val game = free(Language.ITALIAN, "vaso", 7)
+        var state by mutableStateOf(state(game, letters = setOf(4, 5)))
+        drawStill({ state })
+        val first = context.getString(R.string.row_waiting, 1, 7)
+        compose.onNodeWithContentDescription("Gioco libero. Una parola di quattro lettere. Sette tentativi.")
+            .assertExists()
+        compose.mainClock.advanceTimeBy(OPENING_WAIT_MILLIS + 115)
+        assertThat(tilesDrawn(first, 0, 4)).containsExactly(true, true, false, false).inOrder()
+        // Three letters before the third tile has begun to arrive: each is where it was typed.
+        state = state(game, typed = "nas", letters = setOf(4, 5))
+        compose.mainClock.advanceTimeByFrame()
+        val typing = context.getString(R.string.row_typing, 1, 7, "N A S")
+        assertThat(tilesDrawn(typing, 0, 4)).containsExactly(true, true, true, false).inOrder()
+        compose.writeScreenshot("game-opening-typed-it")
+        compose.mainClock.autoAdvance = true
+        compose.mainClock.advanceTimeBy(3_000)
+        assertThat(tilesDrawn(typing, 0, 4)).doesNotContain(false)
+        assertThat(tilesDrawn(typing, 6, 4)).doesNotContain(false)
+    }
+
+    @Test
+    fun `a word opens only when its length is to tell, and once, so the phone turned finds it at rest`() {
+        // One length alone: the grid is there with the page. The title still says a shape that is not 1.0's.
+        val seven = state(free(Language.ENGLISH, "morning", 6), letters = setOf(7))
+        assertThat(seven.opens).isFalse()
+        assertThat(seven.shapeSaid).isTrue()
+        // A word taken up, and a word with a key typed, are drawn at rest whatever the letters.
+        assertThat(state(free(Language.ENGLISH, "morning", 6, "medical"), letters = everyLength).opens).isFalse()
+        assertThat(state(free(Language.ENGLISH, "morning", 6), typed = "m", letters = everyLength).opens).isFalse()
+        // Five alone, and a game not played at the letters: 1.0's page, to the eye and to TalkBack.
+        val five = state(free(Language.ENGLISH, "train", 6), letters = setOf(5))
+        assertThat(five.opens).isFalse()
+        assertThat(five.shapeSaid).isFalse()
+        assertThat(state(game(Language.ENGLISH, "train")).shapeSaid).isFalse()
+        // A long word under way when the letters went back to five still says what it is.
+        assertThat(state(free(Language.ENGLISH, "morning", 6, "medical"), letters = setOf(5)).shapeSaid).isTrue()
+
+        val restoration = StateRestorationTester(compose)
+        val new = state(free(Language.ENGLISH, "lake", 7), letters = everyLength)
+        compose.mainClock.autoAdvance = false
+        restoration.setContent {
+            ThatsTheWordTheme {
+                GameScreen(state = new, onBack = {}, onLetter = {}, onDelete = {}, onEnter = {}, onShare = {})
+            }
+        }
+        val first = "Row 1 of 7: type a word"
+        assertThat(tilesDrawn(first, 0, 4)).doesNotContain(true)
+        compose.mainClock.advanceTimeBy(2_000)
+        assertThat(tilesDrawn(first, 6, 4)).doesNotContain(false)
+        // The phone turned: the word has said its length, and is drawn at rest.
+        restoration.emulateSavedInstanceStateRestore()
+        compose.mainClock.advanceTimeByFrame()
+        assertThat(tilesDrawn(first, 0, 4)).doesNotContain(false)
+        assertThat(tilesDrawn(first, 6, 4)).doesNotContain(false)
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w360dp-h760dp-xhdpi")
+    fun `with less motion asked for the grid is there at once, in Spanish`() {
+        val new = state(free(Language.SPANISH, "camino", 6), letters = everyLength)
+        drawStill({ new }, reducedMotion = true)
+        val first = context.getString(R.string.row_waiting, 1, 6)
+        assertThat(tilesDrawn(first, 0, 6)).doesNotContain(false)
+        assertThat(tilesDrawn(first, 5, 6)).doesNotContain(false)
+        compose.onNodeWithContentDescription("Juego libre. Una palabra de seis letras. Seis intentos.").assertExists()
+        compose.assertAccessible()
+    }
+
+    @Test
+    fun `one length alone is there with the page, and five alone says no shape`() {
+        val seven = state(free(Language.ENGLISH, "morning", 6), letters = setOf(7))
+        var state by mutableStateOf(seven)
+        drawStill({ state })
+        val first = "Row 1 of 6: type a word"
+        assertThat(tilesDrawn(first, 0, 7)).doesNotContain(false)
+        assertThat(tilesDrawn(first, 5, 7)).doesNotContain(false)
+        compose.onNodeWithContentDescription("Free play. A word of seven letters. Six attempts.").assertExists()
+        // 1.0's game: the title is the game's name and nothing more.
+        compose.mainClock.autoAdvance = true
+        state = state(free(Language.ENGLISH, "train", 6), letters = setOf(5))
+        compose.waitForIdle()
+        compose.onNodeWithText("Free play").assertExists()
+        compose.onAllNodes(hasContentDescription("A word of", substring = true)).assertCountEquals(0)
+    }
+
+    @Test
+    @Config(qualifiers = "en-rGB-w841dp-h701dp-xxhdpi")
+    fun `a long word on an open foldable keeps the largest tile`() {
+        val italian = grid(Language.ITALIAN, "montagna")
+        val english = grid(Language.ENGLISH, "mountain", "building")
+        draw(state(english, typed = "moun", bridge = bridgeOf(2, italian, english)))
+        assertRowOfSquares("Row 2 of 6, typing: M O U N", 8)
+        compose.walkPage(hasTestTag(GameTags.PAGE), "game-bridge-eight-foldable")
+    }
+
     /** An Italian word, played with the interface in English: the hints are there. */
     private fun foreign(vararg guesses: String) = game(Language.ITALIAN, "citta", *guesses, ui = Language.ENGLISH)
 
@@ -827,6 +1187,37 @@ class GameScreenTest {
         compose.onNodeWithContentDescription("Add pasta to the notebook").performScrollTo().performClick()
         assertThat(toggled).containsExactly(1)
         compose.walkPage(hasTestTag(GameTags.PAGE), "game-won-meanings")
+    }
+
+    @Test
+    fun `the word that completes the four lengths says Every length on its end card`() {
+        val last = state(
+            free(Language.ENGLISH, "morning", 6, "medical", "morning"),
+            milestones = listOf(Milestone.EVERY_LENGTH),
+            letters = everyLength,
+        )
+        draw(last)
+        compose.onNodeWithTag(GameTags.MILESTONE).assertExists()
+        compose.onNodeWithText("A word found at every length, from four letters to seven.").assertExists()
+        compose.assertAccessible()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "game-won-every-length")
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `Every length on the end card, in Italian`() {
+        draw(state(free(Language.ITALIAN, "lago", 7, "lago"), milestones = listOf(Milestone.EVERY_LENGTH)))
+        compose.onNodeWithText("Una parola trovata per ogni lunghezza, da quattro lettere a sette.").assertExists()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "game-won-every-length-it")
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w320dp-h640dp-xhdpi", fontScale = 2f)
+    fun `Every length on the end card in Spanish, on the narrowest phone at twice the text size`() {
+        draw(state(free(Language.SPANISH, "camino", 6, "camino"), milestones = listOf(Milestone.EVERY_LENGTH)))
+        compose.onNodeWithText("Una palabra hallada de cada longitud, de cuatro letras a siete.").assertExists()
+        compose.assertAccessible()
+        compose.walkPage(hasTestTag(GameTags.PAGE), "game-won-every-length-large-text-es")
     }
 
     @Test

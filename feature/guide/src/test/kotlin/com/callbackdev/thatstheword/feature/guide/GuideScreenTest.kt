@@ -2,6 +2,7 @@ package com.callbackdev.thatstheword.feature.guide
 
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -50,6 +51,18 @@ class GuideScreenTest {
         compose.onNodeWithText("Touch a key").performScrollTo().assertExists()
         compose.onNodeWithTag(GuideTags.key('T')).performScrollTo().performClick()
         compose.onNodeWithText("T, elsewhere").assertExists()
+        // The short word's two tries, each read as a row of the game is.
+        compose.onNodeWithTag(GuideTags.SHORT).performScrollTo().assertExists()
+        compose.onNodeWithContentDescription(
+            "Example row: L, not in the word; A, in its place; K, in its place; E, in its place",
+        ).assertExists()
+        compose.onNodeWithContentDescription(
+            "Example row: T, not in the word; A, in its place; K, in its place; E, in its place",
+        ).assertExists()
+        compose.onNodeWithText(
+            "An example: the word to find is CAKE. LAKE, then TAKE: three letters in their place each time, " +
+                "and the word still to find.",
+        ).assertExists()
         compose.onNodeWithTag(GuideTags.LADDER).performScrollTo().assertExists()
         compose.onNodeWithTag(GuideTags.GRIDS_KEY).performScrollTo().assertExists()
         compose.onNodeWithTag(GuideTags.SHARE).performScrollTo().assertExists()

@@ -655,4 +655,76 @@ class BackupCodecTest {
         val empty = backup.copy(games = emptyList(), notebook = emptyList(), milestones = emptyMap())
         assertThat(ok(BackupCodec.encode(empty))).isEqualTo(empty)
     }
+
+    private fun played(
+        solution: String,
+        attempts: Int,
+        vararg guesses: String,
+        mode: GameMode = GameMode.Free(Level.BASE),
+        interfaceLanguage: Language = Language.ENGLISH,
+    ): BackupGame {
+        val game = BackupGame(
+            language = Language.ENGLISH,
+            interfaceLanguage = interfaceLanguage,
+            mode = mode,
+            solution = word(solution),
+            attempts = attempts,
+            hard = false,
+            moves = guesses.map { Move.Guessed(word(it)) },
+            startedAt = at,
+            startedOn = day,
+            finishedAt = null,
+            practice = 0,
+        )
+        return if (game.state.finished) game.copy(finishedAt = at.plusSeconds(60)) else game
+    }
+
+    @Test
+    fun `free play's words of four letters to seven come back, each on its attempts`() {
+        val short = played("cake", 7, "lake", "cake")
+        val long = played("morning", 6, "morning")
+        val shown =
+            played("kitchen", 4, "kitchen", mode = GameMode.Translate(Level.BASE), interfaceLanguage = Language.ITALIAN)
+        val with = backup.copy(games = backup.games + short + long + shown)
+        val back = ok(BackupCodec.encode(with))
+        assertThat(back).isEqualTo(with)
+        assertThat(back.games.takeLast(3).map { it.solution.length to it.attempts })
+            .containsExactly(4 to 7, 7 to 6, 7 to 4)
+            .inOrder()
+        // Three letters and eight are a Bridge's and the notebook's, never free play's nor Translate's.
+        for (other in listOf(played("cat", 6, "cat"), played("mountain", 6, "mountain"))) {
+            assertThat(
+                read(BackupCodec.encode(backup.copy(games = backup.games + other))),
+            ).isEqualTo(BackupRead.Damaged)
+            val translated = other.copy(mode = GameMode.Translate(Level.BASE), interfaceLanguage = Language.ITALIAN)
+            assertThat(read(BackupCodec.encode(backup.copy(games = backup.games + translated))))
+                .isEqualTo(BackupRead.Damaged)
+        }
+    }
+
+    @Test
+    fun `each language's letters travel, and a length the game does not play is left out`() {
+        val chosen = settings.copy(letters = mapOf(Language.ITALIAN to setOf(4, 7), Language.ENGLISH to setOf(6)))
+        val text = BackupCodec.encode(backup.copy(settings = chosen))
+        val back = ok(text).settings
+        assertThat(back.letters).isEqualTo(chosen.letters)
+        assertThat(back.lettersOf(Language.SPANISH)).containsExactly(5)
+        // Changed by hand: what free play has no words of is dropped, and nothing left is five alone.
+        val italian = Regex("\"it\": \\[\\s*4,\\s*7\\s*]")
+        assertThat(italian.containsMatchIn(text)).isTrue()
+        assertThat(
+            ok(text.replace(italian, "\"it\": [3, 7, 12, 7]")).settings.lettersOf(Language.ITALIAN),
+        ).containsExactly(7)
+        assertThat(ok(text.replace(italian, "\"it\": [3, 8]")).settings.lettersOf(Language.ITALIAN)).containsExactly(5)
+        assertThat(read(text.replace(italian, "\"fr\": [5]"))).isEqualTo(BackupRead.Damaged)
+    }
+
+    @Test
+    fun `a backup written before the letters reads with five alone`() {
+        val text = BackupCodec.encode(backup).replace(Regex(",\\s*\"letters\": \\{\\s*}"), "")
+        assertThat(text).doesNotContain("letters")
+        val back = ok(text)
+        assertThat(back).isEqualTo(backup)
+        assertThat(Language.entries.map { back.settings.lettersOf(it) }.toSet()).containsExactly(setOf(5))
+    }
 }

@@ -105,6 +105,19 @@
     <string name="settings_level_advanced_line">Parole più rare, per un orecchio allenato.</string>
     <string name="settings_level_complete">Completo</string>
     <string name="settings_level_complete_line">Tutte le parole che il gioco conosce.</string>
+    <string name="settings_letters">Lettere del gioco libero</string>
+    <string name="settings_letters_line">In %1$s. La parola di oggi ne ha sempre cinque.</string>
+    <!-- Free play's letters (PLANNING.md §4.7, §7.14), as the start page says them. -->
+    <string name="settings_letters_four">quattro</string>
+    <string name="settings_letters_five">cinque</string>
+    <string name="settings_letters_six">sei</string>
+    <string name="settings_letters_seven">sette</string>
+    <string name="settings_letters_grid">%1$s lettere, %2$s tentativi</string>
+    <string name="settings_letters_words">Parole di %1$s lettere.</string>
+    <string name="settings_letters_words_two">Parole di %1$s e %2$s lettere.</string>
+    <string name="settings_letters_words_three">Parole di %1$s, %2$s e %3$s lettere.</string>
+    <string name="settings_letters_words_stretch">Parole da %1$s a %2$s lettere.</string>
+    <string name="settings_letters_count">%1$s a questo livello.</string>
     <string name="settings_hard">Difficile</string>
     <string name="settings_hard_line">Ogni indizio trovato va usato nelle parole seguenti. Per la parola di oggi e il gioco libero, ogni parola non ancora iniziata.</string>
 

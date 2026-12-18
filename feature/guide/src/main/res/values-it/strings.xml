@@ -9,6 +9,10 @@
     <string name="guide_sample_try">vasto</string>
     <string name="guide_sample_twice">poppa</string>
     <string name="guide_sample_next">pizza</string>
+    <!-- A short word to find, and two tries each one letter from it: four letters, all words of the game. -->
+    <string name="guide_sample_short">vaso</string>
+    <string name="guide_sample_short_try">naso</string>
+    <string name="guide_sample_short_next">caso</string>
 
     <string name="guide_example">Un esempio</string>
     <string name="guide_letter_mark">%1$s, %2$s</string>
@@ -54,6 +58,11 @@
     <string name="guide_free_p1">Finita la parola del giorno, ce n’è sempre un’altra. Il gioco libero estrae una parola al livello che scegli, e mai una che vi hai già trovato, finché il livello non si esaurisce.</string>
     <string name="guide_free_levels_title">I livelli</string>
     <string name="guide_free_levels_body">Base, Intermedio, Avanzato e Completo: dalle parole più comuni a tutte. Ogni lingua ha il suo livello.</string>
+    <string name="guide_free_letters_title">Le lettere</string>
+    <string name="guide_free_letters_body">Una parola libera ha da quattro lettere a sette: una lunghezza o più d’una, come scegli, e ogni parola arriva con una di quelle. Ogni lingua ha le sue lettere, cinque finché non scegli. La parola di oggi ne ha sempre cinque.</string>
+    <string name="guide_free_short_title">Una parola corta</string>
+    <string name="guide_free_short_body">Una parola di quattro lettere ha sette tentativi, dove le altre ne hanno sei. Le parole corte stanno vicine: molte sono a una lettera l’una dall’altra, e ognuna costa un tentativo per essere scartata.</string>
+    <string name="guide_free_short_caption">Un esempio: la parola da trovare è %1$s. %2$s, poi %3$s: ogni volta tre lettere al loro posto, e la parola ancora da trovare.</string>
     <string name="guide_free_left_title">Una parola lasciata</string>
     <string name="guide_free_left_body">Una parola libera può lasciare il posto a una nuova. Se l’avevi già provata, conta come mancata e resta nel tuo quaderno.</string>
 
@@ -78,7 +87,7 @@
     <string name="guide_modes_title">Altri modi di giocare</string>
     <string name="guide_modes_p1">Nella pagina iniziale, nell’elenco sotto il calendario, con il gioco libero: qualche modo di giocare lo stesso gioco in un altro modo. Nessuno ha un calendario o una serie.</string>
     <string name="guide_modes_translate_title">Traduci</string>
-    <string name="guide_modes_translate_body">Una parola nella tua lingua, la sua traduzione da trovare in quella di gioco, in quattro tentativi.</string>
+    <string name="guide_modes_translate_body">Una parola nella tua lingua, la sua traduzione da trovare in quella di gioco, in quattro tentativi, al livello e con le lettere del gioco libero.</string>
     <string name="guide_modes_bridge_title">Ponte</string>
     <string name="guide_modes_bridge_body">Un significato in due o tre lingue, una griglia per ognuna, da giocare nell’ordine che vuoi.</string>
     <string name="guide_modes_ladder_title">Scala</string>
@@ -91,8 +100,10 @@
 
     <string name="guide_progress_title">I progressi</string>
     <string name="guide_progress_p1">La pagina dei progressi conta a parte ogni lingua e ogni modo di giocare: le parole trovate, i tentativi che hanno richiesto, le serie, e quanto manca a ogni traguardo.</string>
+    <string name="guide_progress_letters_title">Gioco libero, per lettere</string>
+    <string name="guide_progress_letters_body">Quando hai giocato più di una lunghezza, le parole libere sono contate anche per lettere: quante ne hai trovate di ogni lunghezza, e in quanti tentativi.</string>
     <string name="guide_progress_milestones_title">I traguardi</string>
-    <string name="guide_progress_milestones_body">Quattro, ognuno detto una volta: sette parole del giorno di fila; una prima parola trovata in un’altra lingua; cento parole nel quaderno; la parola di un giorno trovata in tutte e tre le lingue.</string>
+    <string name="guide_progress_milestones_body">Cinque, ognuno detto una volta: sette parole del giorno di fila; una prima parola trovata in un’altra lingua; cento parole nel quaderno; la parola di un giorno trovata in tutte e tre le lingue; una parola trovata per ogni lunghezza, da quattro lettere a sette.</string>
 
     <string name="guide_share_title">Condividere un risultato</string>
     <string name="guide_share_p1">Una parola finita si condivide come immagine o come testo, mai con la parola: una riga di forme per ogni tentativo.</string>

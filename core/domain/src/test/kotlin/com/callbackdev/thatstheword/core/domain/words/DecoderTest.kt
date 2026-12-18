@@ -88,6 +88,8 @@ class DecoderTest {
         assertThat(solutions.at(Level.BASE).map { it.key() }).containsExactly("crane")
         assertThat(solutions.at(Level.INTERMEDIATE).map { it.key() }).containsExactly("crane", "nacho")
         assertThat(solutions.at(Level.COMPLETE)).hasSize(4)
+        // Counted as they are drawn, at every level.
+        Level.entries.forEach { assertThat(solutions.count(it)).isEqualTo(solutions.at(it).size) }
     }
 
     @Test

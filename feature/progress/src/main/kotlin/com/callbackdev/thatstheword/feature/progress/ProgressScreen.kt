@@ -72,8 +72,9 @@ import kotlin.math.roundToInt
 /**
  * The progress page (VISION §11, PLANNING.md §11 Phase 6), drawn from its state alone: the
  * language and the mode looked at, when there is a choice; a sentence, then the share found, the
- * streaks, the distribution of the attempts and the hints and Hard counted apart; the milestones,
- * each reached on its date or with how near it is; and the way to your data.
+ * streaks, free play's words by their letters once two lengths were played, the distribution of the
+ * attempts and the hints and Hard counted apart; the milestones, each reached on its date or with
+ * how near it is; and the way to your data.
  *
  * Its sections arrive one after another the first time it is drawn, its bars grow to their length
  * and its numbers to their value; under reduced motion they are there at once; nothing waits for
@@ -87,6 +88,7 @@ fun ProgressScreen(
     onMode: (ProgressMode) -> Unit,
     onOpenData: () -> Unit,
     modifier: Modifier = Modifier,
+    onLetters: (Int) -> Unit = {},
 ) {
     val arrived = rememberSaveable { mutableStateOf(false) }
     Surface(modifier.fillMaxSize()) {
@@ -121,7 +123,7 @@ fun ProgressScreen(
                         modifier = Modifier.arrive(0, arrived),
                     )
                 }
-                StatisticsCard(state, onMode, Modifier.arrive(1, arrived))
+                StatisticsCard(state, onMode, onLetters, Modifier.arrive(1, arrived))
                 MilestonesCard(state, Modifier.arrive(2, arrived))
                 DataCard(onOpenData, Modifier.arrive(3, arrived))
             }
@@ -135,7 +137,12 @@ fun ProgressScreen(
  * A language switched or a mode chosen fades its numbers into the new ones.
  */
 @Composable
-private fun StatisticsCard(state: ProgressUiState, onMode: (ProgressMode) -> Unit, modifier: Modifier) {
+private fun StatisticsCard(
+    state: ProgressUiState,
+    onMode: (ProgressMode) -> Unit,
+    onLetters: (Int) -> Unit,
+    modifier: Modifier,
+) {
     val reduced = reducedMotion()
     PageGroup(modifier.testTag(ProgressTags.STATISTICS)) {
         if (state.nothingPlayed) {
@@ -168,7 +175,8 @@ private fun StatisticsCard(state: ProgressUiState, onMode: (ProgressMode) -> Uni
             Eyebrow(stringResource(R.string.progress_mode_language, stringResource(modeName(state.mode)), language))
             Spacer(Modifier.height(8.dp))
         }
-        // A new language or mode fades in; a game finished meanwhile changes the numbers in place.
+        // A new language or mode fades in; a game finished meanwhile changes the numbers in place,
+        // and so does another length of free play's: its bars grow or shrink into the new ones.
         AnimatedContent(
             targetState = state,
             contentKey = { it.language to it.mode },
@@ -177,13 +185,13 @@ private fun StatisticsCard(state: ProgressUiState, onMode: (ProgressMode) -> Uni
             },
             label = "statistics",
         ) { shown ->
-            ModeStatistics(shown)
+            ModeStatistics(shown, onLetters)
         }
     }
 }
 
 @Composable
-private fun ModeStatistics(state: ProgressUiState) {
+private fun ModeStatistics(state: ProgressUiState, onLetters: (Int) -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
     val statistics = state.shown.statistics
     val daily = state.mode == ProgressMode.DAILY
@@ -245,7 +253,28 @@ private fun ModeStatistics(state: ProgressUiState) {
         }
         Spacer(Modifier.height(24.dp))
         val ladder = state.mode == ProgressMode.LADDER
-        Eyebrow(stringResource(if (ladder) R.string.progress_rungs_climbed else R.string.progress_found_in))
+        // Free play's words by their letters, once there are two lengths to set beside each other
+        // (PLANNING.md §7.15): the one touched is the one whose distribution follows.
+        if (state.byLetters.several) {
+            Eyebrow(stringResource(R.string.progress_by_letters))
+            Spacer(Modifier.height(12.dp))
+            LettersRows(state.byLetters, shown = state.letters, onLetters = onLetters)
+            Spacer(Modifier.height(24.dp))
+        }
+        val foundIn = stringResource(if (ladder) R.string.progress_rungs_climbed else R.string.progress_found_in)
+        val whose = state.letters?.takeIf { state.lettersSaid }
+        Eyebrow(
+            if (whose == null) {
+                foundIn
+            } else {
+                // Whose distribution it is: «5 letters · Found in».
+                stringResource(
+                    R.string.progress_mode_language,
+                    pluralStringResource(R.plurals.progress_letters, whose, whose),
+                    foundIn,
+                )
+            },
+        )
         Spacer(Modifier.height(12.dp))
         if (ladder) {
             LadderDistribution(
@@ -255,10 +284,10 @@ private fun ModeStatistics(state: ProgressUiState) {
             )
         } else {
             Distribution(
-                statistics = statistics,
+                statistics = state.distribution,
                 attempts = state.attempts,
-                latestWon = state.shown.latestWon,
-                latestAttempts = state.shown.latestAttempts,
+                latestWon = state.latestWon,
+                latestAttempts = state.latestAttempts,
                 modifier = Modifier.testTag(ProgressTags.DISTRIBUTION),
             )
         }
@@ -438,6 +467,8 @@ object ProgressTags {
     fun language(language: Language) = "progress_language_${language.tag}"
 
     fun mode(mode: ProgressMode) = "progress_mode_${mode.name.lowercase()}"
+
+    fun letters(length: Int) = "progress_letters_$length"
 
     fun milestone(name: String) = "progress_milestone_$name"
 

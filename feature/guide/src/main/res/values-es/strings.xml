@@ -9,6 +9,10 @@
     <string name="guide_sample_try">marco</string>
     <string name="guide_sample_twice">casco</string>
     <string name="guide_sample_next">capaz</string>
+    <!-- A short word to find, and two tries each one letter from it: four letters, all words of the game. -->
+    <string name="guide_sample_short">cama</string>
+    <string name="guide_sample_short_try">dama</string>
+    <string name="guide_sample_short_next">fama</string>
 
     <string name="guide_example">Un ejemplo</string>
     <string name="guide_letter_mark">%1$s, %2$s</string>
@@ -54,6 +58,11 @@
     <string name="guide_free_p1">Terminada la palabra del día, siempre hay otra. El juego libre saca una palabra del nivel que elijas, y nunca una que ya encontraste allí, hasta que el nivel se agota.</string>
     <string name="guide_free_levels_title">Los niveles</string>
     <string name="guide_free_levels_body">Básico, Intermedio, Avanzado y Completo: de las palabras más comunes a todas. Cada idioma tiene su propio nivel.</string>
+    <string name="guide_free_letters_title">Las letras</string>
+    <string name="guide_free_letters_body">Una palabra libre tiene de cuatro letras a siete: una longitud o varias, como elijas, y cada palabra llega con una de ellas. Cada idioma tiene sus letras, cinco hasta que elijas. La palabra de hoy siempre tiene cinco.</string>
+    <string name="guide_free_short_title">Una palabra corta</string>
+    <string name="guide_free_short_body">Una palabra de cuatro letras tiene siete intentos, donde las demás tienen seis. Las palabras cortas están muy juntas: muchas quedan a una letra de otra, y descartar cada una cuesta un intento.</string>
+    <string name="guide_free_short_caption">Un ejemplo: la palabra que buscar es %1$s. %2$s, luego %3$s: cada vez tres letras en su sitio, y la palabra aún por encontrar.</string>
     <string name="guide_free_left_title">Una palabra dejada</string>
     <string name="guide_free_left_body">Una palabra libre puede dejar su sitio a una nueva. Si ya la habías intentado, cuenta como fallada y se queda en tu cuaderno.</string>
 
@@ -78,7 +87,7 @@
     <string name="guide_modes_title">Otras formas de jugar</string>
     <string name="guide_modes_p1">En la página de inicio, en la lista bajo el calendario, con el juego libre: unas cuantas formas de jugar el mismo juego de otra manera. Ninguna tiene calendario ni racha.</string>
     <string name="guide_modes_translate_title">Traduce</string>
-    <string name="guide_modes_translate_body">Una palabra en tu idioma, su traducción que encontrar en el del juego, en cuatro intentos.</string>
+    <string name="guide_modes_translate_body">Una palabra en tu idioma, su traducción que encontrar en el del juego, en cuatro intentos, con el nivel y las letras del juego libre.</string>
     <string name="guide_modes_bridge_title">Puente</string>
     <string name="guide_modes_bridge_body">Un significado en dos o tres idiomas, una cuadrícula para cada uno, jugadas en el orden que quieras.</string>
     <string name="guide_modes_ladder_title">Escalera</string>
@@ -90,9 +99,11 @@
     <string name="guide_modes_grids_key">A: en su sitio en la primera cuadrícula, en otro sitio en la segunda y en la cuarta</string>
 
     <string name="guide_progress_title">El progreso</string>
-    <string name="guide_progress_p1">La página de progreso cuenta aparte cada idioma y cada forma de jugar: las palabras encontradas, los intentos que llevaron, las rachas, y cuánto falta para cada logro.</string>
-    <string name="guide_progress_milestones_title">Los logros</string>
-    <string name="guide_progress_milestones_body">Cuatro, cada uno dicho una vez: siete palabras del día seguidas; una primera palabra encontrada en otro idioma; cien palabras en el cuaderno; la palabra de un día encontrada en los tres idiomas.</string>
+    <string name="guide_progress_p1">La página de progreso cuenta aparte cada idioma y cada forma de jugar: las palabras encontradas, los intentos que llevaron, las rachas, y cuánto falta para cada hito.</string>
+    <string name="guide_progress_letters_title">Juego libre, por letras</string>
+    <string name="guide_progress_letters_body">Cuando has jugado más de una longitud, las palabras libres se cuentan también por letras: cuántas encontraste de cada longitud, y en cuántos intentos.</string>
+    <string name="guide_progress_milestones_title">Los hitos</string>
+    <string name="guide_progress_milestones_body">Cinco, cada uno dicho una vez: siete palabras del día seguidas; una primera palabra encontrada en otro idioma; cien palabras en el cuaderno; la palabra de un día encontrada en los tres idiomas; una palabra encontrada de cada longitud, de cuatro letras a siete.</string>
 
     <string name="guide_share_title">Compartir un resultado</string>
     <string name="guide_share_p1">Una palabra terminada se comparte como imagen o como texto, nunca con la palabra: una fila de formas por cada intento.</string>

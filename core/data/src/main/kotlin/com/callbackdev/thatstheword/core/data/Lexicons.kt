@@ -11,8 +11,8 @@ import javax.inject.Singleton
 /**
  * The three game languages' words of every length, each opened the first time it is asked for and
  * kept for the app's life: a file is mapped once, and its pages are the system's to keep or drop
- * (PLANNING.md §9). Five letters are the daily's and free play's; a Bridge plays every length
- * (PLANNING.md §4.12).
+ * (PLANNING.md §9). Five letters are the daily's; free play has four to seven (PLANNING.md §4.7),
+ * and a Bridge plays every length (PLANNING.md §4.12).
  */
 @Singleton
 class Lexicons @Inject constructor(private val files: WordFiles) {

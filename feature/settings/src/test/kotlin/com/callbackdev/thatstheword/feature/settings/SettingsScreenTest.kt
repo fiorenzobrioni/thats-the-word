@@ -1,8 +1,12 @@
 package com.callbackdev.thatstheword.feature.settings
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -79,6 +83,7 @@ class SettingsScreenTest {
                     actions = SettingsActions(
                         gameLanguage = { chosen += it },
                         level = { chosen += it },
+                        letters = { chosen += "letters $it" },
                         hard = { chosen += "hard $it" },
                         reminder = { chosen += "reminder $it" },
                         motion = { chosen += "motion $it" },
@@ -142,6 +147,60 @@ class SettingsScreenTest {
         compose.onNodeWithText("That’s The Word sends nothing").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("0.7.0").performScrollTo().assertIsDisplayed()
         compose.walkPage(hasTestTag(SettingsTags.PAGE), "settings")
+    }
+
+    @Test
+    fun `free play's letters stand beside its level - five alone until chosen, and the last one on stays`() {
+        val state = SettingsUiState(settings, Language.ENGLISH, freeWords = 407)
+        assertThat(state.letters).containsExactly(5)
+        draw(state)
+        compose.onNodeWithText("Free play’s letters").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("In Italian. Today’s word always has five.").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithContentDescription("Five letters, six attempts").performScrollTo().assertIsOn()
+            .assertIsNotEnabled()
+        compose.onNodeWithContentDescription("Four letters, seven attempts").assertIsOff().performClick()
+        compose.onNodeWithTag(SettingsTags.letters(5)).performClick()
+        compose.onNodeWithTag(SettingsTags.letters(7)).assertIsOff().performClick()
+        assertThat(chosen).containsExactly("letters 4", "letters 7").inOrder()
+        compose.onNodeWithTag(SettingsTags.LETTERS_LINE).assertTextEquals("Words of five letters. 407 at this level.")
+        compose.assertAccessible()
+        compose.writeScreenshot("settings-letters")
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `the letters, in Italian - the game language's own, a stretch said as one`() {
+        val chosen = settings.copy(
+            gameLanguage = Language.ENGLISH,
+            letters = mapOf(Language.ENGLISH to setOf(5, 6, 7), Language.ITALIAN to setOf(4)),
+        )
+        val state = SettingsUiState(chosen, Language.ITALIAN, freeWords = 2_548)
+        assertThat(state.letters).containsExactly(5, 6, 7).inOrder()
+        draw(state)
+        compose.onNodeWithText("Lettere del gioco libero").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("In inglese. La parola di oggi ne ha sempre cinque.").performScrollTo()
+            .assertIsDisplayed()
+        compose.onNodeWithContentDescription("Quattro lettere, sette tentativi").performScrollTo().assertIsOff()
+        compose.onNodeWithContentDescription("Sette lettere, sei tentativi").assertIsOn().assertIsEnabled()
+        compose.onNodeWithTag(SettingsTags.LETTERS_LINE)
+            .assertTextEquals("Parole da cinque a sette lettere. 2.548 a questo livello.")
+        compose.onNodeWithTag(SettingsTags.HARD).performScrollTo()
+        compose.assertAccessible()
+        compose.writeScreenshot("settings-letters-it")
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w320dp-h640dp-xhdpi", fontScale = 2f)
+    fun `the letters, in Spanish on the narrowest phone at twice the text size - nothing is cut`() {
+        val chosen = settings.copy(gameLanguage = Language.SPANISH, letters = mapOf(Language.SPANISH to setOf(4, 5)))
+        draw(SettingsUiState(chosen, Language.SPANISH, freeWords = 297))
+        compose.onNodeWithText("Letras del juego libre").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("En español. La palabra de hoy siempre tiene cinco.").assertExists()
+        compose.onNodeWithContentDescription("Cuatro letras, siete intentos").performScrollTo().assertIsOn()
+        compose.onNodeWithTag(SettingsTags.LETTERS_LINE).performScrollTo()
+            .assertTextEquals("Palabras de cuatro y cinco letras. 297 en este nivel.")
+        compose.assertAccessible()
+        compose.writeScreenshot("settings-letters-large-text-es")
     }
 
     @Test

@@ -3,6 +3,7 @@ package com.callbackdev.thatstheword.feature.settings
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.callbackdev.thatstheword.core.data.GameRepository
 import com.callbackdev.thatstheword.core.data.HomeScreenCards
 import com.callbackdev.thatstheword.core.data.InterfaceLanguage
 import com.callbackdev.thatstheword.core.data.SettingsRepository
@@ -14,8 +15,10 @@ import com.callbackdev.thatstheword.core.model.ThemeMode
 import com.callbackdev.thatstheword.core.model.UserSettings
 import com.callbackdev.thatstheword.core.reminder.DailyReminder
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -25,10 +28,16 @@ import javax.inject.Inject
 /**
  * Settings, as the page draws it: what the player chose, and the language the interface speaks
  * now (the system's per-app choice, which the page names and opens, never keeps).
+ *
+ * @property freeWords how many words free play draws among, at the game language's level and
+ *   letters (PLANNING.md §4.7); zero when they were not counted, and the page says the letters alone.
  */
 @Immutable
-data class SettingsUiState(val settings: UserSettings, val interfaceLanguage: Language) {
+data class SettingsUiState(val settings: UserSettings, val interfaceLanguage: Language, val freeWords: Int = 0) {
     val level: Level get() = settings.levelOf(settings.gameLanguage)
+
+    /** The letters of free play's words in the game language: each language keeps its own. */
+    val letters: Set<Int> get() = settings.lettersOf(settings.gameLanguage)
 }
 
 /**
@@ -45,9 +54,19 @@ class SettingsViewModel @Inject constructor(
     private val interfaceLanguage: InterfaceLanguage,
     private val reminder: DailyReminder,
     private val cards: HomeScreenCards,
+    private val games: GameRepository,
 ) : ViewModel() {
     val state: StateFlow<SettingsUiState?> = settings.settings
-        .map { SettingsUiState(it, interfaceLanguage.current()) }
+        .map {
+            val language = it.gameLanguage
+            SettingsUiState(
+                settings = it,
+                interfaceLanguage = interfaceLanguage.current(),
+                freeWords = games.freeWords(language, it.levelOf(language), it.lettersOf(language)),
+            )
+        }
+        // The words counted are read in the words' files: off the main thread.
+        .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), null)
 
     private fun write(block: suspend SettingsRepository.() -> Unit) {
@@ -58,6 +77,9 @@ class SettingsViewModel @Inject constructor(
 
     /** The level of the game language: each language keeps its own (PLANNING.md §4.7). */
     fun setLevel(level: Level) = write { setLevel(current().gameLanguage, level) }
+
+    /** A length of the game language's free words turned on or off: the last one on stays (PLANNING.md §4.7). */
+    fun toggleLetters(length: Int) = write { toggleLetters(current().gameLanguage, length) }
 
     fun setHard(hard: Boolean) = write { setHard(hard) }
 

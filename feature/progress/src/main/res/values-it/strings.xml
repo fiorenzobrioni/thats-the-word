@@ -61,6 +61,17 @@
     <string name="progress_streak_longest">la serie più lunga</string>
 
     <string name="progress_found_in">Trovate in</string>
+    <string name="progress_by_letters">Trovate, per lettere</string>
+    <plurals name="progress_letters_row">
+        <item quantity="one">%3$d lettere: %1$d trovata su %2$d, %4$s.</item>
+        <item quantity="many">%3$d lettere: %1$d trovate su %2$d, %4$s.</item>
+        <item quantity="other">%3$d lettere: %1$d trovate su %2$d, %4$s.</item>
+    </plurals>
+    <plurals name="progress_letters">
+        <item quantity="one">%d lettera</item>
+        <item quantity="many">%d lettere</item>
+        <item quantity="other">%d lettere</item>
+    </plurals>
     <plurals name="progress_row_attempts">
         <item quantity="one">In %d tentativo</item>
         <item quantity="many">In %d tentativi</item>
@@ -106,6 +117,8 @@
     <string name="progress_milestone_hundred_line">Cento parole incontrate, tenute nel tuo quaderno.</string>
     <string name="progress_milestone_three">Tre in un giorno</string>
     <string name="progress_milestone_three_line">La parola di un giorno trovata in tutte e tre le lingue.</string>
+    <string name="progress_milestone_lengths">Ogni lunghezza</string>
+    <string name="progress_milestone_lengths_line">Una parola trovata per ogni lunghezza, da quattro lettere a sette.</string>
     <string name="progress_reached_on">Raggiunto il %1$s</string>
     <string name="progress_near">%1$d su %2$d</string>
     <string name="progress_not_yet">Non ancora</string>

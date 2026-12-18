@@ -12,15 +12,18 @@ import com.callbackdev.thatstheword.core.data.NotebookRepository
 import com.callbackdev.thatstheword.core.data.SettingsRepository
 import com.callbackdev.thatstheword.core.data.db.ThatsTheWordDatabase
 import com.callbackdev.thatstheword.core.domain.daily.DailyCalendar
+import com.callbackdev.thatstheword.core.domain.game.FreePlay
 import com.callbackdev.thatstheword.core.domain.game.GuidedGame
 import com.callbackdev.thatstheword.core.domain.game.Lesson
 import com.callbackdev.thatstheword.core.domain.game.Refusal
 import com.callbackdev.thatstheword.core.domain.share.ShareText
 import com.callbackdev.thatstheword.core.domain.words.Alphabet
 import com.callbackdev.thatstheword.core.domain.words.meaning
+import com.callbackdev.thatstheword.core.model.GameMode
 import com.callbackdev.thatstheword.core.model.GameState
 import com.callbackdev.thatstheword.core.model.HintKind
 import com.callbackdev.thatstheword.core.model.Language
+import com.callbackdev.thatstheword.core.model.Level
 import com.callbackdev.thatstheword.core.model.Word
 import com.callbackdev.thatstheword.core.words.AssetWordFiles
 import com.google.common.truth.Truth.assertThat
@@ -228,6 +231,126 @@ class GameViewModelTest {
         val another = model.awaitNext()
         assertThat(another).isNotEqualTo(id)
         assertThat(runBlocking { games().load(another)!!.game.setup.solution }).isNotEqualTo(solution)
+    }
+
+    @Test
+    fun `another word comes at the letters chosen now, on its length's attempts`() {
+        val id = runBlocking {
+            games().freeGame(
+                Language.SPANISH,
+                com.callbackdev.thatstheword.core.model.Level.BASE,
+                Language.ENGLISH,
+                hard = false,
+            )
+        }
+        val model = viewModel(id)
+        val five = runBlocking { games().load(id)!!.game.setup }
+        assertThat(five.length).isEqualTo(5)
+        // Chosen while the word is played: four letters alone, from the next word.
+        runBlocking {
+            settings.toggleLetters(Language.SPANISH, 4)
+            settings.toggleLetters(Language.SPANISH, 5)
+        }
+        model.awaitState()
+        model.type(five.solution)
+        model.submit()
+        model.awaitState { it.finished }
+        settle(id, 1)
+        val next = model.awaitNext()
+        val another = runBlocking { games().load(next)!!.game.setup }
+        assertThat(another.length).isEqualTo(4)
+        assertThat(another.attempts).isEqualTo(7)
+        // The page plays it on its own grid: four tiles a row, seven rows.
+        val short = viewModel(next)
+        val state = short.awaitState()
+        assertThat(state.length).isEqualTo(4)
+        assertThat(state.gridRows).isEqualTo(7)
+        // And to its end, its guesses read in its own length's words: a five-letter list would refuse them all.
+        short.type(another.solution)
+        short.submit()
+        val end = short.awaitState { it.finished }
+        assertThat(end.state).isEqualTo(GameState.WON)
+        assertThat(end.next).isEqualTo(NextGame.ANOTHER_WORD)
+    }
+
+    @Test
+    fun `a free word's page knows its language's letters as it opens, and no other game's does`() {
+        // Spanish at five letters and seven; Italian as it was, five alone.
+        runBlocking { settings.toggleLetters(Language.SPANISH, 7) }
+        val chosen = setOf(5, 7)
+        val id =
+            runBlocking { games().freeGame(Language.SPANISH, Level.BASE, Language.ENGLISH, false, letters = chosen) }
+        // A new word of several lengths: it opens by saying its length, and its title says its shape.
+        val model = viewModel(id)
+        val new = model.awaitState()
+        assertThat(new.letters).isEqualTo(chosen)
+        assertThat(new.opens).isTrue()
+        assertThat(new.shapeSaid).isTrue()
+        // A key typed, and there is nothing left to open: the page come back to draws it at rest.
+        model.type(runBlocking { games().load(id)!!.game.setup.solution })
+        assertThat(model.awaitState { it.typed.isNotEmpty() }.opens).isFalse()
+        model.submit()
+        model.awaitState { it.finished }
+        settle(id, 1)
+        val found = viewModel(id).awaitState()
+        assertThat(found.opens).isFalse()
+        assertThat(found.shapeSaid).isTrue()
+
+        // Another language's letters are its own: five alone is 1.0's game, which says nothing more.
+        val italian = runBlocking { games().freeGame(Language.ITALIAN, Level.BASE, Language.ENGLISH, false) }
+        val five = viewModel(italian).awaitState()
+        assertThat(five.letters).isEqualTo(FreePlay.FIVE_LETTERS)
+        assertThat(five.opens).isFalse()
+        assertThat(five.shapeSaid).isFalse()
+
+        // Today's word is five letters whatever free play's are: it is not played at them.
+        val daily = runBlocking { games().dailyGame(Language.SPANISH, today, Language.ENGLISH, hard = false) }
+        val day = viewModel(daily).awaitState()
+        assertThat(day.letters).isNull()
+        assertThat(day.opens).isFalse()
+        assertThat(day.shapeSaid).isFalse()
+    }
+
+    @Test
+    fun `a Translate word follows free play's letters - its page knows them, and another comes at them`() {
+        // Spanish at seven letters alone, for a player of English.
+        runBlocking {
+            settings.toggleLetters(Language.SPANISH, 7)
+            settings.toggleLetters(Language.SPANISH, 5)
+        }
+        val id = runBlocking {
+            games().translateGame(Language.SPANISH, Level.BASE, Language.ENGLISH, letters = setOf(7))!!
+        }
+        val model = viewModel(id)
+        val new = model.awaitState()
+        assertThat(new.translate).isTrue()
+        assertThat(new.length).isEqualTo(7)
+        assertThat(new.gridRows).isEqualTo(4)
+        assertThat(new.prompt).isNotEmpty()
+        assertThat(new.letters).isEqualTo(setOf(7))
+        // One length alone: nothing to tell by opening. The title says a shape that is not 1.0's.
+        assertThat(new.opens).isFalse()
+        assertThat(new.shapeSaid).isTrue()
+
+        // Four letters turned on while the word is played: they hold from the next one.
+        runBlocking { settings.toggleLetters(Language.SPANISH, 4) }
+        val solution = runBlocking { games().load(id)!!.game.setup.solution }
+        model.type(solution)
+        model.submit()
+        // Found in its own length's words: a five-letter list would have refused it.
+        assertThat(model.awaitState { it.finished }.state).isEqualTo(GameState.WON)
+        settle(id, 1)
+        val next = model.awaitNext()
+        val another = runBlocking { games().load(next)!!.game.setup }
+        assertThat(another.mode).isEqualTo(GameMode.Translate(Level.BASE))
+        assertThat(another.length).isAnyOf(4, 7)
+        assertThat(another.attempts).isEqualTo(4)
+        assertThat(another.solution).isNotEqualTo(solution)
+        // Several lengths now: the new word opens by saying its length.
+        val opened = viewModel(next).awaitState()
+        assertThat(opened.letters).isEqualTo(setOf(4, 7))
+        assertThat(opened.opens).isTrue()
+        assertThat(opened.shapeSaid).isTrue()
     }
 
     @Test

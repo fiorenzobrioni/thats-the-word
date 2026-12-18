@@ -1,6 +1,7 @@
 package com.callbackdev.thatstheword.feature.game
 
 import android.content.Context
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -8,8 +9,11 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.callbackdev.thatstheword.core.designsystem.theme.ScreenMargin
 import com.callbackdev.thatstheword.core.designsystem.theme.ThatsTheWordTheme
 import com.callbackdev.thatstheword.core.domain.game.Game
 import com.callbackdev.thatstheword.core.domain.game.GridSet
@@ -27,6 +31,7 @@ import com.callbackdev.thatstheword.core.testing.walkPage
 import com.callbackdev.thatstheword.core.testing.writeScreenshot
 import com.callbackdev.thatstheword.core.words.AssetWordFiles
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -119,6 +124,12 @@ class GridsScreenTest {
         compose.onNodeWithContentDescription(
             "Grid 2, row 1: S, elsewhere; L, absent; A, absent; T, absent; E, right place",
         ).assertIsDisplayed()
+        // The second grid's row is five squares: the first grid left it its whole width.
+        val row = compose.onNodeWithContentDescription(
+            "Grid 2, row 1: S, elsewhere; L, absent; A, absent; T, absent; E, right place",
+        ).fetchSemanticsNode().boundsInRoot
+        val gap = with(compose.density) { TILE_GAP.roundToPx() }
+        assertThat(row.width).isEqualTo(row.height * 5 + gap * 4)
         // The row typed speaks once, from the first grid still open.
         compose.onNodeWithContentDescription("Row 2 of 7, typing: M O").assertIsDisplayed()
         compose.onNodeWithTag(GridsTags.TIP).assertIsDisplayed()
@@ -145,8 +156,26 @@ class GridsScreenTest {
         ).assertExists()
         // The second grid still takes the word typed: it speaks for the row.
         compose.onNodeWithContentDescription("Row 3 of 9, typing: H O").assertExists()
+        // Four grids are as tall as their room: nothing to scroll at the usual text size.
+        val page = compose.onNodeWithTag(GridsTags.PAGE).fetchSemanticsNode()
+        assertThat(page.config[SemanticsProperties.VerticalScrollAxisRange].maxValue()).isEqualTo(0f)
         compose.assertAccessible()
         compose.writeScreenshot("grids-four")
+    }
+
+    @Test
+    fun `two grids side by side are never wider than their column, to the pixel`() {
+        for (density in listOf(1f, 1.5f, 2f, 2.625f, 2.75f, 3f, 3.5f)) {
+            with(Density(density)) {
+                for (width in 320..460) {
+                    val column = width.dp.roundToPx()
+                    val tile = gridsTile(column, 900.dp.roundToPx(), 5, 7, 1)
+                    val grid = tile.roundToPx() * 5 + TILE_GAP.roundToPx() * 4
+                    assertWithMessage("${width}dp at density $density")
+                        .that(grid * 2 + PAIR_GAP.roundToPx()).isAtMost(column - ScreenMargin.roundToPx() * 2)
+                }
+            }
+        }
     }
 
     @Test

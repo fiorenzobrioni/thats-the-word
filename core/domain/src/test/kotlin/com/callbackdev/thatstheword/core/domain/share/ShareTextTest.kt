@@ -1,5 +1,6 @@
 package com.callbackdev.thatstheword.core.domain.share
 
+import com.callbackdev.thatstheword.core.domain.game.FreePlay
 import com.callbackdev.thatstheword.core.domain.game.Game
 import com.callbackdev.thatstheword.core.domain.game.GridSet
 import com.callbackdev.thatstheword.core.domain.game.GridsPlay
@@ -75,6 +76,32 @@ class ShareTextTest {
             labels,
         )
         assertThat(text.lines().first()).isEqualTo("That’s The Word · Free play · English · X/6")
+    }
+
+    @Test
+    fun `a four-letter word says its seven attempts, on rows as long as the word`() {
+        val short = wordsOf("cake", "lake", "tack")
+        val game = Game.start(
+            GameSetup(
+                language = Language.ENGLISH,
+                mode = GameMode.Free(Level.BASE),
+                solution = word("cake"),
+                attempts = FreePlay.attempts(4),
+                interfaceLanguage = Language.ENGLISH,
+            ),
+        )
+        val won = listOf("tack", "lake", "cake").fold(game) { g, w ->
+            (g.submit(word(w), short) as Submission.Accepted).game
+        }
+        assertThat(ShareText.of(won, labels)).isEqualTo(
+            """
+            That’s The Word · Free play · English · 3/7
+
+            ▫️🟦🟠🟠
+            ▫️🟦🟦🟦
+            🟦🟦🟦🟦
+            """.trimIndent(),
+        )
     }
 
     @Test

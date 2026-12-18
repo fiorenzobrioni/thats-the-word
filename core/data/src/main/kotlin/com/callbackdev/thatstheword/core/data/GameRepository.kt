@@ -118,9 +118,11 @@ class GameRepository @Inject constructor(
 
     /**
      * The id of a free game in [language] (PLANNING.md §4.7): the one left unfinished, taken up
-     * wherever it was, whatever its level; otherwise a new word drawn at [level], never one of the
-     * language's last 200 free games nor one solved in free play, until the level runs out. One
-     * free game a language is under way at a time, so a word is never left behind unseen.
+     * wherever it was, whatever its level and its length; otherwise a new word drawn at [level]
+     * among the words of the [letters] chosen, as one pool, never one of the language's last 200 free
+     * games nor one solved in free play, until they run out. Its attempts are its length's
+     * ([FreePlay.attempts]). One free game a language is under way at a time, so a word is never
+     * left behind unseen.
      */
     suspend fun freeGame(
         language: Language,
@@ -128,12 +130,14 @@ class GameRepository @Inject constructor(
         interfaceLanguage: Language,
         hard: Boolean,
         random: Random = Random.Default,
+        letters: Set<Int> = FreePlay.FIVE_LETTERS,
     ): Long = database.withTransaction {
         val history = dao.freeGames(language.tag)
         history.lastOrNull { it.status == STATUS_PLAYING }?.let { return@withTransaction takeUp(it, hard) }
         val alphabet = Alphabet.of(language)
         val played = history.map { FreePlay.Played(alphabet.parseStored(it.solution), it.status == STATUS_WON) }
-        val solution = FreePlay.draw(lexicons.of(language).solutions.at(level), played, random)
+        val words = FreePlay.pool(letters) { length -> lexicons.of(language, length).solutions.at(level) }
+        val solution = FreePlay.draw(words, played, random)
         val now = clock.get()
         dao.insertGame(
             GameEntity(
@@ -143,7 +147,7 @@ class GameRepository @Inject constructor(
                 level = level.code,
                 solution = alphabet.keyForm(solution),
                 length = solution.length,
-                attempts = GameSetup.ATTEMPTS,
+                attempts = FreePlay.attempts(solution.length),
                 hard = hard,
                 uiLanguage = interfaceLanguage.tag,
                 status = STATUS_PLAYING,
@@ -159,7 +163,7 @@ class GameRepository @Inject constructor(
      * A new free word asked for in [language] (PLANNING.md §4.7; the owner, §15, 13 Nov 2026): a
      * word under way and tried is not left here, its id returned for the question asked over it
      * ([NewFree.Tried]); a word under way never tried is no game, and gives way without a trace;
-     * then a new word is drawn at [level] ([NewFree.Drawn]).
+     * then a new word is drawn at [level], among the [letters] chosen ([NewFree.Drawn]).
      */
     suspend fun newFreeGame(
         language: Language,
@@ -167,32 +171,34 @@ class GameRepository @Inject constructor(
         interfaceLanguage: Language,
         hard: Boolean,
         random: Random = Random.Default,
+        letters: Set<Int> = FreePlay.FIVE_LETTERS,
     ): NewFree = database.withTransaction {
         dao.freeGames(language.tag).lastOrNull { it.status == STATUS_PLAYING }?.let { underWay ->
             if (dao.moveCount(underWay.id) > 0) return@withTransaction NewFree.Tried(underWay.id)
             dao.deleteGame(underWay.id)
         }
-        NewFree.Drawn(freeGame(language, level, interfaceLanguage, hard, random))
+        NewFree.Drawn(freeGame(language, level, interfaceLanguage, hard, random, letters))
     }
 
     /**
      * The id of a Translate word in [language] (PLANNING.md §4.10): the one under way taken up,
-     * wherever it was, whatever its level (one a language, never left for another); otherwise a
-     * word drawn at [level] among those [interfaceLanguage] can be shown, by free play's rules over
-     * Translate's own history. Never Hard, never with hints. Null when the level has no such word,
-     * or the two languages are one: then there is nothing to translate.
+     * wherever it was, whatever its level and its length (one a language, never left for another);
+     * otherwise a word drawn at [level] among those [interfaceLanguage] can be shown, of free play's
+     * [letters] as one pool, by free play's rules over Translate's own history. Four attempts at
+     * every length; never Hard, never with hints. Null when the level has no such word, or the two
+     * languages are one: then there is nothing to translate.
      */
     suspend fun translateGame(
         language: Language,
         level: Level,
         interfaceLanguage: Language,
         random: Random = Random.Default,
+        letters: Set<Int> = FreePlay.FIVE_LETTERS,
     ): Long? = database.withTransaction {
         val history = dao.translateGames(language.tag)
         history.lastOrNull { it.status == STATUS_PLAYING }?.let { return@withTransaction it.id }
         if (language == interfaceLanguage) return@withTransaction null
-        val lexicon = lexicons.of(language)
-        val words = TranslatePlay.words(lexicon, level, interfaceLanguage)
+        val words = TranslatePlay.words(letters, level, interfaceLanguage) { length -> lexicons.of(language, length) }
         if (words.isEmpty()) return@withTransaction null
         val alphabet = Alphabet.of(language)
         val played = history.map { FreePlay.Played(alphabet.parseStored(it.solution), it.status == STATUS_WON) }
@@ -623,6 +629,13 @@ class GameRepository @Inject constructor(
         )
     }
 
+    /**
+     * How many words free play draws among in [language] at [level] and the [letters] chosen
+     * (PLANNING.md §4.7): what the choice's line says, so a player sees what a length opens.
+     */
+    fun freeWords(language: Language, level: Level, letters: Set<Int>): Int =
+        FreePlay.letters(letters).sumOf { length -> lexicons.of(language, length).solutions.count(level) }
+
     /** How many dailies [language]'s schedule holds: the archive's last date (PLANNING.md §4.6). */
     fun scheduleLength(language: Language): Int = lexicons.of(language).daily.size
 
@@ -773,7 +786,8 @@ class GameRepository @Inject constructor(
         )
         // Translate's word shown is its hint already, and a review's (PLANNING.md §4.10, §4.11).
         return if (setup.hintsAllowed) {
-            setup.copy(hintKinds = lexicons.of(language).hintKinds(solution, interfaceLanguage))
+            // The word's own length's files: a free word is not always five letters (§4.7).
+            setup.copy(hintKinds = lexicons.of(language, solution.length).hintKinds(solution, interfaceLanguage))
         } else {
             setup
         }

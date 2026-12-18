@@ -72,9 +72,9 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.min
 import com.callbackdev.thatstheword.core.designsystem.components.DENSE_TARGETS_TAG
 import com.callbackdev.thatstheword.core.designsystem.components.GameActionKey
 import com.callbackdev.thatstheword.core.designsystem.components.GameTile
@@ -206,13 +206,18 @@ fun GridsScreen(
                 // their size when it leaves.
                 val keyboard = if (ending) KEYBOARD_HEIGHT else 0.dp
                 val under = if (state.tip) GRIDS_TIP else MARKS_KEY
-                val tile = gridsTile(
-                    maxWidth - pageGutterWidth(),
-                    maxHeight - keyboard - REFUSAL_LINE - under - ATTEMPTS_LINE,
-                    state.length,
-                    state.attempts,
-                    state.pairs.size,
-                )
+                val gutter = pageGutterWidth()
+                val tile = with(LocalDensity.current) {
+                    // What the page keeps around the grids, each part rounded as it is laid out.
+                    val around = listOf(keyboard, REFUSAL_LINE, under, ATTEMPTS_LINE).sumOf { it.roundToPx() }
+                    gridsTile(
+                        constraints.maxWidth - gutter.roundToPx(),
+                        constraints.maxHeight - around - pageOwnPx(),
+                        state.length,
+                        state.attempts,
+                        state.pairs.size,
+                    )
+                }
                 val viewport = maxHeight
                 Column(
                     Modifier
@@ -221,7 +226,7 @@ fun GridsScreen(
                         .verticalScroll(rememberScrollState())
                         .heightIn(min = if (ending) 0.dp else viewport)
                         .padding(pageGutter(sideInsets = false))
-                        .padding(horizontal = ScreenMargin, vertical = 8.dp),
+                        .padding(horizontal = ScreenMargin, vertical = PAGE_PADDING),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = if (ending) Arrangement.Top else Arrangement.Center,
                 ) {
@@ -240,7 +245,7 @@ fun GridsScreen(
                     GridsRefusalLine(state)
                     Box(
                         Modifier
-                            .size(1.dp)
+                            .size(ANNOUNCER)
                             .semantics {
                                 contentDescription = announcement
                                 liveRegion = LiveRegionMode.Polite
@@ -412,7 +417,7 @@ private fun GridOfSet(
     Column(
         verticalArrangement = Arrangement.spacedBy(TILE_GAP),
         modifier = Modifier
-            .padding(vertical = 4.dp)
+            .padding(vertical = SET_GRID_PADDING)
             .graphicsLayer { alpha = quiet.value }
             .testTag(GridsTags.grid(index)),
     ) {
@@ -766,14 +771,19 @@ internal fun revealMillis(length: Int, grids: Int): Long =
     ((grids - 1) * GRID_STAGGER_TILES + length - 1) * ThatsTheWordMotion.TILE_STAGGER_MILLIS + REVEAL_SETTLE_MILLIS
 
 /**
- * The tiles' side for a set (PLANNING.md §4.14): as large as the page allows, two grids across and
- * [pairs] of them down, never above a single grid's largest nor below a size a letter still reads
- * at; the page scrolls past that, at a large text size.
+ * The tiles' side for a set (PLANNING.md §4.14) in a column [width] pixels wide with [height]
+ * pixels of room: as large as the page allows, two grids across and [pairs] of them down, never
+ * above a single grid's largest nor below a size a letter still reads at; the page scrolls past
+ * that, at a large text size. Counted in whole pixels, as the single grid's is: a tile half a pixel
+ * too large would take its width from the second grid's last, and leave the page a few to scroll.
  */
-internal fun gridsTile(width: Dp, height: Dp, length: Int, attempts: Int, pairs: Int): Dp {
-    val across = (width - ScreenMargin * 2 - PAIR_GAP - TILE_GAP * (length - 1) * 2) / (length * 2)
-    val down = (height - PAIR_GAP * (pairs - 1) - TILE_GAP * (attempts - 1) * pairs - 8.dp * pairs) / (attempts * pairs)
-    return min(MAX_GRIDS_TILE, min(across, down)).coerceAtLeast(MIN_GRIDS_TILE)
+internal fun Density.gridsTile(width: Int, height: Int, length: Int, attempts: Int, pairs: Int): Dp {
+    val gap = TILE_GAP.roundToPx()
+    val between = PAIR_GAP.roundToPx()
+    val across = (width - ScreenMargin.roundToPx() * 2 - between - gap * (length - 1) * 2) / (length * 2)
+    val rows = gap * (attempts - 1) + SET_GRID_PADDING.roundToPx() * 2
+    val down = (height - between * (pairs - 1) - rows * pairs) / (attempts * pairs)
+    return minOf(across, down, MAX_GRIDS_TILE.roundToPx()).coerceAtLeast(MIN_GRIDS_TILE.roundToPx()).toDp()
 }
 
 /** The page's gutters on an open foldable, as the column leaves them. */
@@ -806,7 +816,10 @@ object GridsTags {
 
 private val MAX_GRIDS_TILE = 44.dp
 private val MIN_GRIDS_TILE = 20.dp
-private val PAIR_GAP = 16.dp
+internal val PAIR_GAP = 16.dp
+
+/** A grid's own padding above its first row and under its last. */
+private val SET_GRID_PADDING = 4.dp
 private val ATTEMPTS_LINE = 32.dp
 private val GRIDS_TIP = 48.dp
 

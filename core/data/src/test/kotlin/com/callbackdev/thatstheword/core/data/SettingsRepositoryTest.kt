@@ -28,6 +28,9 @@ class SettingsRepositoryTest {
         val settings = repository().current()
         assertThat(settings.gameLanguage).isEqualTo(Language.SPANISH)
         assertThat(settings.levelOf(Language.ITALIAN)).isEqualTo(Level.BASE)
+        // Free play's words: five letters alone, 1.0's game, until the player chooses (PLANNING.md §4.7).
+        assertThat(settings.letters).isEmpty()
+        assertThat(settings.lettersOf(Language.ITALIAN)).containsExactly(5)
         assertThat(settings.hard).isFalse()
         // The owner, PLANNING §15, Open 13.
         assertThat(settings.sound).isTrue()
@@ -105,5 +108,34 @@ class SettingsRepositoryTest {
         assertThat(repository.current().bridgeLanguages).containsExactly(Language.ENGLISH, Language.SPANISH)
         repository.toggleBridgeLanguage(Language.ITALIAN)
         assertThat(repository.current().bridgeLanguages).hasSize(3)
+    }
+
+    @Test
+    fun `a language's letters - each touch from the one before, and the last one on stays`() = runTest {
+        val repository = repository()
+        repository.toggleLetters(Language.ITALIAN, 7)
+        assertThat(repository.current().lettersOf(Language.ITALIAN)).containsExactly(5, 7).inOrder()
+        repository.toggleLetters(Language.ITALIAN, 5)
+        repository.toggleLetters(Language.ITALIAN, 4)
+        assertThat(repository.current().lettersOf(Language.ITALIAN)).containsExactly(4, 7).inOrder()
+        repository.toggleLetters(Language.ITALIAN, 4)
+        // Seven alone: a touch on it leaves it on.
+        repository.toggleLetters(Language.ITALIAN, 7)
+        assertThat(repository.current().lettersOf(Language.ITALIAN)).containsExactly(7)
+        // Each game language has its own.
+        assertThat(repository.current().lettersOf(Language.ENGLISH)).containsExactly(5)
+    }
+
+    @Test
+    fun `a restore brings each language's letters, and five alone where the file has none`() = runTest {
+        val repository = repository()
+        repository.toggleLetters(Language.ITALIAN, 6)
+        repository.toggleLetters(Language.SPANISH, 4)
+        val chosen = repository.current().copy(letters = mapOf(Language.ENGLISH to setOf(4, 5, 6, 7)))
+        repository.restore(chosen)
+        val settings = repository.current()
+        assertThat(settings.lettersOf(Language.ENGLISH)).containsExactly(4, 5, 6, 7).inOrder()
+        assertThat(settings.lettersOf(Language.ITALIAN)).containsExactly(5)
+        assertThat(settings.letters.keys).containsExactly(Language.ENGLISH)
     }
 }

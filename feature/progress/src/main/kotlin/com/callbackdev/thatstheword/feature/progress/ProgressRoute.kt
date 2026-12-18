@@ -17,6 +17,7 @@ fun ProgressRoute(onBack: () -> Unit, onOpenData: () -> Unit, modifier: Modifier
         onBack = onBack,
         onLanguage = viewModel::showLanguage,
         onMode = viewModel::showMode,
+        onLetters = viewModel::showLetters,
         onOpenData = onOpenData,
         modifier = modifier,
     )

@@ -2,6 +2,7 @@ package com.callbackdev.thatstheword.core.domain.backup
 
 import com.callbackdev.thatstheword.core.domain.daily.DailyCalendar
 import com.callbackdev.thatstheword.core.domain.game.BridgePlay
+import com.callbackdev.thatstheword.core.domain.game.FreePlay
 import com.callbackdev.thatstheword.core.domain.game.GridSet
 import com.callbackdev.thatstheword.core.domain.game.LadderClimb
 import com.callbackdev.thatstheword.core.domain.game.LadderPlay
@@ -71,7 +72,8 @@ object BackupCodec {
 
     /**
      * 2: Translate's games and the reviews (PLANNING §15, 14 Dec 2026), modes a version 1 reader would
-     * refuse; the Bridges and the ladders came while no release had written a file, so they are 2's too.
+     * refuse; the Bridges and the ladders came while no release had written a file, so they are 2's too,
+     * and so are free play's and Translate's words of four to seven letters (PLANNING §15, 18 Dec 2026).
      */
     const val VERSION: Int = 2
 
@@ -164,6 +166,9 @@ private fun Backup.toFile() = BackupFile(
         reminder = settings.reminder,
         reminderTime = settings.reminderTime.toString(),
         bridgeLanguages = Language.entries.filter { it in settings.bridgeLanguages }.map { it.tag },
+        letters = settings.letters.entries.sortedBy { it.key.ordinal }.associate { (language, lengths) ->
+            language.tag to lengths.sorted()
+        },
     ),
     games = games.map { game ->
         GameDto(
@@ -254,6 +259,8 @@ private fun BackupFile.toBackup(): Backup {
         bridgeLanguages = chosen.bridgeLanguages.mapNotNullTo(HashSet()) { Language.ofTag(it) }
             .takeIf { it.size >= 2 }
             .orEmpty(),
+        // A length this build does not play is left out; none left is a choice not made: five alone.
+        letters = chosen.letters.entries.associate { (tag, lengths) -> languageOf(tag) to FreePlay.letters(lengths) },
     )
     val givens = givensOf(games)
     val games = games.mapIndexed { index, game -> game.toGame(givens[index]) }
@@ -357,12 +364,12 @@ private fun GameDto.toGame(given: Word?): BackupGame {
         else -> throw IllegalArgumentException("No mode is $mode")
     }
     require(attempts >= 1) { "A game of no attempt" }
-    // A Bridge's grids and the notebook's words come in every length the files hold; every other
-    // game is five letters (PLANNING.md §4.10 to §4.12).
-    val lengths = if (mode == GameMode.Bridge || mode == GameMode.Review) {
-        BridgePlay.LENGTHS
-    } else {
-        GameSetup.LENGTH..GameSetup.LENGTH
+    // A Bridge's grids and the notebook's words come in every length the files hold; free play's
+    // words and Translate's in its four (PLANNING.md §4.7, §4.10); every other game is five letters.
+    val lengths = when (mode) {
+        GameMode.Bridge, GameMode.Review -> BridgePlay.LENGTHS
+        is GameMode.Free, is GameMode.Translate -> FreePlay.LENGTHS
+        else -> GameSetup.LENGTH..GameSetup.LENGTH
     }
     require(solution.length in lengths) { "A word of ${solution.length} letters for $mode" }
     require(practice >= 0) { "A replay numbered below zero" }
@@ -580,6 +587,8 @@ internal data class SettingsDto(
     val reminderTime: String = "20:00",
     /** A Bridge's languages as the player chose them (PLANNING.md §4.12); none: not chosen. */
     val bridgeLanguages: List<String> = emptyList(),
+    /** Each game language's lengths of free play's words (PLANNING.md §4.7); none: five alone. */
+    val letters: Map<String, List<Int>> = emptyMap(),
 )
 
 @Serializable

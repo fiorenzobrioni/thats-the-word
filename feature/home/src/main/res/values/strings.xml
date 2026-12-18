@@ -103,7 +103,7 @@
     <!-- Free play (VISION §8) and its levels (VISION §9). -->
     <string name="home_free_eyebrow">Free play</string>
     <string name="home_free_eyebrow_hard">Free play · Hard</string>
-    <string name="home_free_line">As many words as you like, at the level you choose.</string>
+    <string name="home_free_line">As many words as you like, at the level you choose, short or long.</string>
     <string name="home_level_base">Base</string>
     <string name="home_level_base_line">The words of every day.</string>
     <string name="home_level_intermediate">Intermediate</string>
@@ -112,6 +112,19 @@
     <string name="home_level_advanced_line">Rarer words, for a practised ear.</string>
     <string name="home_level_complete">Complete</string>
     <string name="home_level_complete_line">Every word the game knows.</string>
+    <!-- Free play's letters (PLANNING.md §4.7, §7.14). A small grid is read by TalkBack as its
+         letters and its attempts, each a number in words (its capital drawn); the line under the
+         grids says the letters chosen, one by one or as a stretch, then how many words they hold. -->
+    <string name="home_letters_four">four</string>
+    <string name="home_letters_five">five</string>
+    <string name="home_letters_six">six</string>
+    <string name="home_letters_seven">seven</string>
+    <string name="home_letters_grid">%1$s letters, %2$s attempts</string>
+    <string name="home_letters_words">Words of %1$s letters.</string>
+    <string name="home_letters_words_two">Words of %1$s and %2$s letters.</string>
+    <string name="home_letters_words_three">Words of %1$s, %2$s and %3$s letters.</string>
+    <string name="home_letters_words_stretch">Words of %1$s to %2$s letters.</string>
+    <string name="home_letters_count">%1$s at this level.</string>
     <string name="home_free_under_way">A word is under way, at %1$s.</string>
     <plurals name="home_free_under_way_tried">
         <item quantity="one">A word is under way, at %1$s: %2$d attempt of %3$d used.</item>

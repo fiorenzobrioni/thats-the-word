@@ -106,6 +106,14 @@
     <string name="game_back">Back</string>
     <!-- Above the title of a game played in Hard: "English · #20 · Hard". -->
     <string name="game_eyebrow_hard">%1$s · Hard</string>
+    <!-- The title as TalkBack hears it when free play's letters are not five alone (PLANNING.md §7.4):
+         the game's name, then its grid's shape, "Free play. A word of seven letters. Six attempts.".
+         The numbers in words; the second one's capital is drawn. -->
+    <string name="game_title_shape">%1$s. A word of %2$s letters. %3$s attempts.</string>
+    <string name="game_number_four">four</string>
+    <string name="game_number_five">five</string>
+    <string name="game_number_six">six</string>
+    <string name="game_number_seven">seven</string>
     <!-- The key of the marks, under the grid while a game is played (VISION §6). -->
     <string name="key_right_place">Right place</string>
     <string name="key_elsewhere">Elsewhere</string>
@@ -230,6 +238,7 @@
     <string name="milestone_first_foreign_win">Your first word found in another language.</string>
     <string name="milestone_hundred_words">A hundred words in your notebook.</string>
     <string name="milestone_three_languages">The day’s word found in all three languages.</string>
+    <string name="milestone_every_length">A word found at every length, from four letters to seven.</string>
     <!-- The guided first game (VISION §12, PLANNING.md §11 Phase 7): each rule said once, the first
          time it happens, under the grid. -->
     <plurals name="lesson_attempts">

@@ -66,6 +66,7 @@ fun SettingsRoute(
         SettingsActions(
             gameLanguage = viewModel::setGameLanguage,
             level = viewModel::setLevel,
+            letters = viewModel::toggleLetters,
             hard = viewModel::setHard,
             appLanguage = { context.openSystemPage(appLanguageIntent(context)) },
             reminder = { on ->

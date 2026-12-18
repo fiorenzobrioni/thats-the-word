@@ -105,6 +105,19 @@
     <string name="settings_level_advanced_line">Palabras más raras, para un oído entrenado.</string>
     <string name="settings_level_complete">Completo</string>
     <string name="settings_level_complete_line">Todas las palabras que conoce el juego.</string>
+    <string name="settings_letters">Letras del juego libre</string>
+    <string name="settings_letters_line">En %1$s. La palabra de hoy siempre tiene cinco.</string>
+    <!-- Free play's letters (PLANNING.md §4.7, §7.14), as the start page says them. -->
+    <string name="settings_letters_four">cuatro</string>
+    <string name="settings_letters_five">cinco</string>
+    <string name="settings_letters_six">seis</string>
+    <string name="settings_letters_seven">siete</string>
+    <string name="settings_letters_grid">%1$s letras, %2$s intentos</string>
+    <string name="settings_letters_words">Palabras de %1$s letras.</string>
+    <string name="settings_letters_words_two">Palabras de %1$s y %2$s letras.</string>
+    <string name="settings_letters_words_three">Palabras de %1$s, %2$s y %3$s letras.</string>
+    <string name="settings_letters_words_stretch">Palabras de %1$s a %2$s letras.</string>
+    <string name="settings_letters_count">%1$s en este nivel.</string>
     <string name="settings_hard">Difícil</string>
     <string name="settings_hard_line">Cada pista encontrada debe usarse en las palabras siguientes. Para la palabra de hoy y el juego libre, cada palabra aún no empezada.</string>
 

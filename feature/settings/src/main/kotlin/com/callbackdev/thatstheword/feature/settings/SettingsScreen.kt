@@ -43,6 +43,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -60,6 +61,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.callbackdev.thatstheword.core.designsystem.components.ChoiceSegments
 import com.callbackdev.thatstheword.core.designsystem.components.GameTile
+import com.callbackdev.thatstheword.core.designsystem.components.GridShape
+import com.callbackdev.thatstheword.core.designsystem.components.LettersChoice
 import com.callbackdev.thatstheword.core.designsystem.components.PageTopBar
 import com.callbackdev.thatstheword.core.designsystem.components.arrive
 import com.callbackdev.thatstheword.core.designsystem.components.inkButtonColors
@@ -73,6 +76,7 @@ import com.callbackdev.thatstheword.core.designsystem.theme.fontFamilyOf
 import com.callbackdev.thatstheword.core.designsystem.theme.padding
 import com.callbackdev.thatstheword.core.designsystem.theme.pageGutter
 import com.callbackdev.thatstheword.core.designsystem.theme.systemReducedMotion
+import com.callbackdev.thatstheword.core.domain.game.FreePlay
 import com.callbackdev.thatstheword.core.model.AppFont
 import com.callbackdev.thatstheword.core.model.AppPalette
 import com.callbackdev.thatstheword.core.model.Language
@@ -80,6 +84,7 @@ import com.callbackdev.thatstheword.core.model.Level
 import com.callbackdev.thatstheword.core.model.Mark
 import com.callbackdev.thatstheword.core.model.ThemeMode
 import com.callbackdev.thatstheword.core.reminder.ReminderBlock
+import java.text.NumberFormat
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -89,6 +94,7 @@ import java.util.Locale
 class SettingsActions(
     val gameLanguage: (Language) -> Unit = {},
     val level: (Level) -> Unit = {},
+    val letters: (Int) -> Unit = {},
     val hard: (Boolean) -> Unit = {},
     val appLanguage: () -> Unit = {},
     val reminder: (Boolean) -> Unit = {},
@@ -322,6 +328,31 @@ private fun GameSection(state: SettingsUiState, actions: SettingsActions, modifi
                     tag = SettingsTags.level(level),
                 )
             }
+        }
+        RowDivider()
+        ChoiceBlock(
+            title = stringResource(R.string.settings_letters),
+            line = stringResource(
+                R.string.settings_letters_line,
+                stringResource(languageInSentence(settings.gameLanguage)),
+            ),
+        ) {
+            LettersChoice(
+                grids = remember { FreePlay.LENGTHS.map { GridShape(it, FreePlay.attempts(it)) } },
+                chosen = state.letters,
+                label = { lettersGrid(it) },
+                onToggle = actions.letters,
+                tag = SettingsTags::letters,
+            )
+            Text(
+                text = lettersLine(state.letters, state.freeWords),
+                style = MaterialTheme.typography.bodyMedium.balanced(),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag(SettingsTags.LETTERS_LINE),
+            )
         }
         RowDivider()
         SwitchRow(
@@ -770,6 +801,52 @@ private fun languageInSentence(language: Language): Int = when (language) {
     Language.SPANISH -> R.string.settings_language_es_in_sentence
 }
 
+/** A small grid for TalkBack: «Four letters, seven attempts», the numbers in words, the capital drawn. */
+@Composable
+private fun lettersGrid(grid: GridShape): String {
+    val locale = LocalConfiguration.current.locales[0]
+    return stringResource(R.string.settings_letters_grid, numberWord(grid.across), numberWord(grid.down))
+        .replaceFirstChar { it.titlecase(locale) }
+}
+
+/**
+ * The line under the grids, as the start page says it: the letters chosen, as a stretch when three
+ * or more stand in a row and one by one otherwise ([FreePlay.stretch]), then how many [words] the
+ * level holds of them.
+ */
+@Composable
+private fun lettersLine(letters: Set<Int>, words: Int): String {
+    val stretch = FreePlay.stretch(letters)
+    val names = FreePlay.letters(letters).map { numberWord(it) }
+    val said = when {
+        stretch != null -> stringResource(
+            R.string.settings_letters_words_stretch,
+            numberWord(stretch.first),
+            numberWord(stretch.last),
+        )
+
+        names.size == 1 -> stringResource(R.string.settings_letters_words, names[0])
+
+        names.size == 2 -> stringResource(R.string.settings_letters_words_two, names[0], names[1])
+
+        else -> stringResource(R.string.settings_letters_words_three, names[0], names[1], names[2])
+    }
+    if (words <= 0) return said
+    val locale = LocalConfiguration.current.locales[0]
+    val count = remember(words, locale) { NumberFormat.getIntegerInstance(locale).format(words) }
+    return said + " " + stringResource(R.string.settings_letters_count, count)
+}
+
+/** A length or its attempts in words, as a sentence says them; a number the game has no word for, in figures. */
+@Composable
+private fun numberWord(number: Int): String = when (number) {
+    4 -> stringResource(R.string.settings_letters_four)
+    5 -> stringResource(R.string.settings_letters_five)
+    6 -> stringResource(R.string.settings_letters_six)
+    7 -> stringResource(R.string.settings_letters_seven)
+    else -> number.toString()
+}
+
 @StringRes
 private fun levelName(level: Level): Int = when (level) {
     Level.BASE -> R.string.settings_level_base
@@ -840,6 +917,10 @@ object SettingsTags {
     const val HOW_TO_PLAY = "settings_how_to_play"
     const val PLAY_GUIDED = "settings_play_guided"
     const val HARD = "settings_hard"
+    const val LETTERS_LINE = "settings_letters_line"
+
+    /** The small grid of free play's words of [length] letters. */
+    fun letters(length: Int): String = "settings_letters_$length"
     const val APP_LANGUAGE = "settings_app_language"
     const val REMINDER = "settings_reminder"
     const val REMINDER_TIME = "settings_reminder_time"

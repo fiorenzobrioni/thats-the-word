@@ -13,6 +13,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.callbackdev.thatstheword.core.designsystem.theme.FeedbackColors
 import com.callbackdev.thatstheword.core.designsystem.theme.PictureColors
 import com.callbackdev.thatstheword.core.designsystem.theme.ThatsTheWordTheme
+import com.callbackdev.thatstheword.core.domain.game.FreePlay
 import com.callbackdev.thatstheword.core.domain.game.Game
 import com.callbackdev.thatstheword.core.domain.game.GridSet
 import com.callbackdev.thatstheword.core.domain.game.GridsPlay
@@ -27,6 +28,7 @@ import com.callbackdev.thatstheword.core.model.Mark.ELSEWHERE
 import com.callbackdev.thatstheword.core.model.Mark.RIGHT_PLACE
 import com.callbackdev.thatstheword.core.testing.writeScreenshot
 import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -148,6 +150,94 @@ class ResultPictureTest {
         write(ResultPicture.draw(context, checkNotNull(spec)), "share-picture-lost")
     }
 
+    /** The room the picture's drawing leaves on each side: left, top, right, bottom, in pixels. */
+    private fun Bitmap.margins(): List<Int> {
+        val ground = getPixel(2, 2)
+        var left = width
+        var top = height
+        var right = -1
+        var bottom = -1
+        for (y in 0 until height) {
+            for (x in 0 until width) {
+                if (getPixel(x, y) != ground) {
+                    left = minOf(left, x)
+                    top = minOf(top, y)
+                    right = maxOf(right, x)
+                    bottom = maxOf(bottom, y)
+                }
+            }
+        }
+        return listOf(left, top, width - 1 - right, height - 1 - bottom)
+    }
+
+    /** A free word of [length] letters on [attempts], its rows all played, found on the last. */
+    private fun freeWord(length: Int, attempts: Int, hints: Int = 0, hard: Boolean = false) = ResultFacts(
+        language = Language.ITALIAN,
+        mode = GameMode.Free(Level.BASE),
+        date = LocalDate.of(2026, 12, 18),
+        rows = List(attempts - hints) { i ->
+            List(length) { j ->
+                when {
+                    i == attempts - hints - 1 -> RIGHT_PLACE
+                    (i + j) % 3 == 0 -> ELSEWHERE
+                    j == i % length -> RIGHT_PLACE
+                    else -> ABSENT
+                }
+            }
+        },
+        hints = hints,
+        hard = hard,
+        length = length,
+        attempts = attempts,
+        attemptsUsed = attempts,
+        won = true,
+    )
+
+    @Test
+    fun `a four-letter word's seven rows stand whole in the picture, with Hard and a hint said under them`() {
+        val bitmap = picture(freeWord(length = 4, attempts = 7, hints = 1, hard = true))
+        val (left, top, right, bottom) = bitmap.margins()
+        // The tallest picture a game has: its seven rows and the line under the score, inside the frame.
+        assertThat(top).isAtLeast(PICTURE_EDGE)
+        assertThat(bottom).isAtLeast(PICTURE_EDGE)
+        assertThat(left).isAtLeast(PICTURE_EDGE)
+        assertThat(right).isAtLeast(PICTURE_EDGE)
+        write(bitmap, "share-picture-four-letters")
+    }
+
+    @Test
+    fun `a seven-letter word's row stands whole in the picture, on its six rows`() {
+        val bitmap = picture(freeWord(length = 7, attempts = 6))
+        val (left, top, right, bottom) = bitmap.margins()
+        assertThat(left).isAtLeast(PICTURE_EDGE)
+        assertThat(right).isAtLeast(PICTURE_EDGE)
+        assertThat(top).isAtLeast(PICTURE_EDGE)
+        assertThat(bottom).isAtLeast(PICTURE_EDGE)
+        write(bitmap, "share-picture-seven-letters")
+    }
+
+    @Test
+    fun `every game's picture keeps its margin, whatever its letters, its attempts and its lines`() {
+        val games = buildList {
+            for (length in FreePlay.LENGTHS) {
+                add(freeWord(length, FreePlay.attempts(length)))
+                add(freeWord(length, FreePlay.attempts(length), hints = 2, hard = true))
+            }
+            add(won)
+            add(lost)
+        }
+        var specs: List<PictureSpec> = emptyList()
+        compose.setContent { ThatsTheWordTheme { specs = games.map { pictureSpec(it) } } }
+        compose.waitForIdle()
+        assertThat(specs).hasSize(games.size)
+        specs.forEachIndexed { i, spec ->
+            val game = games[i]
+            assertWithMessage("${game.length} letters on ${game.attempts}, hints ${game.hints}")
+                .that(ResultPicture.draw(context, spec).margins().min())
+                .isAtLeast(PICTURE_EDGE)
+        }
+    }
+
     @Test
     @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
     fun `in Italian`() {
@@ -218,3 +308,6 @@ class ResultPictureTest {
         compose.writeScreenshot("share-sheet")
     }
 }
+
+/** The least room the picture's drawing leaves to its edges: half its margin, 48 px. */
+private const val PICTURE_EDGE = 48

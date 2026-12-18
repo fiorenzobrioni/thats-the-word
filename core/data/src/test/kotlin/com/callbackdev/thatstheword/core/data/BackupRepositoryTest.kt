@@ -271,4 +271,32 @@ class BackupRepositoryTest {
         }
         assertThat(old.backups.fits(backup.copy(games = free))).isFalse()
     }
+
+    @Test
+    fun `free play's letters come back, and a word of another length is taken up`() = runTest {
+        val old = Phone(this, "old")
+        old.settings.toggleLetters(Language.ENGLISH, 7)
+        old.settings.toggleLetters(Language.ENGLISH, 5)
+        val letters = old.settings.current().lettersOf(Language.ENGLISH)
+        val id = old.games.freeGame(Language.ENGLISH, Level.BASE, Language.ENGLISH, false, Random(3), letters)
+        val word = old.games.load(id)!!.game.setup.solution
+        assertThat(word.length).isEqualTo(7)
+
+        val backup = old.backups.backup("1.2.0")
+        val text = BackupCodec.encode(backup)
+        assertThat(text).contains("\"letters\"")
+        val file = (BackupCodec.decode(text) as BackupRead.Ok).backup
+        val new = Phone(this, "new")
+        assertThat(new.backups.fits(file)).isTrue()
+        new.backups.restore(file)
+        assertThat(new.settings.current().lettersOf(Language.ENGLISH)).containsExactly(7)
+        assertThat(new.settings.current().lettersOf(Language.ITALIAN)).containsExactly(5)
+        val back = new.games.load(new.games.freeGame(Language.ENGLISH, Level.BASE, Language.ENGLISH, false))!!.game
+        assertThat(back.setup.solution).isEqualTo(word)
+        assertThat(back.setup.attempts).isEqualTo(6)
+
+        // A seven-letter word that is no solution of its language does not fit.
+        val wrong = file.games.map { it.copy(solution = Word.ofIndices(25, 25, 25, 25, 25, 25, 25)) }
+        assertThat(new.backups.fits(file.copy(games = wrong))).isFalse()
+    }
 }

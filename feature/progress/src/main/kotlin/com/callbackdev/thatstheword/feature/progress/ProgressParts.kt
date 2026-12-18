@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
@@ -41,9 +42,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -63,10 +66,13 @@ import com.callbackdev.thatstheword.core.designsystem.theme.reducedMotion
 import com.callbackdev.thatstheword.core.designsystem.theme.rightPlaceRim
 import com.callbackdev.thatstheword.core.designsystem.theme.tabular
 import com.callbackdev.thatstheword.core.domain.game.LadderPlay
+import com.callbackdev.thatstheword.core.domain.progress.ByLetters
+import com.callbackdev.thatstheword.core.domain.progress.LettersProgress
 import com.callbackdev.thatstheword.core.domain.progress.Statistics
 import com.callbackdev.thatstheword.core.model.Mark
 import com.callbackdev.thatstheword.core.model.Milestone
 import kotlinx.coroutines.delay
+import java.text.NumberFormat
 import java.time.LocalDate
 
 /**
@@ -123,6 +129,101 @@ internal fun LadderDistribution(statistics: Statistics, latestClimbed: Int?, mod
     val most = rows.maxOf { it.count }.coerceAtLeast(1)
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         rows.forEachIndexed { index, row -> DistributionBar(row, row.count.toFloat() / most, index) }
+    }
+}
+
+/**
+ * Free play's words by their letters (PLANNING.md §7.15): a row a length played, the shortest
+ * first, each the share of its words found, drawn on the whole it is a share of; and the choice of
+ * whose distribution follows. The one shown has the ink rim a thing chosen has on every page, the
+ * others a pale one: never a mark's colour, which here is the bars' and says found.
+ *
+ * Each row is one sentence for TalkBack, "5 letters: 22 found out of 25, 88%.", one of a group of
+ * which one is selected.
+ */
+@Composable
+internal fun LettersRows(byLetters: ByLetters, shown: Int?, onLetters: (Int) -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        byLetters.lengths.forEachIndexed { index, letters ->
+            LettersRow(letters, on = letters.length == shown, index = index, onSelect = { onLetters(letters.length) })
+        }
+    }
+}
+
+@Composable
+private fun LettersRow(letters: LettersProgress, on: Boolean, index: Int, onSelect: () -> Unit) {
+    val reduced = reducedMotion()
+    val colors = MaterialTheme.colorScheme
+    val locale = LocalConfiguration.current.locales[0]
+    val percent = remember(locale) { NumberFormat.getPercentInstance(locale) }
+    val statistics = letters.statistics
+    val share = statistics.winShare.toFloat()
+    val shareText = remember(statistics.winShare, percent) { percent.format(statistics.winShare) }
+    val sentence = pluralStringResource(
+        R.plurals.progress_letters_row,
+        statistics.won,
+        statistics.won,
+        statistics.played,
+        letters.length,
+        shareText,
+    )
+    val length = remember { Animatable(0f) }
+    LaunchedEffect(share, reduced) {
+        if (reduced) {
+            length.snapTo(share)
+        } else {
+            // As the distribution's bars: one row after another the first time, then at once.
+            if (length.value == 0f) delay(BAR_DELAY_MILLIS + index * BAR_STAGGER_MILLIS)
+            length.animateTo(share, ThatsTheWordMotion.spatial())
+        }
+    }
+    val rim by animateColorAsState(
+        targetValue = if (on) colors.onSurface else colors.outlineVariant,
+        animationSpec = ThatsTheWordMotion.effects(reduced),
+        label = "letters rim",
+    )
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clip(LettersRowShape)
+            .border(LETTERS_RIM, rim, LettersRowShape)
+            .selectable(selected = on, role = Role.RadioButton, onClick = onSelect)
+            .semantics { contentDescription = sentence }
+            .padding(horizontal = 10.dp, vertical = 8.dp)
+            .testTag(ProgressTags.letters(letters.length)),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // The row says its sentence: its figures are not read a second time.
+        Box(Modifier.clearAndSetSemantics {}) { RowLabel(letters.length.toString(), latest = false, won = false) }
+        Spacer(Modifier.width(12.dp))
+        val bar = RoundedCornerShape(6.dp)
+        Box(
+            Modifier
+                .weight(1f)
+                .height(BAR_HEIGHT)
+                .clip(bar)
+                .background(colors.surfaceContainerHighest),
+        ) {
+            if (statistics.won > 0) {
+                Box(
+                    Modifier
+                        .fillMaxWidth(length.value.coerceIn(0f, 1f))
+                        .fillMaxHeight()
+                        .markGround(FeedbackColors.RightPlace, bar, rightPlaceRim()),
+                )
+            }
+        }
+        Spacer(Modifier.width(10.dp))
+        Text(
+            text = shareText,
+            style = MaterialTheme.typography.labelLarge.tabular(),
+            color = colors.onSurface,
+            textAlign = TextAlign.End,
+            modifier = Modifier
+                .widthIn(min = SHARE_ROOM)
+                .clearAndSetSemantics {},
+        )
     }
 }
 
@@ -395,6 +496,7 @@ private fun milestoneName(milestone: Milestone): Int = when (milestone) {
     Milestone.FIRST_FOREIGN_WIN -> R.string.progress_milestone_foreign
     Milestone.HUNDRED_WORDS -> R.string.progress_milestone_hundred
     Milestone.ONE_DAY_THREE_LANGUAGES -> R.string.progress_milestone_three
+    Milestone.EVERY_LENGTH -> R.string.progress_milestone_lengths
 }
 
 @StringRes
@@ -403,9 +505,17 @@ private fun milestoneLine(milestone: Milestone): Int = when (milestone) {
     Milestone.FIRST_FOREIGN_WIN -> R.string.progress_milestone_foreign_line
     Milestone.HUNDRED_WORDS -> R.string.progress_milestone_hundred_line
     Milestone.ONE_DAY_THREE_LANGUAGES -> R.string.progress_milestone_three_line
+    Milestone.EVERY_LENGTH -> R.string.progress_milestone_lengths_line
 }
 
 private val LABEL_TILE = 28.dp
+
+/** A length's row among free play's letters: a thing to touch, with the rim of a thing chosen. */
+private val LettersRowShape = RoundedCornerShape(14.dp)
+private val LETTERS_RIM = 2.dp
+
+/** What a length's bar leaves after it for its share, "100%". */
+private val SHARE_ROOM = 40.dp
 
 /** A row label's figure, as a share of its tile's side. */
 private const val LABEL_SHARE = 0.5f

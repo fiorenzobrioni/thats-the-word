@@ -66,6 +66,64 @@ class ProgressTest {
     }
 
     @Test
+    fun `free play is one mode over every length, and its words are counted by their letters too`() {
+        val games = listOf(
+            free(solution = "naso", attempts = 7, attemptsUsed = 7),
+            free(GameState.LOST, solution = "vaso", attempts = 7, attemptsUsed = 7),
+            free(attemptsUsed = 4),
+            free(solution = "mattina", attemptsUsed = 2),
+            free(solution = "mattone", attemptsUsed = 2),
+            // Another language's words, and another mode's, are not this one's.
+            free(language = Language.ENGLISH, solution = "strada"),
+            translate(),
+        )
+        val italian = LanguageProgress.of(games, Language.ITALIAN, DAY)
+        // The mode's numbers are over every length, as they were.
+        assertThat(italian.of(ProgressMode.FREE).statistics.played).isEqualTo(5)
+        assertThat(italian.of(ProgressMode.FREE).statistics.won).isEqualTo(4)
+        // By letters: each length played, the shortest first, with its own distribution.
+        val byLetters = italian.freeByLetters
+        assertThat(byLetters.several).isTrue()
+        assertThat(byLetters.lengths.map { it.length }).containsExactly(4, 5, 7).inOrder()
+        val four = byLetters.of(4)!!
+        assertThat(four.statistics.played).isEqualTo(2)
+        assertThat(four.statistics.won).isEqualTo(1)
+        assertThat(four.statistics.winShare).isEqualTo(0.5)
+        // A four-letter word found on its seventh attempt has its row.
+        assertThat(four.attempts).isEqualTo(7)
+        assertThat(four.statistics.distribution).containsExactly(7, 1)
+        assertThat(byLetters.of(5)!!.attempts).isEqualTo(6)
+        assertThat(byLetters.of(7)!!.statistics.distribution).containsExactly(2, 2)
+        assertThat(byLetters.of(6)).isNull()
+        // The latest game's length: where the page lights a row.
+        assertThat(byLetters.latest).isEqualTo(7)
+    }
+
+    @Test
+    fun `five letters alone leave nothing to set beside each other`() {
+        val italian = LanguageProgress.of(records, Language.ITALIAN, DAY)
+        assertThat(italian.freeByLetters.several).isFalse()
+        assertThat(italian.freeByLetters.lengths.map { it.length }).containsExactly(5)
+        assertThat(italian.freeByLetters.latest).isEqualTo(5)
+        // A language with no free word has none; a word under way is not counted.
+        assertThat(LanguageProgress.of(records, Language.ENGLISH, DAY).freeByLetters).isEqualTo(ByLetters.NONE)
+        val underWay = listOf(free(GameState.PLAYING, solution = "naso", attempts = 7))
+        assertThat(LanguageProgress.of(underWay, Language.ITALIAN, DAY).freeByLetters).isEqualTo(ByLetters.NONE)
+    }
+
+    @Test
+    fun `a length keeps a row for every game it has, whatever its attempts were when it was played`() {
+        // Seven letters on six attempts, then tuned to seven: the distribution has the seventh row.
+        val games = listOf(
+            free(solution = "mattina", attempts = 6, attemptsUsed = 6),
+            free(solution = "mattone", attempts = 7, attemptsUsed = 7),
+        )
+        val seven = LanguageProgress.of(games, Language.ITALIAN, DAY).freeByLetters.of(7)!!
+        assertThat(seven.attempts).isEqualTo(7)
+        assertThat(seven.statistics.distribution).containsExactly(6, 1, 7, 1)
+    }
+
+    @Test
     fun `the streak runs today and the longest is kept`() {
         val italian = LanguageProgress.of(records, Language.ITALIAN, DAY)
         assertThat(italian.streak).isEqualTo(1)

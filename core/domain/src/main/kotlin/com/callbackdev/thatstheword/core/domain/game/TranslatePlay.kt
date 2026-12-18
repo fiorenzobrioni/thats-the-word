@@ -12,7 +12,8 @@ import kotlin.random.Random
  * to find in the game language. Its words are the level's that have a translation into the
  * interface language (only a reliable one is in the glossary: PLANNING.md §6.4), and none whose
  * translation is the word itself (*radio*, *piano*: the word shown would be the answer). It draws
- * by free play's rules, over Translate's own history.
+ * by free play's rules, over Translate's own history, and among free play's letters: it follows
+ * them as it follows the level, on its four attempts whatever the word's length.
  */
 object TranslatePlay {
     /**
@@ -31,6 +32,14 @@ object TranslatePlay {
         val alphabet = Alphabet.of(lexicon.language)
         return words(lexicon.solutions.at(level), alphabet) { prompt(lexicon, it, interfaceLanguage) }
     }
+
+    /**
+     * The words Translate can ask at [level] when free play's [letters] are chosen (PLANNING.md
+     * §4.10): each length's own, [lexicon] giving a length's files, as one pool, the shortest first,
+     * as free play's are ([FreePlay.pool]). A length comes as often as it has words to translate.
+     */
+    fun words(letters: Set<Int>, level: Level, interfaceLanguage: Language, lexicon: (Int) -> Lexicon): List<Word> =
+        FreePlay.pool(letters) { length -> words(lexicon(length), level, interfaceLanguage) }
 
     /** What Translate shows for [solution]: its translations into [interfaceLanguage], best first. */
     fun prompt(lexicon: Lexicon, solution: Word, interfaceLanguage: Language): List<String> =

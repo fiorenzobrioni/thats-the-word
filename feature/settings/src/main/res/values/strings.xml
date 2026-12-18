@@ -107,6 +107,19 @@
     <string name="settings_level_advanced_line">Rarer words, for a practised ear.</string>
     <string name="settings_level_complete">Complete</string>
     <string name="settings_level_complete_line">Every word the game knows.</string>
+    <string name="settings_letters">Free play’s letters</string>
+    <string name="settings_letters_line">In %1$s. Today’s word always has five.</string>
+    <!-- Free play's letters (PLANNING.md §4.7, §7.14), as the start page says them. -->
+    <string name="settings_letters_four">four</string>
+    <string name="settings_letters_five">five</string>
+    <string name="settings_letters_six">six</string>
+    <string name="settings_letters_seven">seven</string>
+    <string name="settings_letters_grid">%1$s letters, %2$s attempts</string>
+    <string name="settings_letters_words">Words of %1$s letters.</string>
+    <string name="settings_letters_words_two">Words of %1$s and %2$s letters.</string>
+    <string name="settings_letters_words_three">Words of %1$s, %2$s and %3$s letters.</string>
+    <string name="settings_letters_words_stretch">Words of %1$s to %2$s letters.</string>
+    <string name="settings_letters_count">%1$s at this level.</string>
     <string name="settings_hard">Hard</string>
     <string name="settings_hard_line">Every clue found must be used in the words that follow. For today’s word and free play, every word not yet begun.</string>
 

@@ -52,14 +52,51 @@ data class ModeProgress(val statistics: Statistics, val latestWon: Boolean?, val
 }
 
 /**
+ * One length of free play's words (PLANNING.md §4.8; the owner, §15, Open 39): its [statistics],
+ * and the [attempts] its distribution has a row for. They are the most a game of the length was
+ * played on, read from the games: a length whose attempts were tuned keeps a row for every game.
+ */
+data class LettersProgress(val length: Int, val statistics: Statistics, val attempts: Int)
+
+/**
+ * Free play by the letters of its words: free play is one mode, counted over every length, and its
+ * distribution is a length's, for the attempts a word has and how soon it is found go with its
+ * letters. Each length with a counted game, the shortest first, and the length of the [latest]
+ * counted game, the one whose row the page lights.
+ */
+data class ByLetters(val lengths: List<LettersProgress>, val latest: Int?) {
+    /** Whether there are lengths to set beside each other: words of two or more. */
+    val several: Boolean get() = lengths.size > 1
+
+    fun of(length: Int): LettersProgress? = lengths.firstOrNull { it.length == length }
+
+    companion object {
+        val NONE = ByLetters(emptyList(), null)
+
+        /** [records] are one language's free games. */
+        fun of(records: List<GameRecord>): ByLetters {
+            val counted = records.filter { it.counted }
+            return ByLetters(
+                lengths = counted.groupBy { it.solution.length }.toSortedMap().map { (length, those) ->
+                    LettersProgress(length, Statistics.of(those), those.maxOf { it.attempts })
+                },
+                latest = counted.lastOrNull()?.solution?.length,
+            )
+        }
+    }
+}
+
+/**
  * A language's progress (PLANNING.md §4.8), all computed from the games, nothing kept: the
- * statistics of each mode, the streak running [today] and the longest one.
+ * statistics of each mode, free play's by its words' letters, the streak running [today] and the
+ * longest one.
  */
 data class LanguageProgress(
     val language: Language,
     val modes: Map<ProgressMode, ModeProgress>,
     val streak: Int,
     val longestStreak: Int,
+    val freeByLetters: ByLetters = ByLetters.NONE,
 ) {
     fun of(mode: ProgressMode): ModeProgress = modes.getValue(mode)
 
@@ -82,6 +119,7 @@ data class LanguageProgress(
                 },
                 streak = Streaks.current(records, language, today),
                 longestStreak = Streaks.longest(records, language),
+                freeByLetters = ByLetters.of(own.filter { ProgressMode.FREE.holds(it.mode) }),
             )
         }
 

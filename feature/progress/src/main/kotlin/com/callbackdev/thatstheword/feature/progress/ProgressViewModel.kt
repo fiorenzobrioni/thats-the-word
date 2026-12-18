@@ -24,8 +24,9 @@ import javax.inject.Provider
 
 /**
  * The progress page (VISION §11, PLANNING.md §11 Phase 6): every number computed from the games
- * as they are now, never kept (PLANNING.md §4.8), off the main thread. The language and the mode
- * looked at live in [SavedStateHandle], so a page the system took away comes back as it was.
+ * as they are now, never kept (PLANNING.md §4.8), off the main thread. The language, the mode and
+ * free play's letters looked at live in [SavedStateHandle], so a page the system took away comes
+ * back as it was.
  * Collected while the page is seen (`WhileSubscribed`), nothing runs after.
  */
 @HiltViewModel
@@ -38,6 +39,7 @@ class ProgressViewModel @Inject constructor(
 ) : ViewModel() {
     private val language = savedState.getStateFlow<String?>(LANGUAGE, null)
     private val mode = savedState.getStateFlow<String?>(MODE, null)
+    private val letters = savedState.getStateFlow<Int?>(LETTERS, null)
     private val gameLanguage = settings.settings.map { it.gameLanguage }.distinctUntilChanged()
 
     val state: StateFlow<ProgressUiState?> = combine(
@@ -45,8 +47,8 @@ class ProgressViewModel @Inject constructor(
         notebook.size(),
         notebook.milestones(),
         gameLanguage,
-        combine(language, mode, ::Pair),
-    ) { records, size, unlocked, gameLanguage, (language, mode) ->
+        combine(language, mode, letters, ::Triple),
+    ) { records, size, unlocked, gameLanguage, (language, mode, letters) ->
         val now = clock.get()
         ProgressUiState.of(
             records = records,
@@ -56,6 +58,7 @@ class ProgressViewModel @Inject constructor(
             gameLanguage = gameLanguage,
             wanted = language?.let(Language::ofTag),
             wantedMode = mode?.let { name -> ProgressMode.entries.firstOrNull { it.name == name } },
+            wantedLetters = letters,
         )
     }.flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), null)
@@ -68,9 +71,15 @@ class ProgressViewModel @Inject constructor(
         savedState[MODE] = mode.name
     }
 
+    /** Free play's words of [length] letters: their distribution is the one shown (PLANNING.md §7.15). */
+    fun showLetters(length: Int) {
+        savedState[LETTERS] = length
+    }
+
     private companion object {
         const val LANGUAGE = "language"
         const val MODE = "mode"
+        const val LETTERS = "letters"
 
         /** A rotation keeps the state; a page left for longer lets its flows go. */
         const val STOP_AFTER_MILLIS = 5_000L

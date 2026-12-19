@@ -868,15 +868,23 @@ class GameScreenTest {
     }
 
     /** A free word of any length (PLANNING.md §11 Phase 13) in [language], on [attempts], played to [guesses]. */
-    private fun free(language: Language, solution: String, attempts: Int, vararg guesses: String): Game {
+    private fun free(
+        language: Language,
+        solution: String,
+        attempts: Int,
+        vararg guesses: String,
+        ui: Language = language,
+    ): Game {
         val alphabet = Alphabet.of(language)
+        val word = alphabet.parse(solution)!!
         var game = Game.start(
             GameSetup(
                 language = language,
                 mode = GameMode.Free(Level.BASE),
-                solution = alphabet.parse(solution)!!,
+                solution = word,
                 attempts = attempts,
-                interfaceLanguage = language,
+                interfaceLanguage = ui,
+                hintKinds = Lexicon(files, language, word.length).hintKinds(word, ui),
             ),
         )
         for (guess in guesses) game = (game.submit(alphabet.parse(guess)!!, anyWord) as Submission.Accepted).game
@@ -946,6 +954,42 @@ class GameScreenTest {
         assertRowOfSquares("Row 3 of 6, typing: M O R", 7)
         compose.assertAccessible()
         compose.walkPage(hasTestTag(GameTags.PAGE), "game-seven-letters-narrow")
+    }
+
+    @Test
+    @Config(qualifiers = "en-rGB-w320dp-h560dp-xhdpi")
+    fun `four letters' seventh row is whole on a short window, the page gone down to it`() {
+        draw(state(free(Language.ENGLISH, "lake", 7, "cake", "take", "make", "bake", "wake", "fake"), typed = "la"))
+        // The rows have more than the window's room here, so the page scrolls: to the row typed in.
+        val page = compose.onNodeWithTag(GameTags.PAGE).fetchSemanticsNode()
+        assertThat(page.config[SemanticsProperties.VerticalScrollAxisRange].maxValue()).isGreaterThan(0f)
+        assertRowOfSquares("Row 7 of 7, typing: L A", 4)
+        compose.writeScreenshot("game-four-letters-short")
+    }
+
+    @Test
+    @Config(qualifiers = "en-rGB-w320dp-h560dp-xhdpi")
+    fun `a hint taken on a short window is whole in its row, and the row typed in comes back with a letter`() {
+        val playing = free(Language.ITALIAN, "casa", 7, "cosa", ui = Language.ENGLISH)
+        var state by mutableStateOf(state(playing))
+        compose.setContent {
+            ThatsTheWordTheme {
+                GameScreen(state = state, onBack = {}, onLetter = {}, onDelete = {}, onEnter = {}, onShare = {})
+            }
+        }
+        compose.mainClock.advanceTimeBy(1_000)
+        assertRowOfSquares("Row 2 of 7: type a word", 4)
+        // The first hint is drawn in the last row, under the window's edge until the page goes to it.
+        val hinted = playing.takeHint(HintKind.LETTER)
+        state = state(hinted)
+        compose.mainClock.advanceTimeBy(1_000)
+        val hint = compose.onNodeWithTag(GameTags.hintRow(HintKind.LETTER)).fetchSemanticsNode().boundsInRoot
+        val gap = with(compose.density) { TILE_GAP.roundToPx() }
+        assertThat(hint.width).isEqualTo(hint.height * 4 + gap * 3)
+        compose.writeScreenshot("game-four-letters-short-hint")
+        state = state(hinted, typed = "c")
+        compose.mainClock.advanceTimeBy(1_000)
+        assertRowOfSquares("Row 2 of 7, typing: C", 4)
     }
 
     private val everyLength = setOf(4, 5, 6, 7)

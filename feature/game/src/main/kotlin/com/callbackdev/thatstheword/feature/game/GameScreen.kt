@@ -516,7 +516,13 @@ private fun Grid(
                 spent && state.takenHints.getOrNull(rows - 1 - row) != null -> {
                     val index = rows - 1 - row
                     androidx.compose.runtime.key(row, "hint") {
-                        Box(gap) {
+                        // A hint taken here is read where it is drawn: the page goes to its row,
+                        // which a short window may have left under its edge.
+                        val inSight = remember { BringIntoViewRequester() }
+                        if (index >= hintsAtStart) {
+                            LaunchedEffect(Unit) { runCatching { inSight.bringIntoView() } }
+                        }
+                        Box(gap.bringIntoViewRequester(inSight)) {
                             HintRow(
                                 hint = state.takenHints[index],
                                 number = row + 1,
@@ -601,11 +607,11 @@ private fun TypingRow(
             shake.animateTo(0f, spring(dampingRatio = 0.22f, stiffness = 1400f), initialVelocity = velocity)
         }
     }
-    // A Ladder's grid may outgrow the page (PLANNING.md §4.13): the row being typed stays in sight.
+    // A grid may outgrow the page (a Ladder's rows, PLANNING.md §4.13; a short word's seventh on a
+    // short window, §4.7): the row being typed stays in sight, and comes back with a letter typed
+    // when the page was moved away from it. Nothing moves where the row is whole already.
     val inSight = remember { BringIntoViewRequester() }
-    if (state.mode is GameMode.Ladder) {
-        LaunchedEffect(row) { runCatching { inSight.bringIntoView() } }
-    }
+    LaunchedEffect(row, state.typed.size) { runCatching { inSight.bringIntoView() } }
     // TalkBack: where the player stands ("Row 3 of 6"), and each letter typed or deleted heard as
     // the row reads back, as a text field reads back what is typed in it (a polite live region).
     val sentence = if (state.typed.isEmpty()) {

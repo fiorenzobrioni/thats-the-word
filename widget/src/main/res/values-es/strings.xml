@@ -122,7 +122,8 @@
     <string name="widget_notebook_preview_eyebrow">Del cuaderno · Inglés</string>
     <!-- The sample word's language, a tag: another language than this one. -->
     <string name="widget_notebook_preview_language" translatable="false">en</string>
-    <string name="widget_notebook_preview_word">city</string>
-    <string name="widget_notebook_preview_translations">ciudad</string>
-    <string name="widget_notebook_preview_meaning">Población grande e importante.</string>
+    <string name="widget_notebook_preview_word">wizard</string>
+    <string name="widget_notebook_preview_translations">mago, hechicero</string>
+    <!-- The words' files' own meaning of the sample word, as a game's end card says it. -->
+    <string name="widget_notebook_preview_meaning">Persona que practica la magia</string>
 </resources>

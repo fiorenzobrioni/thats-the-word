@@ -13,12 +13,13 @@ three languages; the language a game is played in is chosen apart, and when the 
 game turns into practice: hints, meanings in the player's own language, a notebook of the words
 met. No account, no ads, no tracking, no internet permission at all. It belongs to a small family
 of single-purpose apps by callbackdev, with **Chiaro** (weather), **Passo** (step counter),
-**Tempo** (clock and agenda), **Tetto** (budget) and **Saldo** (finance): same developer identity,
+**Tempo** (clock and agenda), **Tetto** (budget), **Saldo** (finance) and its twin, **That's The
+Number** (number games, built from this game's design system): same developer identity,
 same build and release setup, and the same visual language, from which a game departs only where
 it must (more motion, tiles, sound). Its build and structure are Tetto's (itself Tempo's and
 Passo's).
 
-**State (18 Dec 2026): Phases 0, 1, 1b and 2 are done, Phases 3, 4, 5, 6, 7, 7b, 8, 10, 11, 12 and 13 are built**: the words (`tools/words/`,
+**State (19 Dec 2026): Phases 0, 1, 1b, 2, 3, 4, 5, 6, 7, 7b, 8 and 10 are done, Phases 11, 12 and 13 are built**: the words (`tools/words/`,
 their files in `core/words/src/main/assets/words/`, their report `docs/words/README.md`) were
 rebuilt in Phase 1b with no list of words kept anywhere (the editions' labels decide,
 `tools/words/pipeline/register.py`, ADR 0005) and a whole meaning of two lines in the three
@@ -45,8 +46,9 @@ sounds are the game's own (`tools/make_sounds.py`); the home-screen card «Today
 and at midnight; Phase 8 brought the accessibility pass (no text cut and a heading on every page,
 checked in every screen's tests; the right place's rim on a dark page; the typed row read back to
 TalkBack), the hand-written Baseline Profile (`app/src/main/baseline-prof.txt`) and the README's
-nine pictures. Phases 3 to 8 wait for a look on a phone (the reveal with the profiler, TalkBack,
-`bmgr`, the sounds, the reminder, the card, the start-up measured); Phase 10, version 1.1's
+nine pictures. Phases 3 to 8 and 10 had their look on a phone (the reveal with the profiler, TalkBack,
+`bmgr`, the sounds, the reminder, the card, the start-up measured: the owner's word, PLANNING §15,
+19 Dec 2026, no measure written down); Phase 10, version 1.1's
 language modes, was built before the release at the owner's wish (PLANNING §15, 14 Dec 2026):
 Translate, Review (the notebook's words at growing intervals, the database's version 2) and Bridge
 (one meaning in two or three languages, a grid each, version 3); Phase 11, 1.2's
@@ -274,7 +276,7 @@ caption in the README's table; keep the set small.
 
 ## The family in the code
 
-The sister apps (Chiaro, Passo, Tempo, Tetto, Saldo) are named **only** in the root `README.md`
+The sister apps (Chiaro, Passo, Tempo, Tetto, Saldo, That's The Number) are named **only** in the root `README.md`
 («The family») and in the project's documents (VISION, PLANNING, the ADRs, this file): never in a
 string the app shows, and never in the code, comments and tests included (the family's rule). A
 comment says why a value is what it is, not which sister has it too; where a value's provenance

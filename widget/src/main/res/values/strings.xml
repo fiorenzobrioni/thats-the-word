@@ -130,5 +130,6 @@
     <string name="widget_notebook_preview_language" translatable="false">it</string>
     <string name="widget_notebook_preview_word">città</string>
     <string name="widget_notebook_preview_translations">city, town</string>
-    <string name="widget_notebook_preview_meaning">A large and important town.</string>
+    <!-- The words' files' own meaning of the sample word, as a game's end card says it. -->
+    <string name="widget_notebook_preview_meaning">A large settlement, bigger than a town</string>
 </resources>

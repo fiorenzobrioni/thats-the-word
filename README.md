@@ -130,7 +130,7 @@ What the game does, as it is built today ([VISION.md](./VISION.md) has the full 
 | | |
 |---|---|
 | 🔒 **Offline and private** | no `INTERNET` permission: That's The Word sends nothing. The build fails if a network, location, advertising id, camera, microphone, contacts, accounts, storage or installed-apps permission appears |
-| 🎯 **Few things, done very well** | one mode polished rather than three sketched |
+| 🎯 **Few things, done very well** | each way to play polished before the next is begun |
 | 🌍 **The other language is the heart** | playing in a language not your own without frustration, and leaving with something learnt |
 | 📖 **Open** | the code under the GPL, the words from free and documented sources, rebuilt by a script in this repository, the APK built by CI |
 | 🎨 **Its own identity** | its name, look, colours and word lists are its own, not taken from any existing game |

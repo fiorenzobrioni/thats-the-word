@@ -122,7 +122,8 @@
     <string name="widget_notebook_preview_eyebrow">Dal quaderno · Inglese</string>
     <!-- The sample word's language, a tag: another language than this one. -->
     <string name="widget_notebook_preview_language" translatable="false">en</string>
-    <string name="widget_notebook_preview_word">city</string>
-    <string name="widget_notebook_preview_translations">città</string>
-    <string name="widget_notebook_preview_meaning">Un grande centro abitato.</string>
+    <string name="widget_notebook_preview_word">wizard</string>
+    <string name="widget_notebook_preview_translations">mago</string>
+    <!-- The words' files' own meaning of the sample word, as a game's end card says it. -->
+    <string name="widget_notebook_preview_meaning">Chi usa la magia</string>
 </resources>

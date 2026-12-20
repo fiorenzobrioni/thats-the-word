@@ -97,6 +97,7 @@ fun NotebookScreen(
     onPutBack: (String) -> Unit = {},
     onReview: (Language) -> Unit = {},
     onKnown: (String, Boolean) -> Unit = { _, _ -> },
+    onAdd: (String) -> Unit = {},
 ) {
     // The words opened, by their ids: kept when the page comes back, closed again by a touch.
     val opened = rememberSaveable { mutableStateOf(emptyList<String>()) }
@@ -147,7 +148,13 @@ fun NotebookScreen(
                     item { KindFilter(state, onKind) }
                 }
                 if (state.words.isEmpty()) {
-                    item { Note(stringResource(R.string.notebook_no_match)) }
+                    // Words found beyond the notebook: none of the player's own, not none at all.
+                    val none = if (state.dictionary.isEmpty()) {
+                        R.string.notebook_no_match
+                    } else {
+                        R.string.notebook_none_yours
+                    }
+                    item { Note(stringResource(none)) }
                 }
                 items(state.words, key = { it.id }) { word ->
                     if (word.takenOut) {
@@ -167,7 +174,97 @@ fun NotebookScreen(
                         )
                     }
                 }
+                if (state.dictionary.isNotEmpty()) {
+                    item(key = "dictionary") { DictionaryHeading(Modifier.animateItem()) }
+                    items(state.dictionary, key = { "dictionary_${it.id}" }) { word ->
+                        DictionaryRow(
+                            word = word,
+                            showLanguage = state.filter == null,
+                            onAdd = { onAdd(word.id) },
+                            modifier = Modifier.animateItem(),
+                        )
+                    }
+                }
             }
+        }
+    }
+}
+
+/** Where the notebook's words end and the files' begin: what follows is not the player's yet. */
+@Composable
+private fun DictionaryHeading(modifier: Modifier) {
+    Column(
+        modifier
+            .fillMaxWidth()
+            .padding(top = 16.dp, bottom = 4.dp)
+            .testTag(NotebookTags.DICTIONARY)
+            .semantics(mergeDescendants = true) { heading() },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Eyebrow(stringResource(R.string.notebook_dictionary))
+        Text(
+            text = stringResource(R.string.notebook_dictionary_line),
+            style = MaterialTheme.typography.bodyMedium.balanced(),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
+    }
+}
+
+/**
+ * A solution the notebook does not hold (PLANNING.md §11 Phase 14, Open 43 (f)): drawn hollow, a
+ * rim where a word of the notebook has its ground, with what it means and the button that keeps it.
+ */
+@Composable
+private fun DictionaryRow(word: DictionaryWordUi, showLanguage: Boolean, onAdd: () -> Unit, modifier: Modifier) {
+    val colors = MaterialTheme.colorScheme
+    val locale = LocalConfiguration.current.locales[0]
+    val add = stringResource(R.string.notebook_add_word, word.written)
+    Column(
+        modifier
+            .fillMaxWidth()
+            .border(1.dp, colors.outlineVariant, RowShape)
+            .testTag(NotebookTags.found(word.id))
+            .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Column(Modifier.semantics(mergeDescendants = true) {}, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(word.written, style = ThatsTheWordTheme.type.entryWord, modifier = Modifier.weight(1f))
+                if (showLanguage) {
+                    val name = stringResource(languageName(word.language))
+                    Text(
+                        text = name.uppercase(locale),
+                        style = ThatsTheWordTheme.type.eyebrow,
+                        color = colors.onSurfaceVariant,
+                        modifier = Modifier.clearAndSetSemantics { contentDescription = name },
+                    )
+                }
+            }
+            (word.translations ?: word.meaning)?.let {
+                Text(it, style = ThatsTheWordTheme.type.entryMeaning, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            }
+            if (word.translations != null && word.meaning != null) {
+                Text(
+                    text = word.meaning,
+                    style = ThatsTheWordTheme.type.entryMeaning,
+                    color = colors.onSurfaceVariant,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        TextButton(
+            onClick = onAdd,
+            colors = ButtonDefaults.textButtonColors(contentColor = colors.onSurface),
+            contentPadding = PaddingValues(horizontal = 0.dp, vertical = 8.dp),
+            modifier = Modifier
+                .heightIn(min = 48.dp)
+                .semantics { contentDescription = add }
+                .testTag(NotebookTags.add(word.id)),
+        ) {
+            Text(stringResource(R.string.notebook_add))
         }
     }
 }
@@ -586,6 +683,7 @@ object NotebookTags {
     const val SEARCH = "notebook_search"
     const val LANGUAGES = "notebook_languages"
     const val KINDS = "notebook_kinds"
+    const val DICTIONARY = "notebook_dictionary"
 
     fun word(id: String) = "notebook_word_$id"
 
@@ -594,6 +692,10 @@ object NotebookTags {
     fun putBack(id: String) = "notebook_put_back_$id"
 
     fun known(id: String) = "notebook_known_$id"
+
+    fun found(id: String) = "notebook_found_$id"
+
+    fun add(id: String) = "notebook_add_$id"
 
     fun review(language: Language) = "notebook_review_${language.tag}"
 }

@@ -88,6 +88,7 @@ class NotebookScreenTest {
     private var putBack: String? = null
     private var reviewed: Language? = null
     private var known: Pair<String, Boolean>? = null
+    private var added: String? = null
 
     private fun draw(state: NotebookUiState, dark: Boolean = false) {
         compose.setContent {
@@ -102,6 +103,7 @@ class NotebookScreenTest {
                     onPutBack = { putBack = it },
                     onReview = { reviewed = it },
                     onKnown = { id, isKnown -> known = id to isKnown },
+                    onAdd = { added = it },
                 )
             }
         }
@@ -117,7 +119,7 @@ class NotebookScreenTest {
         compose.onNodeWithText("Found with hints · 20 November").assertIsDisplayed()
         compose.onNodeWithText("árbol").assertIsDisplayed()
         compose.onNodeWithText("Found, sometimes missed · 19 November").assertIsDisplayed()
-        compose.onNodeWithText("Kept from a game · 18 November").assertIsDisplayed()
+        compose.onNodeWithText("Kept by hand · 18 November").assertIsDisplayed()
         compose.assertAccessible()
         compose.writeScreenshot("notebook")
     }
@@ -268,6 +270,29 @@ class NotebookScreenTest {
         assertThat(kind).isNull()
         compose.assertAccessible()
         compose.writeScreenshot("notebook-missed")
+    }
+
+    @Test
+    fun `a search beyond the notebook finds the game's words, and adds one`() {
+        val lexicon = Lexicon(files, Language.SPANISH)
+        val found = listOf("playa", "plaza").map {
+            DictionaryWordUi.of(Language.SPANISH, Alphabet.of(Language.SPANISH).parse(it)!!, lexicon, Language.ENGLISH)
+        }
+        val state = NotebookUiState.of(words(Language.ENGLISH), "pla", null, dictionary = found)
+        assertThat(state.words).isEmpty()
+        // A kind chosen is the notebook's own: the dictionary keeps out of it.
+        assertThat(
+            NotebookUiState.of(words(Language.ENGLISH), "pla", null, WordKind.MISSED, dictionary = found).dictionary,
+        )
+            .isEmpty()
+        draw(state)
+        compose.onNodeWithText("None of your words matches.").assertIsDisplayed()
+        compose.onNodeWithTag(NotebookTags.DICTIONARY).assertIsDisplayed()
+        compose.onNodeWithText("playa").assertIsDisplayed()
+        compose.assertAccessible()
+        compose.writeScreenshot("notebook-dictionary")
+        compose.onNodeWithContentDescription("Add plaza to the notebook").performClick()
+        assertThat(added).isEqualTo("es:plaza")
     }
 
     @Test

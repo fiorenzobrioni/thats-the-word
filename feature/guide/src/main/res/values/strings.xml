@@ -89,7 +89,7 @@
 
     <!-- The notebook. -->
     <string name="guide_notebook_title">The notebook</string>
-    <string name="guide_notebook_p1">Every word to find, found or missed, is kept in the notebook with its meaning. A word you tried can be added from the end card, and any word taken out from its row. The notebook can be searched like a small dictionary, and filtered by how you met its words.</string>
+    <string name="guide_notebook_p1">Every word to find, found or missed, is kept in the notebook with its meaning. A word you tried can be added from the end card, and any word taken out from its row. The notebook can be searched like a small dictionary, and filtered by how you met its words; a search also finds the game’s words you have not met yet, to add.</string>
     <string name="guide_notebook_review_title">Review</string>
     <string name="guide_notebook_review_body">In a language that is not yours, the notebook’s words come back to be found again from what they mean: the next day, then after 3, 7, 14, 30, 60 and 120 days. Found, a word moves on; missed, it starts again. Found once more after 120 days, it is learned and comes back no more, unless you miss it in a game; you can also say you know it. At most twenty a day in each language.</string>
 

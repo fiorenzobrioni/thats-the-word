@@ -3,22 +3,30 @@ package com.callbackdev.thatstheword.feature.notebook
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.callbackdev.thatstheword.core.data.Dictionaries
 import com.callbackdev.thatstheword.core.data.GameRepository
 import com.callbackdev.thatstheword.core.data.InterfaceLanguage
 import com.callbackdev.thatstheword.core.data.Lexicons
 import com.callbackdev.thatstheword.core.data.NotebookRepository
+import com.callbackdev.thatstheword.core.domain.notebook.Dictionary
+import com.callbackdev.thatstheword.core.domain.notebook.Notebook
 import com.callbackdev.thatstheword.core.model.GameMode
 import com.callbackdev.thatstheword.core.model.GameState
 import com.callbackdev.thatstheword.core.model.Language
 import com.callbackdev.thatstheword.core.model.NotebookEntry
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -42,6 +50,7 @@ class NotebookViewModel @Inject constructor(
     private val notebook: NotebookRepository,
     private val games: GameRepository,
     private val lexicons: Lexicons,
+    private val dictionaries: Dictionaries,
     private val interfaceLanguage: InterfaceLanguage,
     private val clock: Provider<Clock>,
     private val savedState: SavedStateHandle,
@@ -85,19 +94,47 @@ class NotebookViewModel @Inject constructor(
         }
     }.flowOn(Dispatchers.Default)
 
-    val state: StateFlow<NotebookUiState?> = combine(words, reviews, query, filter, kind) {
+    private val choices = combine(query, filter, kind) { query, filter, kind ->
+        Choices(
+            query,
+            filter?.let(Language::ofTag),
+            kind?.let { name ->
+                WordKind.entries.firstOrNull { it.name == name }
+            },
+        )
+    }
+
+    /**
+     * The solutions the notebook does not hold that match the search (Open 43 (f)), read a moment
+     * after the typing stops: the first search reads every solution once, and a key pressed
+     * meanwhile starts it again.
+     */
+    @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
+    private val dictionary = combine(choices.debounce(SEARCH_PAUSE_MILLIS), entries) { choices, entries ->
+        choices to entries.mapTo(HashSet()) { NotebookWordUi.idOf(it.language, it.word) }
+    }.mapLatest { (choices, held) ->
+        if (choices.kind != null || Notebook.fold(choices.query).length < Dictionary.MIN_QUERY) {
+            return@mapLatest emptyList()
+        }
+        val speaks = interfaceLanguage.current()
+        dictionaries.of(speaks)
+            .search(choices.query, choices.language) { language, word -> NotebookWordUi.idOf(language, word) in held }
+            .map { (language, word) -> DictionaryWordUi.of(language, word, lexicons.of(language, word.length), speaks) }
+    }.onStart { emit(emptyList()) }.flowOn(Dispatchers.Default)
+
+    val state: StateFlow<NotebookUiState?> = combine(words, reviews, choices, dictionary) {
             words,
             reviews,
-            query,
-            filter,
-            kind,
+            choices,
+            found,
         ->
         NotebookUiState.of(
             all = words,
-            query = query,
-            filter = filter?.let(Language::ofTag),
-            kind = kind?.let { name -> WordKind.entries.firstOrNull { it.name == name } },
+            query = choices.query,
+            filter = choices.language,
+            kind = choices.kind,
             reviews = reviews,
+            dictionary = found,
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), null)
 
@@ -131,6 +168,12 @@ class NotebookViewModel @Inject constructor(
         }
     }
 
+    /** A solution found beyond the notebook added to it, by hand (Open 43 (f)). */
+    fun add(id: String) {
+        val (language, word) = NotebookWordUi.wordOf(id) ?: return
+        viewModelScope.launch { notebook.save(language, word) }
+    }
+
     /** The word of row [id] known, out of the review, or reviewed again (PLANNING.md §4.11, Open 43 (b)). */
     fun setKnown(id: String, known: Boolean) {
         val (language, word) = NotebookWordUi.wordOf(id) ?: return
@@ -158,7 +201,10 @@ class NotebookViewModel @Inject constructor(
         savedState[QUERY] = word.orEmpty()
     }
 
+    private data class Choices(val query: String, val language: Language?, val kind: WordKind?)
+
     private companion object {
+        const val SEARCH_PAUSE_MILLIS = 250L
         const val QUERY = "query"
         const val FILTER = "language"
         const val KIND = "kind"

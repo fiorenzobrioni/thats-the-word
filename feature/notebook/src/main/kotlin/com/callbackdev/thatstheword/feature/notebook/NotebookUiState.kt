@@ -137,6 +137,33 @@ data class NotebookWordUi(
 }
 
 /**
+ * A solution of the words' files that the notebook does not hold, found by the search beyond it
+ * (PLANNING.md §11 Phase 14, Open 43 (f)): as it is written, and what it means in the interface's
+ * language.
+ */
+@Immutable
+data class DictionaryWordUi(
+    val id: String,
+    val language: Language,
+    val written: String,
+    val translations: String?,
+    val meaning: String?,
+) {
+    companion object {
+        fun of(language: Language, word: Word, lexicon: Lexicon, interfaceLanguage: Language): DictionaryWordUi {
+            val meaning = lexicon.meaning(word, interfaceLanguage)
+            return DictionaryWordUi(
+                id = NotebookWordUi.idOf(language, word),
+                language = language,
+                written = meaning.written.first(),
+                translations = meaning.translations.takeIf { it.isNotEmpty() }?.joinToString(", "),
+                meaning = meaning.meaning,
+            )
+        }
+    }
+}
+
+/**
  * A language's words to review today, as the notebook's top says them (PLANNING.md §11 Phase 14,
  * Open 43 (c)): [count] is at least one while a review is under way, as on the start page.
  */
@@ -156,6 +183,8 @@ data class ReviewDue(val language: Language, val count: Int)
  * @property kind the kind shown, or null for every word.
  * @property reviews the languages shown with words to review today.
  * @property words the words that match, the latest met first.
+ * @property dictionary the solutions the notebook does not hold that match the search, the closest
+ *   first: only for a search of a few letters, with no kind chosen (a kind is the notebook's own).
  */
 @Immutable
 data class NotebookUiState(
@@ -167,6 +196,7 @@ data class NotebookUiState(
     val kinds: List<WordKind> = emptyList(),
     val kind: WordKind? = null,
     val reviews: List<ReviewDue> = emptyList(),
+    val dictionary: List<DictionaryWordUi> = emptyList(),
 ) {
     companion object {
         fun of(
@@ -175,6 +205,7 @@ data class NotebookUiState(
             filter: Language?,
             kind: WordKind? = null,
             reviews: List<ReviewDue> = emptyList(),
+            dictionary: List<DictionaryWordUi> = emptyList(),
         ): NotebookUiState {
             val languages = Language.entries.filter { language -> all.any { it.language == language } }
             val shown = filter?.takeIf { it in languages }
@@ -192,6 +223,13 @@ data class NotebookUiState(
                 kinds = kinds,
                 kind = kind,
                 reviews = reviews.filter { (shown == null || it.language == shown) && it.count > 0 },
+                dictionary = if (kind ==
+                    null
+                ) {
+                    dictionary.filter { shown == null || it.language == shown }
+                } else {
+                    emptyList()
+                },
             )
         }
     }

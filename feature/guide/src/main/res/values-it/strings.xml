@@ -80,7 +80,7 @@
     <string name="guide_foreign_end_body">La scheda finale dice che cosa significa la parola, e che cosa significava ognuno dei tuoi tentativi.</string>
 
     <string name="guide_notebook_title">Il quaderno</string>
-    <string name="guide_notebook_p1">Ogni parola da trovare, trovata o mancata, resta nel quaderno con il suo significato. Una parola che hai provato si aggiunge dalla scheda finale, e ogni parola si toglie dalla sua riga. Nel quaderno si cerca come in un piccolo dizionario, e si sceglie per come hai incontrato le parole.</string>
+    <string name="guide_notebook_p1">Ogni parola da trovare, trovata o mancata, resta nel quaderno con il suo significato. Una parola che hai provato si aggiunge dalla scheda finale, e ogni parola si toglie dalla sua riga. Nel quaderno si cerca come in un piccolo dizionario, e si sceglie per come hai incontrato le parole; la ricerca trova anche le parole del gioco che non hai ancora incontrato, da aggiungere.</string>
     <string name="guide_notebook_review_title">Ripasso</string>
     <string name="guide_notebook_review_body">In una lingua che non è la tua, le parole del quaderno tornano, da ritrovare a partire da che cosa significano: il giorno dopo, poi dopo 3, 7, 14, 30, 60 e 120 giorni. Trovata, una parola va avanti; mancata, ricomincia. Ritrovata dopo 120 giorni è imparata, e non torna più, a meno che non ti sfugga in una partita; puoi anche dire che la sai già. Al massimo venti al giorno per lingua.</string>
 

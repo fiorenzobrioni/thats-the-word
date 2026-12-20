@@ -22,7 +22,7 @@
     <string name="notebook_found_hints">Found with hints</string>
     <string name="notebook_missed">Missed</string>
     <string name="notebook_found_and_missed">Found, sometimes missed</string>
-    <string name="notebook_kept">Kept from a game</string>
+    <string name="notebook_kept">Kept by hand</string>
     <string name="notebook_form_of">A form of %1$s.</string>
     <plurals name="notebook_times">
         <item quantity="one">Met once, on %2$s.</item>
@@ -55,4 +55,10 @@
     <string name="notebook_review_word_learned">Learned. It no longer comes back for review.</string>
     <string name="notebook_known">I know it</string>
     <string name="notebook_review_again">Review it again</string>
+    <!-- The search beyond the notebook (PLANNING.md §11 Phase 14): the files' solutions it does not hold. -->
+    <string name="notebook_dictionary">In the dictionary</string>
+    <string name="notebook_dictionary_line">Words of the game that are not in your notebook yet.</string>
+    <string name="notebook_none_yours">None of your words matches.</string>
+    <string name="notebook_add">Add to the notebook</string>
+    <string name="notebook_add_word">Add %1$s to the notebook</string>
 </resources>

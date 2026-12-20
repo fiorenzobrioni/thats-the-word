@@ -90,6 +90,8 @@ class DataActions(
     val cancelRestore: () -> Unit = {},
     val dismissOutcome: () -> Unit = {},
     val fileName: () -> String = { "thatstheword-backup.json" },
+    val exportNotebook: (android.net.Uri) -> Unit = {},
+    val notebookFileName: () -> String = { "thatstheword-notebook.csv" },
 )
 
 /**
@@ -107,6 +109,9 @@ fun DataScreen(state: DataUiState, onBack: () -> Unit, actions: DataActions, mod
     }
     val open = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) actions.read(uri)
+    }
+    val table = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(CSV)) { uri ->
+        if (uri != null) actions.exportNotebook(uri)
     }
     val idle = state.task == null
     Surface(modifier.fillMaxSize()) {
@@ -183,6 +188,27 @@ fun DataScreen(state: DataUiState, onBack: () -> Unit, actions: DataActions, mod
                     tag = DataTags.RESTORE,
                     modifier = Modifier.arrive(3, arrived),
                 )
+                // Only once the notebook holds a word: no button before it does something.
+                if (state.contents.words > 0) {
+                    ActionCard(
+                        icon = GameIcons.Notebook,
+                        title = stringResource(R.string.data_notebook),
+                        line = stringResource(R.string.data_notebook_line),
+                        button = stringResource(R.string.data_notebook_button),
+                        busy = if (state.task ==
+                            DataTask.EXPORTING
+                        ) {
+                            stringResource(R.string.data_notebook_saving)
+                        } else {
+                            null
+                        },
+                        enabled = idle,
+                        filled = false,
+                        onClick = { runCatching { table.launch(actions.notebookFileName()) } },
+                        tag = DataTags.NOTEBOOK,
+                        modifier = Modifier.arrive(4, arrived),
+                    )
+                }
             }
         }
     }
@@ -364,6 +390,12 @@ private fun outcomeText(outcome: DataOutcome): String = when (outcome) {
         "$saved $holds"
     }
 
+    is DataOutcome.NotebookSaved -> {
+        val saved = outcome.file?.let { stringResource(R.string.data_notebook_saved_as, it) }
+            ?: stringResource(R.string.data_notebook_saved)
+        "$saved ${pluralStringResource(R.plurals.data_notebook_holds, outcome.words, outcome.words)}"
+    }
+
     is DataOutcome.Restored -> if (outcome.contents.isEmpty) {
         stringResource(R.string.data_restored_choices)
     } else {
@@ -458,6 +490,7 @@ object DataTags {
     const val PHONE = "data_phone"
     const val SAVE = "data_save"
     const val RESTORE = "data_restore"
+    const val NOTEBOOK = "data_notebook"
     const val OUTCOME = "data_outcome"
     const val DIALOG = "data_dialog"
     const val CONFIRM = "data_confirm"
@@ -465,3 +498,4 @@ object DataTags {
 }
 
 private const val JSON = "application/json"
+private const val CSV = "text/csv"

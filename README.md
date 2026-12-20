@@ -110,7 +110,8 @@ What the game does, as it is built today ([VISION.md](./VISION.md) has the full 
   a streak per language, and milestones that recognise steadiness and learning. Nothing to
   unlock: recognition, never a key.
 - 📤 **Share a result** without giving the word away, in the game's own look.
-- 💾 **Your data**: a backup file of your games, notebook and milestones, to keep or to move.
+- 💾 **Your data**: a backup file of your games, notebook and milestones, to keep or to move;
+  and the notebook as a table, for a spreadsheet or a flashcard app.
 - 🎓 **A first game that teaches**: the rules said one at a time, the moment they happen, never a
   page of instructions.
 - 📖 **A guide for later**: every part of the game, from the marks to the ways to play, shown

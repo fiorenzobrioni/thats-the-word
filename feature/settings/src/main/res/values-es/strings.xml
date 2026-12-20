@@ -218,4 +218,29 @@
     <string name="settings_card_placed_line">Mantenla pulsada para elegir sobre qué está.</string>
     <string name="settings_card_by_hand">La palabra de hoy, en la pantalla de inicio</string>
     <string name="settings_card_by_hand_line">Añádela desde los widgets de la pantalla de inicio: mantén pulsado un espacio vacío y luego Widgets.</string>
+    <string name="data_notebook">El cuaderno, para llevar</string>
+    <string name="data_notebook_line">Tus palabras con lo que significan, en una tabla que puede abrir una hoja de cálculo o una app de tarjetas (CSV).</string>
+    <string name="data_notebook_button">Guardar el cuaderno</string>
+    <string name="data_notebook_saving">Guardando el cuaderno…</string>
+    <string name="data_notebook_saved_as">Cuaderno guardado como %1$s.</string>
+    <string name="data_notebook_saved">Cuaderno guardado.</string>
+    <plurals name="data_notebook_holds">
+        <item quantity="one">Contiene %d palabra.</item>
+        <item quantity="many">Contiene %d palabras.</item>
+        <item quantity="other">Contiene %d palabras.</item>
+    </plurals>
+    <string name="data_csv_title">That’s The Word, el cuaderno a %1$s</string>
+    <string name="data_csv_credits">Significados y traducciones: los colaboradores de Wiktionary, a través de wiktextract (kaikki.org), con licencia CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Siguen bajo esa licencia.</string>
+    <string name="data_csv_word">Palabra</string>
+    <string name="data_csv_language">Idioma</string>
+    <string name="data_csv_translations">Traducciones</string>
+    <string name="data_csv_meaning">Significado</string>
+    <string name="data_csv_found">Veces encontrada</string>
+    <string name="data_csv_missed">Veces que se escapó</string>
+    <string name="data_csv_hints">Partidas con pistas</string>
+    <string name="data_csv_by_hand">Anotada a mano</string>
+    <string name="data_csv_learned">Aprendida</string>
+    <string name="data_csv_first">Primera vez</string>
+    <string name="data_csv_last">Última vez</string>
+    <string name="data_csv_yes">sí</string>
 </resources>

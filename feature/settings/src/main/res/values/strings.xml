@@ -246,4 +246,29 @@
     <string name="settings_card_placed_line">Hold it there to choose what it stands on.</string>
     <string name="settings_card_by_hand">Today’s word, on the home screen</string>
     <string name="settings_card_by_hand_line">Add it from the home screen’s widgets: hold an empty spot, then Widgets.</string>
+    <!-- The notebook as a table (PLANNING.md §11 Phase 14): a CSV file, its notes and its columns. -->
+    <string name="data_notebook">The notebook, to take away</string>
+    <string name="data_notebook_line">Your words with what they mean, in a table a spreadsheet or a flashcard app can open (CSV).</string>
+    <string name="data_notebook_button">Save the notebook</string>
+    <string name="data_notebook_saving">Saving the notebook…</string>
+    <string name="data_notebook_saved_as">Notebook saved as %1$s.</string>
+    <string name="data_notebook_saved">Notebook saved.</string>
+    <plurals name="data_notebook_holds">
+        <item quantity="one">It holds %d word.</item>
+        <item quantity="other">It holds %d words.</item>
+    </plurals>
+    <string name="data_csv_title">That’s The Word, the notebook on %1$s</string>
+    <string name="data_csv_credits">Meanings and translations: Wiktionary’s contributors, through wiktextract (kaikki.org), under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). They stay under that licence.</string>
+    <string name="data_csv_word">Word</string>
+    <string name="data_csv_language">Language</string>
+    <string name="data_csv_translations">Translations</string>
+    <string name="data_csv_meaning">Meaning</string>
+    <string name="data_csv_found">Times found</string>
+    <string name="data_csv_missed">Times missed</string>
+    <string name="data_csv_hints">Games with hints</string>
+    <string name="data_csv_by_hand">Kept by hand</string>
+    <string name="data_csv_learned">Learned</string>
+    <string name="data_csv_first">First met</string>
+    <string name="data_csv_last">Last met</string>
+    <string name="data_csv_yes">yes</string>
 </resources>

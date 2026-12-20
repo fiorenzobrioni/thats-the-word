@@ -46,4 +46,8 @@
     <string name="notebook_kind_missed">Sfuggite</string>
     <string name="notebook_kind_hints">Con aiuti</string>
     <string name="notebook_kind_by_hand">Annotate a mano</string>
+    <string name="notebook_learned">Imparata</string>
+    <string name="notebook_review_word_learned">Imparata. Non torna più in ripasso.</string>
+    <string name="notebook_known">La so già</string>
+    <string name="notebook_review_again">Ripassala ancora</string>
 </resources>

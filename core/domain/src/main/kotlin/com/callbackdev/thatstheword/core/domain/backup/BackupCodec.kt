@@ -224,6 +224,7 @@ private fun Backup.toFile() = BackupFile(
             savedByHand = it.savedByHand,
             reviewStep = it.reviewStep,
             reviewDue = it.reviewDue.toString(),
+            learned = it.learned,
         )
     },
     milestones = milestones.entries.sortedBy { it.value }.map { (milestone, at) ->
@@ -545,6 +546,7 @@ private fun WordDto.toEntry(): NotebookEntry {
         reviewStep = reviewStep,
         // Before the reviews, a word was last met on its last date: it comes back the day after.
         reviewDue = reviewDue?.let(LocalDate::parse) ?: LocalDate.parse(lastMet).plusDays(1),
+        learned = learned,
     )
     require(!entry.lastMet.isBefore(entry.firstMet)) { "A word last met before it was first" }
     require(reviewStep in Review.INTERVALS.indices) { "A review at an interval there is not" }
@@ -633,6 +635,8 @@ internal data class WordDto(
     /** The word's review (PLANNING.md §4.11); a file written before it reads as a word never reviewed. */
     val reviewStep: Int = 0,
     val reviewDue: String? = null,
+    /** Out of the review (PLANNING.md §4.11, Phase 14); a file written before it reads as a word still reviewed. */
+    val learned: Boolean = false,
 )
 
 @Serializable

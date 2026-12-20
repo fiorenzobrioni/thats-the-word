@@ -12,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -86,6 +87,7 @@ class NotebookScreenTest {
     private var takenOut: String? = null
     private var putBack: String? = null
     private var reviewed: Language? = null
+    private var known: Pair<String, Boolean>? = null
 
     private fun draw(state: NotebookUiState, dark: Boolean = false) {
         compose.setContent {
@@ -99,6 +101,7 @@ class NotebookScreenTest {
                     onTakeOut = { takenOut = it },
                     onPutBack = { putBack = it },
                     onReview = { reviewed = it },
+                    onKnown = { id, isKnown -> known = id to isKnown },
                 )
             }
         }
@@ -211,6 +214,32 @@ class NotebookScreenTest {
         compose.onNodeWithText("Back for review on 3 December.").assertExists()
         compose.onNodeWithTag(NotebookTags.word("it:citta")).performScrollTo().performClick()
         compose.onNodeWithText("To review.").assertExists()
+    }
+
+    @Test
+    fun `a word learned has its mark, and is reviewed again by hand`() {
+        val learned = entry(Language.ITALIAN, "fiume", 0).copy(learned = true)
+        val words = listOf(NotebookWordUi.of(learned, Lexicon(files, Language.ITALIAN), Language.ENGLISH, day)) +
+            words(Language.ENGLISH)
+        assertThat(words.first().review).isEqualTo(WordReview.Learned)
+        draw(NotebookUiState.of(words, "", null))
+        compose.onNodeWithContentDescription("Learned", useUnmergedTree = true).assertExists()
+        compose.onNodeWithTag(NotebookTags.word("it:fiume")).performClick()
+        compose.onNodeWithText("Learned. It no longer comes back for review.").assertIsDisplayed()
+        compose.assertAccessible()
+        compose.writeScreenshot("notebook-learned")
+        compose.onNodeWithTag(NotebookTags.known("it:fiume")).performClick()
+        assertThat(known).isEqualTo("it:fiume" to false)
+        // A word still reviewed is known by the player's word.
+        compose.onNodeWithTag(NotebookTags.LIST).performScrollToNode(hasTestTag(NotebookTags.word("it:citta")))
+        compose.onNodeWithTag(NotebookTags.word("it:citta")).performClick()
+        compose.onNodeWithTag(NotebookTags.LIST).performScrollToNode(hasTestTag(NotebookTags.known("it:citta")))
+        compose.onNodeWithTag(NotebookTags.known("it:citta")).performClick()
+        assertThat(known).isEqualTo("it:citta" to true)
+        // A word of the interface's own language is not reviewed: neither.
+        compose.onNodeWithTag(NotebookTags.LIST).performScrollToNode(hasTestTag(NotebookTags.word("en:apple")))
+        compose.onNodeWithTag(NotebookTags.word("en:apple")).performClick()
+        compose.onNodeWithTag(NotebookTags.known("en:apple")).assertDoesNotExist()
     }
 
     @Test

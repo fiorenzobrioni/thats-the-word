@@ -18,7 +18,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         NotebookEntity::class,
         MilestoneEntity::class,
     ],
-    version = 5,
+    version = 6,
     exportSchema = true,
 )
 abstract class ThatsTheWordDatabase : RoomDatabase() {
@@ -30,7 +30,13 @@ abstract class ThatsTheWordDatabase : RoomDatabase() {
         const val NAME = "thatstheword.db"
 
         /** Every migration, in order: the builder takes them all, and the schema test runs each. */
-        val MIGRATIONS: Array<Migration> = arrayOf(Migration1To2, Migration2To3, Migration3To4, Migration4To5)
+        val MIGRATIONS: Array<Migration> = arrayOf(
+            Migration1To2,
+            Migration2To3,
+            Migration3To4,
+            Migration4To5,
+            Migration5To6,
+        )
     }
 }
 
@@ -74,5 +80,15 @@ internal object Migration3To4 : Migration(3, 4) {
 internal object Migration4To5 : Migration(4, 5) {
     override fun migrate(db: SupportSQLiteDatabase) {
         db.execSQL("ALTER TABLE games ADD COLUMN grids INTEGER")
+    }
+}
+
+/**
+ * Version 6 (Phase 14): a word learned, out of the review (PLANNING.md §4.11, Open 43 (b)); every word
+ * kept before is still reviewed, at the interval it was.
+ */
+internal object Migration5To6 : Migration(5, 6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL("ALTER TABLE notebook ADD COLUMN learned INTEGER NOT NULL DEFAULT 0")
     }
 }

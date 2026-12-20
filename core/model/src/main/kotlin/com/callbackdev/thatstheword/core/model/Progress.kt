@@ -8,7 +8,9 @@ import java.time.LocalDate
  * PLANNING §15, Open 8): [savedByHand]. Its meanings are read from the words' files, never copied.
  *
  * Its review (PLANNING.md §4.11): [reviewStep] is the interval it is at, from 0 (one day) up;
- * [reviewDue] the date it comes back, the day after it was first met to begin with.
+ * [reviewDue] the date it comes back, the day after it was first met to begin with. [learned]: out of
+ * the review, found again at the last interval or known by the player's word (Phase 14), until it is
+ * missed in a counted game or the player reviews it again.
  */
 data class NotebookEntry(
     val language: Language,
@@ -22,6 +24,7 @@ data class NotebookEntry(
     val savedByHand: Boolean,
     val reviewStep: Int = 0,
     val reviewDue: LocalDate = firstMet.plusDays(1),
+    val learned: Boolean = false,
 )
 
 /**

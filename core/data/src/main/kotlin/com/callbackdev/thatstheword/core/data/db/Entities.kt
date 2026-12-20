@@ -99,6 +99,8 @@ data class NotebookEntity(
     @ColumnInfo(name = "review_step", defaultValue = "0") val reviewStep: Int = 0,
     /** The date it comes back for review, as an epoch day; the migration sets it to the day after `last_met`. */
     @ColumnInfo(name = "review_due", defaultValue = "0") val reviewDue: Long = lastMet + 1,
+    /** Out of the review, learned (PLANNING.md §4.11, Phase 14); added by the migration to version 6. */
+    @ColumnInfo(defaultValue = "0") val learned: Boolean = false,
 )
 
 /** A milestone unlocked, once, with its date (PLANNING.md §4.8). Written from Phase 5. */

@@ -164,6 +164,22 @@ class NotebookRepositoryTest {
     }
 
     @Test
+    fun `a word known by the player's word leaves the review, and comes back to it`() = runTest {
+        val id = games().dailyGame(Language.SPANISH, today, Language.ENGLISH, hard = false)
+        games().save(id, games().load(id)!!.game.guess(solutionOf(Language.SPANISH), Language.SPANISH))
+        notebook().setKnown(Language.SPANISH, solutionOf(Language.SPANISH), known = true)
+        assertThat(notebook().entries().first().single().learned).isTrue()
+        notebook().setKnown(Language.SPANISH, solutionOf(Language.SPANISH), known = false)
+        val again = notebook().entries().first().single()
+        assertThat(again.learned).isFalse()
+        assertThat(again.reviewStep).isEqualTo(0)
+        assertThat(again.reviewDue).isEqualTo(today)
+        // A word no longer there: nothing written.
+        notebook().setKnown(Language.SPANISH, otherWord(Language.SPANISH), known = true)
+        assertThat(notebook().entries().first()).hasSize(1)
+    }
+
+    @Test
     fun `a word brought back never overwrites the one a game wrote since`() = runTest {
         val word = otherWord(Language.ENGLISH)
         notebook().save(Language.ENGLISH, word)

@@ -96,6 +96,7 @@ fun NotebookScreen(
     onTakeOut: (String) -> Unit = {},
     onPutBack: (String) -> Unit = {},
     onReview: (Language) -> Unit = {},
+    onKnown: (String, Boolean) -> Unit = { _, _ -> },
 ) {
     // The words opened, by their ids: kept when the page comes back, closed again by a touch.
     val opened = rememberSaveable { mutableStateOf(emptyList<String>()) }
@@ -161,6 +162,7 @@ fun NotebookScreen(
                                     if (word.id in opened.value) opened.value - word.id else opened.value + word.id
                             },
                             onTakeOut = { onTakeOut(word.id) },
+                            onKnown = { onKnown(word.id, it) },
                             modifier = Modifier.animateItem(),
                         )
                     }
@@ -330,6 +332,7 @@ private fun WordRow(
     open: Boolean,
     onToggle: () -> Unit,
     onTakeOut: () -> Unit,
+    onKnown: (Boolean) -> Unit,
     modifier: Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -353,6 +356,17 @@ private fun WordRow(
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(word.written, style = ThatsTheWordTheme.type.entryWord, modifier = Modifier.weight(1f))
+                    if (word.review == WordReview.Learned) {
+                        // A word learned has its own small mark, said with the row.
+                        Icon(
+                            GameIcons.Check,
+                            contentDescription = stringResource(R.string.notebook_learned),
+                            tint = colors.onSurfaceVariant,
+                            modifier = Modifier
+                                .padding(horizontal = 6.dp)
+                                .size(16.dp),
+                        )
+                    }
                     if (showLanguage) {
                         val name = stringResource(languageName(word.language))
                         Text(
@@ -413,17 +427,20 @@ private fun WordRow(
                             color = colors.onSurfaceVariant,
                         )
                     }
-                    TextButton(
-                        onClick = onTakeOut,
-                        // In the page's ink, as every button but today's: the dress's primary would
-                        // stand beside the marks' colours.
-                        colors = ButtonDefaults.textButtonColors(contentColor = colors.onSurface),
-                        contentPadding = PaddingValues(horizontal = 0.dp, vertical = 8.dp),
-                        modifier = Modifier
-                            .heightIn(min = 48.dp)
-                            .testTag(NotebookTags.takeOut(word.id)),
-                    ) {
-                        Text(stringResource(R.string.notebook_take_out))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                        when (word.review) {
+                            null -> Unit
+
+                            WordReview.Learned -> RowButton(
+                                stringResource(R.string.notebook_review_again),
+                                NotebookTags.known(word.id),
+                            ) { onKnown(false) }
+
+                            else -> RowButton(stringResource(R.string.notebook_known), NotebookTags.known(word.id)) {
+                                onKnown(true)
+                            }
+                        }
+                        RowButton(stringResource(R.string.notebook_take_out), NotebookTags.takeOut(word.id), onTakeOut)
                     }
                 }
             }
@@ -453,6 +470,24 @@ private fun StandingGlyph(standing: WordStanding) {
             }
             .markGround(style.ground, RoundedCornerShape(CornerSize(style.cornerPercent.toInt())), style.rim, 1.dp),
     )
+}
+
+/**
+ * A word's own action, at the foot of its opened row: in the page's ink, as every button but today's
+ * (the dress's primary would stand beside the marks' colours).
+ */
+@Composable
+private fun RowButton(label: String, tag: String, onClick: () -> Unit) {
+    TextButton(
+        onClick = onClick,
+        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+        contentPadding = PaddingValues(horizontal = 0.dp, vertical = 8.dp),
+        modifier = Modifier
+            .heightIn(min = 48.dp)
+            .testTag(tag),
+    ) {
+        Text(label)
+    }
 }
 
 /**
@@ -496,6 +531,7 @@ private fun TakenOutRow(word: NotebookWordUi, onPutBack: () -> Unit, modifier: M
 private fun reviewText(review: WordReview): String = when (review) {
     WordReview.Due -> stringResource(R.string.notebook_review_word_due)
     is WordReview.ComesBack -> stringResource(R.string.notebook_review_word_on, shortDate(review.on))
+    WordReview.Learned -> stringResource(R.string.notebook_review_word_learned)
 }
 
 @Composable
@@ -556,6 +592,8 @@ object NotebookTags {
     fun takeOut(id: String) = "notebook_take_out_$id"
 
     fun putBack(id: String) = "notebook_put_back_$id"
+
+    fun known(id: String) = "notebook_known_$id"
 
     fun review(language: Language) = "notebook_review_${language.tag}"
 }

@@ -21,8 +21,8 @@ class SchemaTest {
 
     @Test
     fun `the last schema is the code's`() {
-        helper.createDatabase(NAME, 5).close()
-        helper.runMigrationsAndValidate(NAME, 5, true).close()
+        helper.createDatabase(NAME, 6).close()
+        helper.runMigrationsAndValidate(NAME, 6, true).close()
     }
 
     @Test
@@ -34,7 +34,7 @@ class SchemaTest {
                     "NULL, 0, 'cuore', 5, 6, 0, 'en', 'won', 0, 20410, 1, 0)",
             )
         }
-        helper.runMigrationsAndValidate(NAME, 5, true, *ThatsTheWordDatabase.MIGRATIONS).use { db ->
+        helper.runMigrationsAndValidate(NAME, 6, true, *ThatsTheWordDatabase.MIGRATIONS).use { db ->
             db.query("SELECT bridge, solution FROM games").use { row ->
                 assertThat(row.moveToFirst()).isTrue()
                 assertThat(row.isNull(0)).isTrue()
@@ -52,7 +52,7 @@ class SchemaTest {
                     "'bridge', NULL, NULL, 'gato', 4, 6, 0, 'it', 'playing', 0, 20430, NULL, 0, 1)",
             )
         }
-        helper.runMigrationsAndValidate(NAME, 5, true, *ThatsTheWordDatabase.MIGRATIONS).use { db ->
+        helper.runMigrationsAndValidate(NAME, 6, true, *ThatsTheWordDatabase.MIGRATIONS).use { db ->
             db.query("SELECT ladder, bridge, solution FROM games").use { row ->
                 assertThat(row.moveToFirst()).isTrue()
                 assertThat(row.isNull(0)).isTrue()
@@ -71,12 +71,32 @@ class SchemaTest {
                     "('en', 'ladder', NULL, 0, 'crane', 5, 18, 0, 'it', 'playing', 0, 20435, NULL, 0, NULL, 1)",
             )
         }
-        helper.runMigrationsAndValidate(NAME, 5, true, *ThatsTheWordDatabase.MIGRATIONS).use { db ->
+        helper.runMigrationsAndValidate(NAME, 6, true, *ThatsTheWordDatabase.MIGRATIONS).use { db ->
             db.query("SELECT grids, ladder, solution FROM games").use { row ->
                 assertThat(row.moveToFirst()).isTrue()
                 assertThat(row.isNull(0)).isTrue()
                 assertThat(row.getLong(1)).isEqualTo(1)
                 assertThat(row.getString(2)).isEqualTo("crane")
+            }
+        }
+    }
+
+    @Test
+    fun `from the fifth schema, every word kept is still reviewed, where it was`() {
+        helper.createDatabase(NAME, 5).use { db ->
+            db.execSQL(
+                "INSERT INTO notebook (language, word, first_met, last_met, times_met, solved, missed, " +
+                    "with_hints, saved_by_hand, review_step, review_due) VALUES " +
+                    "('es', 'arbol', 20400, 20420, 3, 3, 0, 0, 0, 4, 20450)",
+            )
+        }
+        helper.runMigrationsAndValidate(NAME, 6, true, *ThatsTheWordDatabase.MIGRATIONS).use { db ->
+            db.query("SELECT learned, review_step, review_due, times_met FROM notebook").use { row ->
+                assertThat(row.moveToFirst()).isTrue()
+                assertThat(row.getInt(0)).isEqualTo(0)
+                assertThat(row.getInt(1)).isEqualTo(4)
+                assertThat(row.getLong(2)).isEqualTo(20450)
+                assertThat(row.getInt(3)).isEqualTo(3)
             }
         }
     }
@@ -94,7 +114,7 @@ class SchemaTest {
                     "20410, NULL, 'cuore', 5, 6, 0, 'en', 'won', 0, 20410, 1, 0)",
             )
         }
-        helper.runMigrationsAndValidate(NAME, 5, true, *ThatsTheWordDatabase.MIGRATIONS).use { db ->
+        helper.runMigrationsAndValidate(NAME, 6, true, *ThatsTheWordDatabase.MIGRATIONS).use { db ->
             db.query("SELECT review_step, review_due, times_met FROM notebook WHERE word = 'cuore'").use { row ->
                 assertThat(row.moveToFirst()).isTrue()
                 assertThat(row.getInt(0)).isEqualTo(0)

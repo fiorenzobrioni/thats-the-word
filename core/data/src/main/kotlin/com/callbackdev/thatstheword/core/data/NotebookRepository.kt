@@ -88,6 +88,18 @@ class NotebookRepository @Inject constructor(
     }
 
     /**
+     * A word known by the player's word, out of the review ([known]), or reviewed again from the first
+     * interval, due today (PLANNING.md §4.11, Open 43 (b)). A word no longer there is left out.
+     */
+    suspend fun setKnown(language: Language, word: Word, known: Boolean) {
+        database.withTransaction {
+            val entry = dao.entry(language.tag, Alphabet.of(language).keyForm(word))?.let(::entryOf)
+                ?: return@withTransaction
+            dao.upsert(rowOf(if (known) Review.known(entry) else Review.again(entry, today())))
+        }
+    }
+
+    /**
      * After a game finished, inside its transaction: its solution written down (not for practice),
      * then the milestones asked. Returns those it reached.
      */
@@ -137,6 +149,7 @@ class NotebookRepository @Inject constructor(
                 savedByHand = row.savedByHand,
                 reviewStep = row.reviewStep,
                 reviewDue = LocalDate.ofEpochDay(row.reviewDue),
+                learned = row.learned,
             )
         }
 
@@ -152,6 +165,7 @@ class NotebookRepository @Inject constructor(
             savedByHand = entry.savedByHand,
             reviewStep = entry.reviewStep,
             reviewDue = entry.reviewDue.toEpochDay(),
+            learned = entry.learned,
         )
     }
 }

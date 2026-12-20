@@ -46,4 +46,8 @@
     <string name="notebook_kind_missed">Se escaparon</string>
     <string name="notebook_kind_hints">Con pistas</string>
     <string name="notebook_kind_by_hand">Anotadas a mano</string>
+    <string name="notebook_learned">Aprendida</string>
+    <string name="notebook_review_word_learned">Aprendida. Ya no vuelve al repaso.</string>
+    <string name="notebook_known">Ya me la sé</string>
+    <string name="notebook_review_again">Repásala otra vez</string>
 </resources>

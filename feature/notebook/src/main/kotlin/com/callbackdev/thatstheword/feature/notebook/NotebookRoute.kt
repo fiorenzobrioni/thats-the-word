@@ -34,6 +34,7 @@ fun NotebookRoute(
         onKind = viewModel::showKind,
         onTakeOut = viewModel::takeOut,
         onPutBack = viewModel::putBack,
+        onKnown = viewModel::setKnown,
         onReview = { viewModel.review(it, onOpenGame) },
         modifier = modifier,
     )

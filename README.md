@@ -91,12 +91,14 @@ What the game does, as it is built today ([VISION.md](./VISION.md) has the full 
   meaning, the translation and the written form of every word at the end; games with hints
   still keep your streak, and are counted apart.
 - 📒 **The notebook**: the words you met, with their translation, language and date, searchable
-  like a small dictionary of your own.
+  like a small dictionary of your own, filtered by how you met them; any word taken out, and
+  brought back.
 - 🔁 **Translate**: a word in your own language, to find in the one you are learning, at your
   level, in four attempts.
 - ⏳ **Review**: the notebook's words in the language you are learning come back to you, the day
   after you met them, then at growing intervals up to four months, each to find again from what
-  it means. Twenty at most a day, no reminder, and nothing counted against you.
+  it means; found once more after four months, a word is learned and comes back no more. Twenty
+  at most a day, no reminder, and nothing counted against you.
 - 🌉 **Bridge**: one meaning, a word in each of your languages (*zio*, *uncle*, *tío*), each in
   its own grid, of its own length. Two languages or all three; every word found helps with the
   others.

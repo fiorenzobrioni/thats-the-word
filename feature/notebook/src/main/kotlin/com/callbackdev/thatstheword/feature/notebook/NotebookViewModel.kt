@@ -131,6 +131,12 @@ class NotebookViewModel @Inject constructor(
         }
     }
 
+    /** The word of row [id] known, out of the review, or reviewed again (PLANNING.md §4.11, Open 43 (b)). */
+    fun setKnown(id: String, known: Boolean) {
+        val (language, word) = NotebookWordUi.wordOf(id) ?: return
+        viewModelScope.launch { notebook.setKnown(language, word, known) }
+    }
+
     private var opening: Job? = null
 
     /** [language]'s review under way, or its first word due today (PLANNING.md §4.11). */

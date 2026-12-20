@@ -234,6 +234,17 @@ class BackupCodecTest {
     }
 
     @Test
+    fun `a word learned comes back learned, and a file written before it reads as still reviewed`() {
+        val learned = backup.notebook.mapIndexed { i, it -> it.copy(learned = i == 0) }
+        val text = BackupCodec.encode(backup.copy(notebook = learned))
+        assertThat(text).contains("\"learned\": true")
+        assertThat(ok(text).notebook).isEqualTo(learned)
+        val before = text.replace(Regex(",\\s*\"learned\": (true|false)"), "")
+        assertThat(before).doesNotContain("learned")
+        assertThat(ok(before).notebook.map { it.learned }).containsExactly(false, false)
+    }
+
+    @Test
     fun `a word due the day it was first met is read, as a phone carried west can write it`() {
         val due = backup.notebook.map { it.copy(reviewDue = it.firstMet) }
         assertThat(ok(BackupCodec.encode(backup.copy(notebook = due))).notebook).isEqualTo(due)

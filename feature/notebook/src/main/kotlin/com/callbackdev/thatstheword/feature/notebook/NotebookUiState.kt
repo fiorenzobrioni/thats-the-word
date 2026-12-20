@@ -36,6 +36,9 @@ sealed interface WordReview {
 
     /** Back for review on [on]. */
     data class ComesBack(val on: LocalDate) : WordReview
+
+    /** Learned: out of the review (PLANNING.md §4.11, Open 43 (b)). */
+    data object Learned : WordReview
 }
 
 /**
@@ -126,6 +129,7 @@ data class NotebookWordUi(
         ): WordReview? = when {
             entry.language == interfaceLanguage -> null
             Review.prompt(lexicon, entry.word, interfaceLanguage).empty -> null
+            entry.learned -> WordReview.Learned
             entry.reviewDue.isAfter(today) -> WordReview.ComesBack(entry.reviewDue)
             else -> WordReview.Due
         }

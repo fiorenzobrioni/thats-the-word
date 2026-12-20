@@ -50,4 +50,9 @@
     <string name="notebook_kind_missed">Missed</string>
     <string name="notebook_kind_hints">With hints</string>
     <string name="notebook_kind_by_hand">Kept by hand</string>
+    <!-- A word learned (PLANNING.md §4.11, Phase 14): out of the review, by itself or by the player's word. -->
+    <string name="notebook_learned">Learned</string>
+    <string name="notebook_review_word_learned">Learned. It no longer comes back for review.</string>
+    <string name="notebook_known">I know it</string>
+    <string name="notebook_review_again">Review it again</string>
 </resources>

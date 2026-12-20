@@ -86,3 +86,40 @@ of the current period is not here: it is in `PLANNING.md`, short, and searched t
   - L284: 17 Dec 2026 — The win moment, and the small gestures (owner: "A seguire fai anche 5, 6 e 7. Spezza tu il lavoro come pensi sia meglio.")
   - L291: 17 Dec 2026 — The dictionary's face (owner, asked which serif among Newsreader, Literata, Source Serif 4 and the phone's own, the three drawn side by side: "Newsreader (Recommended)")
   - L300: 17 Dec 2026 — About and Credits, as the family's; version 0.2.0 (owner: "sistemare anche nelle Impostazioni la sezione delle Informazioni con Sviluppo, Copyright, ecc. in maniera completa come è per le altre app (ad esempio Tetto)? Implementa anche la sezione Riconoscimenti se necessario. Incrementa anche il numero di versione dopo queste implementazioni.")
+
+## [03-2026-12-17-to-20.md](03-2026-12-17-to-20.md): PLANNING's log, 17 to 20 December 2026: Phases 3 to 8 and 10 closed
+
+- L5: 11. Delivery phases: the phases this period closed
+  - L7: Phase 3 — The game screen
+  - L21: Phase 4 — Start, the daily, the archive and free play
+  - L31: Phase 5 — Practising a language: hints, meanings, the notebook
+  - L41: Phase 6 — Progress and your data
+  - L51: Phase 7 — First run, settings and sound
+  - L62: Phase 7b — The home-screen card (the owner, §15, Open 15)
+  - L69: Phase 8 — Accessibility, polish and the README's pictures
+  - L81: Phase 10 — Version 1.1, the language modes (VISION §8; the owner, §15, 14 Dec 2026)
+- L105: 15. Decisions log
+  - L107: Log since 17 Dec 2026
+  - L111: 17 Dec 2026 — The second archive (owner: "Archivia il registro di PLANNING §15 in questo ramo.")
+  - L118: 18 Dec 2026 — Version 1.2 goes on: variable length planned (owner: "Pianifica la variante Lunghezza variabile. Fai un lavoro creativo e pulito da premium game da playstore. Sii originale nella proposta e cura i minimi dettagli. Non voglio soluzioni riempitive.")
+  - L127: 18 Dec 2026 — Variable length: the attempts checked again (owner: "La tua proposta va bene ma volevo farti rianalizzare la regola [...] perché mi sembra che con parole lunghe non regge avere 4 o 3 tentativi. Fai un controllo critico e scientifico su questa cosa. Prima valuta tu [...] e poi guarda se ci sono altri giochi [...] con parole di lunghezza variabile e che regole hanno")
+  - L136: 18 Dec 2026 — Variable length: Open 39 answered (owner: "Ok per la tua proposta. Rivedila un ultima volta mentre la fissi in planning. Per Open 39 tengo le tue proposte cosi come sono. Se c'è qualcosa che non ha una tua proposta chiedimelo qui di seguito e ti rispondo (dammi sempre una tua raccomandazione).")
+  - L147: 18 Dec 2026 — Phase 13: the grid at every length (owner, asked what to build now: «Solo la griglia»)
+  - L158: 18 Dec 2026 — Phase 13: the domain (owner: "Se puoi fare qui in questa sessione il prossimo passo fallo qui")
+  - L169: 18 Dec 2026 — Phase 13: the data (owner: "Parti con il passo successivo")
+  - L180: 18 Dec 2026 — Phase 13: the choice (owner: "Fai qui il prossimo passo se ritieni che il contesto della sessione va bene")
+  - L194: 18 Dec 2026 — Phase 13: the game page (owner: "Procedi con il prossimo passo")
+  - L213: 18 Dec 2026 — Phase 13: the progress page (owner: "Procedi con il prossimo passo e come consigli tu anticipa la pagina dei progressi."; closed at "chiudi il passo")
+  - L234: 18 Dec 2026 — Phase 13: Translate at the letters (owner: "Open 42: va bene il tuo consiglio. Procedi con il prossimo passo.")
+  - L248: 18 Dec 2026 — The tile's corner: a share of its side (owner: "nel repo thats-the-number, che è una nuova app gemella che sto sviluppando, […] è stato trovato un errore sul disegno delle tessere in griglia. Lì è stato corretto e deve essere corretto anche qui. Guarda e verifica se la correzione fatta lì è corretta. Poi portala anche qui.")
+  - L259: 18 Dec 2026 — Phase 13: the guide, and the phase built (owner: "Parti con la guida. Poi valuta se è utile mettere un nuovo screenshot con una parola lunga nel README. A mio parere forse si può fare a meno, però dimmi la tua. Poi chiudiamo questa fase.")
+  - L272: 19 Dec 2026 — The look on a phone (owner, after asking for the phases and steps still to do: "Segna come fatte tutte le verifiche su telefono di ogni fase")
+  - L282: 19 Dec 2026 — The README brought up to what is built (owner: "Fai una review del README.md e aggiornalo con le ultime implementazioni fatte (se non sono già presenti).")
+  - L293: 19 Dec 2026 — The three left by the README's review (owner: "1. Qui cosa mi consigli tu? 2. Nella famiglia aggiungi That's The Number (che è l'app game gemella di questa) 3. Uniforma le descrizioni nei due screenshot. Poi fai il commit e apri la PR")
+  - L301: 19 Dec 2026 — The principle's row, and the card's samples from the files (owner: "1. Riguardo il Principio accetto il tuo consiglio, cambia solo la riga del README. 2. Ok 3. Dammi il tuo consiglio e eseguilo")
+  - L309: 19 Dec 2026 — The row typed in, in sight (owner: "Fai una review delle implementazioni fatte nella PR #19 già meregiata in main per vedere che non ci siano bug o problemi di altro tipo."; then, to the correction proposed: "Si")
+  - L318: 20 Dec 2026 — The notebook: Open 43 answered, Phase 14 planned (owner: "Controlla "Il tuo quaderno": le voci creascono all'infinito o c'è un limite? L'utente può aggiungere o rimuovere delle voci manualmente o in maniera automatica?"; then "Fammi le proposte con le tue raccomandazioni per completare "Il quaderno" e per migliorarlo."; then "Accetto tutti i punti da 1 a 7 con le tue proposte. La 8 no, come anche tu consigli. Scrivi in PLANNING e parti nell'ordine da te proposto.")
+  - L324: 20 Dec 2026 — Phase 14: a word taken out, the review seen, the filters (owner: "Scrivi in PLANNING e parti nell'ordine da te proposto.")
+  - L333: 20 Dec 2026 — Phase 14: a word learned, and the page's speed (owner: the same go, «parti nell'ordine da te proposto»)
+  - L341: 20 Dec 2026 — Phase 14: the notebook as a table (owner: the same go)
+  - L349: 20 Dec 2026 — Phase 14: the search beyond the notebook, and the phase built (owner: the same go)

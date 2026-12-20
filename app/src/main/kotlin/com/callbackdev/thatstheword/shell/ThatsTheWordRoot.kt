@@ -174,6 +174,7 @@ fun ThatsTheWordRoot(
                 entry<NotebookKey> { key ->
                     NotebookRoute(
                         onBack = { backStack.removeLastOrNull() },
+                        onOpenGame = { backStack.add(GameKey(it)) },
                         language = key.language?.let(Language::ofTag),
                         word = key.word,
                     )

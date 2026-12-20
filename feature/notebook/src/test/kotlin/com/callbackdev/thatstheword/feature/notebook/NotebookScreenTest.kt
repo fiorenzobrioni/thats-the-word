@@ -2,12 +2,16 @@ package com.callbackdev.thatstheword.feature.notebook
 
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onChildren
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -51,6 +55,7 @@ class NotebookScreenTest {
         missed: Int = 0,
         hints: Int = 0,
         byHand: Boolean = false,
+        due: LocalDate? = null,
     ) = NotebookEntry(
         language = language,
         word = Alphabet.of(language).parse(key)!!,
@@ -61,6 +66,7 @@ class NotebookScreenTest {
         missed = missed,
         withHints = hints,
         savedByHand = byHand,
+        reviewDue = due ?: day.minusDays(daysAgo + 9),
     )
 
     private val entries = listOf(
@@ -68,18 +74,32 @@ class NotebookScreenTest {
         entry(Language.SPANISH, "arbol", 1, solved = 2, missed = 1),
         entry(Language.ITALIAN, "torta", 2, solved = 0, byHand = true),
         entry(Language.ENGLISH, "apple", 3, solved = 0, missed = 1),
-        entry(Language.SPANISH, "nubes", 4, solved = 0, byHand = true),
+        entry(Language.SPANISH, "nubes", 4, solved = 0, byHand = true, due = day.plusDays(13)),
     )
 
-    private fun words(speaks: Language) = entries.map { NotebookWordUi.of(it, Lexicon(files, it.language), speaks) }
+    private fun words(speaks: Language) =
+        entries.map { NotebookWordUi.of(it, Lexicon(files, it.language), speaks, day) }
 
     private var query: String? = null
     private var language: Language? = Language.ENGLISH
+    private var kind: WordKind? = WordKind.MISSED
+    private var takenOut: String? = null
+    private var putBack: String? = null
+    private var reviewed: Language? = null
 
     private fun draw(state: NotebookUiState, dark: Boolean = false) {
         compose.setContent {
             ThatsTheWordTheme(darkTheme = dark) {
-                NotebookScreen(state = state, onBack = {}, onQuery = { query = it }, onLanguage = { language = it })
+                NotebookScreen(
+                    state = state,
+                    onBack = {},
+                    onQuery = { query = it },
+                    onLanguage = { language = it },
+                    onKind = { kind = it },
+                    onTakeOut = { takenOut = it },
+                    onPutBack = { putBack = it },
+                    onReview = { reviewed = it },
+                )
             }
         }
         compose.mainClock.advanceTimeBy(1_000)
@@ -123,9 +143,102 @@ class NotebookScreenTest {
         assertThat(query).contains("x")
         compose.onNodeWithContentDescription("Clear the search").performClick()
         assertThat(query).isEmpty()
-        compose.onNodeWithText("All").performClick()
+        compose.onNodeWithTag(NotebookTags.LANGUAGES).onChildren().filterToOne(hasText("All")).performClick()
         assertThat(language).isNull()
         compose.writeScreenshot("notebook-search")
+    }
+
+    @Test
+    fun `a word opened is taken out, and its row brings it back`() {
+        draw(NotebookUiState.of(words(Language.ENGLISH), "", null))
+        compose.onNodeWithTag(NotebookTags.word("it:citta")).performClick()
+        compose.onNodeWithText("Take it out of the notebook").assertIsDisplayed()
+        compose.assertAccessible()
+        compose.onNodeWithTag(NotebookTags.takeOut("it:citta")).performClick()
+        assertThat(takenOut).isEqualTo("it:citta")
+    }
+
+    @Test
+    fun `a word taken out keeps its place, and its row brings it back`() {
+        // Taken out, in its place: the line said, «Undo» beside it; the count without it.
+        val out = words(Language.ENGLISH).map { if (it.id == "it:citta") it.copy(takenOut = true) else it }
+        val state = NotebookUiState.of(out, "", null)
+        assertThat(state.total).isEqualTo(4)
+        assertThat(state.words.first().takenOut).isTrue()
+        draw(state)
+        compose.onNodeWithText("città is out of the notebook.").assertIsDisplayed()
+        compose.assertAccessible()
+        compose.writeScreenshot("notebook-taken-out")
+        compose.onNodeWithTag(NotebookTags.putBack("it:citta")).performClick()
+        assertThat(putBack).isEqualTo("it:citta")
+    }
+
+    @Test
+    fun `the last word taken out keeps its row`() {
+        val last = words(Language.ENGLISH).take(1).map { it.copy(takenOut = true) }
+        draw(NotebookUiState.of(last, "", null))
+        compose.onNodeWithText("città is out of the notebook.").assertIsDisplayed()
+        compose.onNodeWithText("Undo").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the words to review today, and where a word stands in its review`() {
+        val reviews =
+            listOf(ReviewDue(Language.ITALIAN, 2), ReviewDue(Language.SPANISH, 1), ReviewDue(Language.ENGLISH, 0))
+        val state = NotebookUiState.of(words(Language.ENGLISH), "", null, reviews = reviews)
+        // A language with nothing due says nothing.
+        assertThat(state.reviews.map { it.language }).containsExactly(Language.ITALIAN, Language.SPANISH).inOrder()
+        // A language chosen shows its own alone.
+        assertThat(NotebookUiState.of(words(Language.ENGLISH), "", Language.SPANISH, reviews = reviews).reviews)
+            .containsExactly(ReviewDue(Language.SPANISH, 1))
+
+        // The interface's own words are never reviewed; the others are due, or come back on a date.
+        val byId = words(Language.ENGLISH).associateBy { it.id }
+        assertThat(byId.getValue("en:apple").review).isNull()
+        assertThat(byId.getValue("it:citta").review).isEqualTo(WordReview.Due)
+        assertThat(byId.getValue("es:nubes").review).isEqualTo(WordReview.ComesBack(day.plusDays(13)))
+
+        draw(state)
+        compose.onNodeWithText("2 words to review today.").assertIsDisplayed()
+        compose.onNodeWithText("1 word to review today.").assertIsDisplayed()
+        compose.assertAccessible()
+        compose.writeScreenshot("notebook-reviews")
+        compose.onNodeWithTag(NotebookTags.review(Language.SPANISH)).onChildren()
+            .filterToOne(hasText("Review")).performClick()
+        assertThat(reviewed).isEqualTo(Language.SPANISH)
+
+        compose.onNodeWithTag(NotebookTags.word("es:nubes")).performScrollTo().performClick()
+        compose.onNodeWithText("Back for review on 3 December.").assertExists()
+        compose.onNodeWithTag(NotebookTags.word("it:citta")).performScrollTo().performClick()
+        compose.onNodeWithText("To review.").assertExists()
+    }
+
+    @Test
+    fun `the words filtered by how they were met`() {
+        val all = words(Language.ENGLISH)
+        val state = NotebookUiState.of(all, "", null)
+        assertThat(state.kinds).containsExactly(WordKind.MISSED, WordKind.WITH_HINTS, WordKind.KEPT_BY_HAND).inOrder()
+        assertThat(NotebookUiState.of(all, "", null, WordKind.MISSED).words.map { it.written })
+            .containsExactly("árbol", "apple").inOrder()
+        assertThat(NotebookUiState.of(all, "", null, WordKind.WITH_HINTS).words.map { it.written })
+            .containsExactly("città")
+        assertThat(NotebookUiState.of(all, "", null, WordKind.KEPT_BY_HAND).words.map { it.written })
+            .containsExactly("torta", "nubes").inOrder()
+        // A kind that holds every word shown, or none, would change nothing: not offered.
+        val english = NotebookUiState.of(all, "", Language.ENGLISH)
+        assertThat(english.kinds).isEmpty()
+        // The kind chosen stays offered, to be let go.
+        assertThat(NotebookUiState.of(all, "", Language.ENGLISH, WordKind.KEPT_BY_HAND).kinds)
+            .containsExactly(WordKind.KEPT_BY_HAND)
+
+        draw(NotebookUiState.of(all, "", null, WordKind.MISSED))
+        compose.onNodeWithTag(NotebookTags.KINDS).assertIsDisplayed()
+        compose.onNodeWithText("Kept by hand").performClick()
+        assertThat(kind).isEqualTo(WordKind.KEPT_BY_HAND)
+        compose.onNodeWithTag(NotebookTags.KINDS).onChildren().filterToOne(hasText("All")).performClick()
+        assertThat(kind).isNull()
+        compose.assertAccessible()
+        compose.writeScreenshot("notebook-missed")
     }
 
     @Test

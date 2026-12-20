@@ -75,7 +75,7 @@ class ReadmeScreenshots {
 
     @Test
     fun notebook() {
-        val words = entries.map { NotebookWordUi.of(it, Lexicon(files, it.language), Language.ENGLISH) }
+        val words = entries.map { NotebookWordUi.of(it, Lexicon(files, it.language), Language.ENGLISH, today) }
         val state = NotebookUiState.of(words, "", null)
         compose.setContent {
             ThatsTheWordTheme {

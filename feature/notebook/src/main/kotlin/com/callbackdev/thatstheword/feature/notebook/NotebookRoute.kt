@@ -12,9 +12,16 @@ import com.callbackdev.thatstheword.core.model.Language
  * The notebook on screen, from its view model, collected in the page's lifecycle. Opened by the
  * notebook card on one of its words ([language], [word] as it is written: PLANNING.md §7.9), the page
  * shows it: its language, the word searched for, once, so the player's own search after it stays.
+ * A review started from the page is opened by [onOpenGame], with its game's id.
  */
 @Composable
-fun NotebookRoute(onBack: () -> Unit, modifier: Modifier = Modifier, language: Language? = null, word: String? = null) {
+fun NotebookRoute(
+    onBack: () -> Unit,
+    onOpenGame: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+    language: Language? = null,
+    word: String? = null,
+) {
     val viewModel = hiltViewModel<NotebookViewModel>()
     LaunchedEffect(language, word) { if (language != null) viewModel.openOn(language, word) }
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -24,6 +31,10 @@ fun NotebookRoute(onBack: () -> Unit, modifier: Modifier = Modifier, language: L
         onBack = onBack,
         onQuery = viewModel::search,
         onLanguage = viewModel::showLanguage,
+        onKind = viewModel::showKind,
+        onTakeOut = viewModel::takeOut,
+        onPutBack = viewModel::putBack,
+        onReview = { viewModel.review(it, onOpenGame) },
         modifier = modifier,
     )
 }

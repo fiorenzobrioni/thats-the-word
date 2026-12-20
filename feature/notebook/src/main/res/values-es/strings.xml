@@ -30,4 +30,20 @@
     </plurals>
     <string name="notebook_opened">Abierta</string>
     <string name="notebook_closed">Cerrada</string>
+    <string name="notebook_take_out">Quítala del cuaderno</string>
+    <string name="notebook_taken_out">%1$s ya no está en el cuaderno.</string>
+    <string name="notebook_undo">Deshacer</string>
+    <string name="notebook_review_eyebrow">Repaso · %1$s</string>
+    <plurals name="notebook_review_due">
+        <item quantity="one">%d palabra para repasar hoy.</item>
+        <item quantity="many">%d palabras para repasar hoy.</item>
+        <item quantity="other">%d palabras para repasar hoy.</item>
+    </plurals>
+    <string name="notebook_review_play">Repasa</string>
+    <string name="notebook_review_word_due">Para repasar.</string>
+    <string name="notebook_review_word_on">Vuelve al repaso el %1$s.</string>
+    <string name="notebook_kind_all">Todas</string>
+    <string name="notebook_kind_missed">Se escaparon</string>
+    <string name="notebook_kind_hints">Con pistas</string>
+    <string name="notebook_kind_by_hand">Anotadas a mano</string>
 </resources>

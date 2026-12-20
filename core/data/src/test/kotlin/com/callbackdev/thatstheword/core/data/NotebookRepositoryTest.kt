@@ -143,4 +143,34 @@ class NotebookRepositoryTest {
         assertThat(entry.savedByHand).isFalse()
         assertThat(entry.solved).isEqualTo(1)
     }
+
+    @Test
+    fun `a solution taken out from the page comes back as it was, and its game stays`() = runTest {
+        val id = games().dailyGame(Language.SPANISH, today, Language.ENGLISH, hard = false)
+        games().save(id, games().load(id)!!.game.guess(solutionOf(Language.SPANISH), Language.SPANISH))
+        val before = notebook().entries().first().single()
+
+        val taken = notebook().takeOut(Language.SPANISH, solutionOf(Language.SPANISH))
+        assertThat(taken).isEqualTo(before)
+        assertThat(notebook().entries().first()).isEmpty()
+        // The games and the milestones are not the notebook's: both stay.
+        assertThat(database.games().summaries()).hasSize(1)
+        assertThat(notebook().milestones().first().keys).containsExactly(Milestone.FIRST_FOREIGN_WIN)
+        // Nothing there: nothing taken.
+        assertThat(notebook().takeOut(Language.SPANISH, solutionOf(Language.SPANISH))).isNull()
+
+        notebook().putBack(before)
+        assertThat(notebook().entries().first().single()).isEqualTo(before)
+    }
+
+    @Test
+    fun `a word brought back never overwrites the one a game wrote since`() = runTest {
+        val word = otherWord(Language.ENGLISH)
+        notebook().save(Language.ENGLISH, word)
+        val old = notebook().takeOut(Language.ENGLISH, word)!!
+        notebook().save(Language.ENGLISH, word)
+        val newer = notebook().entries().first().single()
+        notebook().putBack(old.copy(timesMet = 9))
+        assertThat(notebook().entries().first().single()).isEqualTo(newer)
+    }
 }

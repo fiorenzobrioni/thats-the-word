@@ -60,7 +60,7 @@ keeps the words you met. It is a vocabulary exercise, not a language course, and
     <td align="center"><img src="docs/screenshots/calendar.png" width="250" alt="The calendar of November 2026: 10 words found, 2 missed, 1 of them caught up later; the days from the 1st to the 13th as tiles, found in ink blue, missed sunk, the 5th caught up later with a dot, the 7th not played in a frame; the days still to come faded; then the key, and free play with its levels below"><br><sub><b>The calendar</b>: every daily, played or still to play</sub></td>
   </tr>
   <tr>
-    <td align="center"><img src="docs/screenshots/notebook.png" width="250" alt="The notebook, 7 words: città, city, town, found on 13 November; torta, cake, pie, tart, kept from a game; árbol, tree, found with hints; fiume, river; nubes, cloud, missed; porta, door, goal; playa, beach, strand; each with its language and how it was met, a search field and the filters All, Italian, Spanish above"><br><sub><b>The notebook</b>: the words you met, and what they mean</sub></td>
+    <td align="center"><img src="docs/screenshots/notebook.png" width="250" alt="The notebook, 7 words: città, city, town, found on 13 November; torta, cake, pie, tart, kept by hand; árbol, tree, found with hints; fiume, river; nubes, cloud, missed; porta, door, goal; playa, beach, strand; each with its language and how it was met, a search field and two rows of filters above them, All, Italian, Spanish, then All, Missed, With hints, Kept by hand"><br><sub><b>The notebook</b>: the words you met, and what they mean</sub></td>
     <td align="center"><img src="docs/screenshots/progress.png" width="250" alt="Your progress in English, the daily word: 10 found out of 12, 83% of the daily words found, a current streak of 6 and a longest of 6; where the attempts went, three in three, four in four with the latest game marked, three in five, two not found"><br><sub><b>Your progress</b>, every number with its line</sub></td>
     <td align="center"><img src="docs/screenshots/widget.png" width="250" alt="The home-screen card on a wallpaper: at four by two on clay, Today's word number 13 on Friday 13 November, English found in 4 as five light blue squares, Italian under way with an amber disc, Spanish waiting with empty frames, 6 days in a row in English; two smaller cards side by side, in plum with a glow from its upper corner and on a light ground; a one-row card in teal washed with a second hue, its aurora, with the streak's 6 in a row; under them the second card in green glass, From your notebook, Italian: città, city, town, its meaning, and 3 words to review today"><br><sub><b>Two cards for the home screen</b>: today's word, and a word from your notebook</sub></td>
   </tr>
@@ -91,12 +91,14 @@ What the game does, as it is built today ([VISION.md](./VISION.md) has the full 
   meaning, the translation and the written form of every word at the end; games with hints
   still keep your streak, and are counted apart.
 - 📒 **The notebook**: the words you met, with their translation, language and date, searchable
-  like a small dictionary of your own.
+  like a small dictionary of your own, filtered by how you met them; any word taken out, and
+  brought back; a search that also finds the game's words you have not met yet, to add.
 - 🔁 **Translate**: a word in your own language, to find in the one you are learning, at your
   level, in four attempts.
 - ⏳ **Review**: the notebook's words in the language you are learning come back to you, the day
   after you met them, then at growing intervals up to four months, each to find again from what
-  it means. Twenty at most a day, no reminder, and nothing counted against you.
+  it means; found once more after four months, a word is learned and comes back no more. Twenty
+  at most a day, no reminder, and nothing counted against you.
 - 🌉 **Bridge**: one meaning, a word in each of your languages (*zio*, *uncle*, *tío*), each in
   its own grid, of its own length. Two languages or all three; every word found helps with the
   others.
@@ -108,7 +110,8 @@ What the game does, as it is built today ([VISION.md](./VISION.md) has the full 
   a streak per language, and milestones that recognise steadiness and learning. Nothing to
   unlock: recognition, never a key.
 - 📤 **Share a result** without giving the word away, in the game's own look.
-- 💾 **Your data**: a backup file of your games, notebook and milestones, to keep or to move.
+- 💾 **Your data**: a backup file of your games, notebook and milestones, to keep or to move;
+  and the notebook as a table, for a spreadsheet or a flashcard app.
 - 🎓 **A first game that teaches**: the rules said one at a time, the moment they happen, never a
   page of instructions.
 - 📖 **A guide for later**: every part of the game, from the marks to the ways to play, shown
@@ -183,6 +186,9 @@ closed periods in [docs/planning](./docs/planning/README.md)):
 - **Phase 11**, the Ladder. *Built; its pool of attempts to be tuned by playing.*
 - **Phase 12**, Several grids. *Built; its attempts to be tuned by playing.*
 - **Phase 13**, free play at four to seven letters. *Built; its attempts to be tuned by playing.*
+- **Phase 14**, the notebook completed: a word taken out, the review seen in it and ended for a
+  word learned, filters, a file to take away, a search beyond it. *Built; to be looked at on a
+  phone.*
 
 Phases 10 to 13 were planned for the versions after 1.0 (the language modes for 1.1, the variants
 for 1.2) and built before the release, which waits. One variant is still to come: a row in which

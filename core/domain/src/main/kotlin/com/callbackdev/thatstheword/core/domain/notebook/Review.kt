@@ -28,6 +28,12 @@ data class ReviewPrompt(val translations: List<String>, val meaning: String?) {
  * moves the same way, by that game's result, and stays where it was when a hint found it. At most [DAILY_LIMIT] reviews a language a day, the
  * longest overdue first. A review is counted in no statistics and no streak, and writes nothing in
  * the notebook but its interval.
+ *
+ * A word found again at the last interval is **learned** (the owner, PLANNING §15, 20 Dec 2026,
+ * Open 43 (b)): out of the review, kept in the notebook, until it is missed in a counted game, which
+ * sends it back to the first interval. The player can say a word is known ([known]) and take it back
+ * ([again]). Without it, every word would come back every 120 days for ever, and past about 2,400
+ * words of a language the day's limit would never clear them.
  */
 object Review {
     /** The intervals, in days (the owner's): after the last, the word stays at it. */
@@ -43,8 +49,17 @@ object Review {
     fun after(entry: NotebookEntry, won: Boolean, date: LocalDate): NotebookEntry {
         val step = if (won) minOf(entry.reviewStep + 1, INTERVALS.lastIndex) else 0
         val from = maxOf(date, entry.lastMet)
-        return entry.copy(reviewStep = step, reviewDue = from.plusDays(INTERVALS[step].toLong()))
+        // Found at the last interval, or found while learned: learned. Missed: reviewed again.
+        val learned = won && (entry.learned || entry.reviewStep == INTERVALS.lastIndex)
+        return entry.copy(reviewStep = step, reviewDue = from.plusDays(INTERVALS[step].toLong()), learned = learned)
     }
+
+    /** [entry] known by the player's word: out of the review, its interval kept as it was. */
+    fun known(entry: NotebookEntry): NotebookEntry = entry.copy(learned = true)
+
+    /** [entry] reviewed again, by the player's word: from the first interval, due on [today]. */
+    fun again(entry: NotebookEntry, today: LocalDate): NotebookEntry =
+        entry.copy(learned = false, reviewStep = 0, reviewDue = maxOf(today, entry.firstMet))
 
     /** What a review of [word] shows a player of [interfaceLanguage], from [lexicon], the word's language. */
     fun prompt(lexicon: Lexicon, word: Word, interfaceLanguage: Language): ReviewPrompt {
@@ -102,7 +117,7 @@ object Review {
     ): List<Word> {
         if (language == interfaceLanguage) return emptyList()
         return entries.asSequence()
-            .filter { it.language == language && !it.reviewDue.isAfter(today) }
+            .filter { it.language == language && !it.learned && !it.reviewDue.isAfter(today) }
             // The word last: two words met the same day come in the order of their letters, the same
             // order at every reading.
             .sortedWith(compareBy<NotebookEntry>({ it.reviewDue }, { it.firstMet }, { it.word.toString() }))
@@ -122,7 +137,7 @@ object Review {
         today: LocalDate,
         reviewable: (Word) -> Boolean,
     ): LocalDate? {
-        val its = entries.filter { it.language == language && reviewable(it.word) }
+        val its = entries.filter { it.language == language && !it.learned && reviewable(it.word) }
         if (its.any { !it.reviewDue.isAfter(today) }) return today.plusDays(1)
         return its.filter { it.reviewDue.isAfter(today) }.minOfOrNull { it.reviewDue }
     }

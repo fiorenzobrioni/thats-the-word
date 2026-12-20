@@ -64,6 +64,42 @@ class NotebookRepository @Inject constructor(
     }
 
     /**
+     * A word taken out of the notebook from its page (PLANNING.md §11 Phase 14, Open 43 (a)), a
+     * solution as a word added by hand: the entry it was, for [putBack], or null when there was none.
+     * The games and the milestones are left as they are: a solution met again comes back from the
+     * start, as a word never met.
+     */
+    suspend fun takeOut(language: Language, word: Word): NotebookEntry? = database.withTransaction {
+        val key = Alphabet.of(language).keyForm(word)
+        val entry = dao.entry(language.tag, key)?.let(::entryOf) ?: return@withTransaction null
+        dao.delete(language.tag, key)
+        entry
+    }
+
+    /**
+     * A word taken out brought back as it was, with its counts and its review. Should a game have
+     * written it again meanwhile, that entry is the newer and is kept.
+     */
+    suspend fun putBack(entry: NotebookEntry) {
+        database.withTransaction {
+            val key = Alphabet.of(entry.language).keyForm(entry.word)
+            if (dao.entry(entry.language.tag, key) == null) dao.upsert(rowOf(entry))
+        }
+    }
+
+    /**
+     * A word known by the player's word, out of the review ([known]), or reviewed again from the first
+     * interval, due today (PLANNING.md §4.11, Open 43 (b)). A word no longer there is left out.
+     */
+    suspend fun setKnown(language: Language, word: Word, known: Boolean) {
+        database.withTransaction {
+            val entry = dao.entry(language.tag, Alphabet.of(language).keyForm(word))?.let(::entryOf)
+                ?: return@withTransaction
+            dao.upsert(rowOf(if (known) Review.known(entry) else Review.again(entry, today())))
+        }
+    }
+
+    /**
      * After a game finished, inside its transaction: its solution written down (not for practice),
      * then the milestones asked. Returns those it reached.
      */
@@ -113,6 +149,7 @@ class NotebookRepository @Inject constructor(
                 savedByHand = row.savedByHand,
                 reviewStep = row.reviewStep,
                 reviewDue = LocalDate.ofEpochDay(row.reviewDue),
+                learned = row.learned,
             )
         }
 
@@ -128,6 +165,7 @@ class NotebookRepository @Inject constructor(
             savedByHand = entry.savedByHand,
             reviewStep = entry.reviewStep,
             reviewDue = entry.reviewDue.toEpochDay(),
+            learned = entry.learned,
         )
     }
 }

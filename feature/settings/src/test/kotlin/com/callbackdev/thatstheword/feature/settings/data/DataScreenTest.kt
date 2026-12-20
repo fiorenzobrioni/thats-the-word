@@ -98,14 +98,27 @@ class DataScreenTest {
         compose.onNodeWithContentDescription("2 milestones").assertIsDisplayed()
         compose.onNodeWithText("Save a copy").assertExists()
         compose.onNodeWithText("Open a copy").assertExists()
+        // The notebook as a table, since it holds words.
+        compose.onNodeWithText("Save the notebook").assertExists()
         compose.assertAccessible()
         compose.walkPage(hasTestTag(DataTags.PAGE), "data")
+    }
+
+    @Test
+    fun `the notebook saved as a table says where, and how many words`() {
+        draw(DataUiState(contents, outcome = DataOutcome.NotebookSaved("thatstheword-notebook-2026-11-13.csv", 41)))
+        compose.onNodeWithText("Notebook saved as thatstheword-notebook-2026-11-13.csv. It holds 41 words.")
+            .assertIsDisplayed()
+        compose.assertAccessible()
+        compose.writeScreenshot("data-notebook-saved")
     }
 
     @Test
     fun `a phone with nothing yet says so`() {
         draw(DataUiState())
         compose.onNodeWithText("Nothing yet: no game finished, no word kept.").assertIsDisplayed()
+        // No word, no table of words.
+        compose.onNodeWithTag(DataTags.NOTEBOOK).assertDoesNotExist()
         compose.writeScreenshot("data-empty")
     }
 

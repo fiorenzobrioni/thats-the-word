@@ -21,7 +21,7 @@
     <string name="notebook_found_hints">Encontrada con pistas</string>
     <string name="notebook_missed">Se escapó</string>
     <string name="notebook_found_and_missed">Encontrada, a veces se escapó</string>
-    <string name="notebook_kept">Anotada de una partida</string>
+    <string name="notebook_kept">Anotada a mano</string>
     <string name="notebook_form_of">Una forma de %1$s.</string>
     <plurals name="notebook_times">
         <item quantity="one">Vista una vez, el %2$s.</item>
@@ -30,4 +30,29 @@
     </plurals>
     <string name="notebook_opened">Abierta</string>
     <string name="notebook_closed">Cerrada</string>
+    <string name="notebook_take_out">Quítala del cuaderno</string>
+    <string name="notebook_taken_out">%1$s ya no está en el cuaderno.</string>
+    <string name="notebook_undo">Deshacer</string>
+    <string name="notebook_review_eyebrow">Repaso · %1$s</string>
+    <plurals name="notebook_review_due">
+        <item quantity="one">%d palabra para repasar hoy.</item>
+        <item quantity="many">%d palabras para repasar hoy.</item>
+        <item quantity="other">%d palabras para repasar hoy.</item>
+    </plurals>
+    <string name="notebook_review_play">Repasa</string>
+    <string name="notebook_review_word_due">Para repasar.</string>
+    <string name="notebook_review_word_on">Vuelve al repaso el %1$s.</string>
+    <string name="notebook_kind_all">Todas</string>
+    <string name="notebook_kind_missed">Se escaparon</string>
+    <string name="notebook_kind_hints">Con pistas</string>
+    <string name="notebook_kind_by_hand">Anotadas a mano</string>
+    <string name="notebook_learned">Aprendida</string>
+    <string name="notebook_review_word_learned">Aprendida. Ya no vuelve al repaso.</string>
+    <string name="notebook_known">Ya me la sé</string>
+    <string name="notebook_review_again">Repásala otra vez</string>
+    <string name="notebook_dictionary">En el diccionario</string>
+    <string name="notebook_dictionary_line">Palabras del juego que aún no están en tu cuaderno.</string>
+    <string name="notebook_none_yours">Ninguna de tus palabras coincide.</string>
+    <string name="notebook_add">Añádela al cuaderno</string>
+    <string name="notebook_add_word">Añade %1$s al cuaderno</string>
 </resources>

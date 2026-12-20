@@ -55,6 +55,48 @@ class ReviewTest {
     }
 
     @Test
+    fun `a word found again at the last interval is learned, and out of the review`() {
+        var entry = Notebook.afterGame(null, daily(DAY), DAY)!!
+        var day = entry.reviewDue
+        // Six reviews found take it to the last interval, still reviewed.
+        repeat(6) {
+            entry = Review.after(entry, won = true, date = day)
+            day = entry.reviewDue
+        }
+        assertThat(entry.reviewStep).isEqualTo(Review.INTERVALS.lastIndex)
+        assertThat(entry.learned).isFalse()
+        // The seventh, at 120 days: learned.
+        entry = Review.after(entry, won = true, date = day)
+        assertThat(entry.learned).isTrue()
+        assertThat(Review.due(listOf(entry), emptyList(), Language.ITALIAN, Language.ENGLISH, entry.reviewDue, always))
+            .isEmpty()
+        assertThat(Review.next(listOf(entry), Language.ITALIAN, day, always)).isNull()
+        // Found in a game, it stays learned; found with a hint, it stays as it was.
+        val found = Notebook.afterGame(entry, free(GameState.WON), day.plusDays(5))!!
+        assertThat(found.learned).isTrue()
+        assertThat(Notebook.afterGame(entry, daily(day.plusDays(5), hints = 1), day.plusDays(5))!!.learned).isTrue()
+        // Missed in a counted game: reviewed again, from the first interval.
+        val missed = Notebook.afterGame(entry, free(GameState.LOST), day.plusDays(5))!!
+        assertThat(missed.learned).isFalse()
+        assertThat(missed.reviewStep).isEqualTo(0)
+        assertThat(missed.reviewDue).isEqualTo(day.plusDays(6))
+    }
+
+    @Test
+    fun `a word known by the player's word, and reviewed again`() {
+        val met = entry("cuore").copy(reviewStep = 2, reviewDue = DAY.plusDays(4))
+        val known = Review.known(met)
+        assertThat(known).isEqualTo(met.copy(learned = true))
+        assertThat(Review.due(listOf(known), emptyList(), Language.ITALIAN, Language.ENGLISH, DAY.plusDays(9), always))
+            .isEmpty()
+        // Reviewed again: due today, at the first interval.
+        val again = Review.again(known, DAY.plusDays(9))
+        assertThat(again).isEqualTo(met.copy(reviewStep = 0, reviewDue = DAY.plusDays(9)))
+        assertThat(Review.due(listOf(again), emptyList(), Language.ITALIAN, Language.ENGLISH, DAY.plusDays(9), always))
+            .containsExactly(it("cuore"))
+    }
+
+    @Test
     fun `a review missed sends the word back to the first interval`() {
         val far = entry("cuore").copy(reviewStep = 4, reviewDue = DAY)
         val missed = Review.after(far, won = false, date = DAY)

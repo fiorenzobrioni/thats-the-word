@@ -10,6 +10,7 @@ import com.callbackdev.thatstheword.core.data.BackupRepository
 import com.callbackdev.thatstheword.core.data.DataContents
 import com.callbackdev.thatstheword.core.data.GameRepository
 import com.callbackdev.thatstheword.core.data.Lexicons
+import com.callbackdev.thatstheword.core.data.NotebookRepository
 import com.callbackdev.thatstheword.core.data.SettingsRepository
 import com.callbackdev.thatstheword.core.data.db.ThatsTheWordDatabase
 import com.callbackdev.thatstheword.core.domain.backup.BackupCodec
@@ -72,7 +73,8 @@ class DataViewModelTest {
         ) { Language.ENGLISH }
         val games = GameRepository(database, lexicons) { clock }
         val backups = BackupRepository(database, settings, lexicons) { clock }
-        val viewModel = DataViewModel(context, backups)
+        val notebook = NotebookRepository(database) { clock }
+        val viewModel = DataViewModel(context, backups, notebook, lexicons) { Language.ENGLISH }
 
         init {
             // The page collects its state; so does the test.
@@ -126,6 +128,33 @@ class DataViewModelTest {
         new.viewModel.confirmRestore()
         assertThat(new.settled().outcome).isEqualTo(DataOutcome.Restored(saved.contents))
         assertThat(new.backups.contents.first()).isEqualTo(saved.contents)
+    }
+
+    @Test
+    fun `the notebook saved as a table, its sources credited first`() = runBlocking {
+        val phone = Phone("phone").apply { win() }
+        val file = folder.newFile("notebook.csv")
+        phone.viewModel.exportNotebook(Uri.fromFile(file))
+        val saved = phone.settled().outcome as DataOutcome.NotebookSaved
+        assertThat(saved.words).isEqualTo(1)
+        // A file's path, as a file app names it: its last segment (the whole of it on Windows).
+        assertThat(saved.file).endsWith("notebook.csv")
+        val lines = file.readText().split("\r\n")
+        assertThat(lines[0]).startsWith("# That’s The Word, the notebook on ")
+        assertThat(lines[0]).contains("2026")
+        assertThat(lines[1]).contains("Wiktionary")
+        assertThat(lines[1]).contains("CC BY-SA 4.0")
+        assertThat(lines[2]).isEqualTo(
+            "Word,Language,Translations,Meaning,Times found,Times missed,Games with hints,Kept by hand,Learned," +
+                "First met,Last met",
+        )
+        // Today's Italian word, found once, explained in English.
+        val solution = lexicons.of(Language.ITALIAN).daily.word(DailyCalendar(clock).number(today))
+        val written = lexicons.of(Language.ITALIAN).forms.solutionDisplay(solution)
+        assertThat(lines[3]).startsWith("$written,Italian,")
+        assertThat(lines[3]).endsWith(",1,0,0,,,2026-11-20,2026-11-20")
+        assertThat(lines.drop(4)).containsExactly("")
+        assertThat(phone.viewModel.notebookFileName()).isEqualTo("thatstheword-notebook-2026-11-20.csv")
     }
 
     @Test

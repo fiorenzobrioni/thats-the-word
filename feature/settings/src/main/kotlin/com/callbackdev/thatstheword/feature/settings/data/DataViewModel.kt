@@ -3,14 +3,23 @@ package com.callbackdev.thatstheword.feature.settings.data
 import android.content.Context
 import android.net.Uri
 import android.provider.OpenableColumns
+import android.text.format.DateFormat
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.callbackdev.thatstheword.core.data.BackupRepository
 import com.callbackdev.thatstheword.core.data.DataContents
+import com.callbackdev.thatstheword.core.data.InterfaceLanguage
+import com.callbackdev.thatstheword.core.data.Lexicons
+import com.callbackdev.thatstheword.core.data.NotebookRepository
 import com.callbackdev.thatstheword.core.domain.backup.Backup
 import com.callbackdev.thatstheword.core.domain.backup.BackupCodec
 import com.callbackdev.thatstheword.core.domain.backup.BackupRead
+import com.callbackdev.thatstheword.core.domain.notebook.NotebookTable
+import com.callbackdev.thatstheword.core.domain.words.meaning
+import com.callbackdev.thatstheword.core.model.Language
+import com.callbackdev.thatstheword.core.model.NotebookEntry
+import com.callbackdev.thatstheword.feature.settings.R
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.CancellationException
@@ -20,12 +29,14 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 
 /** What Your data is doing now; each holds the buttons until it is done. */
@@ -33,6 +44,9 @@ enum class DataTask {
     SAVING,
     READING,
     RESTORING,
+
+    /** The notebook written to a table (PLANNING.md §11 Phase 14). */
+    EXPORTING,
 }
 
 /** Why a copy could not be saved or brought back. */
@@ -62,6 +76,9 @@ sealed interface DataOutcome {
 
     data class Restored(val contents: DataContents) : DataOutcome
 
+    /** The notebook written to [file] as a table, its [words] words. */
+    data class NotebookSaved(val file: String?, val words: Int) : DataOutcome
+
     data class Failed(val reason: DataFailure) : DataOutcome
 }
 
@@ -90,6 +107,9 @@ internal fun Backup.contents() = DataContents(countedGames, notebook.size, miles
 class DataViewModel @Inject constructor(
     @ApplicationContext private val context: Context,
     private val backups: BackupRepository,
+    private val notebook: NotebookRepository,
+    private val lexicons: Lexicons,
+    private val interfaceLanguage: InterfaceLanguage,
 ) : ViewModel() {
     private val task = MutableStateFlow<DataTask?>(null)
     private val outcome = MutableStateFlow<DataOutcome?>(null)
@@ -109,6 +129,69 @@ class DataViewModel @Inject constructor(
         } else {
             DataOutcome.Failed(DataFailure.WRITE)
         }
+    }
+
+    /** The name the system's file picker offers for the notebook's table, dated today. */
+    fun notebookFileName(): String = NotebookTable.fileName(backups.today())
+
+    /**
+     * Writes the notebook to [uri] as a table (PLANNING.md §11 Phase 14, Open 43 (e)): each word as
+     * the notebook's page writes it, what it means in the interface's language, how it was met, its
+     * dates; first, what the file is and the credit its meanings ask for.
+     */
+    fun exportNotebook(uri: Uri) = run(DataTask.EXPORTING) {
+        val entries = notebook.entries().first()
+        val speaks = interfaceLanguage.current()
+        val text = NotebookTable.csv(
+            notes = listOf(
+                context.getString(R.string.data_csv_title, longDate(backups.today())),
+                context.getString(R.string.data_csv_credits),
+            ),
+            header = listOf(
+                R.string.data_csv_word,
+                R.string.data_csv_language,
+                R.string.data_csv_translations,
+                R.string.data_csv_meaning,
+                R.string.data_csv_found,
+                R.string.data_csv_missed,
+                R.string.data_csv_hints,
+                R.string.data_csv_by_hand,
+                R.string.data_csv_learned,
+                R.string.data_csv_first,
+                R.string.data_csv_last,
+            ).map(context::getString),
+            rows = entries.map { row(it, speaks) },
+        )
+        if (write(uri, text)) {
+            DataOutcome.NotebookSaved(displayName(uri), entries.size)
+        } else {
+            DataOutcome.Failed(DataFailure.WRITE)
+        }
+    }
+
+    private fun row(entry: NotebookEntry, speaks: Language): List<String> {
+        val meaning = lexicons.of(entry.language, entry.word.length).meaning(entry.word, speaks)
+        val yes = context.getString(R.string.data_csv_yes)
+        return listOf(
+            // As the notebook writes it: a game's solution its own form, a word tried every form.
+            if (entry.solved + entry.missed > 0) meaning.written.first() else meaning.written.joinToString(", "),
+            context.getString(languageName(entry.language)),
+            meaning.translations.joinToString(", "),
+            meaning.meaning.orEmpty(),
+            entry.solved.toString(),
+            entry.missed.toString(),
+            entry.withHints.toString(),
+            if (entry.savedByHand) yes else "",
+            if (entry.learned) yes else "",
+            entry.firstMet.toString(),
+            entry.lastMet.toString(),
+        )
+    }
+
+    /** "20 December 2026", in the interface's own order. */
+    private fun longDate(date: LocalDate): String {
+        val locale = context.resources.configuration.locales[0]
+        return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMMMy"), locale).format(date)
     }
 
     /** Reads [uri] whole and, if it is a copy this version can take, shows what it holds. */
@@ -215,6 +298,12 @@ class DataViewModel @Inject constructor(
     }.getOrNull().orEmpty()
 
     private companion object {
+        fun languageName(language: Language): Int = when (language) {
+            Language.ITALIAN -> R.string.settings_language_it
+            Language.ENGLISH -> R.string.settings_language_en
+            Language.SPANISH -> R.string.settings_language_es
+        }
+
         const val STOP_AFTER_MILLIS = 5_000L
         const val MAX_BACKUP_BYTES = 32 * 1024 * 1024
     }

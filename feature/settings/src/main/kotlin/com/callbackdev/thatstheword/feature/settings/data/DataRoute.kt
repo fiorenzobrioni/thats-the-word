@@ -20,6 +20,8 @@ fun DataRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
             cancelRestore = viewModel::cancelRestore,
             dismissOutcome = viewModel::dismissOutcome,
             fileName = viewModel::fileName,
+            exportNotebook = viewModel::exportNotebook,
+            notebookFileName = viewModel::notebookFileName,
         )
     }
     DataScreen(state = state, onBack = onBack, actions = actions, modifier = modifier)

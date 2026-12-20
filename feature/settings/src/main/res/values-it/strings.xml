@@ -218,4 +218,29 @@
     <string name="settings_card_placed_line">Tienila premuta per scegliere su che cosa sta.</string>
     <string name="settings_card_by_hand">La parola di oggi, nella schermata Home</string>
     <string name="settings_card_by_hand_line">Aggiungila dai widget della schermata Home: tieni premuto uno spazio vuoto, poi Widget.</string>
+    <string name="data_notebook">Il quaderno, da portare via</string>
+    <string name="data_notebook_line">Le tue parole con il loro significato, in una tabella che un foglio di calcolo o un’app di flashcard sa aprire (CSV).</string>
+    <string name="data_notebook_button">Salva il quaderno</string>
+    <string name="data_notebook_saving">Salvo il quaderno…</string>
+    <string name="data_notebook_saved_as">Quaderno salvato come %1$s.</string>
+    <string name="data_notebook_saved">Quaderno salvato.</string>
+    <plurals name="data_notebook_holds">
+        <item quantity="one">Contiene %d parola.</item>
+        <item quantity="many">Contiene %d parole.</item>
+        <item quantity="other">Contiene %d parole.</item>
+    </plurals>
+    <string name="data_csv_title">That’s The Word, il quaderno al %1$s</string>
+    <string name="data_csv_credits">Significati e traduzioni: i contributori di Wiktionary, tramite wiktextract (kaikki.org), con licenza CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Restano sotto quella licenza.</string>
+    <string name="data_csv_word">Parola</string>
+    <string name="data_csv_language">Lingua</string>
+    <string name="data_csv_translations">Traduzioni</string>
+    <string name="data_csv_meaning">Significato</string>
+    <string name="data_csv_found">Volte trovata</string>
+    <string name="data_csv_missed">Volte sfuggita</string>
+    <string name="data_csv_hints">Partite con aiuti</string>
+    <string name="data_csv_by_hand">Annotata a mano</string>
+    <string name="data_csv_learned">Imparata</string>
+    <string name="data_csv_first">Prima volta</string>
+    <string name="data_csv_last">Ultima volta</string>
+    <string name="data_csv_yes">sì</string>
 </resources>

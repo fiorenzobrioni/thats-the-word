@@ -80,9 +80,9 @@
     <string name="guide_foreign_end_body">La tarjeta final dice lo que significa la palabra, y lo que significaba cada uno de tus intentos.</string>
 
     <string name="guide_notebook_title">El cuaderno</string>
-    <string name="guide_notebook_p1">Cada palabra que buscar, encontrada o fallada, queda en el cuaderno con su significado. Una palabra que intentaste se añade desde la tarjeta final. En el cuaderno se busca como en un pequeño diccionario.</string>
+    <string name="guide_notebook_p1">Cada palabra que buscar, encontrada o fallada, queda en el cuaderno con su significado. Una palabra que intentaste se añade desde la tarjeta final, y cualquiera se quita desde su fila. En el cuaderno se busca como en un pequeño diccionario, y se elige según cómo encontraste las palabras; la búsqueda también encuentra las palabras del juego que aún no has visto, para añadirlas.</string>
     <string name="guide_notebook_review_title">Repaso</string>
-    <string name="guide_notebook_review_body">En un idioma que no es el tuyo, las palabras del cuaderno vuelven para encontrarlas otra vez a partir de lo que significan: al día siguiente, luego a los 3, 7, 14, 30, 60 y 120 días. Encontrada, una palabra avanza; fallada, empieza de nuevo. Como mucho veinte al día en cada idioma.</string>
+    <string name="guide_notebook_review_body">En un idioma que no es el tuyo, las palabras del cuaderno vuelven para encontrarlas otra vez a partir de lo que significan: al día siguiente, luego a los 3, 7, 14, 30, 60 y 120 días. Encontrada, una palabra avanza; fallada, empieza de nuevo. Encontrada otra vez a los 120 días, queda aprendida y ya no vuelve, salvo que se te escape en una partida; también puedes decir que ya te la sabes. Como mucho veinte al día en cada idioma.</string>
 
     <string name="guide_modes_title">Otras formas de jugar</string>
     <string name="guide_modes_p1">En la página de inicio, en la lista bajo el calendario, con el juego libre: unas cuantas formas de jugar el mismo juego de otra manera. Ninguna tiene calendario ni racha.</string>

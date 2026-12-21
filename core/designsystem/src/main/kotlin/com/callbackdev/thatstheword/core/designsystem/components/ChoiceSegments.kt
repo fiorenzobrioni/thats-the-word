@@ -97,6 +97,8 @@ fun <T> ChoiceSegments(
                 Box(
                     Modifier
                         .weight(1f)
+                        // As tall as the tallest: one line stays centred beside a choice of two.
+                        .fillMaxHeight()
                         .heightIn(min = 48.dp)
                         .clip(CircleShape)
                         .selectable(selected = chosen, onClick = { onSelect(option) }, role = Role.Tab)

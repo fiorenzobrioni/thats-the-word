@@ -3,13 +3,17 @@ package com.callbackdev.thatstheword.core.designsystem
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.DpRect
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.height
+import androidx.compose.ui.unit.width
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.callbackdev.thatstheword.core.designsystem.components.ChoiceSegments
 import com.callbackdev.thatstheword.core.designsystem.theme.ThatsTheWordTheme
@@ -21,7 +25,10 @@ import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** Every choice stands in the middle of the track, whichever of them needs a second line. */
+/**
+ * Every choice stands in the middle of the track, whichever of them needs a second line; and where
+ * a word would be broken in two, they stand one under the other.
+ */
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
@@ -70,6 +77,26 @@ class ChoiceSegmentsTest {
         draw(options)
         assertThat(compose.onNodeWithTag(TRACK).getUnclippedBoundsInRoot().height.value).isWithin(TOLERANCE).of(48f)
         assertCentred(options)
+    }
+
+    @Test
+    @Config(qualifiers = "en-rGB-w411dp-h891dp-xxhdpi", fontScale = 2f)
+    fun `a word that would be broken puts the choices one under the other, each on one line`() {
+        val options = listOf("Italian", "English", "Spanish")
+        draw(options)
+        val track = compose.onNodeWithTag(TRACK).getUnclippedBoundsInRoot()
+        val choices = options.map { compose.onNodeWithTag("choice $it").getUnclippedBoundsInRoot() }
+        choices.forEach { assertThat(it.width.value).isWithin(TOLERANCE).of(track.width.value) }
+        choices.zipWithNext { above, below ->
+            assertThat(below.top.value).isWithin(TOLERANCE).of(above.bottom.value)
+            assertThat(below.height.value).isWithin(TOLERANCE).of(above.height.value)
+        }
+        options.forEach { option ->
+            val layouts = mutableListOf<TextLayoutResult>()
+            compose.onNodeWithText(option, useUnmergedTree = true)
+                .performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layouts) }
+            assertWithMessage("the lines of «$option»").that(layouts.single().lineCount).isEqualTo(1)
+        }
     }
 
     private val DpRect.middle: Float get() = (top.value + bottom.value) / 2f

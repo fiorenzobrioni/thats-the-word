@@ -24,5 +24,6 @@ fun DataRoute(onBack: () -> Unit, modifier: Modifier = Modifier) {
             notebookFileName = viewModel::notebookFileName,
         )
     }
-    DataScreen(state = state, onBack = onBack, actions = actions, modifier = modifier)
+    val current = state ?: return
+    DataScreen(state = current, onBack = onBack, actions = actions, modifier = modifier)
 }

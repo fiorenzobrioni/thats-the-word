@@ -87,6 +87,11 @@ internal fun marksSentence(row: RowUi): String {
     }
 }
 
+/** What a word not found was, as TalkBack is told it: "The word: heart". */
+@Composable
+internal fun theWordWas(written: String): String =
+    stringResource(R.string.bridge_word_found, stringResource(R.string.end_the_word), written)
+
 /** The line above the keyboard: why the word was refused (PLANNING.md §7.3). */
 @Composable
 internal fun refusalText(refusal: RefusalUi): String? = when (val reason = refusal.reason) {

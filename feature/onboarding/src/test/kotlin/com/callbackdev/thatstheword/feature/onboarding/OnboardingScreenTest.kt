@@ -1,6 +1,8 @@
 package com.callbackdev.thatstheword.feature.onboarding
 
 import android.content.Context
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasTestTag
@@ -9,6 +11,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -96,6 +99,56 @@ class OnboardingScreenTest {
         assertThat(nexts).isEqualTo(1)
         compose.assertAccessible()
         compose.writeScreenshot("onboarding-welcome")
+    }
+
+    @Test
+    @Config(qualifiers = "en-rGB-w360dp-h800dp-xxhdpi")
+    fun `the welcome whole on a small phone, in English`() = wholeWelcome(
+        Language.ENGLISH,
+        "The same for everyone, in Italian, English and Spanish. And after it, other ways to play.",
+        "Begin",
+    )
+
+    @Test
+    @Config(qualifiers = "it-rIT-w360dp-h800dp-xxhdpi")
+    fun `the welcome whole on a small phone, in Italian`() = wholeWelcome(
+        Language.ITALIAN,
+        "La stessa per tutti, in italiano, inglese e spagnolo. E dopo, altri modi di giocare.",
+        "Cominciamo",
+    )
+
+    @Test
+    @Config(qualifiers = "es-rES-w360dp-h800dp-xxhdpi")
+    fun `the welcome whole on a small phone, in Spanish`() = wholeWelcome(
+        Language.SPANISH,
+        "La misma para todos, en italiano, inglés y español. Y después, otras formas de jugar.",
+        "Empezar",
+    )
+
+    /** The page at 360 dp has nothing below what is seen: its promises stand whole over the button. */
+    private fun wholeWelcome(speaks: Language, daily: String, begin: String) {
+        draw(OnboardingStep.WELCOME, speaks = speaks)
+        compose.onNodeWithText(daily).assertIsDisplayed()
+        compose.onNodeWithText(begin).assertIsDisplayed()
+        val scroll = compose.onNodeWithTag(OnboardingTags.PAGE).fetchSemanticsNode()
+            .config.getOrNull(SemanticsProperties.VerticalScrollAxisRange)
+        assertThat(scroll?.maxValue?.invoke() ?: 0f).isEqualTo(0f)
+        // The word set down in tiles, every one as wide as the first: «palabra» has seven.
+        val word = compose.onNodeWithTag(OnboardingTags.WORD, useUnmergedTree = true).fetchSemanticsNode()
+        val tiles = word.layoutInfo.width
+        val letters = when (speaks) {
+            Language.ENGLISH -> 4
+            Language.ITALIAN -> 6
+            Language.SPANISH -> 7
+        }
+        with(compose.density) {
+            val room = 312.dp.roundToPx()
+            val whole = welcomeTile(room, letters).roundToPx() * letters + 6.dp.roundToPx() * (letters - 1)
+            assertThat(tiles).isEqualTo(whole)
+            assertThat(tiles).isAtMost(room)
+        }
+        compose.assertAccessible()
+        compose.writeScreenshot("onboarding-welcome-360-${speaks.tag}")
     }
 
     @Test

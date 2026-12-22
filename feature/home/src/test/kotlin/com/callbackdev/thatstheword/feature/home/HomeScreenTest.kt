@@ -8,6 +8,7 @@ import androidx.compose.ui.test.assertIsNotSelected
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -231,7 +232,7 @@ class HomeScreenTest {
         draw()
         // In sight with today's word, on a phone's first screen: nothing to scroll to.
         compose.onNodeWithTag(HomeTags.OPEN_PROGRESS).assertIsDisplayed()
-        compose.onNodeWithContentDescription("A streak of 3 days").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag(HomeTags.OPEN_PROGRESS).performScrollTo().assertTextContains("3")
         compose.onNodeWithText("days in a row, each word found on its own day.").assertIsDisplayed()
         compose.onNodeWithText("Find today’s word to keep it going.").assertIsDisplayed()
     }
@@ -490,7 +491,7 @@ class HomeScreenTest {
         draw(state(records = found))
         compose.onNodeWithText("Found in 3 attempts of 6.").assertIsDisplayed()
         compose.onNodeWithText("See how it went").assertIsDisplayed()
-        compose.onNodeWithContentDescription("A streak of 1 day").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithTag(HomeTags.OPEN_PROGRESS).performScrollTo().assertTextContains("1")
         compose.writeScreenshot("home-found")
     }
 

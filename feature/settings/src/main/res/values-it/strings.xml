@@ -61,8 +61,8 @@
     <string name="data_close">Chiudi</string>
 
     <string name="data_confirm_title">Riprendere questa copia?</string>
-    <string name="data_confirm_holds">Salvata il %1$s, contiene %2$s.</string>
-    <string name="data_confirm_holds_choices">Salvata il %1$s, contiene le tue scelte, e ancora nessuna partita.</string>
+    <string name="data_confirm_holds">Salvata %1$s, contiene %2$s.</string>
+    <string name="data_confirm_holds_choices">Salvata %1$s, contiene le tue scelte, e ancora nessuna partita.</string>
     <string name="data_confirm_replaces">Prenderà il posto di ciò che c’è su questo telefono: %1$s.</string>
     <string name="data_confirm_nothing_lost">Su questo telefono non c’è ancora nulla: non si perde niente.</string>
     <string name="data_confirm_yes">Riprendila</string>
@@ -77,10 +77,10 @@
     <string name="how_title">Come si gioca</string>
     <string name="how_sample_word">piano</string>
     <string name="how_sample_description">Una riga d’esempio: %1$s</string>
-    <string name="letter_mark">%1$s, %2$s</string>
-    <string name="mark_right_place">al posto giusto</string>
-    <string name="mark_elsewhere">altrove</string>
-    <string name="mark_absent">non nella parola</string>
+    <string name="how_letter_mark">%1$s, %2$s</string>
+    <string name="how_mark_right_place">al posto giusto</string>
+    <string name="how_mark_elsewhere">altrove</string>
+    <string name="how_mark_absent">non nella parola</string>
     <string name="how_line_1">Trova la parola nascosta in sei tentativi. Ogni prova dev’essere una parola vera.</string>
     <string name="how_line_2">Ogni lettera risponde. Quadrata, in inchiostro: al suo posto. Tonda, in ambra: altrove. Affondata: non c’è.</string>
     <string name="how_line_3">Una parola nuova ogni giorno, in ogni lingua. In un’altra lingua, aiuti e significati arrivano nella tua.</string>
@@ -129,6 +129,7 @@
     <string name="settings_reminder_line">Una notifica discreta, solo se la parola è ancora da trovare. Sparisce a mezzanotte.</string>
     <string name="settings_reminder_time">Ora</string>
     <string name="settings_reminder_time_line">Ogni giorno alle %1$s</string>
+    <string name="settings_reminder_time_line_one">Ogni giorno all’%1$s</string>
     <string name="settings_reminder_blocked_app">Le notifiche di That’s The Word sono spente: il promemoria non può arrivare.</string>
     <string name="settings_reminder_blocked_channel">Le notifiche del promemoria sono spente nelle impostazioni del telefono.</string>
     <string name="settings_reminder_fix">Apri le impostazioni delle notifiche</string>
@@ -171,7 +172,7 @@
 
     <string name="settings_data_section">Copie</string>
     <string name="settings_data">I tuoi dati</string>
-    <string name="settings_data_line">Salva una copia di partite e taccuino, o riportane una.</string>
+    <string name="settings_data_line">Salva una copia delle tue partite e del quaderno, o riprendine una.</string>
     <string name="settings_about">Informazioni</string>
     <string name="settings_privacy_title">That’s The Word non invia nulla</string>
     <string name="settings_privacy_line">Nessun permesso di internet, nessun account, nessuna pubblicità, nessun tracciamento. Una copia lascia il telefono solo se la salvi tu, o se la prende il backup di Android.</string>
@@ -229,7 +230,7 @@
         <item quantity="many">Contiene %d parole.</item>
         <item quantity="other">Contiene %d parole.</item>
     </plurals>
-    <string name="data_csv_title">That’s The Word, il quaderno al %1$s</string>
+    <string name="data_csv_title">That’s The Word, il quaderno, %1$s</string>
     <string name="data_csv_credits">Significati e traduzioni: i contributori di Wiktionary, tramite wiktextract (kaikki.org), con licenza CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Restano sotto quella licenza.</string>
     <string name="data_csv_word">Parola</string>
     <string name="data_csv_language">Lingua</string>

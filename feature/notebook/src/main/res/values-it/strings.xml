@@ -24,9 +24,9 @@
     <string name="notebook_kept">Annotata a mano</string>
     <string name="notebook_form_of">Una forma di %1$s.</string>
     <plurals name="notebook_times">
-        <item quantity="one">Incontrata una volta, il %2$s.</item>
-        <item quantity="many">Incontrata %1$d volte dal %2$s.</item>
-        <item quantity="other">Incontrata %1$d volte dal %2$s.</item>
+        <item quantity="one">Incontrata una volta, %2$s.</item>
+        <item quantity="many">Incontrata %1$d volte %2$s.</item>
+        <item quantity="other">Incontrata %1$d volte %2$s.</item>
     </plurals>
     <string name="notebook_opened">Aperta</string>
     <string name="notebook_closed">Chiusa</string>
@@ -41,7 +41,7 @@
     </plurals>
     <string name="notebook_review_play">Ripassa</string>
     <string name="notebook_review_word_due">Da ripassare.</string>
-    <string name="notebook_review_word_on">Torna in ripasso il %1$s.</string>
+    <string name="notebook_review_word_on">Torna in ripasso %1$s.</string>
     <string name="notebook_kind_all">Tutte</string>
     <string name="notebook_kind_missed">Sfuggite</string>
     <string name="notebook_kind_hints">Con aiuti</string>
@@ -53,6 +53,6 @@
     <string name="notebook_dictionary">Nel dizionario</string>
     <string name="notebook_dictionary_line">Parole del gioco che non sono ancora nel tuo quaderno.</string>
     <string name="notebook_none_yours">Nessuna delle tue parole corrisponde.</string>
-    <string name="notebook_add">Aggiungi al quaderno</string>
+    <string name="notebook_add_button">Aggiungi al quaderno</string>
     <string name="notebook_add_word">Aggiungi %1$s al quaderno</string>
 </resources>

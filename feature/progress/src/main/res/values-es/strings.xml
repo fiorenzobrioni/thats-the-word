@@ -119,7 +119,7 @@
     <string name="progress_milestone_three_line">La palabra de un día hallada en los tres idiomas.</string>
     <string name="progress_milestone_lengths">Cada longitud</string>
     <string name="progress_milestone_lengths_line">Una palabra hallada de cada longitud, de cuatro letras a siete.</string>
-    <string name="progress_reached_on">Alcanzado el %1$s</string>
+    <string name="progress_reached_on">Alcanzado %1$s</string>
     <string name="progress_near">%1$d de %2$d</string>
     <string name="progress_not_yet">Todavía no</string>
 

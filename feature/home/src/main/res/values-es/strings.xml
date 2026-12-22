@@ -45,11 +45,6 @@
     <string name="home_progress_open">Ver tu progreso</string>
     <string name="home_streak_keep">Encuentra la palabra de hoy para no cortarla.</string>
     <string name="home_streak_none">Ninguna racha en curso. Encuentra una palabra en su día, y empieza.</string>
-    <plurals name="home_streak_description">
-        <item quantity="one">Una racha de %d día</item>
-        <item quantity="many">Una racha de %d días</item>
-        <item quantity="other">Una racha de %d días</item>
-    </plurals>
 
     <string name="home_calendar_eyebrow">El calendario</string>
     <string name="home_calendar_previous">Mes anterior</string>

@@ -1,5 +1,8 @@
 package com.callbackdev.thatstheword.feature.settings.data
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasTestTag
@@ -18,6 +21,7 @@ import com.callbackdev.thatstheword.core.model.AppPalette
 import com.callbackdev.thatstheword.core.model.Language
 import com.callbackdev.thatstheword.core.model.ThemeMode
 import com.callbackdev.thatstheword.core.model.UserSettings
+import com.callbackdev.thatstheword.core.testing.TalkBack
 import com.callbackdev.thatstheword.core.testing.assertAccessible
 import com.callbackdev.thatstheword.core.testing.walkPage
 import com.callbackdev.thatstheword.core.testing.writeScreenshot
@@ -223,5 +227,20 @@ class DataScreenTest {
     fun `on an open foldable`() {
         draw(DataUiState(contents))
         compose.walkPage(hasTestTag(DataTags.PAGE), "data-foldable")
+    }
+
+    @Test
+    fun `what a copy came to is told to TalkBack as its card comes`() {
+        var state by mutableStateOf(DataUiState(contents))
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            ThatsTheWordTheme { DataScreen(state = state, onBack = {}, actions = DataActions()) }
+        }
+        compose.mainClock.advanceTimeByFrame()
+        val talk = TalkBack(compose)
+        state = DataUiState(contents, outcome = DataOutcome.Failed(DataFailure.DAMAGED))
+        assertThat(talk.listen())
+            .containsExactly("That copy is damaged, and cannot be brought back. Nothing was changed.")
+        assertThat(talk.appeared).isEmpty()
     }
 }

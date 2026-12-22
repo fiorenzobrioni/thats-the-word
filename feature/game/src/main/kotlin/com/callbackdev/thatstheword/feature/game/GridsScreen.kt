@@ -75,11 +75,13 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.callbackdev.thatstheword.core.designsystem.components.Announcer
 import com.callbackdev.thatstheword.core.designsystem.components.DENSE_TARGETS_TAG
 import com.callbackdev.thatstheword.core.designsystem.components.GameActionKey
 import com.callbackdev.thatstheword.core.designsystem.components.GameTile
 import com.callbackdev.thatstheword.core.designsystem.components.GridsKey
 import com.callbackdev.thatstheword.core.designsystem.components.KeyGap
+import com.callbackdev.thatstheword.core.designsystem.components.rememberVoice
 import com.callbackdev.thatstheword.core.designsystem.icons.GameIcons
 import com.callbackdev.thatstheword.core.designsystem.sound.GameSound
 import com.callbackdev.thatstheword.core.designsystem.theme.GroupShape
@@ -147,8 +149,9 @@ fun GridsScreen(
         }
     }
 
-    // TalkBack: each grid's new row, once revealed, in one polite sentence; every refusal.
-    var announcement by remember { mutableStateOf("") }
+    // TalkBack is told, by the page's voice (PLANNING.md §7.7): each grid's new row, once revealed,
+    // in one sentence; every refusal, the same one twice too; the end.
+    val voice = rememberVoice()
     val resources = LocalResources.current
     val played = state.grids.withIndex().filter { (_, grid) ->
         grid.rows.size == state.attemptsUsed && grid.rows.isNotEmpty()
@@ -166,19 +169,30 @@ fun GridsScreen(
                 onSound(GameSound.of(marks[i]))
             }
             delay(revealMillis - state.length * ThatsTheWordMotion.TILE_STAGGER_MILLIS)
-            announcement = lastRowsSentence
+            voice.tell(lastRowsSentence)
             if (played.any { it.value.found }) {
                 haptic(HapticFeedbackConstants.CONFIRM)
                 onSound(GameSound.WIN)
             }
         }
     }
+    val refused = state.refusal?.let { refusalText(it) }
     LaunchedEffect(state.refusal?.id) {
         if (state.refusal != null) {
+            voice.tell(refused)
             haptic(HapticFeedbackConstants.REJECT)
             onSound(GameSound.REFUSAL)
         }
     }
+    TellEnd(
+        voice = voice,
+        told = endedHere && ending,
+        lines = buildList {
+            add(stringResource(if (state.won) R.string.game_found else R.string.game_not_found))
+            if (!state.won) add(pluralStringResource(R.plurals.end_grids_found, state.found, state.found, state.count))
+        },
+        milestones = state.milestones,
+    )
 
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
@@ -243,14 +257,6 @@ fun GridsScreen(
                     }
                     if (state.tip) GridsTip(visible = !ending) else MarksKey(visible = !ending)
                     GridsRefusalLine(state)
-                    Box(
-                        Modifier
-                            .size(ANNOUNCER)
-                            .semantics {
-                                contentDescription = announcement
-                                liveRegion = LiveRegionMode.Polite
-                            },
-                    )
                     AnimatedVisibility(
                         visible = ending,
                         enter = if (reduced) {
@@ -269,6 +275,8 @@ fun GridsScreen(
                         )
                     }
                 }
+                // Over the page, not in it: scrolled away, the phone would not hear it.
+                Announcer(voice)
             }
             AnimatedVisibility(
                 visible = !ending,
@@ -553,9 +561,7 @@ private fun GridsRefusalLine(state: GridsUiState) {
             style = MaterialTheme.typography.titleSmall.balanced(),
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
-            modifier = Modifier
-                .testTag(GridsTags.REFUSAL)
-                .semantics { liveRegion = LiveRegionMode.Polite },
+            modifier = Modifier.testTag(GridsTags.REFUSAL),
         )
     }
 }

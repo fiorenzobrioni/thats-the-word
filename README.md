@@ -125,8 +125,9 @@ What the game does, as it is built today ([VISION.md](./VISION.md) has the full 
 - ✨ **Made to feel good**: tiles and keys with a thickness, a movement for every key moment,
   discreet haptics and sounds, each with its own switch; a word and what it means set in a serif,
   as a dictionary prints them; light and dark, the family's dresses and typefaces.
-- 🤝 **For every player**: shapes as well as colours, TalkBack throughout, text at twice its size,
-  less motion on request, a centred column on an open foldable.
+- 🤝 **For every player**: shapes as well as colours, TalkBack throughout, told how each
+  game ended and what it reached, with every way to play walked by what TalkBack hears in the
+  tests; text at twice its size, less motion on request, a centred column on an open foldable.
 
 ## Principles
 
@@ -189,6 +190,8 @@ closed periods in [docs/planning](./docs/planning/README.md)):
 - **Phase 14**, the notebook completed: a word taken out, the review seen in it and ended for a
   word learned, filters, a file to take away, a search beyond it. *Built; to be looked at on a
   phone.*
+- **Phase 15**, everything looked at again as one app: what TalkBack hears, every sentence in the
+  three languages, the first page. *Built; to be looked at on a phone.*
 
 Phases 10 to 13 were planned for the versions after 1.0 (the language modes for 1.1, the variants
 for 1.2) and built before the release, which waits. One variant is still to come: a row in which
@@ -236,7 +239,8 @@ then publishes the signed APK, its checksum and the R8 mapping, with the matchin
 - The game engine in pure Kotlin, apart from the interface, with a test for every rule
 - The words built by a reproducible Python script from free sources, shipped as compact files
   read in place
-- Compose UI tests with Robolectric, accessibility checks included
+- Compose UI tests with Robolectric, accessibility checks included, and the whole app walked from
+  its first run by what TalkBack hears
 
 ```text
 Compose UI → ViewModel → :core:data (Room, DataStore)

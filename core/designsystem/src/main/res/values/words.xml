@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A date inside a sentence, with its article (PLANNING.md §7.1). The 8th and the 11th have their
+         own: Italian elides the article before them, "l’8 gennaio", and no other language of the three does. -->
+    <string name="date_on">on %s</string>
+    <string name="date_on_elided">on %s</string>
+    <string name="date_since">since %s</string>
+    <string name="date_since_elided">since %s</string>
+</resources>

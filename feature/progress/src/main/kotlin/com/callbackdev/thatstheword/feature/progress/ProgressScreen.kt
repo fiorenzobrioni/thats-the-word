@@ -1,6 +1,5 @@
 package com.callbackdev.thatstheword.feature.progress
 
-import android.text.format.DateFormat
 import androidx.annotation.StringRes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -61,12 +60,12 @@ import com.callbackdev.thatstheword.core.designsystem.theme.padding
 import com.callbackdev.thatstheword.core.designsystem.theme.pageGutter
 import com.callbackdev.thatstheword.core.designsystem.theme.reducedMotion
 import com.callbackdev.thatstheword.core.designsystem.theme.tabular
+import com.callbackdev.thatstheword.core.designsystem.words.onDate
 import com.callbackdev.thatstheword.core.domain.progress.ProgressMode
 import com.callbackdev.thatstheword.core.model.GameSetup
 import com.callbackdev.thatstheword.core.model.Language
 import java.text.NumberFormat
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
 
 /**
@@ -444,15 +443,9 @@ private fun modeName(mode: ProgressMode): Int = when (mode) {
     ProgressMode.FOUR_GRIDS -> R.string.progress_mode_four_grids
 }
 
-/** "13 November", "13 novembre", "13 de noviembre", with the year when it is not this one's. */
+/** The day a milestone was reached, with its article: "on 13 November", with the year when it is not this one's. */
 @Composable
-internal fun reachedDate(date: LocalDate, today: LocalDate): String {
-    val locale = LocalConfiguration.current.locales[0]
-    return remember(date, today, locale) {
-        val skeleton = if (date.year == today.year) "dMMMM" else "dMMMMy"
-        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, skeleton), locale).format(date)
-    }
-}
+internal fun reachedDate(date: LocalDate, today: LocalDate): String = onDate(date, withYear = date.year != today.year)
 
 /** What the tests find the page's parts by. */
 object ProgressTags {

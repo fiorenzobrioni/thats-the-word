@@ -238,7 +238,7 @@ private fun HowToPlay(speaks: Language, onPlayGuided: () -> Unit, modifier: Modi
     val sample = stringResource(
         R.string.how_sample_description,
         word.mapIndexed { i, c ->
-            stringResource(R.string.letter_mark, c.toString(), stringResource(markName(marks[i])))
+            stringResource(R.string.how_letter_mark, c.toString(), stringResource(markName(marks[i])))
         }
             .joinToString("; "),
     )
@@ -386,7 +386,7 @@ private fun ReminderSection(
             RowDivider()
             LinkRow(
                 title = stringResource(R.string.settings_reminder_time),
-                line = stringResource(R.string.settings_reminder_time_line, timeText(settings.reminderTime)),
+                line = reminderTimeLine(settings.reminderTime),
                 onClick = { choosing = true },
                 tag = SettingsTags.REMINDER_TIME,
             )
@@ -485,6 +485,16 @@ private fun TimeDialog(initial: LocalTime, onPick: (LocalTime) -> Unit, onDismis
         dismissButton = {
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.settings_time_cancel)) }
         },
+    )
+}
+
+/** "Every day at 19:30"; one o'clock, as the phone writes it, in the singular where the language asks for it. */
+@Composable
+private fun reminderTimeLine(time: LocalTime): String {
+    val one = if (DateFormat.is24HourFormat(LocalContext.current)) time.hour == 1 else time.hour % 12 == 1
+    return stringResource(
+        if (one) R.string.settings_reminder_time_line_one else R.string.settings_reminder_time_line,
+        timeText(time),
     )
 }
 
@@ -905,9 +915,9 @@ private fun fontLine(font: AppFont): Int = when (font) {
 
 @StringRes
 private fun markName(mark: Mark): Int = when (mark) {
-    Mark.RIGHT_PLACE -> R.string.mark_right_place
-    Mark.ELSEWHERE -> R.string.mark_elsewhere
-    Mark.ABSENT -> R.string.mark_absent
+    Mark.RIGHT_PLACE -> R.string.how_mark_right_place
+    Mark.ELSEWHERE -> R.string.how_mark_elsewhere
+    Mark.ABSENT -> R.string.how_mark_absent
 }
 
 /** What the tests find the page's parts by. */

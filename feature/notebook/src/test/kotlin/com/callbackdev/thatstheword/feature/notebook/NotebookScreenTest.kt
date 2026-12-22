@@ -1,6 +1,9 @@
 package com.callbackdev.thatstheword.feature.notebook
 
 import android.content.Context
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.filterToOne
 import androidx.compose.ui.test.hasTestTag
@@ -21,6 +24,7 @@ import com.callbackdev.thatstheword.core.domain.words.Alphabet
 import com.callbackdev.thatstheword.core.domain.words.Lexicon
 import com.callbackdev.thatstheword.core.model.Language
 import com.callbackdev.thatstheword.core.model.NotebookEntry
+import com.callbackdev.thatstheword.core.testing.TalkBack
 import com.callbackdev.thatstheword.core.testing.assertAccessible
 import com.callbackdev.thatstheword.core.testing.walkPage
 import com.callbackdev.thatstheword.core.testing.writeScreenshot
@@ -343,5 +347,31 @@ class NotebookScreenTest {
     fun `on an open foldable`() {
         draw(NotebookUiState.of(words(Language.ENGLISH), "", null))
         compose.walkPage(hasTestTag(NotebookTags.LIST), "notebook-foldable")
+    }
+
+    @Test
+    fun `a word taken out is told to TalkBack, brought back and taken out again too`() {
+        val met = NotebookUiState.of(words(Language.ENGLISH), "", null)
+        val without = NotebookUiState.of(
+            words(Language.ENGLISH).map { if (it.id == "it:citta") it.copy(takenOut = true) else it },
+            "",
+            null,
+        )
+        var state by mutableStateOf(met)
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            ThatsTheWordTheme {
+                NotebookScreen(state = state, onBack = {}, onQuery = {}, onLanguage = {})
+            }
+        }
+        compose.mainClock.advanceTimeByFrame()
+        val talk = TalkBack(compose)
+        repeat(2) {
+            state = without
+            assertThat(talk.listen()).containsExactly("città is out of the notebook.")
+            state = met
+            assertThat(talk.listen()).isEmpty()
+        }
+        assertThat(talk.appeared).isEmpty()
     }
 }

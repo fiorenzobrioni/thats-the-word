@@ -28,10 +28,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -50,7 +48,7 @@ import com.callbackdev.thatstheword.core.model.Mark
  * drawing. A new lesson arrives on the game's spring as the last one leaves; a fade under reduced
  * motion. With nothing to say, the key of the marks stands there, as in any game.
  *
- * TalkBack hears each lesson once it arrives (a polite live region), after the row's own sentence.
+ * TalkBack is told each lesson by the page's voice, after the row's own sentence ([TellLessons]).
  */
 @Composable
 internal fun Coach(lessons: List<Lesson>, visible: Boolean) {
@@ -98,7 +96,6 @@ private fun Lessons(lessons: List<Lesson>) {
             .background(MaterialTheme.colorScheme.surfaceContainerLow, CoachShape)
             .clearAndSetSemantics {
                 contentDescription = sentences.joinToString(" ")
-                liveRegion = LiveRegionMode.Polite
                 testTag = GameTags.COACH
             }
             .padding(horizontal = 16.dp, vertical = 12.dp),
@@ -181,7 +178,7 @@ private val Lesson.icon: ImageVector?
     }
 
 @Composable
-private fun lessonText(lesson: Lesson): String = when (lesson) {
+internal fun lessonText(lesson: Lesson): String = when (lesson) {
     // Two sentences, each with its own count, so each language says its plural (lint's rule).
     Lesson.FIRST_GUESS -> pluralStringResource(R.plurals.lesson_attempts, GameSetup.ATTEMPTS, GameSetup.ATTEMPTS) +
         " " + pluralStringResource(R.plurals.lesson_start_letters, GameSetup.LENGTH, GameSetup.LENGTH)

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A date inside a sentence, with its article (PLANNING.md §7.1). -->
+    <string name="date_on">el %s</string>
+    <string name="date_on_elided">el %s</string>
+    <string name="date_since">desde el %s</string>
+    <string name="date_since_elided">desde el %s</string>
+</resources>

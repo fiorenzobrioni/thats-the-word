@@ -24,9 +24,9 @@
     <string name="notebook_kept">Anotada a mano</string>
     <string name="notebook_form_of">Una forma de %1$s.</string>
     <plurals name="notebook_times">
-        <item quantity="one">Vista una vez, el %2$s.</item>
-        <item quantity="many">Vista %1$d veces desde el %2$s.</item>
-        <item quantity="other">Vista %1$d veces desde el %2$s.</item>
+        <item quantity="one">Vista una vez, %2$s.</item>
+        <item quantity="many">Vista %1$d veces %2$s.</item>
+        <item quantity="other">Vista %1$d veces %2$s.</item>
     </plurals>
     <string name="notebook_opened">Abierta</string>
     <string name="notebook_closed">Cerrada</string>
@@ -41,7 +41,7 @@
     </plurals>
     <string name="notebook_review_play">Repasa</string>
     <string name="notebook_review_word_due">Para repasar.</string>
-    <string name="notebook_review_word_on">Vuelve al repaso el %1$s.</string>
+    <string name="notebook_review_word_on">Vuelve al repaso %1$s.</string>
     <string name="notebook_kind_all">Todas</string>
     <string name="notebook_kind_missed">Se escaparon</string>
     <string name="notebook_kind_hints">Con pistas</string>
@@ -53,6 +53,6 @@
     <string name="notebook_dictionary">En el diccionario</string>
     <string name="notebook_dictionary_line">Palabras del juego que aún no están en tu cuaderno.</string>
     <string name="notebook_none_yours">Ninguna de tus palabras coincide.</string>
-    <string name="notebook_add">Añádela al cuaderno</string>
+    <string name="notebook_add_button">Añádela al cuaderno</string>
     <string name="notebook_add_word">Añade %1$s al cuaderno</string>
 </resources>

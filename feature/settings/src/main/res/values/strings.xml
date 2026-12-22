@@ -60,8 +60,8 @@
 
     <!-- The question before a copy takes the phone's place. -->
     <string name="data_confirm_title">Bring back this copy?</string>
-    <string name="data_confirm_holds">Saved on %1$s, it holds %2$s.</string>
-    <string name="data_confirm_holds_choices">Saved on %1$s, it holds your choices, and no game yet.</string>
+    <string name="data_confirm_holds">Saved %1$s, it holds %2$s.</string>
+    <string name="data_confirm_holds_choices">Saved %1$s, it holds your choices, and no game yet.</string>
     <string name="data_confirm_replaces">It will take the place of what this phone holds: %1$s.</string>
     <string name="data_confirm_nothing_lost">This phone holds nothing yet: nothing is lost.</string>
     <string name="data_confirm_yes">Bring it back</string>
@@ -78,10 +78,10 @@
     <!-- The sample row's word: five letters, written in lower case; the page draws its capitals. -->
     <string name="how_sample_word">plant</string>
     <string name="how_sample_description">An example row: %1$s</string>
-    <string name="letter_mark">%1$s, %2$s</string>
-    <string name="mark_right_place">right place</string>
-    <string name="mark_elsewhere">elsewhere</string>
-    <string name="mark_absent">not in the word</string>
+    <string name="how_letter_mark">%1$s, %2$s</string>
+    <string name="how_mark_right_place">right place</string>
+    <string name="how_mark_elsewhere">elsewhere</string>
+    <string name="how_mark_absent">not in the word</string>
     <string name="how_line_1">Find the hidden word in six attempts. Each try must be a real word.</string>
     <string name="how_line_2">Each letter answers. Square in ink: in its place. Round in amber: elsewhere. Sunk: not in the word.</string>
     <string name="how_line_3">A new word every day, in each language. Played in another language, hints and meanings come in yours.</string>
@@ -133,6 +133,8 @@
     <string name="settings_reminder_line">One quiet notification, only while the word is still to find. Gone at midnight.</string>
     <string name="settings_reminder_time">Time</string>
     <string name="settings_reminder_time_line">Every day at %1$s</string>
+    <!-- One o’clock has its own: Italian and Spanish say it in the singular, "all’1:00", "a la 1:00". -->
+    <string name="settings_reminder_time_line_one">Every day at %1$s</string>
     <string name="settings_reminder_blocked_app">Notifications are off for That’s The Word, so the reminder cannot come.</string>
     <string name="settings_reminder_blocked_channel">The reminder’s notifications are turned off in your phone’s settings.</string>
     <string name="settings_reminder_fix">Open notification settings</string>

@@ -137,3 +137,15 @@ All notable changes to That's The Word are documented here. The format follows
   lengths a new word says its own first, its tiles arriving one by one. Translate follows the
   letters you chose; your progress counts each length apart, and a fifth milestone, «Every
   length», waits for a word found at each.
+- **TalkBack hears the whole game**: how it ended, the word when it was missed, a milestone reached,
+  each lesson of the first game, a word refused twice, what became of a copy saved or opened, a word
+  taken out of the notebook.
+- The welcome names what comes after the day's word: the other ways to play.
+
+### Fixed
+
+- The notebook's search says «Add to the notebook» on its button, where a piece of it was missing.
+- The welcome's word stands whole on a narrow phone in Spanish.
+- **Your data** no longer says for a moment that nothing was played, on a phone that holds games.
+- In Italian, a date on the 8th or the 11th takes its article as it is said, "l'8 gennaio",
+  "dall'11 gennaio"; and the reminder at one o'clock says "all'1:00", "a la 1:00" in Spanish.

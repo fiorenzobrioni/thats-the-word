@@ -6,6 +6,7 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -316,5 +317,23 @@ class SettingsScreenTest {
         compose.onNodeWithText("Wiktionary, through wiktextract and kaikki.org").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("SCOWL, by Kevin Atkinson (2020.12.07)").performScrollTo().assertIsDisplayed()
         compose.walkPage(hasTestTag(SettingsTags.LICENCES_PAGE), "licences")
+    }
+
+    @Test
+    @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
+    fun `one o'clock is said in the singular, in Italian`() {
+        draw(SettingsUiState(settings.copy(reminder = true, reminderTime = LocalTime.of(1, 0)), Language.ITALIAN))
+        compose.onNodeWithTag(
+            SettingsTags.REMINDER_TIME,
+        ).performScrollTo().assertTextContains("Ogni giorno all’", substring = true)
+    }
+
+    @Test
+    @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi")
+    fun `one o'clock is said in the singular, in Spanish`() {
+        draw(SettingsUiState(settings.copy(reminder = true, reminderTime = LocalTime.of(1, 0)), Language.SPANISH))
+        compose.onNodeWithTag(
+            SettingsTags.REMINDER_TIME,
+        ).performScrollTo().assertTextContains("Cada día a la ", substring = true)
     }
 }

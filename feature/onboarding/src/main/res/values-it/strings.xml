@@ -6,7 +6,7 @@
     <string name="onboarding_progress">Passo %1$d di %2$d</string>
 
     <string name="onboarding_promise_daily">Una parola al giorno</string>
-    <string name="onboarding_promise_daily_line">La stessa per tutti, in italiano, inglese e spagnolo.</string>
+    <string name="onboarding_promise_daily_line">La stessa per tutti, in italiano, inglese e spagnolo. E dopo, altri modi di giocare.</string>
     <string name="onboarding_promise_learn">Una lingua da esercitare</string>
     <string name="onboarding_promise_learn_line">Gioca in una che stai imparando: aiuti e significati arrivano nella tua.</string>
     <string name="onboarding_promise_private">Nient’altro</string>

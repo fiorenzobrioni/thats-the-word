@@ -49,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -57,7 +58,10 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -344,17 +348,20 @@ private fun WelcomePage(speaks: Language, where: String) {
     )
     Spacer(Modifier.height(28.dp))
     val word = stringResource(R.string.onboarding_word).uppercase(Locale.forLanguageTag(speaks.tag))
-    Row(
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        modifier = Modifier.clearAndSetSemantics {},
-    ) {
-        word.forEachIndexed { i, c ->
-            LetterTile(
-                letter = c,
-                size = WELCOME_TILE,
-                appearDelayMillis =
-                WELCOME_DELAY + i * ThatsTheWordMotion.TILE_STAGGER_MILLIS * 2,
-            )
+    BoxWithConstraints(contentAlignment = Alignment.Center) {
+        val tile = with(LocalDensity.current) { welcomeTile(constraints.maxWidth, word.length) }
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(WELCOME_GAP),
+            modifier = Modifier.clearAndSetSemantics { testTag = OnboardingTags.WORD },
+        ) {
+            word.forEachIndexed { i, c ->
+                LetterTile(
+                    letter = c,
+                    size = tile,
+                    appearDelayMillis =
+                    WELCOME_DELAY + i * ThatsTheWordMotion.TILE_STAGGER_MILLIS * 2,
+                )
+            }
         }
     }
     Spacer(Modifier.height(20.dp))
@@ -493,6 +500,14 @@ private fun Choice(title: String, line: String, selected: Boolean, onClick: () -
 
 private val ChoiceShape = RoundedCornerShape(20.dp)
 private val WELCOME_TILE = 44.dp
+private val WELCOME_GAP = 6.dp
+
+/**
+ * The side of the welcome's tiles in a column [width] pixels wide: smaller where the word's [letters]
+ * would not fit («palabra» on a narrow phone), so its row stands whole. In whole pixels, as the grid's.
+ */
+internal fun Density.welcomeTile(width: Int, letters: Int): Dp =
+    minOf(WELCOME_TILE.roundToPx(), (width - WELCOME_GAP.roundToPx() * (letters - 1)) / letters).toDp()
 private const val WELCOME_DELAY = 250L
 
 @StringRes
@@ -531,6 +546,7 @@ object OnboardingTags {
     const val PAGE = "onboarding_page"
     const val PRIMARY = "onboarding_primary"
     const val SKIP = "onboarding_skip"
+    const val WORD = "onboarding_word"
 
     fun language(language: Language) = "onboarding_language_${language.tag}"
 

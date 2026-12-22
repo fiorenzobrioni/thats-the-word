@@ -120,7 +120,7 @@
     <string name="progress_milestone_three_line">One day’s word found in all three languages.</string>
     <string name="progress_milestone_lengths">Every length</string>
     <string name="progress_milestone_lengths_line">A word found at every length, from four letters to seven.</string>
-    <string name="progress_reached_on">Reached on %1$s</string>
+    <string name="progress_reached_on">Reached %1$s</string>
     <!-- How near a milestone is: "3 of 7". -->
     <string name="progress_near">%1$d of %2$d</string>
     <string name="progress_not_yet">Not yet</string>

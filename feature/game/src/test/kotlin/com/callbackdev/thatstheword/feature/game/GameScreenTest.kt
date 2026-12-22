@@ -795,10 +795,10 @@ class GameScreenTest {
         compose.mainClock.advanceTimeBy(300)
         compose.writeScreenshot("game-revealing")
         compose.mainClock.autoAdvance = true
-        // The row's sentence for TalkBack, and the same sentence announced once the reveal ends.
+        // The row's sentence for TalkBack; `GameTalkBackTest` hears it told once the reveal ends.
         compose.onAllNodesWithContentDescription(
             "Row 2: T, right place; R, right place; A, right place; I, right place; N, right place",
-        ).assertCountEquals(2)
+        ).assertCountEquals(1)
         compose.mainClock.advanceTimeBy(3_000)
         compose.onNodeWithTag(GameTags.END_CARD).assertExists()
         compose.onNodeWithContentDescription("Enter").assertDoesNotExist()

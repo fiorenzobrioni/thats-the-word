@@ -26,6 +26,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -103,8 +104,7 @@ class DataViewModelTest {
     /** Waits for the page's task to be done, and returns what it came to. */
     private suspend fun Phone.settled(): DataUiState = withTimeout(10_000) {
         delay(50)
-        while (viewModel.state.value.task != null) delay(20)
-        viewModel.state.value
+        viewModel.state.filterNotNull().first { it.task == null }
     }
 
     @Test
@@ -167,7 +167,7 @@ class DataViewModelTest {
         new.viewModel.read(Uri.fromFile(file))
         new.settled()
         new.viewModel.cancelRestore()
-        assertThat(new.viewModel.state.value.preview).isNull()
+        assertThat(new.settled().preview).isNull()
         assertThat(new.backups.contents.first().isEmpty).isTrue()
     }
 
@@ -203,5 +203,15 @@ class DataViewModelTest {
         val phone = Phone("phone")
         phone.viewModel.read(Uri.fromFile(File(folder.root, "gone.json")))
         assertThat(phone.settled().outcome).isEqualTo(DataOutcome.Failed(DataFailure.READ))
+    }
+
+    @Test
+    fun `the page says nothing of a phone before it has counted it, never that it holds nothing`() = runBlocking {
+        val phone = Phone("counted").apply { win() }
+        val opened = DataViewModel(context, phone.backups, phone.notebook, lexicons) { Language.ENGLISH }
+        assertThat(opened.state.value).isNull()
+        val first = withTimeout(10_000) { opened.state.filterNotNull().first() }
+        assertThat(first.contents).isEqualTo(phone.backups.contents.first())
+        assertThat(first.contents.games).isEqualTo(1)
     }
 }

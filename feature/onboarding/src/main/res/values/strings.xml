@@ -10,7 +10,7 @@
     <string name="onboarding_progress">Step %1$d of %2$d</string>
 
     <string name="onboarding_promise_daily">A word a day</string>
-    <string name="onboarding_promise_daily_line">The same for everyone, in Italian, English and Spanish.</string>
+    <string name="onboarding_promise_daily_line">The same for everyone, in Italian, English and Spanish. And after it, other ways to play.</string>
     <string name="onboarding_promise_learn">A language to practise</string>
     <string name="onboarding_promise_learn_line">Play in one you are learning: hints and meanings come in yours.</string>
     <string name="onboarding_promise_private">Nothing else</string>

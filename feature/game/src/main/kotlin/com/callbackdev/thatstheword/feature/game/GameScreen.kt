@@ -81,8 +81,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.callbackdev.thatstheword.core.designsystem.components.Announcer
 import com.callbackdev.thatstheword.core.designsystem.components.ChoiceSegments
 import com.callbackdev.thatstheword.core.designsystem.components.GameTile
+import com.callbackdev.thatstheword.core.designsystem.components.rememberVoice
 import com.callbackdev.thatstheword.core.designsystem.icons.GameIcons
 import com.callbackdev.thatstheword.core.designsystem.sound.GameSound
 import com.callbackdev.thatstheword.core.designsystem.theme.ScreenMargin
@@ -172,9 +174,9 @@ fun GameScreen(
         }
     }
 
-    // TalkBack: the last row, once it is revealed (a polite live region); every refusal; a hint
-    // taken, what it shows.
-    var announcement by remember { mutableStateOf("") }
+    // TalkBack is told, by the page's voice (PLANNING.md §7.7): the last row, once it is revealed;
+    // every refusal, the same one twice too; a hint taken, what it shows; the lessons; the end.
+    val voice = rememberVoice()
     val lastRowSentence = state.rows.lastOrNull()?.let { rowSentence(state.rows.size, it) }
     val hintAnnouncement = state.takenHints.lastOrNull()?.let { hint ->
         hintSentence(state.gridRows - state.takenHints.size + 1, hint)
@@ -189,26 +191,40 @@ fun GameScreen(
                 onSound(GameSound.of(marks[i]))
             }
             delay(revealMillis - state.length * ThatsTheWordMotion.TILE_STAGGER_MILLIS)
-            announcement = lastRowSentence
+            voice.tell(lastRowSentence)
             if (state.state == GameState.WON) {
                 haptic(HapticFeedbackConstants.CONFIRM)
                 onSound(GameSound.WIN)
             }
         }
     }
+    val refused = state.refusal?.let { refusalText(it) }
     LaunchedEffect(state.refusal?.id) {
         if (state.refusal != null) {
+            voice.tell(refused)
             haptic(HapticFeedbackConstants.REJECT)
             onSound(GameSound.REFUSAL)
         }
     }
+    // A lesson after the row that teaches it: on the page at once, told when the row has been.
+    TellLessons(voice, state.lessons, afterMillis = if (state.rows.size > rowsAtStart) revealMillis else 0L)
+    TellEnd(
+        voice = voice,
+        told = endedHere && ending,
+        lines = buildList {
+            add(stringResource(if (state.state == GameState.WON) R.string.game_found else R.string.game_not_found))
+            if (state.state != GameState.WON) add(theWordWas(state.solutionWritten))
+            if (state.guided) add(stringResource(R.string.lesson_done))
+        },
+        milestones = state.milestones,
+    )
 
     // The hints stand in the keyboard's place while they are open: two touches to take one.
     var hintsOpen by rememberSaveable { mutableStateOf(hintsOpenAtStart) }
     if (state.finished || !state.hintsAvailable) hintsOpen = false
     val hintsAtStart = remember { state.takenHints.size }
     LaunchedEffect(state.takenHints.size) {
-        if (state.takenHints.size > hintsAtStart) announcement = hintAnnouncement
+        if (state.takenHints.size > hintsAtStart) voice.tell(hintAnnouncement)
     }
 
     val focus = remember { FocusRequester() }
@@ -295,14 +311,6 @@ fun GameScreen(
                         else -> MarksKey(visible = !ending)
                     }
                     RefusalLine(state)
-                    Box(
-                        Modifier
-                            .size(ANNOUNCER)
-                            .semantics {
-                                contentDescription = announcement
-                                liveRegion = LiveRegionMode.Polite
-                            },
-                    )
                     AnimatedVisibility(
                         visible = ending,
                         enter = if (reduced) {
@@ -323,6 +331,8 @@ fun GameScreen(
                         )
                     }
                 }
+                // Over the page, not in it: scrolled away, the phone would not hear it.
+                Announcer(voice)
             }
             AnimatedVisibility(
                 visible = !ending,
@@ -980,9 +990,7 @@ private fun RefusalLine(state: GameUiState) {
             style = MaterialTheme.typography.titleSmall.balanced(),
             color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center,
-            modifier = Modifier
-                .testTag(GameTags.REFUSAL)
-                .semantics { liveRegion = LiveRegionMode.Polite },
+            modifier = Modifier.testTag(GameTags.REFUSAL),
         )
     }
 }
@@ -1047,11 +1055,8 @@ internal val TILE_GAP = 6.dp
  */
 internal val PAGE_PADDING = 8.dp
 
-/** The node that says a row to TalkBack once it is revealed: a pixel of the column, counted too. */
-internal val ANNOUNCER = 1.dp
-
-/** What a page's column takes for itself, in pixels: its padding above and below, and the announcer. */
-internal fun Density.pageOwnPx(): Int = PAGE_PADDING.roundToPx() * 2 + ANNOUNCER.roundToPx()
+/** What a page's column takes for itself, in pixels: its padding above and below. */
+internal fun Density.pageOwnPx(): Int = PAGE_PADDING.roundToPx() * 2
 
 /** The grid's own padding above its first row and under its last. */
 private val GRID_PADDING = 8.dp

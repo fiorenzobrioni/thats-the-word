@@ -491,11 +491,10 @@ private fun StreakRow(state: HomeUiState, onProgress: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (streak > 0) {
-            val description = pluralStringResource(R.plurals.home_streak_description, streak, streak)
+            // The figure and the line beside it are one sentence, to the eye and to TalkBack.
             Text(
                 text = streak.toString(),
                 style = ThatsTheWordTheme.type.heroNumber.copy(fontSize = 44.sp, lineHeight = 48.sp),
-                modifier = Modifier.clearAndSetSemantics { contentDescription = description },
             )
             Spacer(Modifier.width(14.dp))
         }

@@ -41,6 +41,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -49,23 +50,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.callbackdev.thatstheword.core.designsystem.components.Announcer
 import com.callbackdev.thatstheword.core.designsystem.components.Eyebrow
 import com.callbackdev.thatstheword.core.designsystem.components.inkButtonColors
+import com.callbackdev.thatstheword.core.designsystem.components.rememberVoice
 import com.callbackdev.thatstheword.core.designsystem.icons.GameIcons
 import com.callbackdev.thatstheword.core.designsystem.theme.ScreenMargin
 import com.callbackdev.thatstheword.core.designsystem.theme.ThatsTheWordTheme
@@ -74,6 +75,8 @@ import com.callbackdev.thatstheword.core.designsystem.theme.markGround
 import com.callbackdev.thatstheword.core.designsystem.theme.markStyle
 import com.callbackdev.thatstheword.core.designsystem.theme.padding
 import com.callbackdev.thatstheword.core.designsystem.theme.pageGutter
+import com.callbackdev.thatstheword.core.designsystem.words.onDate
+import com.callbackdev.thatstheword.core.designsystem.words.sinceDate
 import com.callbackdev.thatstheword.core.model.Language
 import com.callbackdev.thatstheword.core.model.Mark
 import java.time.LocalDate
@@ -109,6 +112,7 @@ fun NotebookScreen(
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical)),
         ) {
             TopBar(state.total, onBack)
+            TellTakenOut(state.words.filter { it.takenOut })
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
@@ -190,6 +194,21 @@ fun NotebookScreen(
     }
 }
 
+/** Each word taken out while the page is open, told to TalkBack as its row changes (PLANNING.md §7.7). */
+@Composable
+private fun TellTakenOut(words: List<NotebookWordUi>) {
+    val voice = rememberVoice()
+    val told = remember { mutableStateOf(words.map { it.id }.toSet()) }
+    val resources = LocalResources.current
+    LaunchedEffect(words) {
+        words.filter { it.id !in told.value }
+            .forEach { voice.tell(resources.getString(R.string.notebook_taken_out, it.written)) }
+        // One brought back may be taken out again, and is told again.
+        told.value = words.map { it.id }.toSet()
+    }
+    Announcer(voice)
+}
+
 /** Where the notebook's words end and the files' begin: what follows is not the player's yet. */
 @Composable
 private fun DictionaryHeading(modifier: Modifier) {
@@ -264,7 +283,7 @@ private fun DictionaryRow(word: DictionaryWordUi, showLanguage: Boolean, onAdd: 
                 .semantics { contentDescription = add }
                 .testTag(NotebookTags.add(word.id)),
         ) {
-            Text(stringResource(R.string.notebook_add))
+            Text(stringResource(R.string.notebook_add_button))
         }
     }
 }
@@ -512,7 +531,11 @@ private fun WordRow(
                             R.plurals.notebook_times,
                             word.timesMet,
                             word.timesMet,
-                            shortDate(word.firstMet),
+                            if (word.timesMet == 1) {
+                                onDate(word.firstMet, withYear = false)
+                            } else {
+                                sinceDate(word.firstMet, withYear = false)
+                            },
                         ),
                         style = MaterialTheme.typography.bodySmall,
                         color = colors.onSurfaceVariant,
@@ -590,7 +613,7 @@ private fun RowButton(label: String, tag: String, onClick: () -> Unit) {
 /**
  * A word taken out a moment ago, in its place (PLANNING.md §11 Phase 14, Open 43 (a)): what was done,
  * and «Undo», for as long as the page is there. No timer: a word is brought back at the reader's pace,
- * TalkBack's too, and the line is said as it appears.
+ * TalkBack's too, which is told the line by the page's voice as it appears.
  */
 @Composable
 private fun TakenOutRow(word: NotebookWordUi, onPutBack: () -> Unit, modifier: Modifier) {
@@ -609,8 +632,7 @@ private fun TakenOutRow(word: NotebookWordUi, onPutBack: () -> Unit, modifier: M
             color = colors.onSurfaceVariant,
             modifier = Modifier
                 .weight(1f)
-                .padding(vertical = 10.dp)
-                .semantics { liveRegion = LiveRegionMode.Polite },
+                .padding(vertical = 10.dp),
         )
         TextButton(
             onClick = onPutBack,
@@ -627,7 +649,7 @@ private fun TakenOutRow(word: NotebookWordUi, onPutBack: () -> Unit, modifier: M
 @Composable
 private fun reviewText(review: WordReview): String = when (review) {
     WordReview.Due -> stringResource(R.string.notebook_review_word_due)
-    is WordReview.ComesBack -> stringResource(R.string.notebook_review_word_on, shortDate(review.on))
+    is WordReview.ComesBack -> stringResource(R.string.notebook_review_word_on, onDate(review.on, withYear = false))
     WordReview.Learned -> stringResource(R.string.notebook_review_word_learned)
 }
 

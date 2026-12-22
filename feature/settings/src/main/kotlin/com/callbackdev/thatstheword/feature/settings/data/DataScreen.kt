@@ -1,7 +1,6 @@
 package com.callbackdev.thatstheword.feature.settings.data
 
 import android.icu.text.ListFormatter
-import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
@@ -41,6 +40,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -60,11 +60,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.callbackdev.thatstheword.core.data.DataContents
+import com.callbackdev.thatstheword.core.designsystem.components.Announcer
 import com.callbackdev.thatstheword.core.designsystem.components.Eyebrow
 import com.callbackdev.thatstheword.core.designsystem.components.PageGroup
 import com.callbackdev.thatstheword.core.designsystem.components.PageTopBar
 import com.callbackdev.thatstheword.core.designsystem.components.arrive
 import com.callbackdev.thatstheword.core.designsystem.components.inkButtonColors
+import com.callbackdev.thatstheword.core.designsystem.components.rememberVoice
 import com.callbackdev.thatstheword.core.designsystem.icons.GameIcons
 import com.callbackdev.thatstheword.core.designsystem.theme.FeedbackColors
 import com.callbackdev.thatstheword.core.designsystem.theme.RIGHT_PLACE_CORNER_PERCENT
@@ -77,9 +79,8 @@ import com.callbackdev.thatstheword.core.designsystem.theme.pageGutter
 import com.callbackdev.thatstheword.core.designsystem.theme.reducedMotion
 import com.callbackdev.thatstheword.core.designsystem.theme.rightPlaceRim
 import com.callbackdev.thatstheword.core.designsystem.theme.tabular
+import com.callbackdev.thatstheword.core.designsystem.words.onDate
 import com.callbackdev.thatstheword.feature.settings.R
-import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 
 /** What the page's buttons ask for: the file pickers are the page's, their answers the view model's. */
 @Immutable
@@ -120,11 +121,17 @@ fun DataScreen(state: DataUiState, onBack: () -> Unit, actions: DataActions, mod
                 .fillMaxSize()
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Vertical)),
         ) {
+            // What a copy came to is told as its card comes (PLANNING.md §7.7).
+            val voice = rememberVoice()
+            val cameTo = state.outcome?.let { outcomeText(it) }
+            val atStart = remember { state.outcome }
+            LaunchedEffect(state.outcome) { if (state.outcome != atStart) voice.tell(cameTo) }
             PageTopBar(
                 title = stringResource(R.string.data_title),
                 backLabel = stringResource(R.string.data_back),
                 onBack = onBack,
             )
+            Announcer(voice)
             Column(
                 Modifier
                     .fillMaxSize()
@@ -325,7 +332,7 @@ private fun ActionCard(
 
 /**
  * What the last copy came to: a copy saved (where, and what it holds), a copy back, or why not.
- * A polite live region, so TalkBack says it once; put away by its cross.
+ * Told to TalkBack by the page's voice; put away by its cross.
  */
 @Composable
 private fun OutcomeCard(outcome: DataOutcome, onDismiss: () -> Unit) {
@@ -368,8 +375,7 @@ private fun OutcomeCard(outcome: DataOutcome, onDismiss: () -> Unit) {
             style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier
                 .weight(1f)
-                .padding(vertical = 8.dp)
-                .semantics { liveRegion = LiveRegionMode.Polite },
+                .padding(vertical = 8.dp),
         )
         IconButton(onClick = onDismiss) {
             Icon(GameIcons.Clear, contentDescription = stringResource(R.string.data_close))
@@ -420,7 +426,7 @@ private fun outcomeText(outcome: DataOutcome): String = when (outcome) {
  */
 @Composable
 private fun RestoreDialog(preview: RestorePreview, here: DataContents, onRestore: () -> Unit, onDismiss: () -> Unit) {
-    val saved = longDate(preview.savedOn)
+    val saved = onDate(preview.savedOn, withYear = true)
     val holds = if (preview.contents.isEmpty) {
         stringResource(R.string.data_confirm_holds_choices, saved)
     } else {
@@ -473,15 +479,6 @@ private fun contentsWords(contents: DataContents): String {
         }
     }
     return remember(parts, locale) { ListFormatter.getInstance(locale).format(parts) }
-}
-
-/** "13 November 2026", in the locale's own order. */
-@Composable
-private fun longDate(date: LocalDate): String {
-    val locale = LocalConfiguration.current.locales[0]
-    return remember(date, locale) {
-        DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, "dMMMMy"), locale).format(date)
-    }
 }
 
 /** What the tests find the page's parts by. */

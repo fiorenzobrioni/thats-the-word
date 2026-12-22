@@ -25,8 +25,8 @@
     <string name="notebook_kept">Kept by hand</string>
     <string name="notebook_form_of">A form of %1$s.</string>
     <plurals name="notebook_times">
-        <item quantity="one">Met once, on %2$s.</item>
-        <item quantity="other">Met %1$d times since %2$s.</item>
+        <item quantity="one">Met once, %2$s.</item>
+        <item quantity="other">Met %1$d times %2$s.</item>
     </plurals>
     <!-- A word's row, opened or not, as TalkBack says it. -->
     <string name="notebook_opened">Open</string>
@@ -44,7 +44,7 @@
     <string name="notebook_review_play">Review</string>
     <!-- Where a word stands in its review, in its opened row. -->
     <string name="notebook_review_word_due">To review.</string>
-    <string name="notebook_review_word_on">Back for review on %1$s.</string>
+    <string name="notebook_review_word_on">Back for review %1$s.</string>
     <!-- The second filter: the words by how they were met. -->
     <string name="notebook_kind_all">All</string>
     <string name="notebook_kind_missed">Missed</string>
@@ -59,6 +59,6 @@
     <string name="notebook_dictionary">In the dictionary</string>
     <string name="notebook_dictionary_line">Words of the game that are not in your notebook yet.</string>
     <string name="notebook_none_yours">None of your words matches.</string>
-    <string name="notebook_add">Add to the notebook</string>
+    <string name="notebook_add_button">Add to the notebook</string>
     <string name="notebook_add_word">Add %1$s to the notebook</string>
 </resources>

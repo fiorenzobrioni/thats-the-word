@@ -1,6 +1,7 @@
 package com.callbackdev.thatstheword.core.testing
 
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -29,25 +30,37 @@ import kotlin.math.roundToInt
  *   first lines, opened by a touch) says so by its `maxLines` and `TextOverflow.Ellipsis`, and
  *   TalkBack still reads it whole.
  *
+ * - **Nothing said of what is not**: a button says "selected" when it is, and nothing when it is
+ *   not. One of a choice (a tab, a radio button, a switch) says both; a key or a day of a month
+ *   would have "not selected" read before its own words, at every one of them.
+ *
+ * - **Nothing covered**: no words on screen lie whole under what is drawn after them, where the
+ *   phone does not give them to TalkBack at all.
+ *
  * Contrast is the theme's, pinned by `ContrastTest` in `:core:designsystem`. A control cut by the
  * edge of a scrolling list is measured when it is scrolled into view, as the Scanner does.
  *
  * Targets packed on purpose are exempt from the size, and only from it, marked with
- * [DENSE_TARGETS_TAG] (none yet). Each is still its own labelled node, reached one by one by
- * swiping in TalkBack.
+ * [DENSE_TARGETS_TAG] (the keyboard, the calendar's days). Each is still its own labelled
+ * node, reached one by one by swiping in TalkBack.
  */
 fun SemanticsNodeInteractionsProvider.assertAccessible() {
     val problems = mutableListOf<String>()
     // Every window: the page, and a dialog or a menu over it.
     for (root in onAllNodes(isRoot()).fetchSemanticsNodes()) {
         val controls = mutableListOf<Control>()
-        fun visit(node: SemanticsNode, dense: Boolean, ancestors: List<Int>) {
+        fun visit(node: SemanticsNode, dense: Boolean, ancestors: List<Int>, viewport: Rect?) {
             val inDense = dense || node.config.getOrNull(SemanticsProperties.TestTag) == DENSE_TARGETS_TAG
-            controlOf(node, inDense, ancestors, order = controls.size)?.let { controls += it }
-            node.children.forEach { visit(it, inDense, ancestors + node.id) }
+            controlOf(node, inDense, ancestors, order = controls.size, viewport)?.let { controls += it }
+            notSelected(node)?.let { problems += it }
+            val scrolls = SemanticsProperties.VerticalScrollAxisRange in node.config ||
+                SemanticsProperties.HorizontalScrollAxisRange in node.config
+            val inside = if (scrolls) node.boundsInRoot.let { viewport?.intersect(it) ?: it } else viewport
+            node.children.forEach { visit(it, inDense, ancestors + node.id, inside) }
         }
-        visit(root, dense = false, ancestors = emptyList())
+        visit(root, dense = false, ancestors = emptyList(), viewport = null)
         problems += problemsOf(controls)
+        problems += root.coveredWords().map { "«${it.take(TEXT_IN_MESSAGE)}» is covered: TalkBack never reads it" }
     }
     // Every text of its own, unmerged: a button's label is cut as surely as a paragraph.
     for (root in onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes()) {
@@ -75,7 +88,13 @@ private class Control(
     fun apartFrom(other: Control) = id != other.id && id !in other.ancestors && other.id !in ancestors
 }
 
-private fun controlOf(node: SemanticsNode, dense: Boolean, ancestors: List<Int>, order: Int): Control? {
+private fun controlOf(
+    node: SemanticsNode,
+    dense: Boolean,
+    ancestors: List<Int>,
+    order: Int,
+    viewport: Rect?,
+): Control? {
     val config = node.config
     if (SemanticsActions.OnClick !in config || SemanticsProperties.Disabled in config) return null
     if (SemanticsProperties.HideFromAccessibility in config) return null
@@ -87,15 +106,20 @@ private fun controlOf(node: SemanticsNode, dense: Boolean, ancestors: List<Int>,
     // Cut by a list's edge: measured once scrolled into view, not here, and only its visible
     // part stands next to the others (a row scrolled under a top bar is not beside its buttons).
     val clipped = bounds.width < node.size.width - 1 || bounds.height < node.size.height - 1
+    // Whole, and so near the list's edge that its widened area is cut by it: measured further in, too.
+    val touch = node.touchBoundsInRoot
+    val atEdge = viewport != null && (touch.top < viewport.top - 1 || touch.bottom > viewport.bottom + 1)
     return Control(
         id = node.id,
         ancestors = ancestors,
         label = labelOf(node),
-        area = if (clipped) bounds else node.touchBoundsInRoot,
+        // A touch outside a scrolling list's edge never reaches what is in it: the widened area of
+        // a row just under a top bar stops at the list's edge, as Compose's hit test does.
+        area = if (clipped) bounds else node.touchBoundsInRoot.let { viewport?.intersect(it) ?: it },
         bounds = bounds,
         order = order,
         pxPerDp = node.layoutInfo.density.density,
-        measured = !dense && !clipped,
+        measured = !dense && !clipped && !atEdge,
     )
 }
 
@@ -156,6 +180,14 @@ private fun problemsOf(controls: List<Control>): List<String> {
         }
     }
     return problems
+}
+
+/** A button that tells the phone it is not selected, which reads it out. */
+private fun notSelected(node: SemanticsNode): String? {
+    val role = node.config.getOrNull(SemanticsProperties.Role)
+    val button = role == Role.Button || role == null
+    if (!button || node.config.getOrNull(SemanticsProperties.Selected) != false) return null
+    return "«${labelOf(node).take(TEXT_IN_MESSAGE)}» is read as not selected"
 }
 
 /** A text laid out in less room than it needs, unless it ends in an ellipsis on purpose. */

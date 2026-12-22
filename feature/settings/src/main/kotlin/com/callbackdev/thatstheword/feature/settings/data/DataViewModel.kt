@@ -115,8 +115,9 @@ class DataViewModel @Inject constructor(
     private val outcome = MutableStateFlow<DataOutcome?>(null)
     private val preview = MutableStateFlow<RestorePreview?>(null)
 
-    val state: StateFlow<DataUiState> = combine(backups.contents, task, outcome, preview, ::DataUiState)
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), DataUiState())
+    /** Null until what the phone holds is counted: a page drawn before would say it holds nothing. */
+    val state: StateFlow<DataUiState?> = combine(backups.contents, task, outcome, preview, ::DataUiState)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MILLIS), null)
 
     /** The name the system's file picker offers, dated today. */
     fun fileName(): String = BackupCodec.fileName(backups.today())

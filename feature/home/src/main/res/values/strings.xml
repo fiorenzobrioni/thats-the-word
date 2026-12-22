@@ -49,11 +49,6 @@
     <string name="home_progress_open">See your progress</string>
     <string name="home_streak_keep">Find today’s word to keep it going.</string>
     <string name="home_streak_none">No streak running. Find a word on its own day, and one begins.</string>
-    <!-- The same, for TalkBack: "A streak of 4 days". -->
-    <plurals name="home_streak_description">
-        <item quantity="one">A streak of %d day</item>
-        <item quantity="other">A streak of %d days</item>
-    </plurals>
 
     <!-- The calendar of the dailies, the archive (VISION §8). -->
     <string name="home_calendar_eyebrow">The calendar</string>

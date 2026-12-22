@@ -33,6 +33,7 @@
 - **Built**: Phase 12, version 1.2's second variant, Several grids (15 Dec 2026; §4.14, the database's version 5): built on Open 32's proposals, which the owner took. Its look on a phone, with TalkBack, the keys' corners and its attempts felt by playing are still to be had.
 - **Built**: Phase 13, version 1.2's third variant, variable length (18 Dec 2026; §4.7, no migration): built on Open 39's proposals, which the owner took after the attempts were measured again at the owner's doubt (six, and seven for a four-letter word), with Open 40 to 42. Free play's letters, four to seven, each game language its own and five alone until chosen, as four grids in small on the start page and in Settings (§7.14); a long word's row whole on a phone; a new word saying its length first (§7.4, §7.7); Translate following the letters (§4.10); the progress page by letters and the fifth milestone, «Every length» (§7.15); the guide's chapter (§7.10). Its look on a phone, with TalkBack, and its attempts felt by playing (Translate's four at seven letters first) are still to be had.
 - **Built**: Phase 14, the notebook completed (20 Dec 2026; Open 43, its proposals taken; the database's version 6): a word taken out and brought back, the review seen in the notebook and ended for a word learned (§4.11), the filters by how a word was met, the notebook as a table from Your data, a search beyond the notebook among the solutions. Its look on a phone, with TalkBack, is still to be had.
+- **Built**: Phase 15, everything looked at again as one app (22 Dec 2026): the page's voice, so that TalkBack says how a game ended, the first game's lessons, a milestone; whole games and the whole app walked by what it hears; every string read again in the three languages; the schedules pinned. Its look on a phone is still to be had.
 - **Next**: Phase 9, the 1.0.0 release on GitHub, when the owner asks for it (§15, 14 Dec 2026). What is still open (§15) is needed by the phases it names.
 - **Later, and optional**: Google Play, F-Droid (§11).
 
@@ -387,7 +388,7 @@ Phase 1 measured the coverage of each pair on the solutions, and a sample of 50 
 
 ### 6.5 The daily schedule, frozen
 
-Per language, the list of the dailies' words in order, written by the script from the Base and Intermediate solutions, shuffled with a recorded seed, at least ten years long. It is **append-only** (VISION §10): the script reads the committed file, refuses to change any entry already there, and only adds at its end. A day's word that later leaves the solutions or the daily's levels keeps its day and its glossary entry (the report names it); the build stops if a day's word is no longer accepted as a guess, since its day could not be won: the rule that refused it is read again, never the schedule edited (§15, 15 Dec 2026). (Written anew before 1.0, each time the rules changed: the owner, §15, 14 Nov and 15 Dec 2026; no player had a daily yet.) It stores the words themselves (their key forms), not indices into a list that a later source could reorder. It is not plain text, so a glance at the repository spoils nothing; a determined reader can always decode it (the code is open), which is accepted: nobody is competing.
+Per language, the list of the dailies' words in order, written by the script from the Base and Intermediate solutions, shuffled with a recorded seed, at least ten years long. It is **append-only** (VISION §10): the script reads the committed file, refuses to change any entry already there, and only adds at its end. A day's word that later leaves the solutions or the daily's levels keeps its day and its glossary entry (the report names it); the build stops if a day's word is no longer accepted as a guess, since its day could not be won: the rule that refused it is read again, never the schedule edited (§15, 15 Dec 2026). (Written anew before 1.0, each time the rules changed: the owner, §15, 14 Nov and 15 Dec 2026; no player had a daily yet.) It stores the words themselves (their key forms), not indices into a list that a later source could reorder. It is not plain text, so a glance at the repository spoils nothing; a determined reader can always decode it (the code is open), which is accepted: nobody is competing. `ScheduleContractTest` (`:core:words`; Phase 15) pins the first 3,654 days of each language by a checksum: from 1.0.0 a value there is never written again; a schedule made longer passes.
 
 ### 6.6 What ships, and how it is read
 
@@ -404,6 +405,8 @@ Every length from 3 to 8 is built with the same rules, measured in the report's 
 ### 7.1 The family's language, and where a game departs
 
 The family's design system, copied (ADR 0002): the generated dresses (Paper and Vivid; **Paper is the one a new player finds**, `AppPalette.DEFAULT`, where the family's default is Vivid: the owner, §15, 17 Dec 2026, «The warm dress by default»), Google Sans, Inter or the phone's sans, the shapes, the springs, the page gutter, the accessibility checks; one sentence before a number; every number with the line that says what it means; no dead control. A game departs where it must (VISION §12): capitals with wide tracking for the name and the short lines above a title (`wordmark`, `eyebrow`), tiles, a keyboard, livelier springs for the game's moments (`ThatsTheWordMotion.playful`), sound, and colours of its own for the feedback that never follow the dress or the wallpaper. And, from the premium pass (the owner, §15, 17 Dec 2026; ADR 0007): what is played with has a thickness (the tiles and the keys, §7.2, §7.3), where the family's pages are flat, and the start page is ordered around its one thing to do (§7.11); and the app's own colour is spent inside it, on very little (§7.12); and a word and its meaning are set in a face of their own, a serif (§7.13).
+
+**A date inside a sentence** comes with its article, as one piece (`onDate()`, `sinceDate()` in `:core:designsystem`'s `words/`; Phase 15): "on 9 January", "il 9 gennaio", "el 9 de enero"; "since", "dal", "desde el". Italian elides it before the 8th and the 11th, "l'8 gennaio", "dall'11 gennaio", so those two days have strings of their own. One o'clock has its own too, in the reminder's line: "all'1:00", "a la 1:00".
 
 ### 7.2 The feedback: colour and shape together (the owner's direction, 12 Nov 2026)
 
@@ -458,7 +461,11 @@ Without the word, in the app's own format, from a sheet that shows the picture a
 
 ### 7.7 Accessibility (VISION §12)
 
-TalkBack reads a row as one sentence ("Row 2: C, elsewhere; A, right place; …"), a key with its letter and mark, the reveal's result once it ends (a polite live region), and every refusal. The row being typed says where the player stands and reads back what is typed, as a text field does (a polite live region: "Row 3 of 6: type a word", "Row 3 of 6, typing: C A"). Every page has a heading on its first screen, for TalkBack's headings navigation. **A free word's heading says its grid's shape** whenever the letters chosen are not five alone, and for a word of another length whatever they are now (`FreePlay.saysShape`): «Free play. A word of seven letters. Six attempts.» / «Gioco libero. Una parola di sette lettere. Sei tentativi.» / «Juego libre. Una palabra de siete letras. Seis intentos.», **and a Translate word's by the same rule**, «Translate. A word of seven letters. Four attempts.» / «Traduci. Una parola di sette lettere. Quattro tentativi.» / «Traduce. Una palabra de siete letras. Cuatro intentos.», the numbers in words, what the eye is told by the first row arriving (§7.4) and by the grid itself; nothing is added to what is seen. Text at twice its size: the pages scroll, the tiles keep their drawing (their letters are sized by the tile). The choices of a track (`ChoiceSegments`) go one under the other where a word would not stand whole in its share of the row: a word is never broken in two. An open foldable shows a centred column. Every screen's tests run `assertAccessible()` and `walkPage()` (`:core:testing`).
+TalkBack reads a row as one sentence ("Row 2: C, elsewhere; A, right place; …"), a key with its letter and mark. The row being typed says where the player stands and reads back what is typed, as a text field does (a polite live region: "Row 3 of 6: type a word", "Row 3 of 6, typing: C A").
+
+**The page's voice** (`Voice`, `Announcer` in `:core:designsystem`; Phase 15) tells the rest, a sentence at a time and in the order it comes: a row's marks once the reveal ends, every refusal (the same one twice, twice), a hint and what it shows, the guided game's lessons, each after the row that teaches it, how the game ended («That's the word.»; «Not this time.», then «The word: heart»; a set's grids found), a milestone; in Your data what a copy came to, in the notebook a word taken out. It speaks from three 1 dp nodes that stay, side by side, in turn: the phone looks at a page's words every 100 ms and TalkBack speaks a polite live region **whose words changed**, so a node that appears with its words is never heard, and one lying whole under others is not given to it at all. So **nothing that appears with its words is a live region of its own**, and the voice stands over the page, not in what scrolls.
+
+A button says that it is selected, never that it is not; nothing with words lies whole under others (`assertAccessible()` fails on both). Every page has a heading on its first screen, for TalkBack's headings navigation. **A free word's heading says its grid's shape** whenever the letters chosen are not five alone, and for a word of another length whatever they are now (`FreePlay.saysShape`): «Free play. A word of seven letters. Six attempts.» / «Gioco libero. Una parola di sette lettere. Sei tentativi.» / «Juego libre. Una palabra de siete letras. Seis intentos.», **and a Translate word's by the same rule**, «Translate. A word of seven letters. Four attempts.» / «Traduci. Una parola di sette lettere. Quattro tentativi.» / «Traduce. Una palabra de siete letras. Cuatro intentos.», the numbers in words, what the eye is told by the first row arriving (§7.4) and by the grid itself; nothing is added to what is seen. Text at twice its size: the pages scroll, the tiles keep their drawing (their letters are sized by the tile). The choices of a track (`ChoiceSegments`) go one under the other where a word would not stand whole in its share of the row: a word is never broken in two. An open foldable shows a centred column. Every screen's tests run `assertAccessible()` and `walkPage()` (`:core:testing`).
 
 ### 7.8 The home-screen card (Phase 7b; the owner, §15, Open 15)
 
@@ -683,6 +690,18 @@ Built before the 1.0.0 release, as Phases 10 to 13 were. The notebook as the pla
 
 **Acceptance (a phone's):** a word taken out and brought back, by touch and with TalkBack; the review opened from the notebook; a word marked as known and reviewed again; the file opened in a spreadsheet and in a flashcard app; a word found by the search and added; the three interface languages.
 
+### Phase 15 — Everything, looked at again as one app (the owner, §15, 22 Dec 2026)
+
+What the twin's last phase was for it: no new way to play, every page and every sentence looked at again as one app, now that Phases 10 to 14 have put five ways to play beside the day's word since Phase 8's pass. Compared point by point in §15, 22 Dec 2026, «Phase 15»: what the game had already is not built again.
+
+- [x] What TalkBack hears, walked, and what the walk finds mended: the page's voice (§7.7), whole games and the whole app by it (§12)
+- [x] Every string read in the three languages, side by side, and in the three transcripts of the walk
+- [x] What is fixed for good pinned by a test: the daily schedules (§6.5)
+- [x] The welcome naming the other ways to play; whole at 360 dp in the three languages
+- [x] The README's words and pictures
+
+**Acceptance (a phone's):** TalkBack through a first game, a word missed, a milestone and a copy saved; the notebook's search with «Add to the notebook»; the welcome in Spanish on a narrow phone.
+
 ### Version 1.2 and later — the other variant (VISION §8)
 
 The lying row: its attempts tuned by playing prototypes.
@@ -699,6 +718,8 @@ As the family's: the same key, the store listing, the data safety form ("no data
 - **The words' script** has its own Python tests (folding, the expansion, the filters, the append-only schedule), and a second run must write the same bytes.
 - **Room under Robolectric.** The repositories on an in-memory database: a game saved and taken up, the unique daily, the cascade. Every migration with `MigrationTestHelper`, and an upgrade test from the first release's schema.
 - **Screens from states.** Compose UI tests draw a screen from a state, never from a database, with `assertAccessible()` and `walkPage()` (`:core:testing`), at twice the text size and on an open foldable, in the three languages where words differ in length; their screenshots land in each module's `build/screenshots` and are looked at. `assertAccessible()` checks a finger's targets, every control's label and, from Phase 8, that no text is cut by the room it was given (a text that ends in an ellipsis says so by its `maxLines`); `walkPage()` also wants a heading on the page's first screen. The checks have their own tests (`AccessibilityChecksTest`).
+- **What TalkBack hears, walked** (Phase 15). `TalkBack` (`:core:testing`) writes down what the phone would speak of a page as it is played, and reads a page as a swipe does. `GameTalkBackTest` plays whole games by it, the guided one, a daily missed, a foreign word with a hint, a free word left, two grids. `WholeAppTalkBackTest` (`:app`) opens the real activity on the real graph, on a phone where the app is new, and goes from the first run into a foreign language to the end of every way to play, then through every other page, in the three languages, one of them on a 360 dp phone: the doors between the pages, which the tests of one page do not open. It plays the day it runs on, its words read in the phone's own database, and writes what is read to `app/build/talkback`: read it after a change of words.
+- **A resource's name is one module's** (`ResourceNamesTest`, `:app`; Phase 15). The app merges every module's resources and of two of a name keeps one, for both, without a word; a module's own tests read its own.
 - **On a device**, for what only a device can say: the motion at the phone's refresh rate, the haptics, the sounds and silent mode, TalkBack through a whole game, a backup restored on a clean install.
 
 ---
@@ -873,3 +894,32 @@ The log of 12 and 13 November 2026, with Phases 0, 1 and 2, is archived in `docs
 - **`ChoiceSegments` measures its widest word** and, where it would not stand whole in its share of the row, lays the choices one under the other, all of one height, on a track of 24 dp corners (half a choice's least height); the chosen one's ink slides down it as it slides along the row. Where every word fits, nothing changes: a choice of several words still wraps between them («As the phone»).
 - **The ink is drawn by the track** at an animated position, no longer a box placed after a first measure: it no longer slides in from the first choice when a page opens, and it follows the layout's direction.
 - Drawn so at twice the text size: the game language in Settings (English) and three modes on the progress page (Spanish). `ChoiceSegmentsTest` holds it: one under the other, equal, each on one line.
+
+### 22 Dec 2026 — Phase 15: everything, looked at again as one app (owner: "qui una fase di rifinitura come la fase 6 di That's the number è stata fatta? Fai un controllo e se manca qualcosa per rifinite Word come è stato fatto in Number fallo.")
+
+- **The answer**: in part. Phase 8 (13 Nov 2026) was the game's polish (accessibility, the Baseline Profile, the README's pictures), and the premium pass (17 Dec 2026) put the start page in order; but Phases 10 to 14 came after the first, and nothing had looked at the app whole since.
+- **Compared with the twin's last phase, point by point**:
+
+| The twin's | Here |
+|---|---|
+| The other games near the top of the start page | Had: the ways to play as rows of one group (§7.11) |
+| A first game saying its rules | Had: the guided game, the Ladder's line, Several grids'; **but TalkBack never heard the guided game's** |
+| The words the first run was left with | **Missing**: the welcome spoke of the day's word alone |
+| The levels judged by the hand | The owner's: the attempts of Phases 11 to 13, still open in §11 |
+| The Baseline Profile, the README's pictures drawn by tests | Had, from Phase 8; the profile names packages, and covers what came after |
+| What is fixed for good, each thing with its test | **Missing** for the daily schedules: the script refuses to change them, no test did |
+| The whole app read in the three languages and walked by what TalkBack hears | **Missing** |
+
+- **Found, and mended**:
+  - **TalkBack never heard how a game ended**, nor the word that was missed, nor a milestone, nor any lesson of the guided first game, since Phases 3, 5 and 7: each was a live region that appears with its words, or none at all, and the phone does not speak those. The same refusal twice was heard once. They are told now by the page's voice (§7.7), the twin's; so are a copy saved or refused in Your data, and a word taken out of the notebook. Phase 8's TalkBack on the phone had passed (19 Dec 2026): what is not said is easily missed by ear.
+  - **«Add %1$s to the notebook»**, written so, on the button of the notebook's search (Phase 14), in the app and in no test: the end card had a string of the same name, and the app keeps one of the two. The marks' words of Settings had taken the game's place the same way («not in the word» for «absent»). Renamed, and `ResourceNamesTest` refuses two modules' name.
+  - **The welcome cut «PALABRA»**: on a 360 dp phone the seventh tile was a sliver. The tiles take the width there is.
+  - **Italian dates on the 8th and the 11th** («il 8 gennaio», «dal 11 gennaio») in the notebook, on the progress page and in the question before a restore; **one o'clock** in the reminder's line («alle 1:00», «a las 1:00») (§7.1).
+  - **Your data said «Nothing yet»** for a moment as it opened, to a phone full of games: drawn before it had counted. It waits now.
+  - **The streak was read twice**: «A streak of 1 day, day in a row…». The figure and its line are one sentence.
+  - **«taccuino»** in Settings, where the page is «Quaderno»; «mancata» in the Italian guide, where every page says «sfuggita».
+- **The welcome's first promise** ends «And after it, other ways to play.» / «E dopo, altri modi di giocare.» / «Y después, otras formas de jugar.», the words over the start page's list. For the owner to see, as every sentence here.
+- **The schedules pinned**: the first 3,654 days of each language, by a checksum read twice, by the app's decoder and by `tools/words/`' own; no word is written in the test.
+- **Not touched**: the attempts of the Ladder, Several grids and free play's lengths, which wait for the owner's playing (§11); the README's choice of pictures (§15, 18 Dec 2026: 1.2's are chosen at its release). Six of its nine were drawn again: a pixel moved, nothing they say.
+- **Tested**: `GameTalkBackTest`, `WholeAppTalkBackTest`, `ResourceNamesTest`, `ScheduleContractTest`, `DatesTest`, `AccessibilityChecksTest`'s three, the welcome at 360 dp in the three languages, the voice in the notebook's and Your data's tests. Every gate passes: formatting, permissions, 830 tests, lint, and the minified APK builds.
+- **The version stays 0.2.0**: the versions here are not a phase's; nothing is tagged.

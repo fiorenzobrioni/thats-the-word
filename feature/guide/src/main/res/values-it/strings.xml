@@ -48,11 +48,11 @@
     <string name="guide_today_date_title">Una parola appartiene al suo giorno</string>
     <string name="guide_today_date_body">Una parola cominciata prima di mezzanotte e finita dopo è del giorno prima.</string>
     <string name="guide_today_calendar_title">Il calendario</string>
-    <string name="guide_today_calendar_body">La pagina iniziale tiene i giorni di ogni lingua: trovati, mancati, in corso, ancora da giocare. Un giorno passato si gioca quando vuoi.</string>
+    <string name="guide_today_calendar_body">La pagina iniziale tiene i giorni di ogni lingua, con la parola trovata, sfuggita, in corso o ancora da giocare. Un giorno passato si gioca quando vuoi.</string>
     <string name="guide_today_practice_title">Di nuovo, per esercizio</string>
     <string name="guide_today_practice_body">Un giorno già finito si può rigiocare. Non conta da nessuna parte: il giorno tiene il suo primo risultato.</string>
     <string name="guide_today_streak_title">La serie</string>
-    <string name="guide_today_streak_body">I giorni di fila di una lingua con la parola trovata nel suo giorno, aiuti o no. Una parola del giorno mancata la chiude subito. Un giorno recuperato dopo dal calendario conta nelle statistiche, mai nella serie.</string>
+    <string name="guide_today_streak_body">I giorni di fila di una lingua con la parola trovata nel suo giorno, aiuti o no. Una parola del giorno sfuggita la chiude subito. Un giorno recuperato dopo dal calendario conta nelle statistiche, mai nella serie.</string>
 
     <string name="guide_free_title">Gioco libero</string>
     <string name="guide_free_p1">Finita la parola del giorno, ce n’è sempre un’altra. Il gioco libero estrae una parola al livello che scegli, e mai una che vi hai già trovato, finché il livello non si esaurisce.</string>
@@ -64,7 +64,7 @@
     <string name="guide_free_short_body">Una parola di quattro lettere ha sette tentativi, dove le altre ne hanno sei. Le parole corte stanno vicine: molte sono a una lettera l’una dall’altra, e ognuna costa un tentativo per essere scartata.</string>
     <string name="guide_free_short_caption">Un esempio: la parola da trovare è %1$s. %2$s, poi %3$s: ogni volta tre lettere al loro posto, e la parola ancora da trovare.</string>
     <string name="guide_free_left_title">Una parola lasciata</string>
-    <string name="guide_free_left_body">Una parola libera può lasciare il posto a una nuova. Se l’avevi già provata, conta come mancata e resta nel tuo quaderno.</string>
+    <string name="guide_free_left_body">Una parola libera può lasciare il posto a una nuova. Se l’avevi già provata, conta come sfuggita e resta nel tuo quaderno.</string>
 
     <string name="guide_foreign_title">Giocare in un’altra lingua</string>
     <string name="guide_foreign_p1">Scegli una lingua di gioco diversa da quella dell’app, e il gioco diventa esercizio: arrivano gli aiuti, e ogni parola viene spiegata nella tua lingua.</string>
@@ -80,9 +80,9 @@
     <string name="guide_foreign_end_body">La scheda finale dice che cosa significa la parola, e che cosa significava ognuno dei tuoi tentativi.</string>
 
     <string name="guide_notebook_title">Il quaderno</string>
-    <string name="guide_notebook_p1">Ogni parola da trovare, trovata o mancata, resta nel quaderno con il suo significato. Una parola che hai provato si aggiunge dalla scheda finale, e ogni parola si toglie dalla sua riga. Nel quaderno si cerca come in un piccolo dizionario, e si sceglie per come hai incontrato le parole; la ricerca trova anche le parole del gioco che non hai ancora incontrato, da aggiungere.</string>
+    <string name="guide_notebook_p1">Ogni parola da trovare, trovata o sfuggita, resta nel quaderno con il suo significato. Una parola che hai provato si aggiunge dalla scheda finale, e ogni parola si toglie dalla sua riga. Nel quaderno si cerca come in un piccolo dizionario, e si sceglie per come hai incontrato le parole; la ricerca trova anche le parole del gioco che non hai ancora incontrato, da aggiungere.</string>
     <string name="guide_notebook_review_title">Ripasso</string>
-    <string name="guide_notebook_review_body">In una lingua che non è la tua, le parole del quaderno tornano, da ritrovare a partire da che cosa significano: il giorno dopo, poi dopo 3, 7, 14, 30, 60 e 120 giorni. Trovata, una parola va avanti; mancata, ricomincia. Ritrovata dopo 120 giorni è imparata, e non torna più, a meno che non ti sfugga in una partita; puoi anche dire che la sai già. Al massimo venti al giorno per lingua.</string>
+    <string name="guide_notebook_review_body">In una lingua che non è la tua, le parole del quaderno tornano, da ritrovare a partire da che cosa significano: il giorno dopo, poi dopo 3, 7, 14, 30, 60 e 120 giorni. Trovata, una parola va avanti; sfuggita, ricomincia. Ritrovata dopo 120 giorni è imparata, e non torna più, a meno che non ti sfugga in una partita; puoi anche dire che la sai già. Al massimo venti al giorno per lingua.</string>
 
     <string name="guide_modes_title">Altri modi di giocare</string>
     <string name="guide_modes_p1">Nella pagina iniziale, nell’elenco sotto il calendario, con il gioco libero: qualche modo di giocare lo stesso gioco in un altro modo. Nessuno ha un calendario o una serie.</string>

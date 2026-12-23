@@ -42,7 +42,7 @@ class ReadmeScreenshots {
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val files = AssetWordFiles(context.assets)
-    private val today = LocalDate.of(2026, 11, 13)
+    private val today = LocalDate.of(2026, 12, 13)
 
     private fun entry(
         language: Language,

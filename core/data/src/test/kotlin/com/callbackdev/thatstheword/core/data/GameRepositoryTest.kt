@@ -46,8 +46,8 @@ import kotlin.random.Random
 class GameRepositoryTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val rome = ZoneId.of("Europe/Rome")
-    private var clock: Clock = Clock.fixed(ZonedDateTime.of(2026, 11, 20, 21, 30, 0, 0, rome).toInstant(), rome)
-    private val today = LocalDate.of(2026, 11, 20)
+    private var clock: Clock = Clock.fixed(ZonedDateTime.of(2026, 12, 20, 21, 30, 0, 0, rome).toInstant(), rome)
+    private val today = LocalDate.of(2026, 12, 20)
     private val lexicons = Lexicons(AssetWordFiles(context.assets))
     private lateinit var database: ThatsTheWordDatabase
 
@@ -120,9 +120,9 @@ class GameRepositoryTest {
 
     @Test
     fun `a daily started before midnight stays the earlier date's`() = runTest {
-        clock = Clock.fixed(ZonedDateTime.of(2026, 11, 20, 23, 58, 0, 0, rome).toInstant(), rome)
+        clock = Clock.fixed(ZonedDateTime.of(2026, 12, 20, 23, 58, 0, 0, rome).toInstant(), rome)
         val id = repository().dailyGame(Language.ENGLISH, today, Language.ENGLISH, hard = false)
-        clock = Clock.fixed(ZonedDateTime.of(2026, 11, 21, 0, 3, 0, 0, rome).toInstant(), rome)
+        clock = Clock.fixed(ZonedDateTime.of(2026, 12, 21, 0, 3, 0, 0, rome).toInstant(), rome)
         val game = repository().load(id)!!
         val won = game.game.submit(
             game.game.setup.solution,

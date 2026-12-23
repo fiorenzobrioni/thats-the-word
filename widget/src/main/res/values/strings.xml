@@ -129,7 +129,7 @@
     <!-- The sample word's language, a tag: another language than this one. -->
     <string name="widget_notebook_preview_language" translatable="false">it</string>
     <string name="widget_notebook_preview_word">città</string>
-    <string name="widget_notebook_preview_translations">city, town</string>
+    <string name="widget_notebook_preview_translations">city</string>
     <!-- The words' files' own meaning of the sample word, as a game's end card says it. -->
-    <string name="widget_notebook_preview_meaning">A large settlement, bigger than a town</string>
+    <string name="widget_notebook_preview_meaning">A very large and important town</string>
 </resources>

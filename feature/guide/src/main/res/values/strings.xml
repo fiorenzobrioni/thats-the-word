@@ -50,7 +50,7 @@
 
     <!-- Today's word. -->
     <string name="guide_today_title">Today’s word</string>
-    <string name="guide_today_p1">At midnight a new word begins in each language: the same for everyone who plays that language that day, numbered from the first, on 1 November 2026.</string>
+    <string name="guide_today_p1">At midnight a new word begins in each language: the same for everyone who plays that language that day, numbered from the first, on 1 December 2026.</string>
     <string name="guide_today_date_title">A word belongs to its day</string>
     <string name="guide_today_date_body">A word begun before midnight and finished after it is the earlier day’s.</string>
     <string name="guide_today_calendar_title">The calendar</string>

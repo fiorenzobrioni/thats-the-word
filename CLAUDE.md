@@ -19,13 +19,14 @@ same build and release setup, and the same visual language, from which a game de
 it must (more motion, tiles, sound). Its build and structure are Tetto's (itself Tempo's and
 Passo's).
 
-**State (20 Dec 2026): Phases 0, 1, 1b, 2, 3, 4, 5, 6, 7, 7b, 8 and 10 are done, Phases 11, 12, 13 and 14 are built**: the words (`tools/words/`,
+**State (23 Dec 2026): Phases 0, 1, 1b, 2, 3, 4, 5, 6, 7, 7b, 8 and 10 are done, Phases 11, 12, 13 and 14 are built**: the words (`tools/words/`,
 their files in `core/words/src/main/assets/words/`, their report `docs/words/README.md`) were
 rebuilt in Phase 1b with no list of words kept anywhere (the editions' labels decide,
 `tools/words/pipeline/register.py`, ADR 0005) and a whole meaning of two lines in the three
 languages for every solution, every length from 3 to 8 built and shipped (five letters are 1.0's game); their rules were
 reviewed against the sources on 15 Dec 2026 (what is refused, the kinds, the frequencies, the
-meanings: ADR 0006, PLANNING §6.2 to §6.5) and their open questions closed the same day, the owner
+meanings: ADR 0006, PLANNING §6.2 to §6.5; made anew on 23 Dec 2026, one meaning for each solution, the
+same in the three languages, every card read: ADR 0008) and their open questions closed the same day, the owner
 leaving them to the review's advice (no word of sex is a word to find; no slang of a later sense
 among a card's translations; PLANNING §15, nothing open); the game engine (`:core:domain`) reads them through `:core:words`, every PLANNING §4.9
 case tested; the game screen (`:feature:game`) plays a daily, a replay or a free word,
@@ -120,6 +121,8 @@ family's). Java 21.
   edit `core/designsystem/src/main/res/raw/sound_*.wav` by hand.
 - The words: `python3 tools/words/build.py` (`--check`: a rebuild must write the same bytes),
   tests `python3 -m unittest discover -s tools/words/tests -t tools/words`; `tools/words/README.md`.
+  `build.py choose`, `cards` and `read` make `tools/words/meanings/`, the meaning each solution has
+  (ADR 0008; run by hand, with `requirements-choose.txt`): a word is a solution once its card is read.
   Never edit its outputs by hand (`core/words/src/main/assets/words/`, `docs/words/`). Its sources
   live in a cache outside the repository and are never committed (the owner, 15 Dec 2026).
 - On a machine with no system JDK, prepend `JAVA_HOME="/c/Program Files/Android/Android Studio/jbr"`.
@@ -186,12 +189,13 @@ phase that brings its first code.
   it without its tests for every edge case in PLANNING.md §4.9. Marks are computed from the
   solution and the guesses, never stored.
 - **Dates are local dates** from an injected clock and zone; a daily belongs to the date it was
-  started on; its word is the frozen schedule's at `date − epoch + 1`. The epoch is 1 November
-  2026 (`DailyCalendar.EPOCH`, the owner's): never moved.
+  started on; its word is the frozen schedule's at `date − epoch + 1`. The epoch is 1 December
+  2026 (`DailyCalendar.EPOCH`, the owner's, 23 Dec 2026): never moved after 1.0.0.
 - **The words are generated, never hand-edited** (PLANNING §6): `tools/words/` writes every file
   from pinned, free, credited sources, the same bytes on a second run. **No list of words to
   avoid exists anywhere in the repository** (the owner, PLANNING §15, 14 Nov 2026): the editions'
-  labels keep a word out (`register.py`), the report counts and never names what they keep out,
+  labels keep a word out (`register.py`), and so does a topic's place in WordNet's tree (`topics.py`),
+  the report counts and never names what they keep out,
   and no file, test, comment or document writes such a word. **The daily schedule is
   append-only**: no entry already published is ever changed (`ScheduleContractTest` pins its days). Every source's licence is
   GPL-3.0-compatible and recorded in `licenses/README.md` and in the app's About.

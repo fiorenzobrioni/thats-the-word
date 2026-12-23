@@ -28,8 +28,8 @@ class DailyCalendarTest {
     }
 
     @Test
-    fun `the epoch is the owner's, the first of November 2026, as the words' script has it`() {
-        assertThat(DailyCalendar.EPOCH).isEqualTo(LocalDate.of(2026, 11, 1))
+    fun `the epoch is the owner's, the first of December 2026, as the words' script has it`() {
+        assertThat(DailyCalendar.EPOCH).isEqualTo(LocalDate.of(2026, 12, 1))
     }
 
     @Test

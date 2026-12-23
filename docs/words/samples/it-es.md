@@ -7,53 +7,53 @@ Read each line and mark what is wrong; the owner's go on their quality closes PL
 
 | Word | Level | Translation | Meaning |
 |---|---|---|---|
-| *aereo* | Base | avión, aéreo, aeroplano | (avión) *adjetivo* · Persona astuta, despierta, mentalmente ágil |
-| *bacio* | Intermediate | beso, ósculo | (ósculo) *sustantivo* · Caricia que se da con los labios u otras partes de la boca |
-| *bello* | Base | bello, guapo, hermoso | (bello) *adjetivo* · Agradable a los sentidos |
-| *buffo* | Intermediate | antojadizo *(single)* | (antojadizo) *adjetivo* · Que constantemente tiene antojos o quiere conseguir muchas cosas |
-| *burro* | Intermediate | mantequilla, manteca | (mantequilla) *sustantivo* · Producto alimenticio obtenido a partir de la crema de leche |
-| *causa* | Base | causa, pleito, litigio | (causa) *sustantivo* · Origen de un evento o acción |
-| *chilo* | Intermediate | quilo, kilo | (kilo) *sustantivo* · Apócope de kilogramo |
-| *coppa* | Intermediate | copa | (copa) *sustantivo* · Vaso que se alarga en un pie fino con base ancha, para beber |
-| *corso* | Base | corso | (corso) *sustantivo* · Campaña náutica que se hace con el fin de perseguir naves piratas o enemigas |
-| *cotto* | Intermediate | cocido | (cocido) *adjetivo* · Cocinado, hervido en agua |
-| *crema* | Intermediate | crema | (crema) *sustantivo* · Parte lipídica de la leche |
-| *dente* | Intermediate | diente | (diente) *sustantivo* · Estructura compleja de varias capas de tejido |
-| *epica* | Intermediate | épica *(single)* | (épica) *sustantivo* · Género literario dentro del cual se clasifican las obras |
-| *fatto* | Base | hecho | (hecho) *adjetivo* · Se dice de lo que ha alcanzado su nivel de maduración, o que ya está completo, terminado |
-| *gemma* | Intermediate | yema, gema | (yema) *sustantivo* · Embrión del brote de un vegetal, que dará origen a una ramita |
-| *grido* | Intermediate | grito *(single)* | (grito) *sustantivo* · Emisión intensa de voz que expresa una gran emoción o dolor |
-| *lieto* | Intermediate | chocho, feliz | (chocho) *adjetivo* · Sumamente contento o satisfecho |
-| *lieve* | Intermediate | leve | (leve) *adjetivo* · De escasa importancia |
-| *mamma* | Base | mamá | (mamá) *sustantivo* · Mujer con quien alguien tiene una relación filial, especialmente si fue engendrado por ella |
-| *metro* | Intermediate | metro, subte | (subte) *sustantivo* · Sistema ferroviario subterráneo de transporte de pasajeros |
-| *notte* | Base | noche | (noche) *sustantivo* · Tiempo entre dos días que coincide con el momento durante el cual el sol no da su luz |
-| *ovale* | Intermediate | óvalo | (óvalo) *sustantivo* · Figura plana formada por una curva diferenciable |
-| *pasta* | Base | amasadura *(single)* | (amasadura) *sustantivo* · Proceso o acción de amasar |
-| *patto* | Intermediate | pacto | (pacto) *sustantivo* · Acuerdo o tratado entre personas o entidades en donde se comprometen a cumplir lo estipulado |
-| *razza* | Base | raya, raza | (raya) *sustantivo* · Cualquiera de más de cuatrocientas especies de peces cartilaginosos |
-| *serio* | Base | serio | (serio) *adjetivo* · Que se comporta con gravedad y circunspección |
-| *sesto* | Intermediate | sexto | (sexto) Que ocupa el puesto siguiente al quinto en una serie ordenada |
-| *sonno* | Intermediate | sueño | (sueño) *sustantivo* · Estado de tener ganas de dormir |
-| *tardo* | Intermediate | remolón *(single)* | (remolón) *adjetivo* · Que rehúye o retarda el trabajo o la responsabilidad |
-| *terza* | Base | tercia *(single)* | (tercia) *sustantivo* · Llámase así al madero que tiene un pie de ancho |
-| *tondo* | Intermediate | circular *(single)* | (circular) *adjetivo* · Que tiene forma de círculo o que pertenece al círculo |
-| *unire* | Intermediate | unir | (unir) *verbo* · Poner varias cosas conformando un todo |
-| *unità* | Base | unidad | (unidad) *sustantivo* · Medida estándar de una cantidad |
-| *viola* | Intermediate | violeta, viola | (violeta) *adjetivo* · Color azul rojizo o púrpura azulado |
-| *vitto* | Intermediate | manutención | (manutención) *sustantivo* · Acción o efecto de mantener o de mantenerse |
-| *ambra* | Advanced | ámbar *(single)* | (ámbar) *sustantivo* · Resina vegetal fosilizada proveniente principalmente de restos de coníferas y algunas angiospermas |
-| *anice* | Complete | anís | (anís) *sustantivo* · Planta herbácea de la familia de las umbelíferas |
-| *atomo* | Advanced | átomo | (átomo) *sustantivo* · Partícula más pequeña posible de un elemento químico que conserva su identidad o sus propiedades |
+| *aereo* | Base | avión | (avión) *sustantivo* · Vehículo con alas, que vuela |
+| *bacio* | Intermediate | beso | (beso) *sustantivo* · Gesto de amor o de saludo que se da con los labios |
+| *basso* | Base | bajo | (bajo) *adjetivo* · De poca altura |
+| *borgo* | Intermediate | aldea *(single)* | (aldea) *sustantivo* · Pueblo con poca población y, por lo general, sin leyes propias |
+| *botto* | Intermediate | explosión *(single)* | (explosión) *sustantivo* · Liberación de energía súbita y ruidosa |
+| *calmo* | Intermediate | tranquilo *(single)* | (tranquilo) *adjetivo* · De una persona que está libre de angustia, miedo, dolor, culpa o conflictos |
+| *canto* | Base | canto | (canto) *sustantivo* · Serie de sonidos modulados de modo armonioso o rítmico por la voz humana |
+| *cinta* | Intermediate | muro *(single)* | (muro) *sustantivo* · Construcción vertical resistente que rodea y protege un espacio de los ataques enemigos |
+| *cocco* | Intermediate | cocotero *(single)* | (cocotero) *sustantivo* · Árbol que produce cocos |
+| *conte* | Base | conde | (conde) *sustantivo* · Título nobiliario que se sitúa en categoría entre el marqués y el vizconde |
+| *copia* | Base | copia *(single)* | (copia) *sustantivo* · Una cosa hecha para ser similar o idéntica a otra cosa |
+| *crisi* | Base | crisis | (crisis) *sustantivo* · Etapa crucial o momento decisivo en el transcurso de algo |
+| *curva* | Intermediate | curva *(single)* | (curva) *sustantivo* · Punto donde una carretera cambia de dirección |
+| *dolce* | Base | dulce | (dulce) *adjetivo* · Que sabe a azúcar |
+| *flora* | Intermediate | flora | (flora) *sustantivo* · Conjunto de vegetales de una zona, país o región, o de una época determinada |
+| *frode* | Intermediate | fraude | (fraude) *sustantivo* · Un engaño intencional que provoca un daño a otra persona |
+| *grave* | Base | grave | (grave) *adjetivo* · De gran importancia o con consecuencias serias |
+| *greco* | Base | griego | (griego) *adjetivo* · Que viene de Atenas o del resto de su país |
+| *largo* | Intermediate | ancho, amplio | (ancho) *adjetivo* · Que mide mucho de un lado a otro |
+| *lordo* | Intermediate | sucio *(single)* | (sucio) *adjetivo* · Se dice de lo que no está limpio |
+| *medio* | Base | mediano *(single)* | (mediano) *adjetivo* · Que está entre lo grande y lo pequeño |
+| *monte* | Base | monte | (monte) *sustantivo* · Gran elevación del terreno, más alta que una colina |
+| *norma* | Base | norma *(single)* | (norma) *sustantivo* · Conjunto de métodos de obligatorio cumplimiento para el buen desenvolvimiento en algún ámbito |
+| *nozze* | Intermediate | boda | (boda) *sustantivo* · Fiesta y ceremonia de dos personas que se casan |
+| *poeta* | Intermediate | poeta | (poeta) *sustantivo* · Persona que escribe o compone poesía |
+| *salsa* | Intermediate | salsa *(single)* | (salsa) *sustantivo* · Mezcla líquida o cremosa que da sabor a la comida |
+| *salva* | Intermediate | andanada *(single)* | (andanada) *sustantivo* · Descarga rápida y simultánea de armas de fuego |
+| *scopa* | Intermediate | escoba | (escoba) *sustantivo* · Instrumento de limpieza utilizado para remover del piso, el polvo y basura en general |
+| *sposa* | Base | esposa | (esposa) *sustantivo* · Una mujer casada; la pareja del hombre en el matrimonio |
+| *suora* | Intermediate | monja | (monja) *sustantivo* · Religiosa sujeta a una de las órdenes aprobadas por la Iglesia |
+| *tasto* | Intermediate | tecla | (tecla) *sustantivo* · Interruptor que acciona un mecanismo cuando se le presiona |
+| *tocco* | Intermediate | toque *(single)* | (toque) *sustantivo* · Acción de tocar, palpar, un objeto, persona o animal |
+| *tomba* | Intermediate | tumba | (tumba) *sustantivo* · Sitio donde se entierra o deposita un cadáver |
+| *unire* | Intermediate | unir | (unir) *verbo* · Juntarse o combinarse |
+| *usare* | Base | usar, utilizar | (usar) *verbo* · Emplear a una persona u objeto, a fin de conseguir algo |
+| *antro* | Complete | caverna *(single)* | (caverna) *sustantivo* · Cavidad de cierta profundidad que se encuentra entre las rocas o bajo tierra |
+| *arduo* | Advanced | difícil *(single)* | (difícil) *adjetivo* · Duro, costoso, complicado, no fácil, que requiere mucho trabajo o esfuerzo para poder realizarse |
 | *bacca* | Advanced | baya | (baya) *sustantivo* · Fruto pequeño y dulce, habitualmente comestible y con muchas semillas |
-| *calvo* | Advanced | pelado, calvo | (pelado) *adjetivo* · Con falta de cabello en la cabeza |
-| *cetra* | Advanced | cítara *(single)* | (cítara) *sustantivo* · Instrumento de cuerda pulsada |
-| *corvo* | Advanced | cuervo | (cuervo) *sustantivo* · Cualquiera de más de un centenar de especies de aves paseriformes |
-| *curio* | Complete | curio | (curio) *sustantivo* · Elemento químico de la tabla periódica cuyo símbolo es Cm y su número atómico es 96 |
-| *gleba* | Advanced | gleba *(single)* | (gleba) *sustantivo* · Terrón que se levanta con el arado |
-| *glifo* | Complete | glifo *(single)* | (glifo) *sustantivo* · Signo grabado o, por extensión, escrito o pintado |
-| *landa* | Advanced | pantano *(single)* | (pantano) *sustantivo* · Hondonada donde se recogen y naturalmente se detienen las aguas, con fondo más o menos cenagoso |
-| *nassa* | Complete | nasa *(single)* | (nasa) *sustantivo* · Cesta de red o mimbre, en forma de embudo, usada para la pesca |
-| *pappa* | Advanced | papilla *(single)* | (papilla) *sustantivo* · Papas que se dan a los niños, hechas por lo común con miel o azúcar |
-| *sarto* | Advanced | sastre, modista | (sastre) *sustantivo* · Persona que tiene por oficio cortar y coser trajes a la medida |
-| *tarlo* | Advanced | carcoma *(single)* | (carcoma) *sustantivo* · Insecto coleóptero muy pequeño, cuyas larvas cavan galerías en troncos secos |
+| *beige* | Advanced | beige | (beige) *adjetivo* · De color marrón claro, café claro |
+| *cesta* | Complete | cesta *(single)* | (cesta) *sustantivo* · Recipiente tejido de mimbre, esparto o material similar |
+| *dazio* | Advanced | aduana *(single)* | (aduana) *sustantivo* · El dinero recaudado en virtud de un arancel |
+| *eremo* | Complete | ermita *(single)* | (ermita) *sustantivo* · Morada de un hermitaño |
+| *fauno* | Complete | fauno *(single)* | (fauno) *sustantivo* · Dios romano de los campos y los bosques y protector de los rebaños |
+| *gambo* | Advanced | tallo | (tallo) *sustantivo* · Parte de las plantas que sostiene las hojas, flores y frutos |
+| *lembo* | Advanced | bastilla *(single)* | (bastilla) *sustantivo* · Doblez que se hace y asegura con puntadas |
+| *lemma* | Complete | lema *(single)* | (lema) *sustantivo* · Proposición ya demostrada o tomada por axioma en la prueba de un teorema |
+| *marna* | Complete | marga | (marga) *sustantivo* · Roca sedimentaria grisácea, compuesta principalmente por carbonato de calcio y arcilla |
+| *ozono* | Complete | ozono *(single)* | (ozono) *sustantivo* · Sustancia cuya molécula está compuesta por tres átomos de oxígeno |
+| *ranch* | Advanced | granja *(single)* | (granja) *sustantivo* · Establecimiento rural de producción agrícola y pecuaria |
+| *sosia* | Advanced | doble | (doble) *sustantivo* · Persona que se parece a otra al punto de poder confundirlas |

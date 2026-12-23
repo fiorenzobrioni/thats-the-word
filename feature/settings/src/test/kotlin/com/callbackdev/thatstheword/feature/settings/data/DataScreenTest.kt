@@ -52,7 +52,7 @@ class DataScreenTest {
     private var dismissed = false
 
     private val backup = Backup(
-        exportedAt = Instant.parse("2026-11-13T09:00:00Z"),
+        exportedAt = Instant.parse("2026-12-13T09:00:00Z"),
         zone = "Europe/Rome",
         appVersion = "1.0.0",
         settings = UserSettings(
@@ -110,8 +110,8 @@ class DataScreenTest {
 
     @Test
     fun `the notebook saved as a table says where, and how many words`() {
-        draw(DataUiState(contents, outcome = DataOutcome.NotebookSaved("thatstheword-notebook-2026-11-13.csv", 41)))
-        compose.onNodeWithText("Notebook saved as thatstheword-notebook-2026-11-13.csv. It holds 41 words.")
+        draw(DataUiState(contents, outcome = DataOutcome.NotebookSaved("thatstheword-notebook-2026-12-13.csv", 41)))
+        compose.onNodeWithText("Notebook saved as thatstheword-notebook-2026-12-13.csv. It holds 41 words.")
             .assertIsDisplayed()
         compose.assertAccessible()
         compose.writeScreenshot("data-notebook-saved")
@@ -128,9 +128,9 @@ class DataScreenTest {
 
     @Test
     fun `a copy saved says where, and what it holds`() {
-        draw(DataUiState(contents, outcome = DataOutcome.Saved("thatstheword-backup-2026-11-13.json", contents)))
+        draw(DataUiState(contents, outcome = DataOutcome.Saved("thatstheword-backup-2026-12-13.json", contents)))
         compose.onNodeWithText(
-            "Copy saved as thatstheword-backup-2026-11-13.json. " +
+            "Copy saved as thatstheword-backup-2026-12-13.json. " +
                 "It holds 27 games played, 41 words in the notebook and 2 milestones.",
         ).assertIsDisplayed()
         compose.onNodeWithContentDescription("Close").performClick()
@@ -158,11 +158,11 @@ class DataScreenTest {
 
     @Test
     fun `a copy is brought back only on the yes`() {
-        val preview = RestorePreview(backup, DataContents(12, 30, 1), LocalDate.of(2026, 11, 13))
+        val preview = RestorePreview(backup, DataContents(12, 30, 1), LocalDate.of(2026, 12, 13))
         draw(DataUiState(contents, preview = preview))
         compose.onNode(isDialog()).assertExists()
         compose.onNodeWithText(
-            "Saved on 13 November 2026, it holds 12 games played, 30 words in the notebook and 1 milestone.",
+            "Saved on 13 December 2026, it holds 12 games played, 30 words in the notebook and 1 milestone.",
         )
             .assertIsDisplayed()
         compose.onNodeWithText(
@@ -177,7 +177,7 @@ class DataScreenTest {
 
     @Test
     fun `an empty phone loses nothing`() {
-        val preview = RestorePreview(backup, DataContents(12, 30, 1), LocalDate.of(2026, 11, 13))
+        val preview = RestorePreview(backup, DataContents(12, 30, 1), LocalDate.of(2026, 12, 13))
         draw(DataUiState(preview = preview))
         compose.onNodeWithText("This phone holds nothing yet: nothing is lost.").assertIsDisplayed()
     }
@@ -185,10 +185,10 @@ class DataScreenTest {
     @Test
     @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
     fun `in Italian`() {
-        val preview = RestorePreview(backup, DataContents(12, 30, 1), LocalDate.of(2026, 11, 13))
+        val preview = RestorePreview(backup, DataContents(12, 30, 1), LocalDate.of(2026, 12, 13))
         draw(DataUiState(contents, preview = preview))
         compose.onNodeWithText(
-            "Salvata il 13 novembre 2026, contiene 12 partite giocate, 30 parole nel quaderno e 1 traguardo.",
+            "Salvata il 13 dicembre 2026, contiene 12 partite giocate, 30 parole nel quaderno e 1 traguardo.",
         )
             .assertIsDisplayed()
         compose.writeScreenshot("data-confirm-it")

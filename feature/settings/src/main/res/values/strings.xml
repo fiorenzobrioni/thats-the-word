@@ -198,7 +198,7 @@
     <string name="settings_credit_typefaces">Typefaces</string>
     <string name="settings_credit_typefaces_line">Google Sans by Google, Inter by Rasmus Andersson and Newsreader by Production Type, all under the SIL Open Font License 1.1.</string>
     <string name="settings_credit_words">The words</string>
-    <string name="settings_credit_words_line">Hunspell’s dictionaries, SCOWL, wordfreq and Wiktionary: free sources, each under its own licence.</string>
+    <string name="settings_credit_words_line">Hunspell’s dictionaries, SCOWL, wordfreq, Wiktionary and the wordnets: free sources, each under its own licence.</string>
 
     <!-- Licences and sources (VISION §10, PLANNING.md §6.7). -->
     <string name="licences_title">Licences and sources</string>
@@ -217,7 +217,11 @@
     <string name="licences_scowl_licence">SCOWL’s own permissive licence</string>
     <string name="licences_wordfreq_gives">How common each word is: the levels.</string>
     <string name="licences_wiktionary_gives">The solutions, their written forms, meanings and translations.</string>
-    <string name="licences_meanings_note">Meanings and translations are Wiktionary’s text, cut to a line, credited to its contributors and shared under CC BY-SA 4.0.</string>
+    <string name="licences_wordnet_gives">The meaning of each solution, the same in the three languages, and its English definitions.</string>
+    <string name="licences_wordnet_licence">WordNet’s own permissive licence</string>
+    <string name="licences_wordnet_it_gives">Italian words and definitions for those meanings.</string>
+    <string name="licences_wordnet_es_gives">Spanish words and definitions for those meanings.</string>
+    <string name="licences_meanings_note">Meanings and translations are Wiktionary’s text and the wordnets’, cut to a line and credited to their authors. Wiktionary’s are shared under CC BY-SA 4.0. For the commonest words, some are the game’s own.</string>
     <string name="licences_section_sounds">Sounds</string>
     <string name="licences_sounds">Made by the game’s own code, from a few lines of arithmetic. No recording, nothing borrowed.</string>
 
@@ -237,6 +241,12 @@
     <string name="licences_wordfreq" translatable="false">wordfreq, by Robyn Speer (3.1.1)</string>
     <string name="licences_wiktionary" translatable="false">Wiktionary, through wiktextract and kaikki.org</string>
     <string name="licences_cc_by_sa" translatable="false">CC BY-SA 4.0</string>
+    <string name="licences_wordnet" translatable="false">WordNet, by Princeton University (3.0)</string>
+    <string name="licences_multiwordnet" translatable="false">MultiWordNet, by Fondazione Bruno Kessler (1.5)</string>
+    <string name="licences_italwordnet" translatable="false">ItalWordNet, by ILC-CNR</string>
+    <string name="licences_mcr" translatable="false">Multilingual Central Repository, by the IXA group (3.0)</string>
+    <string name="licences_cc_by_3" translatable="false">CC BY 3.0</string>
+    <string name="licences_odc_by" translatable="false">Open Data Commons Attribution License 1.0</string>
     <string name="settings_font_google_sans" translatable="false">Google Sans</string>
     <string name="settings_font_inter" translatable="false">Inter</string>
 
@@ -260,7 +270,7 @@
         <item quantity="other">It holds %d words.</item>
     </plurals>
     <string name="data_csv_title">That’s The Word, the notebook on %1$s</string>
-    <string name="data_csv_credits">Meanings and translations: Wiktionary’s contributors, through wiktextract (kaikki.org), under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). They stay under that licence.</string>
+    <string name="data_csv_credits">Meanings and translations: Wiktionary’s contributors, through wiktextract (kaikki.org), under CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), and they stay under that licence; WordNet 3.0 (Princeton University), MultiWordNet and the Multilingual Central Repository (CC BY 3.0), ItalWordNet (ODC-By 1.0); some are the game’s own.</string>
     <string name="data_csv_word">Word</string>
     <string name="data_csv_language">Language</string>
     <string name="data_csv_translations">Translations</string>

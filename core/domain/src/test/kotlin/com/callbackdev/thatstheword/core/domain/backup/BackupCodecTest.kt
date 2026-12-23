@@ -27,8 +27,8 @@ import java.time.LocalTime
  * written) told apart before anything is written.
  */
 class BackupCodecTest {
-    private val day = LocalDate.of(2026, 11, 13)
-    private val at = Instant.parse("2026-11-13T09:30:00Z")
+    private val day = LocalDate.of(2026, 12, 13)
+    private val at = Instant.parse("2026-12-13T09:30:00Z")
 
     private fun daily(
         language: Language,
@@ -135,12 +135,12 @@ class BackupCodecTest {
     fun `the file reads without the app`() {
         val text = BackupCodec.encode(backup)
         assertThat(text).contains("\"format\": \"thatstheword-backup\"")
-        assertThat(text).contains("\"date\": \"2026-11-13\"")
+        assertThat(text).contains("\"date\": \"2026-12-13\"")
         assertThat(text).contains("\"guess\": \"niños\"")
         assertThat(text).contains("\"hint\": \"letter\"")
         assertThat(text).contains("\"status\": \"won\"")
         assertThat(text).contains("\"theme\": \"dark\"")
-        assertThat(BackupCodec.fileName(day)).isEqualTo("thatstheword-backup-2026-11-13.json")
+        assertThat(BackupCodec.fileName(day)).isEqualTo("thatstheword-backup-2026-12-13.json")
     }
 
     @Test
@@ -206,7 +206,7 @@ class BackupCodecTest {
         val with = backup.copy(games = backup.games + review, notebook = notebook)
         val text = BackupCodec.encode(with)
         assertThat(text).contains("\"mode\": \"review\"")
-        assertThat(text).contains("\"reviewDue\": \"2026-11-27\"")
+        assertThat(text).contains("\"reviewDue\": \"2026-12-27\"")
         val back = ok(text)
         assertThat(back).isEqualTo(with)
         assertThat(back.countedGames).isEqualTo(2)
@@ -612,7 +612,7 @@ class BackupCodecTest {
     fun `the notebook's rows are checked`() {
         assertThat(read(edited("\"timesMet\": 1", "\"timesMet\": -1"))).isEqualTo(BackupRead.Damaged)
         assertThat(
-            read(edited("\"lastMet\": \"2026-11-13\"", "\"lastMet\": \"2026-11-12\"")),
+            read(edited("\"lastMet\": \"2026-12-13\"", "\"lastMet\": \"2026-12-12\"")),
         ).isEqualTo(BackupRead.Damaged)
         val twice = backup.copy(notebook = backup.notebook + backup.notebook.first())
         assertThat(read(BackupCodec.encode(twice))).isEqualTo(BackupRead.Damaged)

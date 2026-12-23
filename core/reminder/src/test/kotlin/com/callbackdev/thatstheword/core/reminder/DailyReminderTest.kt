@@ -52,7 +52,7 @@ class DailyReminderTest {
 
     private val context: Application = ApplicationProvider.getApplicationContext()
     private val rome = ZoneId.of("Europe/Rome")
-    private var clock: Clock = at("2026-11-20T10:00")
+    private var clock: Clock = at("2026-12-20T10:00")
     private val lexicons = Lexicons(AssetWordFiles(context.assets))
     private lateinit var database: ThatsTheWordDatabase
     private lateinit var scope: CoroutineScope
@@ -119,7 +119,7 @@ class DailyReminderTest {
         reminder.reschedule()
         val alarm = alarms.scheduledAlarms.single()
         assertThat(alarm.type).isEqualTo(AlarmManager.RTC_WAKEUP)
-        assertThat(alarm.triggerAtTime).isEqualTo(millis("2026-11-20T20:00"))
+        assertThat(alarm.triggerAtTime).isEqualTo(millis("2026-12-20T20:00"))
         assertThat(alarm.allowWhileIdle).isTrue()
     }
 
@@ -128,7 +128,7 @@ class DailyReminderTest {
         turnOn(LocalTime.of(9, 0))
         reminder.reschedule()
         reminder.reschedule()
-        assertThat(alarms.scheduledAlarms.single().triggerAtTime).isEqualTo(millis("2026-11-21T09:00"))
+        assertThat(alarms.scheduledAlarms.single().triggerAtTime).isEqualTo(millis("2026-12-21T09:00"))
     }
 
     @Test
@@ -136,9 +136,9 @@ class DailyReminderTest {
         turnOn()
         reminder.reschedule()
         val lisbon = ZoneId.of("Europe/Lisbon")
-        clock = at("2026-11-20T09:00", lisbon)
+        clock = at("2026-12-20T09:00", lisbon)
         reminder.reschedule()
-        assertThat(alarms.scheduledAlarms.single().triggerAtTime).isEqualTo(millis("2026-11-20T20:00", lisbon))
+        assertThat(alarms.scheduledAlarms.single().triggerAtTime).isEqualTo(millis("2026-12-20T20:00", lisbon))
     }
 
     @Test
@@ -172,9 +172,9 @@ class DailyReminderTest {
     fun `a word not played yet is announced until midnight, and tomorrow's alarm is armed`() = runTest {
         turnOn()
         settings.setGameLanguage(Language.ITALIAN)
-        clock = at("2026-11-20T20:01")
+        clock = at("2026-12-20T20:01")
 
-        reminder.fire(dueAt("2026-11-20T20:00"))
+        reminder.fire(dueAt("2026-12-20T20:00"))
 
         val notification = theReminder()
         assertThat(notification).isNotNull()
@@ -184,37 +184,37 @@ class DailyReminderTest {
         assertThat(notification.channelId).isEqualTo(ReminderNotifications.CHANNEL_ID)
         assertThat(notification.category).isEqualTo(NotificationCompat.CATEGORY_REMINDER)
         assertThat(notification.timeoutAfter).isEqualTo(Duration.ofMinutes(3 * 60 + 59).toMillis())
-        assertThat(alarms.scheduledAlarms.single().triggerAtTime).isEqualTo(millis("2026-11-21T20:00"))
+        assertThat(alarms.scheduledAlarms.single().triggerAtTime).isEqualTo(millis("2026-12-21T20:00"))
     }
 
     @Test
     fun `a word already finished stays quiet, whatever another language's`() = runTest {
         turnOn()
         finishToday(Language.ENGLISH)
-        clock = at("2026-11-20T20:00")
-        reminder.fire(dueAt("2026-11-20T20:00"))
+        clock = at("2026-12-20T20:00")
+        reminder.fire(dueAt("2026-12-20T20:00"))
         assertThat(theReminder()).isNull()
         assertThat(alarms.scheduledAlarms).hasSize(1)
 
         settings.setGameLanguage(Language.SPANISH)
-        reminder.fire(dueAt("2026-11-20T20:00"))
+        reminder.fire(dueAt("2026-12-20T20:00"))
         assertThat(theReminder()).isNotNull()
     }
 
     @Test
     fun `an alarm held back to the next day stays quiet`() = runTest {
         turnOn()
-        clock = at("2026-11-21T07:00")
-        reminder.fire(dueAt("2026-11-20T20:00"))
+        clock = at("2026-12-21T07:00")
+        reminder.fire(dueAt("2026-12-20T20:00"))
         assertThat(theReminder()).isNull()
-        assertThat(alarms.scheduledAlarms.single().triggerAtTime).isEqualTo(millis("2026-11-21T20:00"))
+        assertThat(alarms.scheduledAlarms.single().triggerAtTime).isEqualTo(millis("2026-12-21T20:00"))
     }
 
     @Test
     fun `turned off, the alarm and the reminder in the shade go`() = runTest {
         turnOn()
-        clock = at("2026-11-20T20:00")
-        reminder.fire(dueAt("2026-11-20T20:00"))
+        clock = at("2026-12-20T20:00")
+        reminder.fire(dueAt("2026-12-20T20:00"))
         assertThat(theReminder()).isNotNull()
         settings.setReminder(false)
         reminder.reschedule()

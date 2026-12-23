@@ -7,53 +7,53 @@ Read each line and mark what is wrong; the owner's go on their quality closes PL
 
 | Word | Level | Definition |
 |---|---|---|
-| *apuro* | Intermediate | *sustantivo* · Aprieto, escasez grande |
-| *aéreo* | Intermediate | *adjetivo* · Que pertenece o concierne al aire |
-| *bahía* | Intermediate | *sustantivo* · Penetración del mar en la costa |
-| *bravo* | Intermediate | *adjetivo* · Que tiene coraje para enfrentar una situación o momento adversos |
-| *burro* | Intermediate | *sustantivo* · Animal doméstico de la familia de los équidos |
-| *cesta* | Intermediate | *sustantivo* · Recipiente tejido de mimbre, esparto o material similar |
-| *coral* | Intermediate | *adjetivo* · Perteneciente al coro |
-| *danza* | Intermediate | *sustantivo* · Acción o efecto de danzar |
+| *arena* | Base | *sustantivo* · Material granulado más o menos finamente |
+| *baile* | Base | *sustantivo* · Acción o efecto de bailar |
+| *bajar* | Base | *verbo* · Ir a un lugar más bajo que el inicial |
+| *brisa* | Intermediate | *sustantivo* · Viento suave |
+| *caldo* | Intermediate | *sustantivo* · Se llama así al líquido en que ha sido cocinada una vianda |
+| *claro* | Base | *adjetivo* · Fácil de entender |
+| *crack* | Intermediate | *sustantivo* · Pasta elaborada de la cocción de la cocaína, que se consume fumada como droga recreativa |
 | *deseo* | Base | *sustantivo* · Atracción por algo hasta el punto de quererlo obtener o alcanzar |
-| *feria* | Intermediate | *sustantivo* · Conjunto de instalaciones recreativas que se montan |
-| *final* | Base | *adjetivo* · Propio o relacionado con el fin o término de algo |
-| *finca* | Intermediate | *sustantivo* · Propiedad inmueble, ya sea urbana o rústica |
-| *garza* | Intermediate | *sustantivo* · Familia de aves zancudas |
-| *gesto* | Intermediate | *sustantivo* · Movimiento que se hace con el rostro |
-| *guiar* | Intermediate | *verbo* · Ir junto o delante de una persona para indicarle la ruta a seguir |
-| *himno* | Intermediate | *sustantivo* · Composición de estilo solemne |
-| *huida* | Intermediate | *sustantivo* · Acción de huir |
-| *libro* | Base | *sustantivo* · Conjunto de hojas de papel unidas por un borde formando un volumen |
-| *lunar* | Intermediate | *sustantivo* · Mancha en la piel similar a la peca |
-| *mismo* | Base | *adjetivo* · Que dos o más cosas o personas son una sola |
-| *mitin* | Intermediate | *sustantivo* · Reunión pública donde se discuten temas políticos y sociales |
-| *mundo* | Base | *sustantivo* · Totalidad de lo existente |
-| *pagar* | Base | *verbo* · Satisfacer lo que se debía |
-| *patio* | Intermediate | *sustantivo* · Espacio cerrado con paredes o galerías, que en las casas y otros edificios se deja al descubierto |
+| *disco* | Base | *sustantivo* · Objeto plano y circular |
+| *firma* | Base | *sustantivo* · Nombre y apellido de una persona escritos de su puño y letra |
+| *flora* | Intermediate | *sustantivo* · Conjunto de vegetales de una zona, país o región, o de una época determinada |
+| *flota* | Intermediate | *sustantivo* · Conjunto de naves destinadas al transporte y el comercio |
+| *gesto* | Intermediate | *sustantivo* · Movimiento de partes del cuerpo |
+| *gorra* | Intermediate | *sustantivo* · Prenda para cubrirse la cabeza que se ajusta a ella |
+| *hecho* | Base | *sustantivo* · Cosa que sucede o sucedió |
+| *hábil* | Intermediate | *adjetivo* · Que tiene mucha experiencia y habilidad en alguna actividad |
+| *jamón* | Intermediate | *sustantivo* · Carne sacada de la pata posterior del cerdo |
+| *llave* | Intermediate | *sustantivo* · Objeto de metal que abre y cierra una cerradura |
+| *manía* | Intermediate | *sustantivo* · Motivación o apego irracional por algo |
+| *mural* | Intermediate | *sustantivo* · Obra pictórica sobre un muro u otra superficie vertical fija de gran tamaño |
+| *mutuo* | Intermediate | *adjetivo* · Que se hace o posee de modo recíproco entre dos o más |
+| *norte* | Base | *sustantivo* · La dirección que señala la aguja de la brújula |
 | *peaje* | Intermediate | *sustantivo* · Derecho de tránsito |
-| *rasgo* | Intermediate | *sustantivo* · Trazos o líneas que se hacen al escribir |
-| *renal* | Intermediate | *adjetivo* · Propio del riñón o relacionado con él |
-| *sabio* | Intermediate | *adjetivo* · Se dice de lo que implica sabiduría |
-| *selva* | Intermediate | *sustantivo* · Bosque espeso, especialmente el tropical |
-| *senda* | Intermediate | *sustantivo* · Camino estrecho por el que sólo pueden circular personas a pie o animales pequeños |
-| *susto* | Intermediate | *sustantivo* · Conmoción repentina del ánimo producida por el miedo y la sorpresa |
+| *pista* | Base | *sustantivo* · Recorrido sobre el que se corren carreras |
+| *plato* | Intermediate | *sustantivo* · Recipiente cóncavo utilizado para colocar los alimentos |
+| *regla* | Base | *sustantivo* · Norma a la que debe ajustarse la conducta humana |
+| *rubio* | Intermediate | *adjetivo* · De color amarillo parecido al oro, especialmente referido al pelo de una persona |
+| *sabio* | Intermediate | *sustantivo* · Se aplica a la persona que posee sabiduría |
+| *sordo* | Intermediate | *adjetivo* · Se dice de quien no oye, o de quien no oye bien |
+| *sumar* | Intermediate | *verbo* · Juntar en una cantidad varias cantidades homogéneas |
 | *tabla* | Intermediate | *sustantivo* · Objeto de forma delgada y plana, más larga que ancha, generalmente de madera |
-| *tener* | Base | *verbo* · Poseer, ser dueño de algo |
+| *trapo* | Intermediate | *sustantivo* · Trozo de tela utilizado para frotar y limpiar |
+| *trono* | Intermediate | *sustantivo* · Silla de estado de un monarca, obispo, etc |
 | *unión* | Base | *sustantivo* · Acción y efecto de unir o unirse |
-| *vodka* | Intermediate | *sustantivo* · Aguardiente incoloro y de alta graduación fabricado por la destilación de centeno u otros cereales |
-| *aliso* | Complete | *sustantivo* · Árbol de la familia de las betuláceas extendido por Europa y el suroeste de Asia |
-| *alzar* | Advanced | *verbo* · Desplazar alguna cosa, literal o metafóricamente, hacia arriba |
-| *azora* | Complete | *sustantivo* · Cada uno de los 114 capítulos en que se divide el Corán, a su vez divididos en ayas o versículos |
-| *brega* | Advanced | *sustantivo* · Acción y efecto de bregar |
-| *cofre* | Advanced | *sustantivo* · Caja para guardar objetos de valor |
-| *cutre* | Advanced | *adjetivo* · Tacaño, miserable |
-| *friso* | Advanced | *sustantivo* · Parte del cornisamento que media entre el arquitrabe y la cornisa |
-| *furor* | Advanced | *sustantivo* · Exaltación violenta del alma por extremada cólera |
-| *gamma* | Advanced | *sustantivo* · Tercera letra del alfabeto griego |
-| *morsa* | Advanced | *sustantivo* · Mamífero pinnípedo semiacuático de gran tamaño que habita en los mares ártico |
-| *módem* | Advanced | *sustantivo* · Dispositivo que permite la comunicación entre dos ordenadores usando una línea telefónica |
-| *raudo* | Complete | *adjetivo* · Rápido, violento o precipitado |
-| *riada* | Complete | *sustantivo* · Aumento repentino del caudal de un río o arroyo |
-| *símil* | Advanced | *adjetivo* · Semejante, parecido a otro |
-| *zarpa* | Advanced | *sustantivo* · Extremidad o pie de los animales en la que los dedos se mueven al unísono |
+| *votar* | Base | *verbo* · Expresar la propia elección en las urnas |
+| *aleta* | Advanced | *sustantivo* · Calzado de goma de forma aplanada que facilita la natación y el buceo |
+| *alfil* | Complete | *sustantivo* · Cada una de las cuatro piezas del ajedrez que se mueven únicamente en diagonal |
+| *bajío* | Complete | *sustantivo* · En los mares, ríos y lagos navegables, elevación del fondo que impide flotar a las embarcaciones |
+| *brujo* | Advanced | *sustantivo* · Varón que posee o al que se le adjudican poderes mágicos, especialmente de origen religioso |
+| *cojín* | Complete | *sustantivo* · Saco pequeño de material textil y relleno muelle |
+| *curro* | Advanced | *sustantivo* · Trabajo o faena que se desempeña generalmente por dinero |
+| *farol* | Advanced | *sustantivo* · Especie de caja formada de vidrios o de otra materia trasparente |
+| *fetal* | Advanced | *adjetivo* · De o relativo a un feto |
+| *flete* | Complete | *sustantivo* · Por extensión, carga que lleva cualquier medio de transporte de mercancías |
+| *horda* | Advanced | *sustantivo* · Vasta multitud |
+| *hurto* | Advanced | *sustantivo* · El acto de tomar algo a alguien ilegalmente |
+| *mecha* | Advanced | *sustantivo* · Cuerda preparada para arder de distintas maneras, usada en velas o explosivos |
+| *nogal* | Complete | *sustantivo* · Árbol caducifolio y dioico de la familia de las juglandáceas cuyo fruto es la nuez |
+| *sigma* | Complete | *sustantivo* · Letra del alfabeto griego, equivalente a la 's' |
+| *talón* | Advanced | *sustantivo* · Parte posterior del pie con la que se pisa |

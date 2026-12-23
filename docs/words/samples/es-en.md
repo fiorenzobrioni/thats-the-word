@@ -7,53 +7,53 @@ Read each line and mark what is wrong; the owner's go on their quality closes PL
 
 | Word | Level | Translation | Meaning |
 |---|---|---|---|
-| *abrir* | Base | open, unlock | (open) *verb* · To make or become accessible or clear for passage by moving from a shut position |
-| *armar* | Intermediate | arm, assemble | (arm) *verb* · To supply with armour or weapons |
-| *blusa* | Intermediate | blouse | (blouse) *noun* · A short garment worn under a sari |
-| *casco* | Intermediate | helmet, hull, shard | (helmet) *noun* · A hard, protective head covering, typically part of armour |
-| *cerro* | Intermediate | hill, bunch | (hill) *noun* · An elevated landmass smaller than a mountain |
-| *creer* | Base | believe, think | (believe) *verb* · To accept as true, particularly without absolute certainty |
-| *cruel* | Intermediate | cruel | (cruel) *adjective* · Intentionally causing or reveling in pain and suffering |
-| *culto* | Intermediate | cultured, educated, cultivated | (cultured) *adjective* · Learned in the ways of civilized society |
-| *dueño* | Base | owner | (owner) *noun* · One who owns something |
-| *fatal* | Intermediate | fatal | (fatal) *adjective* · Proceeding from, or appointed by, fate or destiny |
-| *favor* | Base | favor | (favor) *noun* · A kind or helpful deed |
-| *flujo* | Intermediate | flux, flow, stream | (flux) *noun* · The rate of transfer of energy, especially an electric or magnetic field, through a given surface |
-| *ganar* | Base | earn, win, gain | (earn) *verb* · To gain through applied effort or work |
-| *lindo* | Base | pretty, cute | (pretty) *adjective* · Pleasant to the sight or other senses |
-| *malta* | Intermediate | malt | (malt) *noun* · Sprouted grain used in brewing |
-| *marca* | Base | brand, make, mark | (brand) *noun* · A specific product, service, or provider so distinguished |
-| *mitin* | Intermediate | rally | (rally) *noun* · Public gathering for a cause |
-| *otero* | Intermediate | knoll | (knoll) *noun* · A small mound or rounded hill |
-| *pagar* | Base | pay | (pay) *verb* · To give money or other compensation to in exchange for goods or services |
-| *paseo* | Intermediate | walk, stroll, promenade | (walk) *noun* · A trip made by walking |
-| *pausa* | Intermediate | pause, rest | (pause) *noun* · A temporary stop or rest |
-| *pilar* | Intermediate | pillar, mainstay, pier | (pillar) *noun* · A large post, often used as supporting architecture |
-| *plano* | Base | plane, flat, plan | (plane) *noun* · A level or flat surface |
-| *pollo* | Intermediate | chicken, chick | (chicken) *noun* · A domesticated subspecies of red junglefowl |
-| *poner* | Base | put, place, get | (put) *verb* · To physically place (something or somebody, in, at, around, etc. someplace) |
-| *poste* | Intermediate | post | (post) *noun* · A long dowel or plank protruding from the ground |
-| *recto* | Intermediate | straight, upright, righteous | (straight) *adjective* · Not crooked, curly, or bent |
-| *robot* | Intermediate | robot | (robot) *noun* · An intelligent mechanical being designed to look like a human or other creature |
-| *ruido* | Base | noise | (noise) *noun* · Various sounds, usually unwanted or unpleasant |
-| *senda* | Intermediate | path | (path) *noun* · A trail for the use of, or worn by, pedestrians |
-| *sueño* | Base | sleep, dream, sleepiness | (sleep) *noun* · The state of reduced consciousness during which a human or animal rests in a daily rhythm |
-| *susto* | Intermediate | fright | (fright) *noun* · A state of terror excited by the sudden appearance of danger |
-| *trato* | Base | treatment, deal | (treatment) *noun* · The process or manner of treating someone or something |
-| *tropa* | Intermediate | trooper *(single)* | (trooper) *noun* · A soldier of private rank in cavalry or armor |
-| *venia* | Intermediate | approval, consent, permission | (approval) *noun* · An expression granting permission |
-| *anión* | Complete | anion | (anion) *noun* · A negatively charged ion |
-| *betún* | Advanced | bitumen | (bitumen) *noun* · An immensely viscous constituent of petroleum, primarily used in road construction |
-| *caoba* | Advanced | mahogany | (mahogany) *adjective* · Made of mahogany |
-| *cegar* | Complete | blind | (blind) *verb* · To make temporarily or permanently blind |
-| *cetro* | Advanced | scepter, sceptre | (scepter) *noun* · American and archaic form of sceptre |
-| *dosel* | Advanced | canopy | (canopy) *noun* · A high cover providing shelter, such as a cloth supported above an object, particularly over a bed |
-| *fiero* | Advanced | wild, fierce | (wild) *adjective* · Raucous, unruly, or licentious |
-| *harén* | Advanced | harem | (harem) *noun* · The private section of a Muslim household forbidden to male strangers |
-| *humus* | Advanced | humus | (humus) *noun* · A large group of natural organic compounds |
-| *luche* | Advanced | hopscotch | (hopscotch) *noun* · Child's game |
-| *pacer* | Complete | graze, pasture, gnaw | (graze) *verb* · To feed or supply with grass |
-| *pavés* | Complete | pavis | (pavis) *noun* · Large shield |
-| *picar* | Advanced | itch, mince, sting | (itch) *verb* · To feel itchy; to feel a need to be scratched |
-| *polen* | Advanced | pollen | (pollen) *noun* · A fine, granular substance produced in flowers |
-| *talio* | Complete | thallium | (thallium) *noun* · Chemical element |
+| *abrir* | Base | open | (open) *verb* · To unseal or uncover, or become unsealed or uncovered |
+| *aroma* | Intermediate | aroma | (aroma) *noun* · A distinctive odor that is pleasant |
+| *botín* | Intermediate | booty, swag | (booty) *noun* · Goods or money obtained illegally |
+| *ceder* | Intermediate | cede, yield | (cede) *verb* · Give over; surrender or relinquish to the physical control of another |
+| *civil* | Base | civil | (civil) *adjective* · Applying to ordinary citizens as contrasted with the military |
+| *cruel* | Intermediate | cruel | (cruel) *adjective* · Able or disposed to inflict pain or suffering |
+| *curva* | Intermediate | curve | (curve) *noun* · A bend, such as in a road |
+| *deber* | Intermediate | owe | (owe) *verb* · Be in debt |
+| *enojo* | Intermediate | anger | (anger) *noun* · A strong emotion; a feeling that is oriented toward some real or supposed grievance |
+| *fibra* | Intermediate | fibre | (fibre) *noun* · A slender and greatly elongated substance capable of being spun into yarn |
+| *ficha* | Intermediate | chip | (chip) *noun* · A small disk-shaped counter used to represent money when gambling |
+| *fruta* | Intermediate | fruit | (fruit) *noun* · The ripened reproductive body of a seed plant |
+| *genio* | Intermediate | genius | (genius) *noun* · Someone who has exceptional intellectual ability and originality |
+| *lucha* | Base | fight | (fight) *noun* · The act of fighting; any contest or struggle |
+| *medio* | Base | half | (half) *adjective* · Consisting of one of two equivalent parts in value or quantity |
+| *milla* | Intermediate | mile | (mile) *noun* · A unit of length equal to 1,760 yards or 5,280 feet |
+| *mutuo* | Intermediate | mutual | (mutual) *adjective* · Concerning each of two or more persons or things |
+| *paseo* | Intermediate | walk | (walk) *noun* · The act of walking somewhere |
+| *peaje* | Intermediate | toll | (toll) *noun* · A fee levied for the use of roads or bridges |
+| *pesca* | Intermediate | fishing | (fishing) *noun* · The sport or job of catching trout, tuna and the like |
+| *plano* | Base | flat | (flat) *adjective* · Level, with no hills or curves |
+| *pollo* | Intermediate | chicken | (chicken) *noun* · A domestic fowl bred for flesh or eggs |
+| *queja* | Intermediate | complaint | (complaint) *noun* · An expression of grievance or resentment |
+| *relax* | Intermediate | relaxation | (relaxation) *noun* · Freedom from activity (work or strain or responsibility) |
+| *reloj* | Intermediate | clock | (clock) *noun* · A device that shows the time |
+| *renal* | Intermediate | renal | (renal) *adjective* · Of or relating to the kidneys |
+| *rumbo* | Intermediate | way *(single)* | (way) *noun* · A line leading to a place or point |
+| *santo* | Base | holy | (holy) *adjective* · Belonging to or derived from or associated with a divine power |
+| *sitio* | Base | website *(single)* | (website) *noun* · A set of pages read on the internet |
+| *tabla* | Intermediate | board | (board) *noun* · A stout length of sawn timber |
+| *traba* | Intermediate | obstacle | (obstacle) *noun* · Something immaterial that stands in the way and must be circumvented or surmounted |
+| *trapo* | Intermediate | rag | (rag) *noun* · A piece of old cloth, especially one used for cleaning, patching, etc |
+| *vigor* | Intermediate | vigor, vigour | (vigor) *noun* · Forceful exertion |
+| *virus* | Intermediate | virus | (virus) *noun* · Ultramicroscopic infectious agent that replicates itself only within cells of living hosts |
+| *éxito* | Base | success | (success) *noun* · An attainment that is successful |
+| *ansia* | Advanced | anxiety *(single)* | (anxiety) *noun* · A vague unpleasant emotion that is experienced in anticipation of some misfortune |
+| *bañar* | Advanced | bathe, bath | (bathe) *verb* · Clean one's body by immersion into water |
+| *cardo* | Complete | thistle | (thistle) *noun* · Any of several perennial composite plants |
+| *cetro* | Advanced | scepter, sceptre | (scepter) *noun* · A ceremonial or emblematic staff |
+| *diván* | Complete | couch *(single)* | (couch) *noun* · An upholstered seat for more than one person |
+| *edema* | Advanced | edema | (edema) *noun* · Swelling from excessive accumulation of watery fluid in cells, tissues, or serous cavities |
+| *fotón* | Complete | photon | (photon) *noun* · A quantum of electromagnetic radiation |
+| *fugaz* | Advanced | fleeting | (fleeting) *adjective* · Lasting for a markedly brief time |
+| *harén* | Complete | harem | (harem) *noun* · Living quarters reserved for wives and concubines and female relatives in a Muslim household |
+| *jeque* | Advanced | sheikh | (sheikh) *noun* · The leader of an Arab village or family |
+| *latón* | Complete | brass | (brass) *noun* · An alloy of copper and zinc |
+| *lince* | Advanced | lynx | (lynx) *noun* · Short-tailed wildcats with usually tufted ears |
+| *surco* | Advanced | furrow | (furrow) *noun* · A long shallow trench in the ground |
+| *torso* | Advanced | torso | (torso) *noun* · The body excluding the head and neck and limbs |
+| *álamo* | Complete | poplar | (poplar) *noun* · Any of numerous trees of north temperate regions having light soft wood and flowers borne in catkins |

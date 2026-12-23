@@ -7,53 +7,53 @@ Read each line and mark what is wrong; the owner's go on their quality closes PL
 
 | Word | Level | Translation | Meaning |
 |---|---|---|---|
-| *aceto* | Intermediate | vinegar | (vinegar) *noun* · A sour liquid formed by the fermentation of alcohol used as a condiment or preservative |
-| *aglio* | Intermediate | garlic | (garlic) *noun* · A plant, Allium sativum, related to the onion, having a pungent bulb much used in cooking |
-| *aiuto* | Base | help, aid | (help) *noun* · Action given to provide assistance |
-| *amato* | Intermediate | beloved, loved, favourite | (beloved) *adjective* · Much loved, dearly loved |
-| *annuo* | Intermediate | annual, yearly | (annual) *adjective* · Happening once every year |
-| *buono* | Base | good, nice, suitable | (good) *adjective* · Acting in the interest of what is beneficial, ethical, or moral |
-| *cielo* | Base | sky, heaven | (sky) *noun* · The atmosphere above a given point |
-| *cifra* | Intermediate | figure, numeral, cipher | (figure) *noun* · A drawing or diagram conveying information |
-| *colmo* | Intermediate | full, top, summit | (full) *adjective* · Containing the maximum possible amount that can fit in the space available |
-| *cuore* | Base | heart, core, essence | (heart) *noun* · A muscular organ that pumps blood through the body, traditionally thought to be the seat of emotion |
-| *esame* | Base | examination, test, inspection | (examination) *noun* · The act of examining |
-| *esodo* | Intermediate | exodus | (exodus) *noun* · A sudden departure of a large number of people |
-| *falla* | Intermediate | hole, leak | (hole) *noun* · A weakness; a flaw or ambiguity |
-| *fiume* | Base | river | (river) *noun* · A large and often winding stream which drains a land mass |
-| *idolo* | Intermediate | idol | (idol) *noun* · A graven image or representation of anything that is revered, or believed to convey spiritual power |
-| *leale* | Intermediate | loyal, faithful, honest | (loyal) *adjective* · Firm in allegiance to a person or institution |
-| *legna* | Intermediate | firewood | (firewood) *noun* · Wood intended to be burned, typically for heat |
-| *media* | Base | average, mean, media | (average) *noun* · The arithmetic mean |
-| *molle* | Intermediate | soft, flabby | (soft) *adjective* · Easily giving way under pressure |
-| *mutuo* | Intermediate | mutual, reciprocal, loan | (mutual) *adjective* · Having the same relationship, each to each other |
-| *odore* | Intermediate | smell, odor, odour | (odor) *noun* · Any smell, whether fragrant or offensive |
-| *padre* | Base | father | (father) *noun* · A male parent, especially of a human |
-| *palco* | Intermediate | stage, antler | (stage) *noun* · Short for stagecoach |
-| *prova* | Base | test, trial, experiment | (test) *noun* · A challenge, trial |
-| *quota* | Base | part, share, fee | (part) *noun* · A fraction of a whole |
-| *santo* | Base | holy, saint | (holy) *adjective* · Revered in a religion |
-| *scala* | Base | ladder, scale, straight | (ladder) *noun* · Climbing tool |
-| *soldo* | Intermediate | coin *(single)* | (coin) *noun* · A piece of currency |
-| *sordo* | Intermediate | deaf, muffled, dull | (deaf) *adjective* · Unable (or partially able) to hear |
-| *terzo* | Base | third | (third) *adjective* · The ordinal form of the cardinal number three |
-| *testa* | Base | head, obverse | (head) *noun* · The part of the body of an animal or human which contains the brain, mouth, and main sense organs |
-| *torre* | Base | tower, rook | (tower) *noun* · A very tall open-framed structure on which communications devices are installed |
-| *utero* | Intermediate | womb, metra, uterus | (womb) *noun* · In female mammals, the organ in which the young are conceived and grow until birth |
-| *vizio* | Intermediate | vice, habit, error | (vice) *noun* · Bad or immoral behaviour |
-| *zitto* | Intermediate | shh *(single)* | (shh) Demanding silence |
-| *afoso* | Complete | sultry, muggy | (sultry) *adjective* · Hot and humid; sweltering |
-| *boero* | Complete | Boer | (Boer) A Dutch colonist in South Africa during the colonial era, especially a farmer |
-| *bonzo* | Complete | bonze | (bonze) *noun* · A Buddhist monk or priest in East Asia |
-| *bosso* | Advanced | box, boxwood | (box) *noun* · An evergreen tree of the genus Lophostemon |
-| *coevo* | Complete | contemporary | (contemporary) *adjective* · From the same time period, coexistent in time |
-| *dalia* | Advanced | dahlia | (dahlia) *noun* · Any plant of the genus Dahlia, tuberous perennial flowering plants native to Mexico |
-| *fante* | Advanced | infantryman, knave | (infantryman) *noun* · A soldier employed in an infantry role |
-| *lacca* | Advanced | lacquer | (lacquer) *noun* · A glossy, resinous material used as a surface coating |
-| *obice* | Complete | howitzer | (howitzer) *noun* · A cannon that combines certain characteristics of field guns and mortars |
-| *polpa* | Advanced | pulp | (pulp) *noun* · The soft center of a fruit |
-| *rombo* | Advanced | roar, rhombus, turbot | (roar) *noun* · A loud resounding noise |
-| *rupia* | Complete | rupee | (rupee) *noun* · Any of the monetary currencies used in modern India |
-| *spora* | Complete | spore | (spore) *noun* · Reproductive particle |
-| *torba* | Advanced | peat | (peat) *noun* · Soil formed of dead but not fully decayed plants found in bog areas, often burned as fuel |
-| *ugola* | Complete | uvula | (uvula) *noun* · Appendage that hangs from the palate |
+| *acido* | Intermediate | acid | (acid) *noun* · Any compound which yields H+ ions when dissolved in water |
+| *aglio* | Intermediate | garlic | (garlic) *noun* · Bulbous herb of southern Europe widely naturalized |
+| *aiuto* | Base | help, aid | (help) *noun* · The activity of contributing to the fulfillment of a need or furtherance of an effort or purpose |
+| *apice* | Intermediate | apex | (apex) *noun* · The highest point (of something) |
+| *bosco* | Intermediate | forest *(single)* | (forest) *noun* · The trees and other plants in a large densely wooded area |
+| *carta* | Base | paper | (paper) *noun* · Thin sheets used for writing or printing |
+| *casco* | Intermediate | helmet | (helmet) *noun* · A protective headgear made of hard material to resist blows |
+| *china* | Intermediate | descent | (descent) *noun* · A downward slope or bend |
+| *costa* | Base | coast | (coast) *noun* · The shore of a sea or ocean |
+| *degno* | Intermediate | worthy | (worthy) *adjective* · Having worth or merit or value |
+| *denso* | Intermediate | dense, thick | (dense) *adjective* · Compact; crowded together |
+| *dieta* | Intermediate | diet | (diet) *noun* · A prescribed selection of foods |
+| *esodo* | Intermediate | exodus | (exodus) *noun* · A journey by a large group to escape from a hostile environment |
+| *fusto* | Intermediate | stem | (stem) *noun* · A slender or elongated structure that supports a plant or fungus or a plant part or plant organ |
+| *gesto* | Base | gesture | (gesture) *noun* · Motion of hands or body to emphasize or help to express a thought or feeling |
+| *gioco* | Base | game | (game) *noun* · An activity done for fun, often with rules |
+| *leone* | Base | lion | (lion) *noun* · A big cat, Panthera leo, native to Africa, India and formerly much of Europe |
+| *luogo* | Base | location *(single)* | (location) *noun* · A point or extent in space |
+| *marca* | Intermediate | brand | (brand) *noun* · A name given to a product or service |
+| *mento* | Intermediate | chin | (chin) *noun* · The protruding part of the lower jaw |
+| *morto* | Base | dead | (dead) *adjective* · No longer having or seeming to have or expecting to have life |
+| *museo* | Base | museum | (museum) *noun* · A depository for collecting and displaying objects having scientific or historical or artistic value |
+| *piede* | Base | foot | (foot) *noun* · The part of the leg of a human being below the ankle joint |
+| *pista* | Intermediate | track | (track) *noun* · A course over which races are run |
+| *reale* | Base | real | (real) *adjective* · Truly existing and not imagined |
+| *regno* | Base | kingdom | (kingdom) *noun* · A country ruled by a monarch |
+| *scala* | Base | ladder | (ladder) *noun* · Steps consisting of two parallel members connected by rungs |
+| *scopo* | Base | aim, goal | (aim) *noun* · What one wants to achieve |
+| *svago* | Intermediate | amusement | (amusement) *noun* · An activity that is diverting and that holds the attention |
+| *tango* | Intermediate | tango | (tango) *noun* · A ballroom dance of Latin-American origin |
+| *tazza* | Intermediate | cup | (cup) *noun* · A small bowl with a handle, for tea or coffee |
+| *tonno* | Intermediate | tuna | (tuna) *noun* · Any very large marine food and game fish of the genus Thunnus |
+| *usura* | Intermediate | usury | (usury) *noun* · An exorbitant or unlawful rate of interest |
+| *verde* | Base | green | (green) *adjective* · Of the colour of grass and leaves |
+| *zuppa* | Intermediate | soup | (soup) *noun* · Liquid food especially of meat or fish or vegetable stock often containing pieces of solid food |
+| *alito* | Advanced | breath | (breath) *noun* · The air that is inhaled and exhaled in respiration |
+| *apnea* | Advanced | apnea | (apnea) *noun* · Transient cessation of respiration |
+| *cacio* | Complete | cheese | (cheese) *noun* · A solid food prepared from the pressed curd of milk |
+| *calca* | Advanced | throng | (throng) *noun* · A large gathering of people |
+| *calvo* | Advanced | bald | (bald) *adjective* · Lacking hair on all or most of the scalp |
+| *edera* | Complete | ivy | (ivy) *noun* · Old World vine with lobed evergreen leaves and black berrylike fruits |
+| *fiala* | Complete | vial | (vial) *noun* · A small bottle that contains a drug |
+| *gnomo* | Complete | gnome | (gnome) *noun* · A legendary creature resembling a tiny old man |
+| *lemma* | Complete | lemma | (lemma) *noun* · A subsidiary proposition that is assumed to be true in order to prove another proposition |
+| *malia* | Complete | charm | (charm) *noun* · Attractiveness that interests or pleases or stimulates |
+| *pigna* | Complete | pinecone | (pinecone) *noun* · The seed-producing cone of a pine tree |
+| *rozzo* | Advanced | rough | (rough) *adjective* · Lacking refinement or finesse |
+| *selce* | Complete | flint | (flint) *noun* · A hard kind of stone |
+| *sidro* | Complete | cider | (cider) *noun* · A beverage made from juice pressed from apples |
+| *torso* | Advanced | torso | (torso) *noun* · The body excluding the head and neck and limbs |

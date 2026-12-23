@@ -64,7 +64,7 @@ All notable changes to That's The Word are documented here. The format follows
 - Long-press the icon for today's word in each language, straight to its game.
 - Under the grid, the key of the three marks; the next tile to fill is framed; a game in Hard says
   so above its date.
-- The first daily word is the one of 1 November 2026: the calendar already has days to play.
+- The first daily word is the one of 1 December 2026: the calendar already has days to play.
 - The shared result marks a letter in its right place with a blue square, 🟦.
 - In a language that is not your own, three hints behind the light bulb: the translation, the
   meaning or a letter in its place. Each costs an attempt, said before you take it, and is drawn
@@ -119,6 +119,9 @@ All notable changes to That's The Word are documented here. The format follows
 - No coarse or offensive word is hidden, nor one whose meaning speaks of sex, and the coarsest
   are not accepted as guesses at all; the game keeps no list of such words: the dictionaries'
   own labels decide.
+- Every word to find has one meaning, the same in the three languages, and its card was read before
+  it entered the game. No word of violence, hatred or the body's private parts is hidden, and none of
+  death, drugs or grave illness is ever a day's word.
 - The word to find is always a noun, an adjective or a verb, and its meaning says which, as a
   dictionary does.
 - Translate: when you play in a language that is not the app's, a word in your own language to

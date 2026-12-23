@@ -46,7 +46,7 @@ import java.time.LocalDate
 class ProgressScreenTest {
     @get:Rule val compose = createComposeRule()
 
-    private val today = LocalDate.of(2026, 11, 20)
+    private val today = LocalDate.of(2026, 12, 20)
 
     private fun record(
         date: LocalDate?,
@@ -498,7 +498,7 @@ class ProgressScreenTest {
         draw(state())
         compose.onNodeWithTag(ProgressTags.MILESTONES).performScrollTo()
         compose.onNodeWithText("2 of 5 reached. They stay for good.").assertIsDisplayed()
-        compose.onNodeWithText("Reached on 6 November").assertExists()
+        compose.onNodeWithText("Reached on 6 December").assertExists()
         compose.onNodeWithText("42 of 100").assertExists()
         // One date with Italian's and English's dailies found: two of three.
         compose.onNodeWithText("2 of 3").assertExists()
@@ -525,7 +525,7 @@ class ProgressScreenTest {
         compose.onNodeWithTag(ProgressTags.milestone("every_length")).performScrollTo()
         compose.onNodeWithText("Ogni lunghezza").assertIsDisplayed()
         compose.onNodeWithText("Una parola trovata per ogni lunghezza, da quattro lettere a sette.").assertIsDisplayed()
-        compose.onNodeWithText("Raggiunto il 20 novembre").assertExists()
+        compose.onNodeWithText("Raggiunto il 20 dicembre").assertExists()
         compose.assertAccessible()
         compose.writeScreenshot("progress-milestone-lengths-it")
     }

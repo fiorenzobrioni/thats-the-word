@@ -35,14 +35,14 @@ class ScheduleContractTest {
     }
 
     private companion object {
-        /** The days the schedules held when they were pinned: 1 November 2026 to 1 November 2036. */
+        /** The days the schedules held when they were pinned: 1 December 2026 to 1 December 2036. */
         const val DAYS = 3_654
 
         /** The CRC-32 of each language's days, a word a line in its key form. */
         val SCHEDULES = mapOf(
-            Language.ITALIAN to 435_391_824L,
-            Language.ENGLISH to 2_915_839_133L,
-            Language.SPANISH to 1_328_235_718L,
+            Language.ITALIAN to 1_496_072_349L,
+            Language.ENGLISH to 2_400_222_137L,
+            Language.SPANISH to 2_856_110_731L,
         )
     }
 }

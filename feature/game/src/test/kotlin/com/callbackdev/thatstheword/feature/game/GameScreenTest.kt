@@ -85,7 +85,7 @@ class GameScreenTest {
         var game = Game.start(
             GameSetup(
                 language = language,
-                mode = GameMode.Daily(LocalDate.of(2026, 11, 20), 9),
+                mode = GameMode.Daily(LocalDate.of(2026, 12, 20), 9),
                 solution = alphabet.parse(solution)!!,
                 hard = hard,
                 interfaceLanguage = ui,
@@ -1283,8 +1283,8 @@ class GameScreenTest {
     private fun entry(word: Word, savedByHand: Boolean) = NotebookEntry(
         language = Language.ITALIAN,
         word = word,
-        firstMet = LocalDate.of(2026, 11, 20),
-        lastMet = LocalDate.of(2026, 11, 20),
+        firstMet = LocalDate.of(2026, 12, 20),
+        lastMet = LocalDate.of(2026, 12, 20),
         timesMet = 1,
         solved = if (savedByHand) 0 else 1,
         missed = 0,

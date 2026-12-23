@@ -50,7 +50,7 @@ class NotebookScreenTest {
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val files = AssetWordFiles(context.assets)
-    private val day = LocalDate.of(2026, 11, 20)
+    private val day = LocalDate.of(2026, 12, 20)
 
     private fun entry(
         language: Language,
@@ -119,11 +119,11 @@ class NotebookScreenTest {
         draw(NotebookUiState.of(words(Language.ENGLISH), "", null))
         compose.onNodeWithContentDescription("5 words", useUnmergedTree = true).assertExists()
         compose.onNodeWithText("città").assertIsDisplayed()
-        compose.onNodeWithText("city, town").assertIsDisplayed()
-        compose.onNodeWithText("Found with hints · 20 November").assertIsDisplayed()
+        compose.onNodeWithText("city").assertIsDisplayed()
+        compose.onNodeWithText("Found with hints · 20 December").assertIsDisplayed()
         compose.onNodeWithText("árbol").assertIsDisplayed()
-        compose.onNodeWithText("Found, sometimes missed · 19 November").assertIsDisplayed()
-        compose.onNodeWithText("Kept by hand · 18 November").assertIsDisplayed()
+        compose.onNodeWithText("Found, sometimes missed · 19 December").assertIsDisplayed()
+        compose.onNodeWithText("Kept by hand · 18 December").assertIsDisplayed()
         compose.assertAccessible()
         compose.writeScreenshot("notebook")
     }
@@ -132,7 +132,7 @@ class NotebookScreenTest {
     fun `a word opened says the rest`() {
         draw(NotebookUiState.of(words(Language.ENGLISH), "", null))
         compose.onNodeWithTag(NotebookTags.word("es:arbol")).performClick()
-        compose.onNodeWithText("Met 3 times since 9 November.").assertIsDisplayed()
+        compose.onNodeWithText("Met 3 times since 9 December.").assertIsDisplayed()
         compose.writeScreenshot("notebook-opened")
     }
 
@@ -217,7 +217,7 @@ class NotebookScreenTest {
         assertThat(reviewed).isEqualTo(Language.SPANISH)
 
         compose.onNodeWithTag(NotebookTags.word("es:nubes")).performScrollTo().performClick()
-        compose.onNodeWithText("Back for review on 3 December.").assertExists()
+        compose.onNodeWithText("Back for review on 2 January.").assertExists()
         compose.onNodeWithTag(NotebookTags.word("it:citta")).performScrollTo().performClick()
         compose.onNodeWithText("To review.").assertExists()
     }
@@ -317,7 +317,7 @@ class NotebookScreenTest {
     @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
     fun `in Italian`() {
         draw(NotebookUiState.of(words(Language.ITALIAN), "", null))
-        compose.onNodeWithText("Trovata con aiuti · 20 novembre").assertIsDisplayed()
+        compose.onNodeWithText("Trovata con aiuti · 20 dicembre").assertIsDisplayed()
         compose.walkPage(hasTestTag(NotebookTags.LIST), "notebook-it")
     }
 

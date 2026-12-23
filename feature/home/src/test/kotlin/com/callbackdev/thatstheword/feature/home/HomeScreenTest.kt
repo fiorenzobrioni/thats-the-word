@@ -62,11 +62,11 @@ class HomeScreenTest {
     @get:Rule val compose = createComposeRule()
 
     private val rome = ZoneId.of("Europe/Rome")
-    private val today = LocalDate.of(2026, 11, 28)
+    private val today = LocalDate.of(2026, 12, 28)
     private val calendar =
-        DailyCalendar(Clock.fixed(ZonedDateTime.of(2026, 11, 28, 9, 0, 0, 0, rome).toInstant(), rome))
+        DailyCalendar(Clock.fixed(ZonedDateTime.of(2026, 12, 28, 9, 0, 0, 0, rome).toInstant(), rome))
 
-    private fun day(n: Int) = LocalDate.of(2026, 11, n)
+    private fun day(n: Int) = LocalDate.of(2026, 12, n)
 
     private fun daily(
         date: LocalDate,
@@ -240,26 +240,26 @@ class HomeScreenTest {
     @Test
     fun `the calendar of a month with solved, missed, unplayed and archive days reads right`() {
         draw()
-        compose.onNodeWithText("November 2026").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("December 2026").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(
             "8 words found, 2 missed. 2 of them caught up later.",
         ).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithContentDescription("Thursday 12 November, found").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithContentDescription("Saturday 14 November, missed").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithContentDescription("Saturday 12 December, found").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithContentDescription("Monday 14 December, missed").performScrollTo().assertIsDisplayed()
         compose.onNodeWithContentDescription(
-            "Sunday 15 November, found later, from the archive",
+            "Tuesday 15 December, found later, from the archive",
         ).performScrollTo().assertIsDisplayed()
         compose.onNodeWithContentDescription(
-            "Monday 16 November, missed later, from the archive",
+            "Wednesday 16 December, missed later, from the archive",
         ).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithContentDescription("Tuesday 17 November, not played").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithContentDescription("Tuesday 24 November, under way").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithContentDescription("Thursday 17 December, not played").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithContentDescription("Thursday 24 December, under way").performScrollTo().assertIsDisplayed()
         compose.onNodeWithContentDescription(
-            "Saturday 28 November, today, not played",
+            "Monday 28 December, today, not played",
         ).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithContentDescription("Sunday 29 November, not yet").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithContentDescription("Tuesday 29 December, not yet").performScrollTo().assertIsDisplayed()
         compose.onNodeWithContentDescription(
-            "Wednesday 11 November, not played",
+            "Friday 11 December, not played",
         ).performScrollTo().assertIsDisplayed()
         // A past day is played from the archive; a day ahead is not a door.
         compose.onNodeWithTag(HomeTags.day(day(17))).performClick()
@@ -273,15 +273,15 @@ class HomeScreenTest {
     @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
     fun `the calendar in Italian`() {
         draw()
-        compose.onNodeWithText("Novembre 2026").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Dicembre 2026").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("8 parole trovate, 2 sfuggite. 2 recuperate dopo.").performScrollTo().assertIsDisplayed()
-        compose.onNodeWithContentDescription("giovedì 12 novembre, trovata").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithContentDescription("sabato 12 dicembre, trovata").performScrollTo().assertIsDisplayed()
         compose.onNodeWithContentDescription(
-            "domenica 15 novembre, trovata dopo, dall’archivio",
+            "martedì 15 dicembre, trovata dopo, dall’archivio",
         ).performScrollTo().assertIsDisplayed()
-        compose.onNodeWithContentDescription("martedì 17 novembre, non giocata").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithContentDescription("giovedì 17 dicembre, non giocata").performScrollTo().assertIsDisplayed()
         compose.onNodeWithContentDescription(
-            "sabato 28 novembre, oggi, non giocata",
+            "lunedì 28 dicembre, oggi, non giocata",
         ).performScrollTo().assertIsDisplayed()
         compose.onNodeWithContentDescription("Inglese: trovata in 4 tentativi").performScrollTo().assertIsDisplayed()
         compose.writeScreenshot("home-calendar-it")
@@ -291,18 +291,18 @@ class HomeScreenTest {
     @Config(qualifiers = "es-rES-w411dp-h891dp-xxhdpi")
     fun `the calendar in Spanish`() {
         draw()
-        compose.onNodeWithText("Noviembre de 2026").performScrollTo().assertIsDisplayed()
+        compose.onNodeWithText("Diciembre de 2026").performScrollTo().assertIsDisplayed()
         compose.onNodeWithText(
             "8 palabras encontradas, 2 se escaparon. 2 recuperadas después.",
         ).performScrollTo().assertIsDisplayed()
         compose.onNodeWithContentDescription(
-            "jueves, 12 de noviembre, encontrada",
+            "sábado, 12 de diciembre, encontrada",
         ).performScrollTo().assertIsDisplayed()
         compose.onNodeWithContentDescription(
-            "lunes, 16 de noviembre, se escapó después, desde el archivo",
+            "miércoles, 16 de diciembre, se escapó después, desde el archivo",
         ).performScrollTo().assertIsDisplayed()
         compose.onNodeWithContentDescription(
-            "sábado, 28 de noviembre, hoy, sin jugar",
+            "lunes, 28 de diciembre, hoy, sin jugar",
         ).performScrollTo().assertIsDisplayed()
         compose.onNodeWithContentDescription("Español: en curso").performScrollTo().assertIsDisplayed()
         compose.writeScreenshot("home-calendar-es")
@@ -697,12 +697,12 @@ class HomeScreenTest {
     @Test
     @Config(qualifiers = "it-rIT-w411dp-h891dp-xxhdpi")
     fun `nothing due says when the next word comes back, and draws no button, in Italian`() {
-        val entries = listOf(entry("cuore", LocalDate.of(2026, 12, 4)), entry("gatto", LocalDate.of(2026, 12, 9)))
+        val entries = listOf(entry("cuore", LocalDate.of(2027, 1, 4)), entry("gatto", LocalDate.of(2027, 1, 9)))
         val review = ReviewStanding.of(Language.ITALIAN, Language.ENGLISH, entries, records, emptyList(), today, all)
-        assertThat(review?.next).isEqualTo(LocalDate.of(2026, 12, 4))
+        assertThat(review?.next).isEqualTo(LocalDate.of(2027, 1, 4))
         // The row alone: the page's Translate row would want its interface to be Italian's.
         draw(state(review = review))
-        compose.onNodeWithText("Niente da ripassare oggi. La prossima parola torna venerdì 4 dicembre.")
+        compose.onNodeWithText("Niente da ripassare oggi. La prossima parola torna lunedì 4 gennaio.")
             .performScrollTo().assertIsDisplayed()
         // Its words alone: nothing opens, at a touch or for TalkBack.
         open(HomeTags.REVIEW)
@@ -715,12 +715,12 @@ class HomeScreenTest {
 
     @Test
     fun `a word with nothing to show is never waited for`() {
-        val entries = listOf(entry("cuore", today), entry("gatto", LocalDate.of(2026, 12, 9)))
+        val entries = listOf(entry("cuore", today), entry("gatto", LocalDate.of(2027, 1, 9)))
         val cuore = entries.first().word
         val review =
             ReviewStanding.of(Language.ITALIAN, Language.ENGLISH, entries, records, emptyList(), today) { it != cuore }
         // Not tomorrow, again and again: the next word that can come back.
-        assertThat(review?.next).isEqualTo(LocalDate.of(2026, 12, 9))
+        assertThat(review?.next).isEqualTo(LocalDate.of(2027, 1, 9))
     }
 
     @Test

@@ -20,9 +20,17 @@ a derivative of each, under the licence named here:
 | [SCOWL](http://wordlist.aspell.net/) (Kevin Atkinson; 2020.12.07) | SCOWL's own permissive licence, which keeps its sources' notices (MIT-like) | the English accepted words, and which are spelled two ways |
 | [wordfreq](https://github.com/rspeer/wordfreq)'s data (Robyn Speer; 3.1.1) | CC BY-SA 4.0 (its code, Apache-2.0, is not used) | the levels |
 | [Wiktionary](https://www.wiktionary.org/), as extracted by [wiktextract](https://github.com/tatuylonen/wiktextract) ([kaikki.org](https://kaikki.org/); the English edition's dump of 1 Oct 2026, the Italian and Spanish editions' of Oct 2026) | CC BY-SA 4.0 (and GFDL): used under CC BY-SA 4.0, one-way compatible with GPL-3.0 | the solutions (lemmas, tags), the written forms, the meanings and translations |
+| [WordNet](https://wordnet.princeton.edu/) (Princeton University; 3.0) | The WordNet 3.0 licence, permissive, its notice kept | `WordNet-LICENSE.txt`; the meaning of each solution, its English definition |
+| [MultiWordNet](https://multiwordnet.fbk.eu/) (Fondazione Bruno Kessler; Pianta, Bentivogli and Girardi, 2002; 1.5.0) | CC BY 3.0 | the solutions' translations into Italian, some Italian definitions |
+| [ItalWordNet](http://datahub.io/dataset/iwn) (ILC-CNR) | ODC-By 1.0 | Italian definitions and words |
+| [Multilingual Central Repository](https://adimen.si.ehu.es/web/MCR/) (IXA group and others; 3.0) | CC BY 3.0 | the solutions' translations into Spanish, Spanish definitions |
 
-The meanings and translations are Wiktionary's text, cut to a line and chosen among, not
-rewritten; as CC BY-SA asks, they stay under CC BY-SA 4.0, credited to Wiktionary's contributors.
+The meanings and translations are the text of Wiktionary and of the wordnets, cut to a line and
+chosen among, not rewritten. As CC BY-SA asks, Wiktionary's stay under CC BY-SA 4.0, credited to its
+contributors. The three wordnets of other languages are read as the
+[Open Multilingual Wordnet](https://github.com/omwn/omw-data) publishes them. For the commonest words
+that no source says well, the definitions are the game's own (`tools/words/meanings/written.txt`),
+under its licence.
 
 Everything here is credited in the app, Settings › About › Licences and sources, because a licence that asks for
 credit is not satisfied by a file the player never opens.

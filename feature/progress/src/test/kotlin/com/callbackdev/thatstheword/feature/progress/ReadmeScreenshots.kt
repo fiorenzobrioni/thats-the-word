@@ -26,7 +26,7 @@ import java.time.LocalDate
 
 /**
  * The README's picture of the progress page (docs/screenshots): the English dailies of the start
- * page's sample, from the first daily to Friday 13 November 2026, with a few free games and the
+ * page's sample, from the first daily to Sunday 13 December 2026, with a few free games and the
  * Italian practice. Run with `./gradlew :feature:progress:testDebugUnitTest -PupdateScreenshots`;
  * skipped otherwise.
  */
@@ -41,7 +41,7 @@ class ReadmeScreenshots {
     @Before
     fun onlyOnRequest() = assumeTrue("Run with -PupdateScreenshots", output != null)
 
-    private val today = LocalDate.of(2026, 11, 13)
+    private val today = LocalDate.of(2026, 12, 13)
 
     private fun record(
         date: LocalDate?,
@@ -62,7 +62,7 @@ class ReadmeScreenshots {
         startedOn = date ?: today,
     )
 
-    private fun day(n: Int) = LocalDate.of(2026, 11, n)
+    private fun day(n: Int) = LocalDate.of(2026, 12, n)
 
     /** The start page's month, a run of six to today, and the free games of a few evenings. */
     private val records = listOf(

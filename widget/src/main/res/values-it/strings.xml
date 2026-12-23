@@ -125,5 +125,5 @@
     <string name="widget_notebook_preview_word">wizard</string>
     <string name="widget_notebook_preview_translations">mago</string>
     <!-- The words' files' own meaning of the sample word, as a game's end card says it. -->
-    <string name="widget_notebook_preview_meaning">Chi usa la magia</string>
+    <string name="widget_notebook_preview_meaning">Chi esercita la magia</string>
 </resources>

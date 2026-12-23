@@ -36,7 +36,7 @@ import java.time.LocalDate
 
 /**
  * The README's pictures of the game (docs/screenshots), drawn by the game's own page from sample
- * games on Friday 13 November 2026, daily number 13, in English. Run with
+ * games on Sunday 13 December 2026, daily number 13, in English. Run with
  * `./gradlew :feature:game:testDebugUnitTest -PupdateScreenshots`; skipped otherwise.
  */
 @RunWith(AndroidJUnit4::class)
@@ -53,7 +53,7 @@ class ReadmeScreenshots {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val files = AssetWordFiles(context.assets)
     private val anyWord = WordList { true }
-    private val today = LocalDate.of(2026, 11, 13)
+    private val today = LocalDate.of(2026, 12, 13)
 
     private fun game(
         language: Language,

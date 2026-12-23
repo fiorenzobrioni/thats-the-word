@@ -5,8 +5,10 @@ the most common, 95 the rarest) and by spelling: `english` holds what every spel
 `american`, `british`, `british_z` (the -ize British), `canadian` and `australian` what is one
 spelling's own, and `variant_1` to `_3` the variants, from the accepted to the seldom seen.
 
-- **Accepted**: the shared, the five spellings' and the first variants', up to size 70. Both
-  spellings are accepted (VISION §6).
+- **Accepted**: every list, every spelling's variants with them, up to size 80. Both spellings are
+  accepted (VISION §6). Up to 70, and with the first variants alone, once Wiktionary's own words were
+  cut to those people use, real words were refused (*podia*, *conches*, *cowrote*); 95, the last
+  size, is words almost no one has met (PLANNING §15, 23 Dec 2026).
 - **One spelling**: a word that both the American and the British lists have (the shared list
   or each spelling's own), at any size. A word that only one of them has is spelled two ways and
   is never a solution (VISION §6): *color*, *colour*, *gray*, *grey*, *ax*, *axe*. (SCOWL's
@@ -19,8 +21,7 @@ import tarfile
 
 from . import sources
 
-ACCEPTED_SIZE = 70
-_ACCEPTED_LISTS = ("english", "american", "british", "british_z", "canadian", "australian", "variant_1")
+ACCEPTED_SIZE = 80
 # A word's lists, and the two that hold what is written with a capital: `proper-names` (*Trump*,
 # *Nick*) and `upper`, where most names are (*Henry*, *Lewis*, *Smith*), with the titles and the
 # peoples (*Doctor*, *English*).
@@ -47,7 +48,7 @@ def read() -> tuple[set[str], set[str]]:
     """The accepted words (as written) and the words both spellings write the same way."""
     accepted, american, british = set(), set(), set()
     for name, size, words in _lists():
-        if name in _ACCEPTED_LISTS and size <= ACCEPTED_SIZE:
+        if not name.endswith("-names") and size <= ACCEPTED_SIZE:
             accepted.update(words)
         if name in ("english", "american"):
             american.update(words)

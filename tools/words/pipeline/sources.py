@@ -241,7 +241,7 @@ ORIGINS = (
         "SCOWL's own permissive licence (MIT-like, with the notices of its sources kept)",
         "http://wordlist.aspell.net/",
         ("scowl",),
-        "Every English form the game accepts, American and British, up to size 70.",
+        "Every English form the game accepts, every spelling, up to size 80.",
     ),
     Origin(
         "wordfreq, Robyn Speer",

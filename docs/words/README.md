@@ -16,7 +16,7 @@ each licence is compatible with the app's GPL-3.0-or-later, and each source is c
 |---|---|---|---|
 | [Italian Hunspell dictionary (LibreItalia)](https://github.com/LibreOffice/dictionaries/tree/master/it_IT) | 5.1.1 (7 Nov 2022), LibreOffice/dictionaries at c0865a85eb | GPL-3.0 | Every Italian form the game accepts, expanded from its affixes by this pipeline. |
 | [Spanish Hunspell dictionaries (RLA-ES)](https://github.com/sbosio/rla-es) | 2.9, es_ES, es_MX and es_AR, LibreOffice/dictionaries at c0865a85eb | GPL-3.0-or-later, LGPL-3.0-or-later or MPL-1.1, at the user's choice: used under GPL-3.0-or-later | Every Spanish form the game accepts, expanded from its affixes by this pipeline. |
-| [SCOWL (Spell Checker Oriented Word Lists), Kevin Atkinson](http://wordlist.aspell.net/) | 2020.12.07 | SCOWL's own permissive licence (MIT-like, with the notices of its sources kept) | Every English form the game accepts, American and British, up to size 70. |
+| [SCOWL (Spell Checker Oriented Word Lists), Kevin Atkinson](http://wordlist.aspell.net/) | 2020.12.07 | SCOWL's own permissive licence (MIT-like, with the notices of its sources kept) | Every English form the game accepts, every spelling, up to size 80. |
 | [wordfreq, Robyn Speer](https://github.com/rspeer/wordfreq) | 3.1.1 (its data frozen in 2024) | Code Apache-2.0 (not used); data CC BY-SA 4.0 | How common a word is: the four levels. |
 | [Wiktionary, through wiktextract (kaikki.org)](https://kaikki.org/) | the English edition's dump of 1 Oct 2026; the Italian and Spanish editions' of Oct 2026 | CC BY-SA 4.0 (and GFDL); used under CC BY-SA 4.0, one-way compatible with GPL-3.0 | Which words are lemmas, their meanings and translations, their written forms, the tags that keep a word out. |
 | [WordNet, Princeton University](https://wordnet.princeton.edu/) | 3.0, nltk/nltk_data at 550b6625bc | The WordNet 3.0 licence (permissive, its notice kept) | The meaning each solution has, its English definition, and the topics that keep a word out. |
@@ -65,7 +65,7 @@ solutions and every lemma a guess may be or belong to.
 | | Accepted | from the spelling dictionary | from Wiktionary only | Refused | Solutions | Glossary words |
 |---|---|---|---|---|---|---|
 | Italian | 6,780 | 6,068 | 712 | 39 | 582 | 26,913 |
-| English | 9,893 | 6,513 | 3,380 | 153 | 809 | 37,201 |
+| English | 13,518 | 11,358 | 2,160 | 193 | 809 | 62,579 |
 | Spanish | 10,208 | 8,927 | 1,281 | 123 | 689 | 32,338 |
 
 **The common words that must be accepted** (`tools/words/lists/common_*.txt`, 200 a language,
@@ -80,17 +80,17 @@ out. The labels come first, so a word they keep out is in no other list. The lis
 
 | Reason | Italian | English | Spanish |
 |---|---|---|---|
-| a coarse, derogatory or intimate sense (the editions' labels, its English translation's too, or its meaning's own words; counted, never listed) | 93 | 297 | 218 |
-| an inflected form (every entry opens with one) | 31 | 84 | 43 |
-| archaic, obsolete, rare or regional in every sense | 65 | 339 | 111 |
-| no meaning read as the same in Italian, English and Spanish (§6.4) | 584 | 1,271 | 748 |
-| not a common word's part of speech (a name, an interjection, an affix...) | 15 | 46 | 34 |
-| not a noun, an adjective or a verb first (an adverb, a pronoun, a preposition...) | 56 | 143 | 56 |
-| not in the spelling dictionary | 72 | 215 | 186 |
+| a coarse, derogatory or intimate sense (the editions' labels, its English translation's too, or its meaning's own words; counted, never listed) | 93 | 310 | 218 |
+| an inflected form (every entry opens with one) | 31 | 96 | 43 |
+| archaic, obsolete, rare or regional in every sense | 65 | 613 | 111 |
+| no meaning read as the same in Italian, English and Spanish (§6.4) | 584 | 1,356 | 748 |
+| not a common word's part of speech (a name, an interjection, an affix...) | 15 | 58 | 34 |
+| not a noun, an adjective or a verb first (an adverb, a pronoun, a preposition...) | 56 | 170 | 56 |
+| not in the spelling dictionary | 72 | 124 | 186 |
 | outside the Italian alphabet's 21 letters | 119 | 0 | 0 |
-| spelled two ways (British and American) | 0 | 33 | 0 |
-| too rare (not in wordfreq's list) | 766 | 3,278 | 1,948 |
-| too rare, by its translations' frequency (§6.3) | 9 | 31 | 18 |
+| spelled two ways (British and American) | 0 | 37 | 0 |
+| too rare (not in wordfreq's list) | 766 | 4,265 | 1,948 |
+| too rare, by its translations' frequency (§6.3) | 9 | 33 | 18 |
 
 ## The levels
 
@@ -145,12 +145,12 @@ lemma, all lengths together).
 | Italian | 6 | 15,511 | 66 | 687 | 509 | 160 KB |
 | Italian | 7 | 35,891 | 138 | 978 | 663 | 230 KB |
 | Italian | 8 | 67,194 | 230 | 1,002 | 641 | 239 KB |
-| English | 3 | 2,338 | 37 | 207 | 180 | 46 KB |
-| English | 4 | 6,115 | 114 | 650 | 551 | 151 KB |
-| English | 5 (1.0's game) | 9,893 | 153 | 809 | 619 | 187 KB |
-| English | 6 | 13,852 | 153 | 948 | 660 | 222 KB |
-| English | 7 | 17,963 | 169 | 956 | 634 | 229 KB |
-| English | 8 | 19,896 | 157 | 804 | 510 | 197 KB |
+| English | 3 | 2,397 | 37 | 207 | 180 | 46 KB |
+| English | 4 | 7,059 | 121 | 650 | 551 | 151 KB |
+| English | 5 (1.0's game) | 13,518 | 193 | 809 | 619 | 187 KB |
+| English | 6 | 21,878 | 225 | 948 | 660 | 222 KB |
+| English | 7 | 31,565 | 262 | 956 | 634 | 229 KB |
+| English | 8 | 38,718 | 245 | 804 | 510 | 197 KB |
 | Spanish | 3 | 806 | 16 | 68 | 56 | 16 KB |
 | Spanish | 4 | 3,398 | 58 | 309 | 242 | 72 KB |
 | Spanish | 5 (1.0's game) | 10,208 | 123 | 689 | 519 | 157 KB |
@@ -238,27 +238,27 @@ The files, stored uncompressed in the APK so they are read in place (§6.6, ADR 
 | File | Italian | English | Spanish |
 |---|---|---|---|
 | `accepted-3.bin` | 2 KB | 9 KB | 3 KB |
-| `accepted-4.bin` | 9 KB | 24 KB | 13 KB |
-| `accepted-5.bin` | 26 KB | 39 KB | 40 KB |
-| `accepted-6.bin` | 61 KB | 54 KB | 89 KB |
-| `accepted-7.bin` | 280 KB | 140 KB | 345 KB |
-| `accepted-8.bin` | 525 KB | 155 KB | 536 KB |
+| `accepted-4.bin` | 9 KB | 28 KB | 13 KB |
+| `accepted-5.bin` | 26 KB | 53 KB | 40 KB |
+| `accepted-6.bin` | 61 KB | 85 KB | 89 KB |
+| `accepted-7.bin` | 280 KB | 247 KB | 345 KB |
+| `accepted-8.bin` | 525 KB | 302 KB | 536 KB |
 | `daily.bin` | 14 KB | 14 KB | 14 KB |
 | `forms-3.bin` | 4 KB | 18 KB | 6 KB |
-| `forms-4.bin` | 26 KB | 36 KB | 46 KB |
-| `forms-5.bin` | 96 KB | 71 KB | 191 KB |
-| `forms-6.bin` | 235 KB | 111 KB | 511 KB |
-| `forms-7.bin` | 563 KB | 182 KB | 1,108 KB |
-| `forms-8.bin` | 964 KB | 227 KB | 1,909 KB |
-| `gloss-en.bin` | 725 KB | 2,080 KB | 732 KB |
-| `gloss-es.bin` | 501 KB | 742 KB | 1,397 KB |
-| `gloss-it.bin` | 1,029 KB | 719 KB | 539 KB |
+| `forms-4.bin` | 26 KB | 42 KB | 46 KB |
+| `forms-5.bin` | 96 KB | 105 KB | 191 KB |
+| `forms-6.bin` | 235 KB | 198 KB | 511 KB |
+| `forms-7.bin` | 563 KB | 361 KB | 1,108 KB |
+| `forms-8.bin` | 964 KB | 496 KB | 1,909 KB |
+| `gloss-en.bin` | 725 KB | 3,165 KB | 732 KB |
+| `gloss-es.bin` | 501 KB | 777 KB | 1,397 KB |
+| `gloss-it.bin` | 1,029 KB | 753 KB | 539 KB |
 | `solutions-3.bin` | 172 B | 844 B | 288 B |
 | `solutions-4.bin` | 1 KB | 3 KB | 1 KB |
 | `solutions-5.bin` | 2 KB | 3 KB | 3 KB |
 | `solutions-6.bin` | 3 KB | 4 KB | 3 KB |
 | `solutions-7.bin` | 8 KB | 7 KB | 8 KB |
 | `solutions-8.bin` | 8 KB | 6 KB | 8 KB |
-| **Total** | **5,082 KB** | **4,645 KB** | **7,503 KB** |
+| **Total** | **5,082 KB** | **6,678 KB** | **7,503 KB** |
 
-All three languages: **16.8 MB** in the APK.
+All three languages: **18.8 MB** in the APK.

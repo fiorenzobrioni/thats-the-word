@@ -3,7 +3,7 @@
 import unittest
 from unittest import mock
 
-from pipeline import build, config, frequency, glossary, lexicon, register, wiktionary
+from pipeline import build, config, frequency, glossary, lexicon, register, scowl, wiktionary
 
 
 def entry(word, pos, senses, translations=(), lang="it", extract="en.it", labels=""):
@@ -339,6 +339,18 @@ class LexiconRulesTest(unittest.TestCase):
         self.assertEqual(config.level_of("it", base - 0.01), 1)
         self.assertEqual(config.level_of("it", intermediate - 0.01), 2)
         self.assertEqual(config.level_of("it", advanced - 0.01), 3)
+
+
+class ScowlTest(unittest.TestCase):
+    def test_a_guess_is_in_any_spelling_s_list_up_to_the_size_and_one_spelling_is_both_nations(self):
+        lists = [
+            ("english", 80, ["shared"]), ("english", 95, ["unmet"]), ("australian_variant_2", 60, ["variant"]),
+            ("american", 10, ["color"]), ("british", 10, ["colour"]), ("english-names", 10, ["Henry"]),
+        ]
+        with mock.patch.object(scowl, "_lists", return_value=lists):
+            accepted, one_spelling = scowl.read()
+        self.assertEqual(accepted, {"shared", "variant", "color", "colour"})
+        self.assertEqual(one_spelling, {"shared", "unmet"})
 
 
 class FakeGlosses:

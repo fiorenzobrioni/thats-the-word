@@ -29,12 +29,12 @@ class AssetWordFilesTest {
 
     @Test
     fun `every language's files open, with the counts of the words' report`() {
-        assertThat(lexicon(Language.ITALIAN).accepted.size).isEqualTo(8_260)
-        assertThat(lexicon(Language.ENGLISH).accepted.size).isEqualTo(22_497)
-        assertThat(lexicon(Language.SPANISH).accepted.size).isEqualTo(13_096)
-        assertThat(lexicon(Language.ITALIAN).solutions.size).isEqualTo(736)
-        assertThat(lexicon(Language.ENGLISH).solutions.size).isEqualTo(1_462)
-        assertThat(lexicon(Language.SPANISH).solutions.size).isEqualTo(1_082)
+        assertThat(lexicon(Language.ITALIAN).accepted.size).isEqualTo(6_780)
+        assertThat(lexicon(Language.ENGLISH).accepted.size).isEqualTo(9_893)
+        assertThat(lexicon(Language.SPANISH).accepted.size).isEqualTo(10_208)
+        assertThat(lexicon(Language.ITALIAN).solutions.size).isEqualTo(582)
+        assertThat(lexicon(Language.ENGLISH).solutions.size).isEqualTo(809)
+        assertThat(lexicon(Language.SPANISH).solutions.size).isEqualTo(689)
     }
 
     @Test
@@ -122,7 +122,7 @@ class AssetWordFilesTest {
     }
 
     @Test
-    fun `a word is found among the English 23,000 in well under a millisecond`() {
+    fun `a word is found among the English 10,000 in well under a millisecond`() {
         // PLANNING.md §11 Phase 2: under a millisecond on a mid-range phone. On the JVM a lookup is
         // a few microseconds; the bound is the phone's, so a slow machine does not fail the build.
         val accepted = lexicon(Language.ENGLISH).accepted

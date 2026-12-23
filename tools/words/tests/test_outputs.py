@@ -58,7 +58,9 @@ class OutputsTest(unittest.TestCase):
         for g in config.LANGUAGES:
             pool = {folding.unpack(v, config.LENGTH, g) for v, level in solutions(g).items() if level in config.DAILY_LEVELS}
             daily = pack.read_daily(read(g, "daily.bin"), g)
-            self.assertLessEqual(pool, set(daily), g)
+            # A word of a hard topic is free play's alone (`topics.py`): a few of the pool, no more.
+            kept_for_free_play = len(pool - set(daily))
+            self.assertLess(kept_for_free_play, len(pool) // 10, g)
             left = [key for key in daily if key not in pool]
             self.assertLess(len(left), len(daily) // 10, f"{g}: {len(set(left))} words of the schedule left the daily's levels")
 

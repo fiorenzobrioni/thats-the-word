@@ -58,8 +58,8 @@ class DataViewModelTest {
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val rome = ZoneId.of("Europe/Rome")
-    private val clock: Clock = Clock.fixed(ZonedDateTime.of(2026, 11, 20, 10, 0, 0, 0, rome).toInstant(), rome)
-    private val today = LocalDate.of(2026, 11, 20)
+    private val clock: Clock = Clock.fixed(ZonedDateTime.of(2026, 12, 20, 10, 0, 0, 0, rome).toInstant(), rome)
+    private val today = LocalDate.of(2026, 12, 20)
     private val lexicons = Lexicons(AssetWordFiles(context.assets))
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val databases = mutableListOf<ThatsTheWordDatabase>()
@@ -152,9 +152,9 @@ class DataViewModelTest {
         val solution = lexicons.of(Language.ITALIAN).daily.word(DailyCalendar(clock).number(today))
         val written = lexicons.of(Language.ITALIAN).forms.solutionDisplay(solution)
         assertThat(lines[3]).startsWith("$written,Italian,")
-        assertThat(lines[3]).endsWith(",1,0,0,,,2026-11-20,2026-11-20")
+        assertThat(lines[3]).endsWith(",1,0,0,,,2026-12-20,2026-12-20")
         assertThat(lines.drop(4)).containsExactly("")
-        assertThat(phone.viewModel.notebookFileName()).isEqualTo("thatstheword-notebook-2026-11-20.csv")
+        assertThat(phone.viewModel.notebookFileName()).isEqualTo("thatstheword-notebook-2026-12-20.csv")
     }
 
     @Test

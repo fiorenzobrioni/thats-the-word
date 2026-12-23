@@ -26,7 +26,7 @@ class CardTextsTest {
         val texts = texts()
         assertThat(texts.eyebrow).isEqualTo("TODAY’S WORD · #13")
         assertThat(texts.eyebrowWords).isEqualTo("Today’s word · #13")
-        assertThat(texts.date).isEqualTo("Friday 13 November")
+        assertThat(texts.date).isEqualTo("Sunday 13 December")
         assertThat(texts.streakLong).isEqualTo("6 days in a row in Italian")
         assertThat(texts.streakShort).isEqualTo("6 days in a row")
         val (italian, english, spanish) = WidgetSamples.today.days
@@ -45,7 +45,7 @@ class CardTextsTest {
     fun `in Italian`() {
         val texts = texts()
         assertThat(texts.eyebrow).isEqualTo("LA PAROLA DI OGGI · #13")
-        assertThat(texts.date).isEqualTo("Venerdì 13 novembre")
+        assertThat(texts.date).isEqualTo("Domenica 13 dicembre")
         assertThat(texts.streakLong).isEqualTo("6 giorni di fila in italiano")
         assertThat(texts.rowDescription(WidgetSamples.today.days.first())).isEqualTo("Italiano: trovata in 4 tentativi")
     }
@@ -54,7 +54,7 @@ class CardTextsTest {
     @Config(qualifiers = "es-rES")
     fun `in Spanish`() {
         val texts = texts()
-        assertThat(texts.date).isEqualTo("Viernes, 13 de noviembre")
+        assertThat(texts.date).isEqualTo("Domingo, 13 de diciembre")
         assertThat(texts.streakLong).isEqualTo("6 días seguidos en italiano")
         assertThat(texts.status(WidgetSamples.today.days.first())).isEqualTo("Hallada en 4")
     }

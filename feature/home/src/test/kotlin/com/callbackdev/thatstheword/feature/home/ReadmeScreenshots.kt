@@ -38,7 +38,7 @@ import java.time.ZonedDateTime
 
 /**
  * The README's pictures of the start page (docs/screenshots), from a player whose phone speaks
- * English, on Friday 13 November 2026: today's English word found, the Italian one under way, the
+ * English, on Sunday 13 December 2026: today's English word found, the Italian one under way, the
  * Spanish one waiting; a month of English dailies behind them. Run with
  * `./gradlew :feature:home:testDebugUnitTest -PupdateScreenshots`; skipped otherwise.
  */
@@ -55,11 +55,11 @@ class ReadmeScreenshots {
 
     private val context = ApplicationProvider.getApplicationContext<android.content.Context>()
     private val rome = ZoneId.of("Europe/Rome")
-    private val today = LocalDate.of(2026, 11, 13)
+    private val today = LocalDate.of(2026, 12, 13)
     private val calendar =
-        DailyCalendar(Clock.fixed(ZonedDateTime.of(2026, 11, 13, 19, 0, 0, 0, rome).toInstant(), rome))
+        DailyCalendar(Clock.fixed(ZonedDateTime.of(2026, 12, 13, 19, 0, 0, 0, rome).toInstant(), rome))
 
-    private fun day(n: Int) = LocalDate.of(2026, 11, n)
+    private fun day(n: Int) = LocalDate.of(2026, 12, n)
 
     private fun daily(
         date: LocalDate,

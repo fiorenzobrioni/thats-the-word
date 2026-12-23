@@ -292,7 +292,6 @@ class LexiconRulesTest(unittest.TestCase):
             entry("gente", "noun", [{"g": "people"}]),
         ]
         self.assertEqual(lexicon.word_kind(FakeWiktionary(gente), "it", "gente"), "noun")
-        self.assertEqual(lexicon.word_kinds(FakeWiktionary(gente), "it", "gente"), ("noun",))
         # A word of the past in every entry keeps its order.
         old = [entry("aguto", "adj", [{"g": "sharp", "t": ["archaic"]}]), entry("aguto", "noun", [{"g": "nail", "t": ["obsolete"]}])]
         self.assertEqual(lexicon.word_kind(FakeWiktionary(old), "it", "aguto"), "adj")
@@ -301,11 +300,9 @@ class LexiconRulesTest(unittest.TestCase):
                 entry("team", "verb", [{"g": "to form a group"}, {"g": "to convey by a team"}], lang="en", extract="en.en")]
         self.assertEqual(lexicon.word_kind(FakeWiktionary(team), "en", "team"), "noun")
         # The others follow in the edition's order, for a word its first cannot describe.
-        self.assertEqual(lexicon.word_kinds(FakeWiktionary(team), "en", "team"), ("noun", "verb"))
         # An adverb first stays a guess, whatever follows.
         bene = [entry("bene", "adv", [{"g": "well"}]), entry("bene", "noun", [{"g": "good"}, {"g": "asset"}])]
         self.assertIsNone(lexicon.word_kind(FakeWiktionary(bene), "it", "bene"))
-        self.assertEqual(lexicon.word_kinds(FakeWiktionary(bene), "it", "bene"), ())
         # How rare a sense is said to be is the frequencies' matter, not the part of speech's.
         grande = [entry("grande", "adj", [{"g": "big", "t": ["rare"]}] * 3), entry("grande", "adv", [{"g": "really"}])]
         self.assertEqual(lexicon.word_kind(FakeWiktionary(grande), "it", "grande"), "adj")
@@ -433,23 +430,6 @@ class WeighTest(unittest.TestCase):
         self.assertEqual((s.zipf, s.counted, len(lw.solutions)), (4.33, None, 1))
 
 
-class KeepDescribedTest(unittest.TestCase):
-    def test_a_word_is_described_as_the_first_of_its_kinds_that_has_the_three_meanings(self):
-        class Meanings:
-            def get(self, g, u, display, pos=()):
-                has = {("tecnico", "adj"): "itenes", ("tecnico", "noun"): "iten", ("lento", "adj"): "it"}
-                return glossary.Gloss([], "x" if u in has.get((display, pos[0]), "") else None, None, [])
-
-        solutions = [
-            lexicon.Solution("tecnico", "tecnico", 4.0, "noun", kinds=("noun", "adj")),
-            lexicon.Solution("lento", "lento", 4.0, "adj", kinds=("adj",)),
-        ]
-        lw = lexicon.LanguageWords("es", 7, set(), {}, {}, set(), solutions, {}, {}, set(), 0, 0)
-        build.keep_described(lw, Meanings())
-        self.assertEqual([(s.key, s.pos) for s in lw.solutions], [("tecnico", "adj")])
-        self.assertEqual(lw.excluded[build.NO_MEANING], ["lento"])
-
-
 class KeepPlainTest(unittest.TestCase):
     # Made-up words again: the rule reads a translation's labels, and no test needs a real one.
     def test_a_word_is_read_where_its_translation_has_its_topic(self):
@@ -502,6 +482,19 @@ class GlossaryRulesTest(unittest.TestCase):
         self.assertIsNone(glossary.clean("casa ( approfondimento) f sing", "casa"))
         self.assertIsNone(glossary.clean("definizione mancante; se vuoi, aggiungila tu", "dolce"))
         self.assertEqual(glossary.clean("ampio corso d'acqua ( tassonomia)", "fiume"), "Ampio corso d'acqua")
+
+    def test_a_gloss_is_typed_as_it_should_have_been_its_words_untouched(self):
+        for written, typed in (
+            ("Punto piu` alto di una collina", "Punto più alto di una collina"),
+            ("Un`entrata coperta", "Un'entrata coperta"),
+            ("Di composto dell' azoto", "Di composto dell'azoto"),
+            ("Columna de luz ( como de un faro )", "Columna de luz (como de un faro)"),
+            ("Persona ^( ) que lee^([definición imprecisa]) libros", "Persona que lee libros"),
+            ("Sentire l'odore,, specialmente nei cani", "Sentire l'odore, specialmente nei cani"),
+            ("modificare, terminare,un rapporto", "modificare, terminare, un rapporto"),
+            ("Un millón, 1,5 veces; 1.000", "Un millón, 1,5 veces; 1.000"),
+        ):
+            self.assertEqual(glossary.typography(written), typed)
 
     def test_a_meaning_is_never_cut_only_shortened_where_a_clause_ends(self):
         clause = "piccolo felino domestico; " + "parola " * 30

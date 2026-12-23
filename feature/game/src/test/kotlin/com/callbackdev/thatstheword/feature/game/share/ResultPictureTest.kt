@@ -52,8 +52,8 @@ class ResultPictureTest {
 
     private val won = ResultFacts(
         language = Language.ITALIAN,
-        mode = GameMode.Daily(LocalDate.of(2026, 11, 13), 13),
-        date = LocalDate.of(2026, 11, 13),
+        mode = GameMode.Daily(LocalDate.of(2026, 12, 13), 13),
+        date = LocalDate.of(2026, 12, 13),
         rows = listOf(
             listOf(ABSENT, ELSEWHERE, ABSENT, ABSENT, RIGHT_PLACE),
             listOf(RIGHT_PLACE, ABSENT, ELSEWHERE, ABSENT, RIGHT_PLACE),
@@ -70,7 +70,7 @@ class ResultPictureTest {
     private val lost = ResultFacts(
         language = Language.SPANISH,
         mode = GameMode.Free(Level.ADVANCED),
-        date = LocalDate.of(2026, 11, 13),
+        date = LocalDate.of(2026, 12, 13),
         rows = List(6) { i ->
             List(5) { j ->
                 if ((i + j) % 3 ==
@@ -125,7 +125,7 @@ class ResultPictureTest {
         }
         assertThat(spec.name).isEqualTo("THAT’S THE WORD")
         assertThat(spec.eyebrow).isEqualTo("ITALIAN · #13")
-        assertThat(spec.date).isEqualTo("Friday 13 November 2026")
+        assertThat(spec.date).isEqualTo("Sunday 13 December 2026")
         assertThat(spec.score).isEqualTo("4/6")
         assertThat(spec.extras).isEqualTo("Hard · 1 hint")
         val bitmap = ResultPicture.draw(context, spec)
@@ -174,7 +174,7 @@ class ResultPictureTest {
     private fun freeWord(length: Int, attempts: Int, hints: Int = 0, hard: Boolean = false) = ResultFacts(
         language = Language.ITALIAN,
         mode = GameMode.Free(Level.BASE),
-        date = LocalDate.of(2026, 12, 18),
+        date = LocalDate.of(2027, 1, 18),
         rows = List(attempts - hints) { i ->
             List(length) { j ->
                 when {
@@ -271,7 +271,7 @@ class ResultPictureTest {
         )
         assertThat(set.over).isTrue()
         var spec: PictureSpec? = null
-        compose.setContent { ThatsTheWordTheme { spec = pictureSpec(ResultFacts.of(set, LocalDate.of(2026, 12, 15))) } }
+        compose.setContent { ThatsTheWordTheme { spec = pictureSpec(ResultFacts.of(set, LocalDate.of(2027, 1, 15))) } }
         compose.waitForIdle()
         assertThat(spec?.score).isEqualTo("X/9")
         assertThat(spec?.eyebrow).isEqualTo("ENGLISH · FOUR GRIDS")
@@ -286,7 +286,7 @@ class ResultPictureTest {
         var spec: PictureSpec? = null
         val facts = ResultFacts.of(
             gridSet(listOf("crane", "house"), "slate", "house", "crane"),
-            LocalDate.of(2026, 12, 15),
+            LocalDate.of(2027, 1, 15),
         )
         compose.setContent { ThatsTheWordTheme { spec = pictureSpec(facts) } }
         compose.waitForIdle()

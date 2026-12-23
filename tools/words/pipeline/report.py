@@ -13,7 +13,7 @@ import collections
 import datetime
 import random
 
-from . import config, folding, glossary, lexicon, schedule, sources
+from . import config, folding, glossary, lexicon, schedule, sources, written
 
 NAMES = {"it": "Italian", "en": "English", "es": "Spanish"}
 
@@ -117,13 +117,14 @@ def _readme(built) -> str:
       + ", Intermediate from ".join(
           f"{t}" for t in config.LEVEL_THRESHOLDS["it"][:2]
       ) + f", Advanced from {config.LEVEL_THRESHOLDS['it'][2]}, Complete below. Cumulative (§15 Open 12): a level")
-    w("plays its own words and those of the levels before it.\n")
-    w("| | " + " | ".join(config.LEVEL_NAMES) + " | Daily pool (Base and Intermediate) |")
+    w("plays its own words and those of the levels before it. The daily pool is Base and Intermediate,")
+    w("less the words of a hard topic (death, drugs, grave illness: `topics.py`).\n")
+    w("| | " + " | ".join(config.LEVEL_NAMES) + " | Daily pool |")
     w("|---|" + "---|" * (len(config.LEVEL_NAMES) + 1))
     for g in config.LANGUAGES:
         c = collections.Counter(s.level for s in built.words[g].solutions)
         cells = [f"{c[i]:,}" for i in range(len(config.LEVEL_NAMES))]
-        w(f"| {NAMES[g]} | " + " | ".join(cells) + f" | {sum(c[i] for i in config.DAILY_LEVELS):,} |")
+        w(f"| {NAMES[g]} | " + " | ".join(cells) + f" | {len(built.pools[(g, config.LENGTH)]):,} |")
     w("")
     w("Examples, the most common of each level:\n")
     for g in config.LANGUAGES:
@@ -164,28 +165,18 @@ def _readme(built) -> str:
     w("1.0's game and have its daily schedule. The glossary column is the solutions' meanings and")
     w("translations in the three interface languages (the glossary files hold them with every guess's")
     w("lemma, all lengths together).\n")
-    w("| | Letters | Accepted | Refused | Solutions | Daily pool (Base and Intermediate) | Solutions' glossaries |")
+    w("| | Letters | Accepted | Refused | Solutions | Daily pool | Solutions' glossaries |")
     w("|---|---|---|---|---|---|---|")
     for g in config.LANGUAGES:
         for length in config.LENGTHS:
             lw = built.lengths[(g, length)]
-            pool = sum(1 for s in lw.solutions if s.level in config.DAILY_LEVELS)
+            pool = len(built.pools[(g, length)])
             shipped = " (1.0's game)" if length == config.LENGTH else ("" if length in config.SHIPPED_LENGTHS else " (not shipped)")
             w(f"| {NAMES[g]} | {length}{shipped} | {len(lw.accepted):,} | {lw.refused:,} | {len(lw.solutions):,} | {pool:,} | {_kb(built.measured[(g, length)])} |")
     w("")
 
-    w("## Three of the owner's ideas, measured\n")
+    w("## Two of the owner's ideas, measured\n")
     w("Asked by the owner on 14 Nov 2026 (PLANNING §15, «Three ideas»).\n")
-    w(f"**A solution is a noun, an adjective or a verb**, by its first entry ({', '.join(config.SOLUTION_KINDS)}). What it")
-    w("leaves out: the words that would otherwise have been solutions (a whole meaning in the three")
-    w("languages, in wordfreq's list), with those of the daily's levels; the most frequent named.\n")
-    w("| | Letters | Left out | of them daily | The most frequent |")
-    w("|---|---|---|---|---|")
-    for g in config.LANGUAGES:
-        for length in config.LENGTHS:
-            n, daily, top = built.kinds_cost[(g, length)]
-            w(f"| {NAMES[g]} | {length} | {n:,} | {daily:,} | {', '.join(f'*{d}*' for d in top)} |")
-    w("")
     w("**At most so many solutions a length**, the most frequent kept ("
       + ", ".join(f"{k} letters {v:,}" for k, v in config.MAX_SOLUTIONS.items()) + "). What it leaves out:\n")
     w("| | " + " | ".join(f"{n} letters" for n in config.LENGTHS) + " |")
@@ -212,11 +203,12 @@ def _readme(built) -> str:
     w("")
 
     w("## The meanings and translations (VISION Q4)\n")
-    w("On the solutions, for each pair (game language → interface language): a **translation** is")
-    w("shown when two sources agree on it, or when one translation table gives it for the word's first")
-    w("sense (one translation only, marked *single* in the samples); a **meaning** is a whole")
-    w(f"definition in the interface language (§6.4), at most {config.MEANING_MAX} characters, never cut: every solution")
-    w("has one in the three languages. The daily pool is the words most players meet.\n")
+    w("Each solution has one meaning, the same in the three languages (§6.4): WordNet's number for it,")
+    w("written with what each language says of it in `tools/words/meanings/`. A **translation** is a word")
+    w("of that meaning, marked *single* in the samples when no two sources agree on it; a **meaning** is a")
+    w(f"whole definition written by people, at most {config.MEANING_MAX} characters, never cut. A word is a")
+    w("solution once its card was read, one by one (ADR 0008); still to be read: ")
+    w("; ".join(f"{NAMES[g]} {built.waiting[g]:,}" for g in config.LANGUAGES) + ".\n")
     w("| Game → interface | Solutions | Translation | of which agreed | Meaning | Either | Daily pool: translation | Daily pool: meaning |")
     w("|---|---|---|---|---|---|---|---|")
     for g in config.LANGUAGES:
@@ -231,6 +223,8 @@ def _readme(built) -> str:
                 w(f"| {NAMES[g]} → {NAMES[u]} | {len(sols):,} | {_pct(tr, len(sols))} | {_pct(agreed, len(sols))} | {_pct(me, len(sols))} | {_pct(either, len(sols))} | {_pct(ptr, len(pool))} | {_pct(pme, len(pool))} |")
     w("")
 
+    w(f"For {len(written.lines()):,} meanings of the commonest words no source says well in the three languages, the")
+    w("definitions are the game's own (`tools/words/meanings/written.txt`).\n")
     w("How long the solutions' meanings are, in characters:\n")
     w("| Interface | Shortest | Median | Longest |")
     w("|---|---|---|---|")
@@ -246,14 +240,14 @@ def _readme(built) -> str:
 
     w("## The daily schedules\n")
     w(f"Per language, {len(next(iter(built.schedules.values()))):,} dailies: ten years from the epoch,")
-    w(f"{config.EPOCH.isoformat()} (§15 Open 10). Append-only: a rebuild keeps every entry and only adds")
-    w("(written anew before 1.0, each time the rules changed: §15, 14 Nov and 15 Dec 2026).")
+    w(f"{config.EPOCH.isoformat()} (§15, 23 Dec 2026). Append-only: a rebuild keeps every entry and only adds")
+    w("(written anew before 1.0, each time the rules changed: §15, 14 Nov, 15 Dec and 23 Dec 2026).")
     w("Each word comes once before any comes twice, so a word returns after the whole pool has passed.\n")
     w("| | Dailies | Pool | A word returns after | Words that left the solutions |")
     w("|---|---|---|---|---|")
     for g in config.LANGUAGES:
         sched = built.schedules[g]
-        pool = sum(1 for s in built.words[g].solutions if s.level in config.DAILY_LEVELS)
+        pool = len(built.pools[(g, config.LENGTH)])
         w(f"| {NAMES[g]} | {len(sched):,} | {pool:,} | about {pool / 365.25:.1f} years | {', '.join(built.dropped[g]) or 'none'} |")
     w("")
 

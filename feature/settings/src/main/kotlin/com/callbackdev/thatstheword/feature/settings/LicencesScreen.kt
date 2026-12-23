@@ -56,6 +56,10 @@ private val WORDS = listOf(
     Credit(R.string.licences_scowl, R.string.licences_scowl_gives, R.string.licences_scowl_licence),
     Credit(R.string.licences_wordfreq, R.string.licences_wordfreq_gives, R.string.licences_cc_by_sa),
     Credit(R.string.licences_wiktionary, R.string.licences_wiktionary_gives, R.string.licences_cc_by_sa),
+    Credit(R.string.licences_wordnet, R.string.licences_wordnet_gives, R.string.licences_wordnet_licence),
+    Credit(R.string.licences_multiwordnet, R.string.licences_wordnet_it_gives, R.string.licences_cc_by_3),
+    Credit(R.string.licences_italwordnet, R.string.licences_wordnet_it_gives, R.string.licences_odc_by),
+    Credit(R.string.licences_mcr, R.string.licences_wordnet_es_gives, R.string.licences_cc_by_3),
 )
 
 /**

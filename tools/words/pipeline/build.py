@@ -11,7 +11,10 @@ import dataclasses
 import pathlib
 import random
 
-from . import config, folding, frequency, glossary, lexicon, pack, register, report, schedule, scowl, sources
+from . import (
+    chosen, config, folding, frequency, glossary, lexicon, pack, register, report, schedule, scowl, sources, topics,
+    wordnet, written,
+)
 
 
 @dataclasses.dataclass
@@ -24,12 +27,14 @@ class Built:
     common_missing: dict  # language -> common words not accepted
     lengths: dict = dataclasses.field(default_factory=dict)  # (language, length) -> LanguageWords
     measured: dict = dataclasses.field(default_factory=dict)  # (language, length) -> the solutions' glossaries' bytes
-    # (language, length) -> what keeping solutions to nouns, adjectives and verbs leaves out: the
-    # words that would otherwise have been solutions, and those of them in the daily's levels
-    kinds_cost: dict = dataclasses.field(default_factory=dict)
+    # (language, length) -> the keys a day may have
+    pools: dict = dataclasses.field(default_factory=dict)
+    # language -> how many words have a meaning chosen that waits for a person to read it
+    waiting: dict = dataclasses.field(default_factory=dict)
 
 
-NO_MEANING = "no whole definition of two lines in Italian, English and Spanish"
+NO_MEANING = "no meaning read as the same in Italian, English and Spanish (§6.4)"
+TOO_RARE = "too rare, by its translations' frequency (§6.3)"
 
 
 class Glosses:
@@ -142,21 +147,40 @@ def weigh(lw: lexicon.LanguageWords, glosses: Glosses, wikt) -> None:
             s.name_homograph = True
 
 
-def keep_described(lw: lexicon.LanguageWords, glosses: Glosses) -> None:
-    """Keeps as solutions only the words with a meaning in every interface language (§6.4).
-
-    A word of several parts of speech is described as one of them in the three languages: its
-    first, or the next that has the three meanings (*técnico*, an adjective first in the English
-    edition's order, has its three definitions as one; as a noun it lacks the Spanish one)."""
+def keep_chosen(lw: lexicon.LanguageWords, glosses: Glosses, choice: dict) -> None:
+    """Keeps as solutions the words whose card was read (§6.4): one meaning, the same in the three
+    languages; each with what was chosen for it (`choose.py`, read by `chosen.py`): from here on the
+    glossary says that of it, and nothing read through a translation's first sense."""
     missing = set()
     for s in lw.solutions:
-        for kind in s.kinds or (s.pos,):
-            if all(glosses.get(lw.language, u, s.display, (kind,)).meaning for u in config.LANGUAGES):
-                s.pos = kind
-                break
-        else:
+        c = choice.get(s.display)
+        if c is None or not c.read:
             missing.add(s.key)
+            continue
+        s.pos = c.kind
+        for u in config.LANGUAGES:
+            into = c.translations.get(u, [])
+            found = glosses.get(lw.language, u, s.display, (s.pos,)).candidates
+            glosses.cache[(lw.language, u, s.display, (s.pos,))] = glossary.Gloss(
+                list(into), c.definitions[u], into[0] if into else None, found, s.pos
+            )
     lexicon.without(lw, missing, NO_MEANING)
+
+
+def keep_common(lw: lexicon.LanguageWords) -> None:
+    """Takes out the words whose own frequency, once weighed, is too rare for any level."""
+    lexicon.without(lw, {s.key for s in lw.solutions if s.zipf < config.MIN_ZIPF}, TOO_RARE)
+
+
+def daily_pool(lw: lexicon.LanguageWords, choice: dict, about: topics.Topics) -> list:
+    """The solutions a day may have: those of the daily's levels, but for a hard topic's (death,
+    drugs, grave illness: `topics.py`), which free play alone gives."""
+    return [
+        s.key for s in lw.solutions
+        if s.level in config.DAILY_LEVELS
+        and (not choice[s.display].meaning or about.of(choice[s.display].meaning) == topics.PLAIN)
+        and about.of_word(lw.language, s.display) == topics.PLAIN
+    ]
 
 
 def keep_most_frequent(lw: lexicon.LanguageWords) -> None:
@@ -200,14 +224,16 @@ def forms_records(lw: lexicon.LanguageWords) -> dict:
 
     A solution's own written form comes first in its record, the others after it in their order:
     the app reads a solution's display form there (PLANNING.md §4.1), and several lemmas can share
-    a key (*citta* and *città*, *gatto* and *gattò*), the most frequent being the solution's."""
+    a key (*citta* and *città*, *gatto* and *gattò*), the most frequent being the solution's. A key
+    that is no solution's has its most frequent form first, for the same reason: a player who typed
+    CITTA meant *città*."""
     solution_display = {s.key: s.display for s in lw.solutions}
+    zipf = frequency.zipf_table(lw.language)
     records = {}
     for key in sorted(lw.accepted):
         displays = lw.displays.get(key, [key])
-        own = solution_display.get(key)
-        if own is not None:
-            displays = [own] + [d for d in displays if d != own]
+        own = solution_display.get(key) or min(displays, key=lambda d: (-zipf.get(d, 0.0), d))
+        displays = [own] + [d for d in displays if d != own]
         items = []
         informative = displays != [key]
         for d in displays:
@@ -231,26 +257,21 @@ def run(log=print, wikt=None) -> Built:
     glosses = Glosses(glossary.Glossary(wikt))
     files: dict = {}
     words, tables, schedules, dropped, common_missing = {}, {}, {}, {}, {}
-    lengths, measured, kinds_cost = {}, {}, {}
+    lengths, measured, pools = {}, {}, {}
+    # A card chosen among the sources comes before one written for the game.
+    choice = {g: written.read(g) | chosen.read(g) for g in config.LANGUAGES}
+    about = topics.Topics(wordnet.read())
     days = schedule.days_needed()
     for g in config.LANGUAGES:
         for length in config.LENGTHS:
             lw = lexicon.build(g, wikt, length, log)
-            keep_described(lw, glosses)
             keep_plain(lw, glosses, wikt)
             weigh(lw, glosses, wikt)
+            keep_common(lw)
+            keep_chosen(lw, glosses, choice[g])
             keep_most_frequent(lw)
+            pools[(g, length)] = daily_pool(lw, choice[g], about)
             lengths[(g, length)] = lw
-            kept_out = [
-                (z, d) for d, (z, kind) in lw.set_aside.items()
-                if z >= config.MIN_ZIPF
-                and all(glosses.get(g, u, d, (kind,)).meaning for u in config.LANGUAGES)
-            ]
-            kinds_cost[(g, length)] = (
-                len(kept_out),
-                sum(1 for z, _ in kept_out if config.level_of(g, z) in config.DAILY_LEVELS),
-                [d for _, d in sorted(kept_out, key=lambda x: (-x[0], x[1]))[:8]],
-            )
             measured[(g, length)] = sum(
                 len(pack.table("glossary", g, 0, {
                     s.display: record(g, u, x, s.pos)
@@ -269,7 +290,7 @@ def run(log=print, wikt=None) -> Built:
         # length's comes with the mode that plays its dailies, not before.
         daily_path = asset(g, "daily.bin")
         existing = pack.read_daily(daily_path.read_bytes(), g) if daily_path.exists() else []
-        pool = [s.key for s in lw.solutions if s.level in config.DAILY_LEVELS]
+        pool = pools[(g, config.LENGTH)]
         planned = schedule.extend(g, existing, pool, days)
         schedule.check_append_only(existing, planned)
         schedules[g] = planned
@@ -304,14 +325,17 @@ def run(log=print, wikt=None) -> Built:
             table = {}
             records = {}
             for d in described:
-                x = glosses.get(g, u, d, pos_of.get(d, ()))
+                # A guess that is no solution has no meaning chosen: what the interface's own
+                # dictionary says of it, and its translations; never a translation's first sense.
+                x = glosses.get(g, u, d, pos_of[d]) if d in pos_of else glosses.gl.gloss(g, u, d, through=False)
                 table[d] = x
                 if x.translations or x.meaning:
                     records[d] = record(g, u, x, pos_of[d][0] if d in pos_of else lexicon.word_kind(wikt, g, d))
             tables[(g, u)] = table
             files[asset(g, f"gloss-{u}.bin")] = pack.table("glossary", g, 0, records, folding.LANGUAGE_CODE[u])
             log(f"{g}->{u}: {len(records)} of {len(described)} words described")
-    built = Built(files, words, tables, schedules, dropped, common_missing, lengths, measured, kinds_cost)
+    waiting = {g: sum(1 for c in choice[g].values() if not c.read) for g in config.LANGUAGES}
+    built = Built(files, words, tables, schedules, dropped, common_missing, lengths, measured, pools, waiting)
     files.update(report.render(built))
     return built
 

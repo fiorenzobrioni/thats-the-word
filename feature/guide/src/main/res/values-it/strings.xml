@@ -44,7 +44,7 @@
     <string name="guide_rules_hard_body">Ogni indizio trovato va usato: una lettera al suo posto resta lì, una lettera trovata altrove torna in ogni tentativo. Si sceglie prima del primo tentativo di una parola, e vale per quella parola.</string>
 
     <string name="guide_today_title">La parola di oggi</string>
-    <string name="guide_today_p1">A mezzanotte comincia una parola nuova in ogni lingua: la stessa per tutti quelli che giocano in quella lingua quel giorno, numerata dalla prima, del 1° novembre 2026.</string>
+    <string name="guide_today_p1">A mezzanotte comincia una parola nuova in ogni lingua: la stessa per tutti quelli che giocano in quella lingua quel giorno, numerata dalla prima, del 1° dicembre 2026.</string>
     <string name="guide_today_date_title">Una parola appartiene al suo giorno</string>
     <string name="guide_today_date_body">Una parola cominciata prima di mezzanotte e finita dopo è del giorno prima.</string>
     <string name="guide_today_calendar_title">Il calendario</string>

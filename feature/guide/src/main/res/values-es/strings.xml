@@ -44,7 +44,7 @@
     <string name="guide_rules_hard_body">Cada pista encontrada hay que usarla: una letra en su sitio se queda ahí, una letra encontrada en otro sitio vuelve en cada intento. Se elige antes del primer intento de una palabra, y vale para esa palabra.</string>
 
     <string name="guide_today_title">La palabra de hoy</string>
-    <string name="guide_today_p1">A medianoche empieza una palabra nueva en cada idioma: la misma para todos los que juegan en ese idioma ese día, numerada desde la primera, del 1 de noviembre de 2026.</string>
+    <string name="guide_today_p1">A medianoche empieza una palabra nueva en cada idioma: la misma para todos los que juegan en ese idioma ese día, numerada desde la primera, del 1 de diciembre de 2026.</string>
     <string name="guide_today_date_title">Una palabra es de su día</string>
     <string name="guide_today_date_body">Una palabra empezada antes de medianoche y terminada después es del día anterior.</string>
     <string name="guide_today_calendar_title">El calendario</string>

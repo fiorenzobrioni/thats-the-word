@@ -78,8 +78,6 @@ class Solution:
     shares: tuple = ()
     # Its frequency in wordfreq's list, when its translations' was taken in its place.
     counted: float | None = None
-    # The parts of speech it may be described as, its own first (`word_kinds`).
-    kinds: tuple = ()
     # The other words its letters are a form of (`form_twins`).
     twins: tuple = ()
 
@@ -554,16 +552,6 @@ def word_kind(wikt, language: str, word: str) -> str | None:
     return order[0] if order and order[0] in config.SOLUTION_KINDS else None
 
 
-def word_kinds(wikt, language: str, word: str) -> tuple:
-    """The parts of speech a solution may be described as: its kind first (`word_kind`), then its
-    others in the edition's order. A word is described as one part of speech in the three
-    languages (`build.keep_described`), the first of these that has the three meanings."""
-    order = parts_of_speech(wikt, language, word)
-    if not order or order[0] not in config.SOLUTION_KINDS:
-        return ()
-    return tuple(p for p in order if p in config.SOLUTION_KINDS)
-
-
 def name_twin(wikt, language: str, word: str) -> bool:
     """Whether a word is also written as a name: an edition has the name (*Corea*, *Alice*,
     *Ramón*), or the spelling dictionary lists it (Hunspell's capitals, SCOWL's)."""
@@ -654,6 +642,9 @@ def build(language: str, wikt: Wiktionary, length: int = 5, log=print) -> Langua
     spelling_keys = set(by_key)
 
     # Wiktionary's single words widen the accepted set, but never with a name or an abbreviation.
+    # One that the spelling dictionary does not know is a guess when people use it: a word no one
+    # has met is refused more fairly than taken (§15, 23 Dec 2026).
+    zipf = frequency.zipf_table(language)
     wikt_keys = set()
     for extract in wikt.native_extracts(language):
         for word, entries in wikt.words(extract, language).items():
@@ -663,6 +654,8 @@ def build(language: str, wikt: Wiktionary, length: int = 5, log=print) -> Langua
                 continue
             key = folding.fold(word, language)
             if key is None or len(key) != length:
+                continue
+            if key not in spelling_keys and zipf.get(word, 0.0) < config.MIN_ZIPF_GUESS:
                 continue
             by_key.setdefault(key, set()).add(word)
             wikt_keys.add(key)
@@ -723,7 +716,6 @@ def build(language: str, wikt: Wiktionary, length: int = 5, log=print) -> Langua
     lemmas &= kept
     lemma_of = {d: [t for t in ts if not refused(wikt, language, t)] for d, ts in lemma_of.items() if d in kept}
 
-    zipf = frequency.zipf_table(language)
     _, one_spelling = scowl.read() if language == "en" else (None, set())
 
     excluded: dict = {}
@@ -764,7 +756,7 @@ def build(language: str, wikt: Wiktionary, length: int = 5, log=print) -> Langua
             z = zipf.get(display, 0.0)
             current = candidates.get(key)
             if current is None or z > current.zipf:
-                candidates[key] = Solution(key, display, z, kind, kinds=word_kinds(wikt, language, display))
+                candidates[key] = Solution(key, display, z, kind)
     solutions = sorted(candidates.values(), key=lambda s: s.key)
     for s in solutions:
         s.level = config.level_of(language, s.zipf)

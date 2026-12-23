@@ -1,0 +1,612 @@
+# The definitions written for the game (tools/words/pipeline/written.py, ADR 0008): a line a meaning,
+# for the commonest words that no free source says well in the three languages. Written by Claude at
+# the owner's word (PLANNING.md 15, 23 Dec 2026).
+verb | it: avere = Possedere qualcosa o portarlo con sé | en: have = To own or hold something | es: tener = Poseer algo o llevarlo consigo
+noun | it: cosa = Oggetto o fatto di cui non si dice il nome | en: thing = An object or fact that is not named | es: cosa = Objeto o hecho que no se nombra
+adj | it: primo = Che non ha nessuno davanti a sé | en: first = Coming before all the others | es: primero = Que va delante de todos los demás
+adj | it: unico = Di cui non esiste un altro uguale | en: only, single = Being one, with no others | es: único = Del que no hay otro igual
+noun | it: destra = Il lato opposto a quello del cuore | en: right = The side opposite to the heart | es: derecha = El lado opuesto al del corazón
+noun | it: sinistra = Il lato in cui batte il cuore | en: left = The side where the heart beats | es: izquierda = El lado donde late el corazón
+adj | it: migliore = Più buono di un altro | en: better = Of a higher quality than another | es: mejor = Más bueno que otro
+adj | it: proprio = Che appartiene alla persona di cui si parla | en: own = Belonging to the person spoken of | es: propio = Que pertenece a la persona de la que se habla
+adj | it: stesso = Che non è un altro né diverso | en: same = Not another and not different | es: mismo = Que no es otro ni diferente
+noun | it: modo = La maniera in cui si fa qualcosa | en: way, manner = How something is done | es: modo, manera = La forma en que se hace algo
+noun | it: gente = Un insieme di persone, senza dire quali | en: people = Human beings in general or as a group | es: gente = Conjunto de personas, sin decir cuáles
+noun | it: via, strada = Percorso tra le case di un paese, con un suo nome | en: street = A road in a town, with houses along it | es: calle = Camino entre las casas de un pueblo, con su propio nombre
+adj | it: lungo = Che si estende molto da un capo all'altro | en: long = Measuring a lot from one end to the other | es: largo = Que mide mucho de un extremo a otro
+noun | it: città = Centro abitato grande, con molte case, negozi e servizi | en: city = A very large and important town | es: ciudad = Población grande, con muchas casas, tiendas y servicios
+verb | it: dovere = Essere obbligati a fare qualcosa | en: must = To be obliged to do something | es: deber = Estar obligado a hacer algo
+noun | it: caso = Un fatto che accade senza essere previsto | en: chance = The way things happen without being planned | es: azar = Lo que ocurre sin estar previsto
+adj | it: sicuro = Che non ha dubbi su qualcosa | en: sure = Having no doubt about something | es: seguro = Que no tiene dudas sobre algo
+adj | it: maggiore = Più grande di altri per misura o importanza | en: major = Greater than others in size or importance | es: mayor = Más grande que otros en tamaño o importancia
+noun | it: secondo = Ognuna delle sessanta parti di un minuto | en: second = One of the sixty parts of a minute | es: segundo = Cada una de las sesenta partes de un minuto
+noun | it: tipo = Gruppo di cose con caratteristiche comuni | en: type, kind, sort = A group of things that are alike | es: tipo = Conjunto de cosas con rasgos comunes
+noun | it: dio = Essere supremo adorato in una religione | en: god = A supreme being worshipped in a religion | es: dios = Ser supremo adorado en una religión
+noun | it: verso = Ogni riga di una poesia | en: verse, line = One row of a poem | es: verso = Cada una de las líneas de un poema
+noun | it: video = Sequenza di immagini in movimento, registrata o trasmessa | en: video = Moving pictures that are recorded or broadcast | es: video, vídeo = Imágenes en movimiento, grabadas o emitidas
+verb | it: lasciare = Andarsene da un luogo o separarsi da una persona | en: leave = To go away from a place or a person | es: dejar = Irse de un lugar o separarse de una persona
+noun | it: problema = Situazione difficile che richiede una soluzione | en: problem = A difficult situation that needs a solution | es: problema = Situación difícil que necesita una solución
+verb | it: vivere = Esistere, dalla nascita fino alla morte | en: live = To exist, from birth until death | es: vivir = Existir, desde el nacimiento hasta la muerte
+noun | it: sostegno, appoggio = Ciò che tiene su qualcosa o aiuta qualcuno | en: support = What holds something up or helps someone | es: apoyo = Lo que sostiene algo o ayuda a alguien
+noun | it: acqua = Liquido trasparente che cade con la pioggia e riempie il mare | en: water = The clear liquid that falls as rain and fills the sea | es: agua = Líquido transparente que cae con la lluvia y llena el mar
+noun | it: sistema = Insieme di parti che funzionano insieme | en: system = A set of parts that work together | es: sistema = Conjunto de partes que funcionan juntas
+adj | it: italiano = Che viene da Roma, da Milano o dal resto del loro paese | en: Italian = Coming from Rome, Milan or the rest of their country | es: italiano = Que viene de Roma, de Milán o del resto de su país
+adj | it: aperto = Che lascia entrare e uscire, non chiuso | en: open = Letting people or things in and out, not shut | es: abierto = Que deja entrar y salir, no cerrado
+adj | it: unito = Messo insieme ad altri così da formare una cosa sola | en: united = Joined together as one | es: unido = Que se ha juntado con otros para formar una sola cosa
+adj | it: intero = Con tutte le sue parti, senza che manchi nulla | en: whole, entire = With all its parts and nothing missing | es: entero = Con todas sus partes, sin que falte nada
+noun | it: mano = Parte del corpo alla fine del braccio, con cinque dita | en: hand = The part of the body at the end of the arm, with five fingers | es: mano = Parte del cuerpo al final del brazo, con cinco dedos
+noun | it: signore = Modo cortese di chiamare un uomo | en: sir, gentleman = A polite name for a man | es: señor = Forma cortés de llamar a un hombre
+noun | it: corso = Serie di lezioni su un argomento | en: course = A series of lessons on a subject | es: curso = Serie de clases sobre una materia
+noun | it: senso = Ciascuna delle facoltà come la vista, l'udito e il tatto | en: sense = One of the powers of sight, hearing, smell, taste and touch | es: sentido = Cada una de las facultades como la vista, el oído y el tacto
+noun | it: mancanza = Il fatto che qualcosa non ci sia o non basti | en: lack = The state of not having enough of something | es: falta = El hecho de que algo no esté o no baste
+noun | it: posta = Servizio che porta lettere e pacchi | en: mail, post = The service that carries letters and parcels | es: correo = Servicio que lleva cartas y paquetes
+noun | it: cambio = Il mettere una cosa al posto di un'altra | en: change = The act of putting something new in the place of something else | es: cambio = La acción de poner una cosa en lugar de otra
+adj | it: capace = Che sa o può fare qualcosa | en: able, capable = Having the skill or power to do something | es: capaz = Que sabe o puede hacer algo
+adj | it: realistico = Che mostra le cose come sono | en: realistic = Showing things as they are | es: realista = Que muestra las cosas como son
+noun | it: realtà = Ciò che esiste davvero | en: reality = What truly exists | es: realidad = Lo que existe de verdad
+noun | it: mente = La parte di noi che pensa e ricorda | en: mind = The part of us that thinks and remembers | es: mente = La parte de nosotros que piensa y recuerda
+adj | it: piatto = Senza rilievi né curve | en: flat = Level, with no hills or curves | es: plano = Liso, sin relieves ni curvas
+verb | it: pagare = Dare denaro in cambio di qualcosa | en: pay = To give money for something | es: pagar = Dar dinero a cambio de algo
+noun | it: stipendio, paga = Denaro che si riceve ogni mese per il proprio lavoro | en: salary, wage = Money received regularly for one's work | es: salario, sueldo = Dinero que se recibe cada mes por el trabajo
+noun | it: genere = Categoria di opere, come il giallo o il romanzo storico | en: genre = A category of works, such as crime or comedy | es: género = Categoría de obras, como el policíaco o la comedia
+noun | it: sud = La direzione opposta al nord | en: south = The direction opposite to north | es: sur = La dirección opuesta al norte
+noun | it: nord = La direzione indicata dall'ago della bussola | en: north = The direction a compass needle points to | es: norte = La dirección que señala la aguja de la brújula
+noun | it: ovest = La direzione in cui tramonta il sole | en: west = The direction in which the sun sets | es: oeste = La dirección por donde se pone el sol
+verb | it: diventare = Cominciare a essere qualcosa che non si era prima | en: become = To begin to be something one was not before | es: volverse = Empezar a ser algo que antes no se era
+noun | it: controllo = Il potere di guidare o fermare qualcosa | en: control = The power to direct or stop something | es: control = El poder de dirigir o detener algo
+noun | it: tema = Argomento di cui si parla o si scrive | en: theme, topic = What a talk or a text is about | es: tema = Asunto del que se habla o se escribe
+adj | it: noto = Che molti conoscono | en: known = Familiar to many people | es: conocido = Que a mucha gente le resulta familiar
+noun | it: storia = Il racconto e lo studio dei fatti del passato | en: history = The study of past events | es: historia = El relato y el estudio de los hechos del pasado
+noun | it: ricerca = Studio attento per scoprire cose nuove | en: research = Careful study to discover new facts | es: investigación = Estudio cuidadoso para descubrir cosas nuevas
+adj | it: bello = Che dà piacere a guardarlo o ad ascoltarlo | en: beautiful = Giving pleasure to look at or hear | es: hermoso, bello = Que da gusto mirar o escuchar
+noun | it: gioco = Attività che si fa per divertirsi, spesso con regole | en: game = An activity done for fun, often with rules | es: juego = Actividad que se hace para divertirse, a menudo con reglas
+verb | it: arrivare = Raggiungere il luogo in cui si va | en: arrive = To reach the place one is going to | es: llegar = Alcanzar el lugar al que se va
+noun | it: progetto = Piano di ciò che si vuole realizzare | en: project = A planned piece of work | es: proyecto = Plan de lo que se quiere realizar
+noun | it: aria = Il miscuglio di gas che respiriamo | en: air = The mixture of gases that we breathe | es: aire = La mezcla de gases que respiramos
+noun | it: marzo = Il mese in cui comincia la primavera | en: March = The third month of the year | es: marzo = El tercer mes del año
+noun | it: aprile = Il quarto mese dell'anno, di trenta giorni | en: April = The fourth month of the year | es: abril = El cuarto mes del año, de treinta días
+noun | it: maggio = Il quinto mese dell'anno | en: May = The fifth month of the year | es: mayo = El quinto mes del año
+noun | it: giugno = Il mese in cui comincia l'estate | en: June = The sixth month of the year | es: junio = El sexto mes del año
+noun | it: luglio = Il settimo mese dell'anno, tra i più caldi in Italia | en: July = The seventh month of the year | es: julio = El séptimo mes del año
+noun | it: agosto = L'ottavo mese dell'anno | en: August = The eighth month of the year | es: agosto = El octavo mes del año
+noun | it: ottobre = Il decimo mese dell'anno | en: October = The tenth month of the year | es: octubre = El décimo mes del año
+noun | it: novembre = Il penultimo mese dell'anno | en: November = The eleventh month of the year | es: noviembre = El penúltimo mes del año
+noun | it: dicembre = L'ultimo mese dell'anno | en: December = The last month of the year | es: diciembre = El último mes del año
+noun | it: gennaio = Il mese con cui comincia l'anno | en: January = The month that begins the year | es: enero = El mes con el que empieza el año
+noun | it: febbraio = Il mese più corto dell'anno | en: February = The shortest month of the year | es: febrero = El mes más corto del año
+noun | it: articolo = Testo pubblicato su un giornale o una rivista | en: article = A piece of writing in a newspaper or magazine | es: artículo = Texto publicado en un periódico o una revista
+noun | it: forma = L'aspetto esterno di una cosa, come tondo o quadrato | en: shape = The outline of a thing, such as round or square | es: forma = El aspecto exterior de una cosa, como redondo o cuadrado
+verb | it: formare = Dare origine a qualcosa mettendo insieme delle parti | en: form = To make something by putting parts together | es: formar = Crear algo juntando varias partes
+noun | it: classe = Gruppo di alunni che studiano insieme | en: class = A group of pupils taught together | es: clase = Grupo de alumnos que estudian juntos
+noun | it: maggioranza = La parte più numerosa di un gruppo | en: majority = More than half of a group | es: mayoría = La parte más numerosa de un grupo
+adj | it: felice = Pieno di gioia e contento della vita | en: happy = Full of joy | es: feliz = Lleno de alegría y contento con la vida
+noun | it: dati = Informazioni raccolte per essere studiate | en: data = Facts collected to be studied | es: datos = Información reunida para ser estudiada
+adj | it: tardivo = Che viene dopo il tempo previsto | en: late = Coming after the expected time | es: tardío = Que llega después del tiempo previsto
+noun | it: foto = Immagine presa con una macchina o un telefono | en: photo = A picture taken with a camera | es: foto = Imagen tomada con una cámara
+adj | it: basso = Che sta a poca altezza da terra | en: low = Not high above the ground | es: bajo = Que está a poca altura del suelo
+adj | it: corto = Che misura poco in lunghezza | en: short = Measuring little from end to end | es: corto = Que mide poco de largo
+adj | it: forte = Che riesce a sollevare grandi pesi | en: strong = Having great power in the body | es: fuerte = Que tiene mucho vigor
+adj | it: terzo = Che viene dopo altri due | en: third = Coming after two others | es: tercero = Que va después de otros dos
+noun | it: telefono = Apparecchio per parlare con chi è lontano | en: phone, telephone = A device for talking to someone far away | es: teléfono = Aparato para hablar con quien está lejos
+adj | it: presente = Che si trova nel luogo di cui si parla | en: present = Being in the place spoken of | es: presente = Que está en el lugar del que se habla
+noun | it: arte = Creazione di opere belle, come quadri, statue e musica | en: art = The making of beautiful works, such as paintings | es: arte = Creación de obras bellas, como cuadros y estatuas
+noun | it: sito = Insieme di pagine che si leggono in rete | en: website = A set of pages read on the internet | es: sitio = Conjunto de páginas que se leen en la red
+noun | it: edificio = Costruzione con muri e tetto | en: building = A structure with walls and a roof | es: edificio = Construcción con paredes y techo
+adj | it: personale = Che è di un solo individuo | en: personal = Belonging to one individual | es: personal = Que es de un solo individuo
+noun | it: totale = Il risultato di una somma | en: total = The result of adding numbers together | es: total = El resultado de una suma
+noun | it: sera = La parte del giorno tra il tramonto e la notte | en: evening = The part of the day between afternoon and night | es: tarde, noche = Las últimas horas del día, antes de irse a dormir
+noun | it: polizia = Corpo che fa rispettare la legge e arresta chi la viola | en: police = The people who enforce the law | es: policía = Cuerpo que hace cumplir la ley y detiene a quien la viola
+noun | it: fronte = Parte del viso sopra gli occhi | en: forehead = The part of the face above the eyes | es: frente = Parte de la cara por encima de los ojos
+verb | it: prendere = Afferrare qualcosa con le mani | en: take = To get hold of something with the hands | es: tomar, coger = Agarrar algo con las manos
+noun | it: musica = L'arte di combinare suoni e ritmo | en: music = The art of combining sounds and rhythm | es: música = El arte de combinar sonidos y ritmo
+noun | it: università = Scuola dove si studia dopo le superiori | en: college, university = A place of study after high school | es: universidad = Lugar donde se estudia después del instituto
+verb | it: incontrare = Trovarsi con qualcuno, per caso o per appuntamento | en: meet = To come together with someone | es: encontrar = Dar con alguien, por casualidad o tras buscarlo
+adj | it: mondiale = Che riguarda tutti i paesi della Terra | en: worldwide = Reaching every country on Earth | es: mundial = Que afecta a todos los países de la Tierra
+noun | it: marcia = Il camminare a passo regolare, come i soldati | en: march = A walk with regular steps, as soldiers do | es: marcha = El andar con paso regular, como los soldados
+adj | it: inglese = Che viene da Londra o dal resto del suo paese | en: English = Coming from London or the rest of its country | es: inglés = Que viene de Londres o del resto de su país
+noun | it: attenzione = Il concentrarsi su ciò che si vede o si ascolta | en: attention = The act of listening or watching with care | es: atención = El concentrarse en lo que se ve o se escucha
+noun | it: rispetto = Sentimento di stima verso qualcuno | en: respect = A feeling of admiration for someone | es: respeto = Sentimiento de consideración hacia alguien
+noun | it: zona = Parte di un territorio con caratteristiche proprie | en: zone, area = A part of a place with its own features | es: zona = Parte de un territorio con rasgos propios
+noun | it: azione = Ciò che si fa | en: action = What a person does | es: acción = Lo que se hace
+noun | it: costo = Quanto denaro serve per avere qualcosa | en: cost = How much money is needed to get something | es: coste = Cuánto dinero hace falta para tener algo
+noun | it: cultura = Le conoscenze, l'arte e i costumi di un popolo | en: culture = The knowledge, arts and customs of a people | es: cultura = Los conocimientos, el arte y las costumbres de un pueblo
+noun | it: estate = La stagione più calda dell'anno | en: summer = The hottest season of the year | es: verano = La estación más calurosa del año
+noun | it: moglie = La donna sposata con qualcuno | en: wife = The woman someone is married to | es: esposa, mujer = Aquella con quien alguien está casado
+noun | it: motivo = Ciò che spinge a fare qualcosa | en: reason = Why something is done or happens | es: motivo = Lo que lleva a hacer algo
+noun | it: forza = Capacità di sollevare pesi o muovere oggetti | en: force, strength = The power that moves or lifts things | es: fuerza = Capacidad de levantar pesos o mover objetos
+noun | it: conto = Somma da versare al ristorante o in albergo | en: bill = The paper that says how much to pay | es: cuenta = Papel que dice cuánto hay que pagar
+noun | it: posizione = Il luogo o il modo in cui qualcosa è messo | en: position = The place where something is put | es: posición = El lugar o el modo en que algo está puesto
+noun | it: politico = Persona eletta che si occupa del governo | en: politician = A person elected to govern | es: político = Persona elegida que se dedica a gobernar
+noun | it: club = Associazione di persone con lo stesso interesse | en: club = A group of people who share an interest | es: club = Asociación de personas con el mismo interés
+noun | it: immagine = Figura disegnata, stampata o fotografata | en: image, picture = A drawing, print or photograph of something | es: imagen = Figura dibujada, impresa o fotografiada
+noun | it: sicurezza = Condizione di chi non corre pericoli | en: safety, security = The state of being out of danger | es: seguridad = Estado de quien no corre peligro
+noun | it: veduta = Il paesaggio che si ammira da un certo punto | en: view = What can be seen from a certain place | es: vista = El paisaje que se contempla desde cierto punto
+adj | it: privato = Che non è per tutti ma solo per alcuni | en: private = Not for everyone, only for some | es: privado = Que no es para todos, sino solo para algunos
+noun | it: piazza = Largo spazio aperto tra le case di una città | en: square = An open space in a town, with buildings around it | es: plaza = Espacio amplio y abierto entre las casas de una ciudad
+noun | it: internet = La rete che collega i computer di tutto il mondo | en: internet = The network that links computers around the world | es: internet = La red que conecta los ordenadores de todo el mundo
+adj | it: necessario = Di cui non si può fare a meno | en: needed, necessary = That one cannot do without | es: necesario = De lo que no se puede prescindir
+noun | it: regione = Vasta parte di un paese, come la Toscana o la Sicilia | en: region = A large part of a country | es: región = Parte extensa de un país, como Galicia o Andalucía
+noun | it: oro = Metallo giallo e prezioso usato per i gioielli | en: gold = A precious yellow metal used for jewels | es: oro = Metal amarillo y precioso usado para las joyas
+noun | it: film = Storia raccontata con immagini, al cinema o in televisione | en: movie, film = A story told in pictures, shown at the cinema | es: película = Historia contada con imágenes, en el cine o en la televisión
+noun | it: sede = Luogo in cui ha gli uffici un'azienda o un ente | en: seat = The place where a company or a government has its offices | es: sede = Lugar donde tiene sus oficinas una empresa o un organismo
+noun | it: carta = Foglio sottile su cui si scrive o si stampa | en: paper = Thin sheets used for writing or printing | es: papel = Hoja fina en la que se escribe o se imprime
+noun | it: ricordo = Ciò che resta nella mente di un fatto passato | en: memory = Something from the past kept in the mind | es: recuerdo = Lo que queda en la mente de un hecho pasado
+adj | it: certo = Su cui non ci sono dubbi | en: certain = That cannot be doubted | es: cierto = Sobre lo que no hay dudas
+noun | it: fonte = Il punto da cui nasce un corso d'acqua | en: source, spring = The place where a stream begins | es: fuente = El punto de donde nace una corriente de agua
+noun | it: riunione = Incontro di più persone per parlare di qualcosa | en: meeting = A gathering of people to discuss something | es: reunión = Encuentro de varias personas para hablar de algo
+verb | it: portare = Avere con sé qualcosa mentre ci si sposta | en: carry = To hold something while moving from place to place | es: llevar = Tener algo consigo mientras se va de un lugar a otro
+noun | it: prova = Ciò che dimostra che un fatto è vero | en: evidence, proof = What shows that something is true | es: prueba = Lo que demuestra que un hecho es verdad
+noun | it: opinione = Ciò che una persona pensa su qualcosa | en: opinion = What a person thinks about something | es: opinión = Lo que una persona piensa sobre algo
+verb | it: guidare = Condurre un'auto o un altro veicolo | en: drive = To make a car go where one wants | es: conducir = Llevar un coche u otro vehículo
+noun | it: partita = Incontro sportivo tra due avversari | en: match = A sports contest between two sides | es: partido = Encuentro deportivo entre dos rivales
+adj | it: federale = Di uno Stato fatto di più Stati uniti insieme | en: federal = Of a country made of several states | es: federal = De un país formado por varios estados
+noun | it: stile = Il modo personale di vestire, scrivere o creare | en: style = A particular way of dressing, writing or doing things | es: estilo = El modo personal de vestir, escribir o crear
+noun | it: chiave = Oggetto di metallo che apre e chiude una serratura | en: key = A piece of metal that opens a lock | es: llave = Objeto de metal que abre y cierra una cerradura
+adj | it: naturale = Fatto senza l'intervento dell'uomo | en: natural = Not made by people | es: natural = Hecho sin la mano del hombre
+noun | it: tazza = Piccolo recipiente con un manico, per il tè o il caffè | en: cup = A small bowl with a handle, for tea or coffee | es: taza = Recipiente pequeño con asa, para el té o el café
+noun | it: calcio = Sport in cui due squadre tirano un pallone in porta con i piedi | en: football, soccer = A sport in which two teams kick a ball into a goal | es: fútbol = Deporte en el que dos equipos meten un balón en la portería con los pies
+adj | it: locale = Di un luogo preciso e non di tutto il paese | en: local = Of one place and not of the whole country | es: local = De un lugar concreto y no de todo el país
+noun | it: gara, corsa = Prova in cui vince il più veloce | en: race = A contest won by the fastest | es: carrera = Prueba que gana el más rápido
+noun | it: testo = Insieme di parole scritte | en: text = Written words | es: texto = Conjunto de palabras escritas
+adj | it: reale = Che esiste davvero e non è immaginato | en: real = Truly existing and not imagined | es: real = Que existe de verdad y no es imaginado
+noun | it: palco = Piattaforma rialzata su cui recitano gli attori | en: stage = The raised floor where actors perform | es: escenario = Plataforma elevada donde actúan los actores
+noun | it: messaggio = Breve comunicazione mandata a qualcuno | en: message = A short piece of information sent to someone | es: mensaje = Comunicación breve que se envía a alguien
+adj | it: economico = Che riguarda il denaro e i commerci | en: economic = Relating to money, trade and industry | es: económico = Relacionado con el dinero y el comercio
+adj | it: nato = Venuto al mondo | en: born = Brought into the world | es: nacido = Venido al mundo
+noun | it: natura = Il mondo delle piante, degli animali e dei paesaggi | en: nature = The world of plants, animals and landscapes | es: naturaleza = El mundo de las plantas, los animales y los paisajes
+adj | it: povero = Che ha poco denaro | en: poor = Having little money | es: pobre = Que tiene poco dinero
+verb | it: scrivere = Tracciare parole con una penna o una tastiera | en: write = To put words on paper or on a screen | es: escribir = Trazar palabras con una pluma o un teclado
+noun | it: aspetto = Il modo in cui qualcuno o qualcosa appare | en: look = The way someone or something seems from outside | es: aspecto = El modo en que alguien o algo se ve por fuera
+verb | it: cercare = Provare a trovare qualcosa | en: seek = To try to find something | es: buscar = Tratar de encontrar algo
+verb | it: tornare = Venire di nuovo nel luogo da cui si era partiti | en: return = To come back to a place | es: volver, regresar = Venir de nuevo al lugar de donde se salió
+adj | it: francese = Che viene da Parigi o dal resto del suo paese | en: French = Coming from Paris or the rest of its country | es: francés = Que viene de París o del resto de su país
+verb | it: sembrare = Dare l'impressione di essere in un certo modo | en: seem = To give the impression of being something | es: parecer = Dar la impresión de ser de cierto modo
+noun | it: personale = L'insieme di chi lavora in un'azienda | en: staff = The people who work for a company | es: personal = El conjunto de quienes trabajan en una empresa
+noun | it: scopo = Ciò che si vuole ottenere con un'azione | en: aim, goal = What one wants to achieve | es: objetivo = Lo que se quiere conseguir con una acción
+noun | it: figura = La forma visibile di una persona o di una cosa | en: figure = The shape of a person or thing as it is seen | es: figura = La forma visible de una persona o de una cosa
+adj | it: quotidiano = Che accade tutti i giorni | en: daily, everyday = Happening once every twenty-four hours | es: diario = Que ocurre cada veinticuatro horas
+noun | it: argento = Metallo prezioso bianco e lucente, meno caro dell'oro | en: silver = A shiny grey-white precious metal, cheaper than gold | es: plata = Metal precioso blanco y brillante, menos caro que el oro
+noun | it: versione = Una delle diverse forme di una stessa opera | en: version = One of the different forms of the same work | es: versión = Una de las distintas formas de una misma obra
+noun | it: lato = Ognuna delle linee che chiudono un quadrato o un triangolo | en: side = One of the lines that make a square or a triangle | es: lado = Cada una de las líneas que cierran un cuadrado o un triángulo
+noun | it: figlia = Bambina o donna rispetto ai suoi genitori | en: daughter = A girl or woman in relation to her parents | es: hija = Niña o mujer respecto a sus padres
+adj | it: enorme = Di misura molto più grande del normale | en: huge, massive = Extremely large | es: enorme = De tamaño mucho mayor de lo normal
+verb | it: ascoltare = Sentire con attenzione una voce o un suono | en: listen = To pay attention to a voice or a sound | es: escuchar = Oír con atención una voz o un sonido
+verb | it: dormire = Riposare con gli occhi chiusi, senza essere svegli | en: sleep = To rest with the eyes closed, not awake | es: dormir = Descansar con los ojos cerrados, sin estar despierto
+noun | it: notizia = Annuncio di un fatto appena accaduto | en: news = Reports of recent events | es: noticia = Anuncio de un hecho que acaba de ocurrir
+adj | it: profondo = Che scende molto in basso rispetto alla superficie | en: deep = Going far down from the surface | es: profundo = Que baja mucho desde la superficie
+noun | it: base = La parte più bassa, che regge tutto il resto | en: base = The lowest part, on which the rest stands | es: base = La parte más baja, que sostiene todo lo demás
+noun | it: congresso = Grande riunione di esperti o di politici | en: congress = A large formal meeting of experts or politicians | es: congreso = Gran reunión de expertos o de políticos
+adj | it: serio = Che non scherza e non ride | en: serious = Not joking or laughing | es: serio = Que no bromea ni se ríe
+adj | it: recente = Accaduto da poco tempo | en: recent = Having happened not long ago | es: reciente = Que ha ocurrido hace poco tiempo
+noun | it: settore = Ramo di un'attività, come la scuola o i trasporti | en: sector = A part of the economy, such as transport | es: sector = Rama de una actividad, como la enseñanza o el transporte
+adj | it: superiore = Che si trova più in alto | en: upper = Placed higher than another part | es: superior = Que está más arriba
+noun | it: scena = Ciascuna delle parti in cui si divide un atto a teatro | en: scene = A part of a play or a film that happens in one place | es: escena = Cada una de las partes en que se divide un acto en el teatro
+noun | it: agente = Persona in divisa che fa rispettare la legge | en: officer = A person in uniform who enforces the law | es: agente = Persona de uniforme que hace cumplir la ley
+noun | it: peso = Quanti chili misura una cosa sulla bilancia | en: weight = How heavy something is | es: peso = Cuántos kilos mide una cosa en la balanza
+noun | it: album = Libro in cui si raccolgono fotografie o figurine | en: album = A book for keeping photographs or stamps | es: álbum = Libro en el que se guardan fotografías o cromos
+adj | it: limitato = Che non può superare una certa misura | en: limited = Not allowed to go beyond a certain amount | es: limitado = Que no puede pasar de cierta medida
+noun | it: negozio = Locale in cui si vendono merci | en: store, shop = A place where goods are sold | es: tienda = Local donde se venden cosas
+verb | it: creare = Fare qualcosa che prima non esisteva | en: create = To make something that did not exist before | es: crear = Hacer algo que antes no existía
+noun | it: effetto = Ciò che accade a causa di qualcos'altro | en: effect = What happens because of something else | es: efecto = Lo que ocurre a causa de otra cosa
+noun | it: titolo = Nome di un libro, di un film o di una canzone | en: title = The name of a book, a film or a song | es: título = Nombre de un libro, de una película o de una canción
+noun | it: gas = Sostanza né solida né liquida, come l'aria | en: gas = A substance that is neither solid nor liquid, such as air | es: gas = Sustancia ni sólida ni líquida, como el aire
+adj | it: pieno = Che contiene tutto quello che può contenere | en: full = Holding as much as it can | es: lleno = Que contiene todo lo que puede contener
+noun | it: radio = Apparecchio che riceve musica e voci trasmesse a distanza | en: radio = A device that receives music and voices sent through the air | es: radio = Aparato que recibe música y voces emitidas a distancia
+noun | it: partenza = Il momento in cui si lascia un luogo per un viaggio | en: departure = The act of leaving a place for a journey | es: salida = El momento en que se deja un lugar para un viaje
+noun | it: stazione = Luogo in cui si fermano i treni | en: station = A place where trains stop | es: estación = Lugar donde paran los trenes
+verb | it: attendere = Restare pronti per qualcuno o qualcosa che deve arrivare | en: expect = To think that someone or something will come | es: esperar = Contar con que alguien o algo va a llegar
+adj | it: normale = Che è come ci si aspetta, senza nulla di strano | en: normal = As it usually is, with nothing strange | es: normal = Que es como se espera, sin nada raro
+noun | it: pressione = Forza che spinge su una superficie | en: pressure = The force of something pushing on a surface | es: presión = Fuerza que empuja sobre una superficie
+noun | it: croce = Figura formata da due linee che si tagliano ad angolo retto | en: cross = A shape made of two lines that meet at right angles | es: cruz = Figura formada por dos líneas que se cortan en ángulo recto
+adj | it: diverso = Che non è uguale a un altro | en: different = Not the same as another | es: distinto = Que no es igual a otro
+noun | it: vittoria = Il risultato di chi batte tutti gli avversari | en: victory = Success in a battle or a contest | es: victoria, triunfo = El resultado de quien gana a todos sus rivales
+verb | it: unire = Mettere insieme due o più cose | en: join = To put two or more things together | es: unir = Juntar dos o más cosas
+noun | it: sezione = Ognuna delle parti in cui è diviso un tutto | en: section = One of the parts into which something is divided | es: sección = Cada una de las partes en que se divide un todo
+noun | it: medico, dottore = Chi cura i malati per professione | en: doctor = A person whose job is to treat the sick | es: médico = Quien cura a los enfermos por profesión
+adj | it: positivo = Che porta qualcosa di buono | en: positive = Bringing something good | es: positivo = Que trae algo bueno
+noun | it: goccia = Piccola quantità di liquido, di forma tonda | en: drop = A tiny round amount of liquid | es: gota = Cantidad pequeña y redonda de líquido
+noun | it: giro, tour = Viaggio che tocca più luoghi e torna al punto di partenza | en: tour = A journey that visits several places | es: gira = Viaje por varios lugares que vuelve al punto de partida
+noun | it: sacco = Grande contenitore di tela, aperto in alto | en: sack = A large bag of strong cloth | es: saco = Bolsa grande de tela, abierta por arriba
+noun | it: computer = Macchina elettronica che elabora dati | en: computer = An electronic machine that stores and processes information | es: ordenador = Máquina electrónica que procesa datos
+noun | it: vestiti = Ciò che si indossa per coprire il corpo | en: clothes = What people wear to cover the body | es: ropa = Lo que se lleva puesto para cubrir el cuerpo
+noun | it: regno = Paese governato da un monarca | en: kingdom = A country ruled by a monarch | es: reino = País gobernado por un monarca
+noun | it: unità = Condizione di chi forma un tutto senza divisioni | en: unity = The state of being joined as one | es: unidad = Condición de lo que forma un todo sin divisiones
+noun | it: albergo, hotel = Edificio dove si paga per dormire una o più notti | en: hotel = A building where travellers pay for a room and a bed | es: hotel = Edificio donde se paga por dormir una o más noches
+adj | it: globale = Che riguarda tutta la Terra | en: global = Of the whole world | es: global = Que afecta a toda la Tierra
+noun | it: sorella = Donna che ha gli stessi genitori di un'altra persona | en: sister = A girl or woman with the same parents as someone else | es: hermana = Mujer que tiene los mismos padres que otra persona
+noun | it: lunedì = Il giorno dopo la domenica | en: Monday = The day after Sunday | es: lunes = El día después del domingo
+noun | it: martedì = Il secondo giorno della settimana | en: Tuesday = The day after Monday | es: martes = El segundo día de la semana
+noun | it: giovedì = Il quarto giorno della settimana | en: Thursday = The day before Friday | es: jueves = El cuarto día de la semana
+noun | it: venerdì = L'ultimo giorno di lavoro prima del fine settimana | en: Friday = The last working day before the weekend | es: viernes = El último día de trabajo antes del fin de semana
+noun | it: sabato = Il giorno prima della domenica | en: Saturday = The day before Sunday | es: sábado = El día antes del domingo
+noun | it: domenica = Il giorno di riposo alla fine della settimana | en: Sunday = The day of rest at the end of the week | es: domingo = El día de descanso al final de la semana
+noun | it: proposta = Idea che si offre agli altri perché la accettino | en: proposal = A plan offered to others to accept or refuse | es: propuesta = Idea que se ofrece a otros para que la acepten
+noun | it: prodotto = Oggetto fatto per essere venduto | en: product = Something made to be sold | es: producto = Objeto hecho para ser vendido
+adj | it: regolare = Che accade a intervalli uguali | en: regular = Happening at equal intervals of time | es: regular = Que ocurre a intervalos iguales
+adj | it: culturale = Che riguarda l'arte, i libri e il sapere | en: cultural = Relating to art, books and learning | es: cultural = Relacionado con el arte, los libros y el saber
+noun | it: arrivo = Il momento in cui si raggiunge un luogo | en: arrival = The moment of reaching a place | es: llegada = El momento en que se alcanza un lugar
+noun | it: teatro = Edificio in cui si recitano commedie e drammi | en: theatre = A building where plays are performed | es: teatro = Edificio donde se representan comedias y dramas
+noun | it: nave = Grande mezzo di trasporto che attraversa il mare | en: ship = A large vessel that crosses the sea | es: barco = Vehículo grande que cruza el mar
+noun | it: misura = Il numero che dice quanto è grande qualcosa | en: size, measure = How big something is | es: medida, tamaño = El número que dice lo grande que es algo
+noun | it: quarto = La metà di una metà | en: quarter = One of four equal parts | es: cuarto = La mitad de una mitad
+verb | it: provare = Usare qualcosa per vedere se va bene | en: try = To use something to see if it is good | es: probar = Usar algo para ver si va bien
+noun | it: suolo = Lo strato di terra su cui crescono le piante | en: soil = The earth in which plants grow | es: suelo = La capa de tierra en la que crecen las plantas
+noun | it: impatto = Urto di un oggetto contro un altro | en: impact = The force with which one thing hits another | es: impacto = Choque de un objeto contra otro
+noun | it: primavera = La stagione dei fiori, tra l'inverno e l'estate | en: spring = The season between winter and summer | es: primavera = La estación de las flores, entre el invierno y el verano
+adj | it: dolce = Che ha il sapore dello zucchero | en: sweet = Tasting of sugar | es: dulce = Que sabe a azúcar
+adj | it: diretto = Che va dritto senza fermarsi né deviare | en: direct = Going straight, without stopping or turning | es: directo = Que va recto, sin parar ni desviarse
+noun | it: contatto = Il toccarsi di due persone o di due cose | en: contact = The state of touching something | es: contacto = El hecho de tocarse dos personas o dos cosas
+verb | it: scegliere = Prendere una cosa tra molte perché si preferisce | en: choose = To pick what one prefers among several things | es: elegir = Tomar una cosa entre varias porque se prefiere
+noun | it: indirizzo = Via e numero della casa in cui si abita | en: address = The street and number of someone's house | es: dirección = Calle y número de la casa donde se vive
+noun | it: matrimonio = L'unione di due persone davanti alla legge | en: marriage = The union of two people before the law | es: matrimonio = La unión de dos personas ante la ley
+adj | it: chiuso = Che non lascia entrare né uscire | en: closed = Not letting anyone in or out | es: cerrado = Que no deja entrar ni salir
+noun | it: rivista = Pubblicazione con foto e articoli, che esce ogni settimana o ogni mese | en: magazine = A thin book with pictures and articles, sold every week or month | es: revista = Publicación con fotos y artículos que sale cada semana o cada mes
+noun | it: macchina = Insieme di parti in movimento che fa un lavoro | en: machine = A device with moving parts that does a job | es: máquina = Conjunto de piezas móviles que hace un trabajo
+verb | it: chiedere = Dire a qualcuno che si vuole qualcosa | en: ask = To say that one wants something from someone | es: pedir = Decir a alguien que se quiere algo de él
+noun | it: sala = Grande stanza per feste, riunioni o spettacoli | en: hall = A large room for parties, meetings or shows | es: sala = Habitación grande para fiestas, reuniones o espectáculos
+noun | it: aumento = Il diventare più grande o più caro | en: increase = A rise in number or price | es: aumento = El hacerse más grande o más caro
+adj | it: seguente = Che viene subito dopo | en: following = Coming just after | es: siguiente = Que viene justo después
+noun | it: consiglio = Ciò che si dice a qualcuno per aiutarlo a decidere | en: advice = What is said to help someone decide | es: consejo = Lo que se dice a alguien para ayudarle a decidir
+noun | it: avviso = Messaggio che informa di qualcosa | en: notice = A written message that tells people about something | es: aviso = Mensaje que informa de algo
+noun | it: funzione = Il compito che una cosa deve svolgere | en: function = The purpose that a thing serves | es: función = La tarea que una cosa debe cumplir
+noun | it: missione = Incarico importante affidato a qualcuno | en: mission = An important task given to someone | es: misión = Encargo importante que se da a alguien
+noun | it: agenzia = Ufficio che offre servizi, come viaggi o affitti | en: agency = An office that offers services, such as travel | es: agencia = Oficina que ofrece servicios, como viajes o alquileres
+noun | it: economia = Il sistema con cui un paese produce e usa la ricchezza | en: economy = The way a country makes and uses its money and goods | es: economía = El sistema con el que un país produce y usa la riqueza
+noun | it: clima = Il tempo che fa di solito in un luogo | en: climate = The weather a place usually has | es: clima = El tiempo que suele hacer en un lugar
+noun | it: termine = L'ultimo giorno utile per fare qualcosa | en: deadline = The last day on which something can be done | es: plazo = Tiempo máximo que se da para hacer algo
+adj | it: verde = Del colore dell'erba e delle foglie | en: green = Of the colour of grass and leaves | es: verde = Del color de la hierba y de las hojas
+noun | it: vetro = Materiale trasparente e fragile, usato per finestre e bottiglie | en: glass = A clear, hard material used for windows and bottles | es: vidrio, cristal = Material transparente y frágil, usado para ventanas y botellas
+noun | it: albero = Pianta alta con un tronco di legno, rami e foglie | en: tree = A tall plant with a wooden trunk, branches and leaves | es: árbol = Planta alta con tronco de madera, ramas y hojas
+adj | it: triste = Che ha voglia di piangere | en: sad = Unhappy and ready to cry | es: triste = Que tiene ganas de llorar
+adj | it: esterno = Che sta fuori | en: external = On the outside | es: externo, exterior = Que está fuera
+verb | it: servire = Portare cibo e bevande a chi è a tavola | en: serve = To bring food and drink to people at a table | es: servir = Llevar comida y bebida a quien está en la mesa
+verb | it: ricevere = Avere qualcosa che altri danno o mandano | en: receive = To get something that others give or send | es: recibir = Tener algo que otros dan o envían
+noun | it: tentativo = Il provare a fare qualcosa | en: attempt = An act of trying to do something | es: intento = La acción de probar a hacer algo
+verb | it: imparare = Acquisire una conoscenza nuova | en: learn = To gain new knowledge or a new skill | es: aprender = Adquirir un conocimiento nuevo
+noun | it: specie = Gruppo di animali o piante dello stesso tipo | en: species = A group of animals or plants of the same kind | es: especie = Grupo de animales o plantas del mismo tipo
+noun | it: quartiere = Una delle zone in cui è divisa una città | en: district = One of the areas of a town | es: barrio = Una de las zonas en que se divide una ciudad
+noun | it: blog = Diario pubblicato in rete e aperto ai commenti | en: blog = An online diary that others can read | es: blog = Diario publicado en la red y abierto a comentarios
+noun | it: vento = Aria che si muove da un luogo a un altro | en: wind = Air that moves across the land and the sea | es: viento = Aire que se mueve de un lugar a otro
+noun | it: bugia = Ciò che si dice sapendo che non è vero | en: lie = Something said by a person who knows it is not true | es: mentira = Lo que se dice sabiendo que no es verdad
+noun | it: fondo = La parte più bassa di qualcosa | en: bottom = The lowest part of something | es: fondo = La parte más baja de algo
+noun | it: aeroporto = Luogo da cui partono e in cui atterrano gli aerei | en: airport = A place where planes land and take off | es: aeropuerto = Lugar donde despegan y aterrizan los aviones
+adj | it: simile = Quasi uguale a un altro | en: similar = Almost the same as another | es: similar, parecido = Casi igual a otro
+noun | it: nozze = Festa e cerimonia di due persone che si sposano | en: wedding = The ceremony in which two people get married | es: boda = Fiesta y ceremonia de dos personas que se casan
+adj | it: strano = Che sorprende perché diverso dal solito | en: strange, weird = Surprising because it is not usual | es: extraño, raro = Que sorprende por ser distinto de lo habitual
+noun | it: autobus = Grande veicolo pubblico che porta molte persone in città | en: bus = A large public vehicle that carries many people by road | es: autobús = Vehículo público grande que lleva a muchas personas por la ciudad
+verb | it: contare = Dire i numeri uno dopo l'altro | en: count = To say numbers one after another | es: contar = Decir los números uno tras otro
+adj | it: coperto = Che ha qualcosa sopra che lo protegge o lo nasconde | en: covered = Having something over it | es: cubierto = Que tiene algo encima que lo protege o lo esconde
+adj | it: digitale = Che usa dati espressi in numeri, come i computer | en: digital = Using information stored as numbers, as computers do | es: digital = Que usa datos expresados en números, como los ordenadores
+adj | it: furbo = Che capisce al volo come cavarsela | en: smart, clever = Quick to understand a situation and find a way through it | es: listo = Que entiende enseguida cómo salir de cualquier apuro
+noun | it: superficie = La parte esterna di un corpo, quella che si tocca | en: surface = The outer part of something, which one can touch | es: superficie = La parte exterior de un cuerpo, la que se toca
+adj | it: critico = Che esprime un giudizio severo | en: critical = Pointing out what is bad or wrong | es: crítico = Que expresa un juicio severo
+noun | it: anima = La parte di una persona che per molti vive dopo la morte | en: soul = The part of a person that many believe never dies | es: alma = La parte de una persona que para muchos vive tras la muerte
+noun | it: visione = La capacità di percepire con gli occhi | en: vision, sight = The ability to see | es: visión = La capacidad de percibir con los ojos
+noun | it: malattia = Ciò che fa stare male il corpo | en: disease, illness = What makes the body unwell | es: enfermedad = Lo que hace que el cuerpo esté mal
+verb | it: spingere = Premere su qualcosa per spostarla in avanti | en: push = To press on something to move it away | es: empujar = Hacer presión sobre algo para moverlo hacia delante
+noun | it: metallo = Materiale duro e lucente, come il ferro o il rame | en: metal = A hard shiny material, such as iron or copper | es: metal = Material duro y brillante, como el hierro o el cobre
+noun | it: bersaglio = Punto da colpire con una freccia o un proiettile | en: target = Something to aim at with an arrow or a gun | es: blanco, diana = Punto al que se apunta con una flecha o un arma
+noun | it: vantaggio = Ciò che rende una situazione migliore per qualcuno | en: benefit = Something good that comes from a thing or an action | es: beneficio = Lo bueno que se obtiene de algo
+noun | it: moda = Il modo di vestire che piace in un certo periodo | en: fashion = The style of clothes popular at a certain time | es: moda = El modo de vestir que gusta en cierta época
+noun | it: capelli = I fili sottili che crescono sulla testa | en: hair = The fine threads that grow on the head | es: pelo = Los hilos finos que crecen en la cabeza
+noun | it: squadra, team = Gruppo di persone che giocano o lavorano insieme | en: team = A group of people who play or work together | es: equipo = Grupo de personas que juegan o trabajan juntas
+noun | it: caffè = Bevanda scura e amara che aiuta a stare svegli | en: coffee = A hot dark drink that helps people stay awake | es: café = Bebida oscura y amarga que ayuda a estar despierto
+noun | it: monte = Grande rilievo del terreno, più alto di una collina | en: mountain = A very high piece of land, higher than a hill | es: monte = Gran elevación del terreno, más alta que una colina
+noun | it: tecnico = Chi ripara o fa funzionare macchine e impianti | en: technician = A person who looks after machines or equipment | es: técnico = Quien repara o hace funcionar máquinas y aparatos
+noun | it: finestra = Apertura nel muro da cui entra la luce | en: window = An opening in a wall that lets in light | es: ventana = Abertura en la pared por la que entra la luz
+noun | it: vincitore = Chi arriva primo in una gara | en: winner = The person who comes first in a contest | es: ganador = Quien queda primero en una competición
+adj | it: corretto = Che non contiene errori | en: correct = Having no mistakes | es: correcto = Que no tiene errores
+adj | it: fermo = Che sta ben saldo e non si muove | en: firm = Steady and not easily moved | es: firme = Que no se mueve ni cede
+verb | it: prevenire = Agire prima perché qualcosa di male non accada | en: prevent = To stop something from happening | es: prevenir = Actuar antes para que algo malo no ocurra
+noun | it: luna = Corpo celeste che gira intorno alla Terra e brilla di notte | en: moon = The body that goes round the Earth and shines at night | es: luna = Cuerpo celeste que gira alrededor de la Tierra y brilla de noche
+noun | it: piano = Ognuno dei livelli di un edificio | en: floor = One of the levels of a building | es: piso = Cada uno de los niveles de un edificio
+adj | it: cinese = Che viene da Pechino o dal resto del suo paese | en: Chinese = Coming from Beijing or the rest of its country | es: chino = Que viene de Pekín o del resto de su país
+adj | it: veloce = Che percorre molta strada in poco tempo | en: fast = Moving at great speed | es: rápido = Que recorre mucha distancia en poco tiempo
+adj | it: singolo = Uno solo, separato dagli altri | en: individual = Considered alone, apart from the others | es: individual = De uno solo, separado de los demás
+noun | it: cena = Il pasto della sera | en: dinner, supper = The main meal of the evening | es: cena = La comida de la noche
+adj | it: orientale = Che si trova dalla parte in cui sorge il sole | en: eastern = On the side where the sun rises | es: oriental = Que está en el lado por donde sale el sol
+noun | it: villa = Casa grande ed elegante con un giardino | en: villa = A large elegant house with a garden | es: villa = Casa grande y elegante con jardín
+noun | it: avvocato = Chi difende le persone in tribunale | en: lawyer = A person who defends others in court | es: abogado = Quien defiende a las personas ante un tribunal
+adj | it: fortunato = Che ha la sorte dalla sua parte | en: lucky = Having good things happen by chance | es: afortunado = Que tiene la suerte de su lado
+noun | it: software = L'insieme dei programmi che fanno funzionare un computer | en: software = The programs that make a computer work | es: software = El conjunto de programas que hacen funcionar un ordenador
+noun | it: magia = L'arte di fare cose impossibili, come nelle fiabe | en: magic = The power to do impossible things, as in fairy tales | es: magia = El arte de hacer cosas imposibles, como en los cuentos
+noun | it: mappa = Disegno di un territorio con strade, fiumi e confini | en: map = A drawing of a place, with its roads, rivers and borders | es: mapa = Dibujo de un territorio con caminos, ríos y fronteras
+noun | it: nazione = Un popolo con la sua lingua, la sua storia e il suo territorio | en: nation = A people with its own language, history and land | es: nación = Un pueblo con su lengua, su historia y su territorio
+noun | it: rete = Intreccio di fili usato per pescare | en: net = Threads tied together with holes between them, used to catch fish | es: red = Tejido de hilos con agujeros, usado para pescar
+noun | it: vestito = Indumento da donna che unisce in un solo pezzo corpetto e gonna | en: dress = A piece of clothing for women that covers the body and part of the legs | es: vestido = Prenda de mujer que une en una sola pieza el cuerpo y la falda
+noun | it: richiesta = Ciò che si domanda a qualcuno | en: request = Something that is asked for politely | es: petición = Lo que se le solicita a alguien
+adj | it: familiare = Che si conosce bene | en: familiar = Well known to someone | es: familiar = Que se conoce bien
+noun | it: prigione, carcere = Edificio in cui sono rinchiusi i condannati | en: prison, jail = A building where criminals are locked up | es: cárcel, prisión = Edificio donde se encierra a los condenados
+adj | it: massimo = Il più grande possibile | en: maximum = As large as possible | es: máximo = El más grande posible
+adj | it: minimo = Il più piccolo possibile | en: minimum = As small as possible | es: mínimo = El más pequeño posible
+noun | it: file = Insieme di dati salvato con un nome su un computer | en: file = Information stored under one name on a computer | es: archivo = Conjunto de datos guardado con un nombre en un ordenador
+adj | it: morale = Che riguarda ciò che è bene e ciò che è male | en: moral = Concerned with what is right and wrong | es: moral = Relativo a lo que está bien y lo que está mal
+noun | it: compito = Lavoro che si deve fare | en: task = A piece of work to be done | es: tarea = Trabajo que se debe hacer
+noun | it: guardia = Chi sorveglia un luogo o una persona | en: guard = A person who watches over a place or a prisoner | es: guardia = Quien vigila un lugar o a una persona
+noun | it: nascita = Il venire al mondo | en: birth = The coming of a baby into the world | es: nacimiento = El venir al mundo
+noun | it: varietà = Presenza di molte cose diverse tra loro | en: variety = A number of different things together | es: variedad = Presencia de muchas cosas distintas entre sí
+noun | it: principe = Il figlio di un re | en: prince = The son of a king | es: príncipe = El hijo de un rey
+noun | it: principessa = La figlia di un re | en: princess = The daughter of a king | es: princesa = La hija de un rey
+noun | it: angolo = Il punto in cui si incontrano due strade o due muri | en: corner = The point where two streets or walls meet | es: esquina = El punto donde se encuentran dos calles o dos paredes
+noun | it: torta = Dolce cotto al forno, spesso rotondo, per le feste | en: cake = A sweet food made of flour, eggs and sugar, baked in an oven | es: tarta = Dulce redondo cocido al horno, típico de los cumpleaños
+verb | it: trattare = Comportarsi in un certo modo con qualcuno | en: treat = To behave towards someone in a certain way | es: tratar = Comportarse de cierto modo con alguien
+verb | it: votare = Esprimere la propria scelta in un'elezione | en: vote = To show one's choice in an election | es: votar = Expresar la propia elección en las urnas
+noun | it: pianeta = Grande corpo celeste che gira intorno a una stella | en: planet = A large round body that moves around a star | es: planeta = Gran cuerpo celeste que gira alrededor de una estrella
+adj | it: grosso = Di dimensioni superiori al normale | en: big = Of great size | es: grande = De mucho tamaño
+adj | it: delizioso = Che piace molto per la sua grazia o la sua bellezza | en: lovely, delightful = Very pleasant to look at or be with | es: encantador = Que gusta mucho por su gracia o su belleza
+adj | it: eccitato = Pieno di entusiasmo per qualcosa che sta per accadere | en: excited = Very eager about something that is going to happen | es: emocionado = Lleno de ilusión y de nervios por algo que va a ocurrir
+noun | it: atteggiamento = Modo di porsi verso gli altri o verso una situazione | en: attitude = The way a person thinks and behaves towards something | es: actitud = Modo de comportarse ante los demás o ante una situación
+noun | it: lingua = Insieme di parole e regole con cui un popolo parla | en: language = The words and rules with which a people speaks | es: idioma, lengua = Conjunto de palabras y reglas con que habla un pueblo
+noun | it: confine, frontiera = Linea che separa due paesi | en: border = The line that separates two countries | es: frontera = Línea que separa dos países
+noun | it: aereo = Mezzo di trasporto con le ali, che vola | en: plane = A flying vehicle with wings | es: avión = Vehículo con alas, que vuela
+noun | it: stress = Tensione di chi ha troppe cose da fare | en: stress = The strain felt by someone with too much to do | es: estrés = Tensión de quien tiene demasiadas cosas que hacer
+adj | it: statale = Che dipende dal governo e non da privati | en: public = Run by the government, not by private owners | es: estatal = Que depende del gobierno y no de particulares
+noun | it: bilancio = Il conto delle entrate e delle spese | en: balance = The difference between money received and money spent | es: balance = La cuenta de los ingresos y los gastos
+noun | it: tè = Bevanda calda di foglie secche, molto amata in Inghilterra e in Cina | en: tea = A hot drink made with dried leaves, much loved in England and China | es: té = Bebida caliente de hojas secas, muy popular en Inglaterra y en China
+noun | it: nucleo = La parte centrale di qualcosa | en: core = The central part of something | es: núcleo = La parte central de algo
+noun | it: porto = Luogo sulla costa dove si fermano le navi | en: port, harbour = A place on the coast where ships stop | es: puerto = Lugar de la costa donde paran los barcos
+adj | it: solido = Che ha una forma propria, né liquido né gassoso | en: solid = Keeping its own shape, neither liquid nor gas | es: sólido = Que tiene forma propia, ni líquido ni gaseoso
+noun | it: passo = Il movimento di un piede davanti all'altro | en: step = One movement of the foot in walking | es: paso = El movimiento de un pie delante del otro
+adj | it: onesto = Che dice la verità e non inganna | en: honest = Telling the truth and never cheating | es: honesto, honrado = Que dice la verdad y no engaña
+adj | it: tedesco = Che viene da Berlino o dal resto del suo paese | en: German = Coming from Berlin or the rest of its country | es: alemán = Que viene de Berlín o del resto de su país
+adj | it: iniziale = Che sta al principio | en: initial = At the very beginning | es: inicial = Que está al principio
+noun | it: carburante = Sostanza che si brucia per far andare un motore | en: fuel = Material that is burned to give heat or power | es: combustible = Sustancia que se quema para dar calor o mover un motor
+noun | it: valle = Terreno basso tra due montagne | en: valley = Low land between hills or mountains | es: valle = Terreno bajo entre dos montañas
+adj | it: classico = Che resta un modello anche con il passare del tempo | en: classic = Of a quality that lasts and stays a model for others | es: clásico = Que sigue siendo un modelo aunque pase el tiempo
+adj | it: elettrico = Che funziona con la corrente | en: electric = Working by means of current from a plug or a battery | es: eléctrico = Que funciona con corriente
+noun | it: media = Il risultato di una somma divisa per il numero dei suoi elementi | en: average = The result of adding amounts and dividing by how many there are | es: promedio, media = El resultado de una suma dividida entre el número de sus elementos
+noun | it: latte = Liquido bianco che danno le mucche | en: milk = The white liquid that cows give | es: leche = Líquido blanco que dan las vacas
+adj | it: famoso = Che moltissime persone conoscono | en: famous = Known by very many people | es: famoso = Que muchísima gente conoce
+adj | it: evidente = Che si vede o si capisce subito | en: obvious, evident = Easily seen or understood | es: evidente = Que se ve o se entiende enseguida
+noun | it: sentiero = Strada stretta nei campi o nei boschi | en: path = A narrow way for walking | es: sendero = Camino estrecho por el campo o el bosque
+noun | it: pioggia = Acqua che cade dalle nuvole | en: rain = Water that falls from the clouds | es: lluvia = Agua que cae de las nubes
+noun | it: vizio = Abitudine cattiva, difficile da lasciare | en: vice = A bad habit that is hard to give up | es: vicio = Mala costumbre, difícil de dejar
+noun | it: acciaio = Lega di ferro molto resistente | en: steel = A strong metal made from iron | es: acero = Aleación de hierro muy resistente
+verb | it: togliere = Portare via qualcosa dal posto in cui sta | en: remove = To take something away from a place | es: quitar = Apartar algo del lugar donde está
+adj | it: avanzato = Più avanti degli altri per livello o tecnica | en: advanced = Ahead of others in level or technique | es: avanzado = Que va por delante de otros en nivel o técnica
+noun | it: rosa = Fiore profumato con le spine | en: rose = A sweet-smelling flower with thorns | es: rosa = Flor perfumada con espinas
+noun | it: treno = Fila di vagoni che corre sui binari | en: train = A line of carriages that runs on rails | es: tren = Fila de vagones que corre sobre raíles
+noun | it: birra = Bevanda alcolica di malto e luppolo, con la schiuma | en: beer = An alcoholic drink made from malt, with foam on top | es: cerveza = Bebida alcohólica de malta y lúpulo, con espuma
+noun | it: nemico = Chi odia qualcuno o combatte contro di lui | en: enemy = A person who hates or fights another | es: enemigo = Quien odia a alguien o lucha contra él
+noun | it: castello = Grande edificio antico con mura e torri | en: castle = A large old building with thick walls and towers | es: castillo = Gran edificio antiguo con murallas y torres
+noun | it: folla = Moltissime persone nello stesso luogo | en: crowd = A large number of people in one place | es: multitud = Muchísimas personas en un mismo lugar
+noun | it: oceano = Enorme distesa di acqua salata tra i continenti | en: ocean = A vast stretch of salt water between continents | es: océano = Enorme extensión de agua salada entre los continentes
+noun | it: legno = Materiale duro che si ricava dagli alberi | en: wood = The hard material that trees are made of | es: madera = Material duro que se saca de los árboles
+noun | it: turno = Il momento in cui tocca a qualcuno | en: turn = The time when someone may do something, after others | es: turno = El momento en que le toca a alguien
+noun | it: bandiera = Pezzo di stoffa colorato che rappresenta un paese | en: flag = A piece of coloured cloth that stands for a country | es: bandera = Trozo de tela de colores que representa a un país
+noun | it: consegna = Il portare un pacco a chi lo deve ricevere | en: delivery = The bringing of a parcel to someone's door | es: entrega = El llevar un paquete a quien debe recibirlo
+verb | it: lanciare = Gettare qualcosa lontano con forza | en: throw = To send something flying with the hand | es: lanzar = Echar algo lejos con fuerza
+noun | it: sondaggio = Domande fatte a molte persone per conoscere la loro opinione | en: survey = A set of questions asked to many people to learn their opinions | es: encuesta = Preguntas que se hacen a mucha gente para conocer su opinión
+adj | it: giovane = Che ha pochi anni | en: young = Having lived for only a few years | es: joven = Que tiene pocos años
+noun | it: olio = Liquido grasso che si ricava dalle olive | en: oil = A thick greasy liquid used for cooking or for machines | es: aceite = Líquido graso con el que se fríe y se aliña la ensalada
+adj | it: russo = Che viene da Mosca o dal resto del suo paese | en: Russian = Coming from Moscow or the rest of its country | es: ruso = Que viene de Moscú o del resto de su país
+adj | it: spagnolo = Che viene da Madrid o dal resto del suo paese | en: Spanish = Coming from Madrid or the rest of its country | es: español = Que viene de Madrid o del resto de su país
+verb | it: esprimere = Far capire con parole o gesti ciò che si sente | en: express = To show a feeling or an idea by words or actions | es: expresar = Dar a entender con palabras o gestos lo que se siente
+adj | it: morbido = Che cede quando lo si tocca, come un cuscino | en: soft = Giving way when pressed, like a pillow | es: blando = Que cede al tocarlo, como una almohada
+noun | it: email = Messaggio scritto inviato da un computer a un altro | en: email = A message sent from one computer to another | es: email = Mensaje escrito enviado de un ordenador a otro
+noun | it: zucchero = Sostanza bianca che rende dolci i cibi | en: sugar = A sweet white substance put in tea or coffee | es: azúcar = Sustancia blanca que endulza los alimentos
+noun | it: affetto = Sentimento di tenerezza per qualcuno | en: affection = A gentle feeling of love | es: cariño, afecto = Sentimiento de ternura hacia alguien
+noun | it: appello = Richiesta urgente di aiuto rivolta a molte persone | en: appeal = An urgent public request for help or money | es: llamamiento = Petición urgente de ayuda dirigida a mucha gente
+adj | it: dorato = Di un giallo lucente, come la corona di un re | en: golden = Of a shiny yellow colour, like a king's crown | es: dorado = De un amarillo brillante, como la corona de un rey
+noun | it: errore, sbaglio = Ciò che non è giusto e va corretto | en: mistake, error = Something done wrong | es: error = Lo que no está bien y hay que corregir
+noun | it: orario = Tabella che dice quando partono i treni o cominciano le lezioni | en: schedule, timetable = A list of times when things will happen | es: horario = Tabla que dice cuándo salen los trenes o empiezan las clases
+noun | it: apertura = Spazio vuoto da cui si può passare | en: opening = A gap through which something can pass | es: abertura = Espacio vacío por el que se puede pasar
+noun | it: pacco = Oggetto avvolto nella carta e legato, da spedire | en: pack, parcel = Things wrapped or tied together to be carried or sent | es: paquete = Objeto envuelto en papel y atado, para enviar
+adj | it: arrabbiato = Preso dall'ira contro qualcuno | en: angry = Feeling strong displeasure with someone | es: enfadado, enojado = Lleno de ira contra alguien
+noun | it: risata = Il suono che si fa quando qualcosa diverte | en: laugh = The sound people make when something is funny | es: risa = El sonido que se hace cuando algo divierte
+noun | it: pranzo = Il pasto di mezzogiorno | en: lunch = The meal eaten in the middle of the day | es: almuerzo = La comida del mediodía
+adj | it: liberale = In politica, che difende i diritti del singolo e un mercato con pochi vincoli | en: liberal = In politics, defending the rights of each person and few controls on trade | es: liberal = En política, que defiende los derechos del individuo y un mercado con pocas trabas
+noun | it: natale = La festa del 25 dicembre, che ricorda la venuta di Gesù | en: Christmas = The holiday of 25 December | es: navidad = La fiesta del 25 de diciembre, que recuerda la llegada de Jesús
+noun | it: ciclo = Serie di fatti che si ripete sempre nello stesso ordine | en: cycle = A series of events that repeats in the same order | es: ciclo = Serie de hechos que se repite siempre en el mismo orden
+noun | it: finanza = L'attività di chi gestisce grandi somme di denaro | en: finance = The management of large sums of money | es: finanzas = La gestión de grandes sumas de dinero
+noun | it: campione = Chi ha vinto un torneo o una gara importante | en: champion = The winner of a sports contest | es: campeón = Quien ha ganado un torneo o una liga
+adj | it: carino = Bello in modo semplice e piacevole | en: cute = Pretty in a sweet and charming way | es: mono, lindo = Bonito y gracioso
+adj | it: silenzioso = Che non fa rumore | en: quiet = Making little or no noise | es: silencioso = Que no hace ruido
+noun | it: tesi = Lavoro scritto con cui si conclude l'università | en: thesis = A long piece of writing for a university degree | es: tesis = Trabajo escrito con el que se obtiene un doctorado
+verb | it: fornire = Dare a qualcuno ciò di cui ha bisogno | en: provide = To give someone what is needed | es: proporcionar = Dar a alguien lo que necesita
+noun | it: amicizia = Il legame tra due persone che si vogliono bene | en: friendship = The bond between people who like each other | es: amistad = El lazo entre dos personas que se tienen cariño
+noun | it: sorriso = L'espressione di chi è contento, con gli angoli della bocca in su | en: smile = A happy look, with the corners of the mouth turned up | es: sonrisa = La expresión de quien está contento, con la boca curvada hacia arriba
+noun | it: discussione = Scambio di opinioni opposte, a volte acceso | en: argument = An angry talk between people who disagree | es: discusión = Intercambio de opiniones opuestas, a veces acalorado
+noun | it: spettacolo = Ciò che si va a vedere a teatro o al circo | en: show = A performance for an audience | es: espectáculo = Lo que se va a ver al teatro o al circo
+noun | it: scala = Serie di gradini per salire e scendere | en: stairs = A set of steps from one floor to another | es: escalera = Serie de peldaños para subir y bajar
+noun | it: borsa = Contenitore di stoffa o pelle per portare oggetti | en: bag = A soft container used for carrying things | es: bolsa = Objeto de tela o papel para llevar cosas
+noun | it: collo = Parte del corpo tra la testa e le spalle | en: neck = The part of the body between the head and the shoulders | es: cuello = Parte del cuerpo entre la cabeza y los hombros
+noun | it: blocco = Pezzo grande e compatto di pietra o di ghiaccio | en: block = A large solid piece of stone or wood | es: bloque = Trozo grande y compacto de piedra o de hielo
+noun | it: pietra = Materiale duro e naturale con cui si fanno muri e statue | en: stone = A hard natural material used to build walls and carve statues | es: piedra = Material duro y natural con el que se hacen muros y estatuas
+adj | it: completo = A cui non manca nulla | en: complete = Lacking nothing | es: completo = Al que no le falta nada
+noun | it: ciotola = Recipiente rotondo e fondo, senza manici | en: bowl = A deep round dish for soup or cereal | es: cuenco = Recipiente redondo y hondo, sin asas
+adj | it: preoccupato = Che teme che accada qualcosa di brutto | en: worried = Afraid that something bad may happen | es: preocupado = Que teme que ocurra algo malo
+noun | it: ministero = Ufficio del governo che si occupa di un settore | en: ministry = A government department | es: ministerio = Departamento del gobierno de un país
+noun | it: latino = La lingua degli antichi romani | en: Latin = The language of ancient Rome | es: latín = La lengua de los antiguos romanos
+noun | it: gigante = Uomo altissimo e fortissimo delle fiabe | en: giant = A huge and very strong man in fairy tales | es: gigante = Hombre altísimo y muy fuerte de los cuentos
+adj | it: greco = Che viene da Atene o dal resto del suo paese | en: Greek = Coming from Athens or the rest of its country | es: griego = Que viene de Atenas o del resto de su país
+noun | it: romanzo = Lunga storia inventata, scritta in un libro | en: novel = A long made-up story in a book | es: novela = Larga historia inventada, escrita en un libro
+adj | it: medio = Che sta a metà tra il grande e il piccolo | en: medium = Between large and small | es: mediano = Que está entre lo grande y lo pequeño
+noun | it: biglietto = Pezzo di carta che permette di viaggiare o di entrare | en: ticket = A piece of paper that lets someone travel or enter | es: billete, entrada = Papel que permite viajar o entrar en un lugar
+verb | it: toccare = Mettere la mano su qualcosa | en: touch = To put a hand on something | es: tocar = Poner la mano sobre algo
+verb | it: correre = Andare più veloce che camminando | en: run = To move faster than when walking | es: correr = Ir más rápido que andando
+noun | it: merce = Ciò che si compra e si vende | en: goods = Things made to be bought and sold | es: mercancía = Lo que se compra y se vende
+adj | it: estremo = Che arriva al limite più lontano | en: extreme = Going as far as possible | es: extremo = Que llega al límite más lejano
+adj | it: creativo = Che sa inventare cose nuove | en: creative = Good at having new ideas | es: creativo = Que sabe inventar cosas nuevas
+noun | it: repubblica = Stato in cui governa un presidente e non un re | en: republic = A country with a president and no king | es: república = Estado en el que gobierna un presidente y no un rey
+noun | it: petto = La parte davanti del corpo, tra il collo e la pancia | en: chest = The front of the body between the neck and the stomach | es: pecho = La parte delantera del cuerpo, entre el cuello y el vientre
+noun | it: tavola = Il mobile attorno a cui ci si siede per mangiare | en: table = A piece of furniture with a flat top and legs | es: mesa = Mueble con patas sobre el que se come o se trabaja
+adj | it: tipico = Che è proprio di un luogo o di una persona | en: typical = Showing the usual features of a kind | es: típico = Que es propio de un lugar o de una persona
+noun | it: compagno = Chi sta insieme a qualcuno a scuola, nel gioco o nella vita | en: companion = Someone who spends time or travels with another | es: compañero = Quien comparte con otro el trabajo, los estudios o la vida
+adj | it: notevole = Che merita di essere osservato per la sua importanza | en: remarkable = Unusual and worth attention | es: notable = Que merece atención por su importancia
+noun | it: milione = Il numero che si scrive con un uno e sei zeri | en: million = The number written as a one and six zeros | es: millón = El número que se escribe con un uno y seis ceros
+noun | it: licenza = Permesso ufficiale di fare qualcosa | en: licence = An official paper that allows someone to do something | es: licencia = Permiso oficial para hacer algo
+noun | it: zio = Il fratello del padre o della madre | en: uncle = The brother of one's father or mother | es: tío = El hermano del padre o de la madre
+noun | it: zia = La sorella del padre o della madre | en: aunt = The sister of one's father or mother | es: tía = La hermana del padre o de la madre
+noun | it: consumo = L'uso di cibo, energia o altri beni | en: consumption = The using up of food, energy or goods | es: consumo = El uso de comida, energía u otros bienes
+noun | it: soccorso = Aiuto dato a chi è in pericolo | en: rescue = The saving of someone from danger | es: rescate = El salvar a alguien de un peligro
+noun | it: ramo = Parte dell'albero che nasce dal tronco e porta le foglie | en: branch = A part of a tree that grows from its trunk | es: rama = Parte del árbol que nace del tronco y lleva las hojas
+adj | it: casuale = Che accade per pura sorte, senza un piano | en: random = Done or chosen without a plan | es: casual = Que ocurre por azar, sin un plan
+verb | it: sostituire = Mettere una cosa al posto di un'altra | en: replace = To put a new thing where an old one was | es: sustituir = Poner una cosa en lugar de otra
+noun | it: senatore = Membro di una delle due camere del parlamento | en: senator = A member of the upper house of a parliament | es: senador = Miembro de una de las dos cámaras del parlamento
+noun | it: mazzo = Gruppo di fiori legati insieme | en: bunch = Several flowers or keys held together | es: ramo = Conjunto de flores atadas
+noun | it: indice = Elenco in un libro che dice a quale pagina si trova ogni argomento | en: index = A list in a book that tells on which page each subject is found | es: índice = Lista en un libro que dice en qué página está cada tema
+noun | it: genitore = Il padre o la madre | en: parent = A father or a mother | es: progenitor = El padre o la madre
+adj | it: preciso = Esatto in ogni particolare | en: accurate = Exact and without mistakes | es: preciso = Exacto en todos los detalles
+noun | it: piacere = Ciò che si prova quando qualcosa ci fa stare bene | en: pleasure = The feeling of enjoying something | es: placer = Lo que se siente cuando algo nos hace estar bien
+verb | it: rompere = Fare a pezzi qualcosa | en: break = To make something fall into pieces | es: romper = Hacer pedazos algo
+adj | it: europeo = Che viene dal continente di cui fanno parte Italia e Francia | en: European = Coming from the continent that includes Spain and Italy | es: europeo = Que viene del continente del que forman parte España e Italia
+noun | it: giornata = Il tempo tra l'alba e il tramonto | en: day = The time between sunrise and sunset | es: día = El tiempo entre el amanecer y el anochecer
+noun | it: liceo = Scuola superiore che prepara all'università | en: high school = A school for pupils from about fourteen to eighteen | es: instituto = Centro donde se estudia la enseñanza secundaria
+noun | it: grazia = Bellezza semplice e naturale nei movimenti | en: grace = Beauty and ease of movement | es: gracia = Belleza sencilla y natural en los movimientos
+noun | it: schema = Disegno semplice che mostra come è fatto qualcosa | en: diagram = A simple drawing that shows how something works | es: esquema = Dibujo sencillo que muestra cómo es algo
+noun | it: rifiuti = Tutto ciò che si butta via | en: rubbish, garbage = Things that are thrown away | es: basura = Todo lo que se tira
+noun | it: batteria = Oggetto che dà corrente a un telefono o a un'auto | en: battery = An object that gives power to a phone or a car | es: batería = Objeto que da corriente a un teléfono o a un coche
+noun | it: golf = Sport in cui si manda una pallina in buca con una mazza | en: golf = A sport in which a small ball is hit into holes | es: golf = Deporte en el que se mete una pelota pequeña en hoyos con un palo
+noun | it: combattimento = Scontro tra soldati o tra pugili | en: combat = Fighting between armies | es: combate = Pelea entre soldados o entre boxeadores
+noun | it: esperto = Chi sa moltissimo di un argomento | en: expert = A person who knows a great deal about a subject | es: experto = Quien sabe muchísimo de una materia
+adj | it: severo = Che non perdona gli errori e vuole obbedienza | en: strict = Demanding that rules be obeyed | es: severo, estricto = Que no perdona los errores y quiere obediencia
+noun | it: roccia = Massa di pietra molto dura | en: rock = The hard mass that cliffs are made of | es: roca = Masa de piedra muy dura
+noun | it: regista = Chi dirige gli attori di un film | en: director = The person who tells the actors in a film what to do | es: director = Quien dirige a los actores de una película
+noun | it: denuncia = Dichiarazione alla polizia di un reato | en: complaint = A formal statement to the police that someone has done wrong | es: denuncia = Aviso a la policía de un delito
+adj | it: sporco = Che ha bisogno di essere lavato | en: dirty = Covered with mud, dust or stains | es: sucio = Que necesita ser lavado
+noun | it: carbone = Materiale nero che si estrae dalle miniere e si brucia | en: coal = A black rock dug from the ground and burned for heat | es: carbón = Material negro que se saca de las minas y se quema
+adj | it: vicino = Che sta a poca distanza | en: nearby, near = Not far away | es: cercano = Que está a poca distancia
+noun | it: vicino = Chi abita nella casa accanto | en: neighbour = A person who lives next door | es: vecino = Quien vive en la casa de al lado
+adj | it: musicale = Che riguarda le note e gli strumenti | en: musical = Relating to notes, songs and instruments | es: musical = Relativo a las notas y los instrumentos
+adj | it: cattolico = Che segue la Chiesa di Roma e il papa | en: Catholic = Belonging to the Church led by the Pope | es: católico = Que sigue a la Iglesia de Roma y al papa
+adj | it: interno = Che sta dentro | en: inner, interior = On the inside | es: interior, interno = Que está dentro
+noun | it: est, oriente = La direzione in cui sorge il sole | en: east = The direction in which the sun rises | es: este, oriente = La dirección por donde sale el sol
+noun | it: riserva = Ciò che si tiene da parte per quando servirà | en: reserve = Something kept for later use | es: reserva = Lo que se guarda para cuando haga falta
+noun | it: follia, pazzia = Lo stato di chi ha perso la ragione | en: madness = The state of having lost one's reason | es: locura = El estado de quien ha perdido la razón
+noun | it: invito = Messaggio con cui si chiede a qualcuno di venire a una festa | en: invitation = A message asking someone to come to a party | es: invitación = Mensaje en el que se pide a alguien que venga a una fiesta
+verb | it: invitare = Chiedere a qualcuno di venire a casa o a una festa | en: invite = To ask someone to come to one's house or to a party | es: invitar = Pedir a alguien que venga a casa o a una fiesta
+noun | it: record, primato = Il miglior risultato mai raggiunto in uno sport | en: record = The best result ever reached in a sport | es: récord = El mejor resultado jamás logrado en un deporte
+verb | it: fermare = Far smettere qualcosa o qualcuno di muoversi | en: stop = To make someone or something come to a halt | es: detener, parar = Hacer que algo o alguien deje de moverse
+noun | it: sostanza = Ciò di cui è fatto un corpo | en: substance = What a thing is made of | es: sustancia = Aquello de lo que está hecho un cuerpo
+noun | it: bagno = La stanza con la doccia e il lavandino | en: bathroom = The room with a shower and a washbasin | es: baño = El cuarto con ducha y lavabo
+noun | it: dipendente = Chi lavora per un'azienda | en: employee = A person who works for a company | es: empleado = Quien trabaja para una empresa
+adj | it: crudo = Che non è stato cotto | en: raw = Not cooked | es: crudo = Que no ha pasado por el fuego
+adj | it: rumoroso = Che si sente anche da lontano | en: loud = Making a sound that can be heard from far away | es: ruidoso = Que se oye incluso desde lejos
+adj | it: ampio, largo = Che misura molto da un lato all'altro | en: broad, wide = Measuring much from side to side | es: ancho, amplio = Que mide mucho de un lado a otro
+adj | it: giallo = Del colore del limone e del sole | en: yellow = Of the colour of lemons and the sun | es: amarillo = Del color del limón y del sol
+noun | it: terapia, cura = Ciò che si fa per guarire un malato | en: therapy, treatment = What is done to make a sick person well | es: terapia, cura = Lo que se hace para sanar a un enfermo
+noun | it: debutto = La prima volta di un artista davanti al pubblico | en: debut = An artist's first time before an audience | es: debut = La primera vez de un artista ante el público
+noun | it: vapore = Ciò in cui si trasforma l'acqua quando bolle | en: steam = The hot mist that rises from boiling water | es: vapor = En lo que se convierte el agua cuando hierve
+noun | it: coda = La parte finale del corpo di un animale, che il cane agita quando è contento | en: tail = The end part of an animal's body, which a dog wags when it is happy | es: cola = La parte final del cuerpo de un animal, que el perro agita cuando está contento
+noun | it: prestito = Denaro che si riceve e che poi va restituito | en: loan = Money that is given for a time and must be paid back | es: préstamo = Dinero que se recibe y que luego hay que devolver
+noun | it: cravatta = Striscia di stoffa che si annoda al collo della camicia | en: tie = A strip of cloth worn round the neck with a shirt | es: corbata = Tira de tela que se anuda al cuello de la camisa
+adj | it: saggio = Che giudica bene grazie all'esperienza | en: wise = Showing good judgement learned over the years | es: sabio = Que juzga bien gracias a la experiencia
+verb | it: giurare = Promettere in modo solenne | en: swear = To make a solemn promise | es: jurar = Prometer de forma solemne
+noun | it: petrolio = Liquido nero che si estrae dal sottosuolo e da cui si fa la benzina | en: petroleum = A black liquid found underground, from which fuel for cars is made | es: petróleo = Líquido negro que se saca del subsuelo y del que se hace la gasolina
+noun | it: tono = Il modo in cui la voce esprime un'emozione | en: tone = The way a voice shows a feeling | es: tono = El modo en que la voz expresa una emoción
+noun | it: spalla = Il punto in cui il braccio si unisce al corpo | en: shoulder = The place where the arm joins the body | es: hombro = El punto donde el brazo se une al cuerpo
+noun | it: risposta = Ciò che si dice a chi ha fatto una domanda | en: reply, answer = What is said to someone who has asked a question | es: respuesta = Lo que se dice a quien ha hecho una pregunta
+adj | it: romano = Che viene dalla capitale d'Italia | en: Roman = Coming from the capital of Italy | es: romano = Que viene de la capital de Italia
+noun | it: giuria = Gruppo di persone che decide in un processo o in un concorso | en: jury = A group of people who decide in a trial or a contest | es: jurado = Grupo de personas que decide en un juicio o un concurso
+noun | it: autostrada = Strada larga e veloce, senza incroci | en: highway, motorway = A wide main road for fast travel | es: autopista = Carretera ancha y rápida, sin cruces
+noun | it: torneo = Gara a più turni tra molti giocatori o squadre | en: tournament = A contest with many players and several rounds | es: torneo = Competición de varias rondas entre muchos jugadores
+noun | it: formula = Lettere e numeri che esprimono una regola matematica | en: formula = Letters and numbers that express a rule in mathematics | es: fórmula = Letras y números que expresan una regla matemática
+verb | it: indicare = Mostrare qualcosa con il dito | en: indicate, point = To show where something is, as with a finger | es: indicar, señalar = Mostrar algo con el dedo
+noun | it: chitarra = Strumento musicale a sei corde che si suona con le dita | en: guitar = A musical instrument with six strings, played with the fingers | es: guitarra = Instrumento musical de seis cuerdas que se toca con los dedos
+noun | it: norma, regola = Ciò che stabilisce come ci si deve comportare | en: rule = What says how people must behave | es: norma, regla = Lo que establece cómo hay que comportarse
+noun | it: saluto = Ciò che si dice o si fa incontrando qualcuno | en: greeting = What is said or done on meeting someone | es: saludo = Lo que se dice o se hace al ver a alguien
+noun | it: calma = Stato di chi non è agitato | en: calm = A peaceful state without noise or worry | es: calma = Estado de quien no está agitado
+noun | it: corona = Cerchio d'oro che un re porta sulla testa | en: crown = A ring of gold worn on the head by a king | es: corona = Aro de oro que un rey lleva en la cabeza
+adj | it: negativo = Che dice di no o porta qualcosa di brutto | en: negative = Saying no or seeing only the bad side | es: negativo = Que dice que no o trae algo malo
+noun | it: plastica = Materiale leggero con cui si fanno bottiglie e giocattoli | en: plastic = A light material used to make bottles and toys | es: plástico = Material ligero con el que se hacen botellas y juguetes
+noun | it: cancello = Porta di sbarre che chiude un giardino | en: gate = A door in a fence or a garden wall | es: verja = Puerta de barras que cierra un jardín
+noun | it: grafico = Disegno che mostra dei numeri con linee o colonne | en: chart, graph = A drawing that shows numbers as lines or bars | es: gráfico = Dibujo que muestra unos números con líneas o columnas
+adj | it: confuso = Che non riesce a pensare con chiarezza | en: confused = Unable to think clearly or to understand | es: confuso, confundido = Que no consigue pensar con claridad
+verb | it: superare = Passare davanti a un'auto o a un corridore | en: overtake = To go past a car or a runner that was ahead | es: adelantar = Ponerse por delante de un coche o de un corredor
+noun | it: dito = Ognuna delle cinque parti con cui finisce la mano | en: finger = One of the five long parts of the hand | es: dedo = Cada una de las cinco partes en que termina la mano
+noun | it: fiera = Grande mercato con bancarelle, che si tiene una volta all'anno | en: fair = A large outdoor market with rides and games | es: feria = Gran mercado con puestos y atracciones, que se celebra una vez al año
+noun | it: doccia = Getto d'acqua dall'alto con cui ci si lava | en: shower = Water that falls from above, used to wash oneself | es: ducha = Chorro de agua desde arriba con el que uno se lava
+noun | it: legame = Ciò che unisce due persone | en: bond = What keeps two people close | es: vínculo, lazo = Lo que une a dos personas
+noun | it: lettore = Chi passa il tempo con libri e giornali | en: reader = A person who enjoys books | es: lector = Quien pasa el tiempo con libros y periódicos
+noun | it: talento = Capacità naturale di fare bene qualcosa | en: talent = A natural ability to do something well | es: talento = Capacidad natural de hacer bien algo
+noun | it: camera = Stanza in cui si dorme | en: bedroom = The room where one sleeps | es: dormitorio = Habitación donde se duerme
+noun | it: elemento = Ognuna delle parti di cui è fatto un insieme | en: element = One of the parts that make up a whole | es: elemento = Cada una de las partes de las que está hecho un conjunto
+adj | it: violento = Che usa la forza per fare del male | en: violent = Using force to hurt others | es: violento = Que usa la fuerza para hacer daño
+noun | it: grillo = Insetto che canta nelle notti d'estate | en: cricket = An insect that sings on summer nights | es: grillo = Insecto que canta en las noches de verano
+noun | it: sfondo = Ciò che si vede dietro le figure in un quadro o in una foto | en: background = The part of a picture behind the main figures | es: fondo = Lo que se ve detrás de las figuras en un cuadro o una foto
+verb | it: impedire = Fare in modo che qualcosa non accada | en: prevent = To make sure that something does not happen | es: impedir = Hacer que algo no ocurra
+noun | it: impianto = Grande fabbrica o luogo in cui si produce energia | en: plant = A large factory or a place where power is produced | es: planta = Fábrica grande o lugar donde se produce energía
+noun | it: attrice = Donna che recita a teatro o al cinema | en: actress = A woman who plays parts in films or on the stage | es: actriz = Mujer que interpreta papeles en el cine o el teatro
+adj | it: curioso = Che vuole sapere tutto | en: curious = Eager to know or learn | es: curioso = Que quiere saberlo todo
+adj | it: moderno = Del nostro tempo, non antico | en: modern = Of the present time, not old | es: moderno = De nuestro tiempo, no antiguo
+noun | it: bacio = Gesto d'amore o di saluto che si dà con le labbra | en: kiss = A touch with the lips as a sign of love or greeting | es: beso = Gesto de amor o de saludo que se da con los labios
+verb | it: volere = Avere il desiderio o l'intenzione di fare qualcosa | en: want = To wish for something | es: querer = Tener el deseo o la intención de hacer algo
+noun | it: chimica = La scienza che studia di che cosa sono fatte le sostanze | en: chemistry = The science of what substances are made of | es: química = La ciencia que estudia de qué están hechas las sustancias
+noun | it: rango = Il posto occupato in una scala di importanza | en: rank = A position in an army or in a scale of importance | es: rango = El lugar que se ocupa en una escala de importancia
+verb | it: inseguire = Correre dietro a qualcuno per prenderlo | en: chase = To run after someone in order to catch them | es: perseguir = Correr detrás de alguien para atraparlo
+noun | it: ala = Ciò che permette a un uccello o a un aereo di volare | en: wing = What a bird or a plane uses to fly | es: ala = Lo que permite volar a un pájaro o a un avión
+adj | it: scolastico = Che riguarda gli alunni e i loro studi | en: scholastic = Relating to pupils and their studies | es: escolar = Relativo a los alumnos y sus estudios
+adj | it: comodo = In cui si sta bene e senza fatica | en: comfortable = Pleasant to sit on, wear or be in | es: cómodo = En lo que se está bien y sin esfuerzo
+adj | it: stabile = Che resta al suo posto e non cambia | en: stable = Not likely to move or change | es: estable = Que se queda en su sitio y no cambia
+noun | it: scrivania = Tavolo su cui si studia e si lavora | en: desk = A table used for writing or working | es: escritorio = Mueble sobre el que se estudia o se trabaja
+noun | it: filo = Metallo tirato in una striscia sottile e lunga | en: wire = Metal in the form of a long thin thread | es: alambre = Metal en forma de hilo largo y fino
+noun | it: orologio = Strumento che dice che ora è | en: clock = A device that shows the time | es: reloj = Instrumento que dice la hora
+adj | it: noioso = Che fa venire voglia di sbadigliare | en: boring = Not at all interesting | es: aburrido = Que da ganas de bostezar
+noun | it: operaio = Chi fa un mestiere manuale in fabbrica o in un cantiere | en: worker = A person with a job in a factory or on a building site | es: obrero = Quien tiene un oficio en una fábrica o una obra
+noun | it: cognome = Il nome di famiglia, che viene dopo quello proprio | en: surname = The name shared by all the members of a family | es: apellido = El nombre de familia, que va detrás del propio
+noun | it: scontro = Urto violento tra due auto o due treni | en: crash = A violent accident in which two cars or trains hit each other | es: choque = Golpe violento entre dos coches o dos trenes
+noun | it: sospetto = Dubbio che qualcuno abbia fatto qualcosa di male | en: suspicion = A feeling that someone has done something wrong | es: sospecha = Duda de que alguien haya hecho algo malo
+noun | it: fantasma = Spirito di un morto che appare ai vivi | en: ghost = The spirit of a dead person that appears to the living | es: fantasma = Espíritu de un muerto que se aparece a los vivos
+noun | it: diamante = Pietra preziosa trasparente, la più dura di tutte | en: diamond = A clear precious stone, the hardest of all | es: diamante = Piedra preciosa transparente, la más dura de todas
+noun | it: fiore = La parte colorata e profumata di una pianta | en: flower = The coloured part of a plant, often with a sweet smell | es: flor = La parte de color y con perfume de una planta
+noun | it: coltello = Oggetto con una lama, usato per tagliare il cibo | en: knife = A tool with a blade, used for cutting food | es: cuchillo = Objeto con una hoja afilada, usado para cortar la comida
+noun | it: santo = Persona che la Chiesa venera per la sua vita esemplare | en: saint = A very good person honoured by the Church | es: santo = Persona que la Iglesia venera por su vida ejemplar
+noun | it: testimone = Chi ha visto un fatto e può raccontarlo al giudice | en: witness = A person who saw an event and can tell what happened | es: testigo = Quien ha visto un hecho y puede contarlo ante el juez
+verb | it: immaginare = Vedere con la mente ciò che non c'è | en: imagine = To see in the mind what is not there | es: imaginar = Ver con la mente lo que no está
+noun | it: tappa = Ognuna delle parti di un viaggio o di una corsa | en: stage = One of the parts of a long journey or race | es: etapa = Cada una de las partes de un viaje o de una carrera
+noun | it: frutta = Mele, pere, arance e simili, che si mangiano a fine pasto | en: fruit = Apples, pears, oranges and the like | es: fruta = Manzanas, peras, naranjas y otros alimentos parecidos
+noun | it: leggenda = Racconto antico in cui il vero si mescola alla fantasia | en: legend = An old story that may or may not be true | es: leyenda = Relato antiguo en el que lo real se mezcla con la fantasía
+noun | it: pentola = Recipiente in cui si cuoce la pasta o la minestra | en: pot = A deep round container used for cooking | es: olla = Recipiente en el que se cuece la sopa o la pasta
+noun | it: ritardo = Il tempo in più di un treno che non arriva all'ora giusta | en: delay = The extra time one has to wait when something is late | es: retraso = El tiempo de más de un tren que no llega a su hora
+noun | it: cristallo = Vetro molto puro e trasparente, usato per i bicchieri di valore | en: crystal = Very clear glass of high quality | es: cristal = Vidrio muy puro y transparente
+noun | it: liquido = Sostanza che scorre, come l'acqua o l'olio | en: liquid = A substance that flows, such as water or oil | es: líquido = Sustancia que corre, como el agua o el aceite
+noun | it: riso = Cereale dai chicchi bianchi, molto mangiato in Asia | en: rice = Small white grains eaten all over Asia | es: arroz = Cereal de granos blancos con el que se hace la paella
+adj | it: giapponese = Che viene da Tokyo o dal resto del suo paese | en: Japanese = Coming from Tokyo or the rest of its country | es: japonés = Que viene de Tokio o del resto de su país
+adj | it: abituale = Che si fa quasi sempre allo stesso modo | en: usual = As happens most of the time | es: habitual = Que se hace casi siempre del mismo modo
+noun | it: penna = Oggetto con l'inchiostro, usato per scrivere | en: pen = An object filled with ink, used for writing | es: bolígrafo, pluma = Objeto con tinta, usado para escribir
+noun | it: pesca = L'attività di chi prende trote e tonni con la canna o la rete | en: fishing = The sport or job of catching trout, tuna and the like | es: pesca = La actividad de quien atrapa truchas y atunes con caña o red
+adj | it: nobile = Che ha un titolo, come conte o duchessa | en: noble = Having a title, such as duke or countess | es: noble = Que tiene un título, como conde o duquesa
+adj | it: valido = Accettato dalla legge o dalle regole | en: valid = Accepted by the law or the rules | es: válido = Aceptado por la ley o por las reglas
+adj | it: vitale = Del tutto necessario, come l'aria per respirare | en: vital = Absolutely necessary, as air is for breathing | es: vital = Del todo necesario, como el aire para respirar
+adj | it: virtuale = Che esiste solo sullo schermo di un computer | en: virtual = Existing only on a computer screen | es: virtual = Que existe solo en la pantalla de un ordenador
+verb | it: tagliare = Dividere qualcosa con un coltello o con le forbici | en: cut = To divide something with a knife or scissors | es: cortar = Dividir algo con un cuchillo o unas tijeras
+adj | it: arabo = Che viene dal Marocco, dall'Egitto o dai paesi del Golfo | en: Arab = Coming from Egypt, Morocco or the lands of the Gulf | es: árabe = Que viene de Marruecos, de Egipto o de los países del Golfo
+noun | it: virtù = Qualità che rende buona una persona | en: virtue = A quality that makes a person good | es: virtud = Cualidad que hace buena a una persona
+verb | it: suonare = Usare uno strumento musicale | en: play = To make music with an instrument | es: tocar = Hacer música con un instrumento
+noun | it: tubo = Cilindro vuoto in cui scorre l'acqua o il gas | en: tube, pipe = A long hollow cylinder through which water can flow | es: tubo = Cilindro hueco por el que corre el agua o el gas
+noun | it: gloria = Grande fama ottenuta con azioni eccezionali | en: glory = Great honour won by brave or splendid deeds | es: gloria = Gran fama ganada con acciones excepcionales
+verb | it: distruggere = Rovinare qualcosa fino a non lasciarne nulla | en: destroy = To damage something so badly that nothing is left | es: destruir = Dañar algo hasta que no queda nada
+noun | it: organo = Parte del corpo con un suo compito, come il cuore o il fegato | en: organ = A part of the body with its own task, such as the heart | es: órgano = Parte del cuerpo con su propia tarea, como el corazón o el hígado
+noun | it: labbro = Ognuno dei due bordi della bocca | en: lip = One of the two edges of the mouth | es: labio = Cada uno de los dos bordes de la boca
+noun | it: lacrima = Goccia che scende dagli occhi quando si piange | en: tear = A drop of water that falls from the eye when one cries | es: lágrima = Gota que cae de los ojos cuando se llora
+noun | it: cotone = Fibra bianca di una pianta, con cui si fanno le magliette | en: cotton = A soft white plant fibre used to make shirts | es: algodón = Fibra blanca de una planta, con la que se hacen camisetas
+noun | it: cuoio = Pelle di animale lavorata, per scarpe e borse | en: leather = Animal skin prepared to make shoes and bags | es: cuero = Piel de animal trabajada, para zapatos y bolsos
+adj | it: parziale = Che riguarda solo una porzione del tutto | en: partial = Not complete | es: parcial = Que no es completo
+noun | it: gemello = Uno di due fratelli nati insieme | en: twin = One of two children born at the same time to the same mother | es: gemelo, mellizo = Uno de dos hermanos nacidos a la vez
+noun | it: radice = La parte della pianta che sta sotto terra | en: root = The part of a plant that grows underground | es: raíz = La parte de la planta que está bajo tierra
+noun | it: fortuna = La sorte quando è favorevole | en: fortune, luck = Good things that happen by chance | es: fortuna, suerte = El azar cuando es favorable
+noun | it: occhiali = Due lenti in una montatura, per vedere meglio | en: glasses = Two lenses in a frame, worn to see better | es: gafas = Dos lentes en una montura, para ver mejor
+noun | it: curva = Punto in cui una strada cambia direzione | en: curve, bend = A place where a road changes direction | es: curva = Punto donde una carretera cambia de dirección
+noun | it: grano = Cereale con cui si fa la farina per il pane | en: wheat = The cereal whose flour is used to make bread | es: trigo = Cereal con cuya harina se hace el pan
+noun | it: ginocchio = Il punto in cui la gamba si piega | en: knee = The joint in the middle of the leg | es: rodilla = El punto donde se dobla la pierna
+noun | it: stivale = Calzatura alta che copre anche la caviglia | en: boot = A strong shoe that covers the ankle | es: bota = Calzado alto que cubre también el tobillo
+noun | it: anello = Piccolo cerchio di metallo che si porta al dito | en: ring = A small circle of metal worn on a finger | es: anillo = Pequeño aro de metal que se lleva en el dedo
+verb | it: scuotere = Muovere con forza avanti e indietro | en: shake = To move quickly from side to side or up and down | es: sacudir = Mover con fuerza de un lado a otro
+noun | it: ricompensa = Ciò che si riceve per un'azione buona | en: reward = Something given to a person for a good deed | es: recompensa = Lo que se recibe por una buena acción
+noun | it: garanzia = Promessa scritta di riparare un oggetto se si guasta | en: guarantee = A written promise to repair a thing if it breaks | es: garantía = Promesa escrita de reparar un objeto si se estropea
+noun | it: osso = Ognuno dei pezzi duri che formano lo scheletro | en: bone = One of the hard parts that make up the skeleton | es: hueso = Cada una de las piezas duras que forman el esqueleto
+noun | it: salsa = Condimento liquido o cremoso per pasta e carne | en: sauce = A thick liquid served with food to give it flavour | es: salsa = Mezcla líquida o cremosa que da sabor a la comida
+verb | it: definire = Spiegare con precisione che cosa significa una parola | en: define = To say exactly what a word means | es: definir = Explicar con precisión qué significa una palabra
+noun | it: lode = Parole con cui si approva ciò che qualcuno ha fatto | en: praise = Words that say how good someone or something is | es: elogio, alabanza = Palabras con las que se aprueba lo que alguien ha hecho
+noun | it: razzo = Veicolo a forma di tubo che va nello spazio | en: rocket = A vehicle shaped like a tube that travels into space | es: cohete = Vehículo en forma de tubo que va al espacio
+adj | it: dinamico = Pieno di energia e di iniziativa | en: dynamic = Full of energy and new ideas | es: dinámico = Lleno de energía y de iniciativa
+noun | it: promessa = Impegno a fare ciò che si è detto | en: promise = What someone says they will certainly do | es: promesa = El compromiso de hacer lo que se ha dicho
+noun | it: duomo, cattedrale = La chiesa più importante di una città | en: cathedral = The main church of a city | es: catedral = La iglesia más importante de una ciudad
+noun | it: arco = Arma con cui si tirano le frecce | en: bow = A weapon used for shooting arrows | es: arco = Arma con la que se disparan flechas
+noun | it: foca = Animale marino con le pinne, che vive nei mari freddi | en: seal = A sea animal with flippers that lives in cold waters | es: foca = Animal marino con aletas, que vive en mares fríos
+noun | it: frase = Insieme di parole che ha un senso compiuto | en: sentence = A set of words that expresses a complete idea | es: frase, oración = Conjunto de palabras con un sentido completo
+noun | it: fila = Persone in attesa una dietro l'altra | en: queue = People waiting one behind another | es: fila = Personas que esperan una detrás de otra
+noun | it: barzelletta = Storiella che fa ridere | en: joke = A short story that makes people laugh | es: chiste = Historia corta que hace reír
+verb | it: firmare = Scrivere il proprio nome sotto un documento | en: sign = To write one's name at the end of a letter or document | es: firmar = Escribir el propio nombre al pie de un documento
+verb | it: ripetere = Dire o fare di nuovo la stessa cosa | en: repeat = To say or do something again | es: repetir = Decir o hacer otra vez lo mismo

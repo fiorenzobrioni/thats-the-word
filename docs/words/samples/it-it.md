@@ -7,53 +7,53 @@ Read each line and mark what is wrong; the owner's go on their quality closes PL
 
 | Word | Level | Definition |
 |---|---|---|
-| *aceto* | Intermediate | *sostantivo* · Prodotto della fermentazione acetica di liquidi alcolici |
-| *aglio* | Intermediate | *sostantivo* · Pianta della famiglia delle Liliacee |
-| *banda* | Base | *sostantivo* · Contingente armato di irregolari volontari adibito ad azioni belliche o di guerriglia |
-| *bello* | Base | *aggettivo* · Che desta impressione di piacere e gradimento |
-| *burro* | Intermediate | *sostantivo* · Parte grassa del latte, separata dal siero e condensata |
-| *busta* | Intermediate | *sostantivo* · Specie di rivestimento di carta per racchiudervi lettere o documenti |
-| *conte* | Base | *sostantivo* · Titolo nobiliare che segue il marchese |
-| *danno* | Base | *sostantivo* · Danneggiamento, perdita |
-| *donna* | Base | *sostantivo* · Adulto femminile della specie umana |
-| *esame* | Base | *sostantivo* · Valutazione finale alla quale un individuo è soggetto per ottenere una promozione se è uno studente |
-| *forza* | Base | *sostantivo* · Grandezza fisica vettoriale che si manifesta nell'interazione di due o più corpi |
-| *grano* | Intermediate | *sostantivo* · Il frutto del frumento o dei cereali affini detti |
-| *hotel* | Base | *sostantivo* · Edificio dove si trova alloggio in una stanza a pagamento |
-| *legge* | Base | *sostantivo* · Regola di comportamento stabilita da un'autorità competente |
-| *lento* | Intermediate | *aggettivo* · Che si muove con lentezza |
-| *marmo* | Intermediate | *sostantivo* · Roccia metamorfica composta da carbonato di calcio |
-| *misto* | Intermediate | *aggettivo* · Di ciò che è mescolato con altri elementi |
-| *panno* | Intermediate | *sostantivo* · Pezzo di un tessuto morbido, destinato a pulire superfici od oggetti |
-| *parte* | Base | *sostantivo* · Sezione, componente, sottoinsieme di un corpo, un oggetto o un'entità |
-| *piega* | Intermediate | *sostantivo* · Modo, effetto del piegare e del piegarsi |
-| *ponte* | Base | *sostantivo* · Costruzione che permette di scavalcare un fiume |
-| *prete* | Intermediate | *sostantivo* · Chi svolge funzioni religiose all'interno della chiesa cattolica |
-| *saldo* | Intermediate | *aggettivo* · Che è fermo |
-| *salva* | Intermediate | *sostantivo* · Scarica di armi per festeggiare ogni singolo evento |
-| *sonda* | Intermediate | *sostantivo* · Qualsiasi dispositivo per effettuare misurazioni fisiche, esplorazioni, perforazioni e rilievi |
-| *sushi* | Intermediate | *sostantivo* · Piatto tipico del Giappone |
-| *tappa* | Intermediate | *sostantivo* · Sosta per chi viaggia o per chi marcia |
+| *acido* | Intermediate | *sostantivo* · Sostanza solida, liquida o gassosa che dissociandosi in acqua produce ioni H⁺ |
+| *aglio* | Intermediate | *sostantivo* · Pianta erbacea con bulbo diviso in spicchi |
+| *banco* | Intermediate | *sostantivo* · Tavola generalmente in legno che viene usata come sedile per una o più persone |
+| *basso* | Base | *aggettivo* · Di statura ridotta, di poca altezza |
+| *botto* | Intermediate | *sostantivo* · Forte rumore |
+| *bozza* | Intermediate | *sostantivo* · Schema, prima forma di un testo, di un'opera d'arte |
+| *cielo* | Base | *sostantivo* · Lo spazio così come è visto dalla terra |
+| *cotto* | Intermediate | *aggettivo* · Sottoposto a cottura |
+| *cuoco* | Intermediate | *sostantivo* · Chi cucina in un ristorante o in mense |
+| *degno* | Intermediate | *aggettivo* · Che è da ammirare per specifiche qualità |
+| *ferro* | Base | *sostantivo* · Elemento chimico metallico del gruppo dei metalli di transizione |
+| *furto* | Intermediate | *sostantivo* · L'atto di rubare qualcosa |
+| *getto* | Intermediate | *sostantivo* · Flusso di un fluido che fuoriesce molto velocemente da un ugello |
+| *gioia* | Base | *sostantivo* · Emozione di grande felicità |
+| *legno* | Base | *sostantivo* · Materiale duro che si ricava dagli alberi |
+| *lucro* | Intermediate | *sostantivo* · Denaro che risulta dalla differenza tra incassi e spese |
+| *nesso* | Intermediate | *sostantivo* · Connessione logica o sintattica |
+| *nonna* | Base | *sostantivo* · La madre della madre o del padre |
+| *padre* | Base | *sostantivo* · Uomo che ha generato dei figli |
+| *pasta* | Base | *sostantivo* · Impasto di farina di grano duro e acqua talvolta arricchito con altri ingredienti |
+| *pezzo* | Base | *sostantivo* · Una porzione di un oggetto naturale |
+| *radio* | Base | *sostantivo* · Apparecchio che riceve musica e voci trasmesse a distanza |
+| *razzo* | Intermediate | *sostantivo* · Veicolo a forma di tubo che va nello spazio |
+| *scena* | Base | *sostantivo* · Ciascuna delle parti in cui si divide un atto a teatro |
+| *sparo* | Intermediate | *sostantivo* · Detonazione d'arma da fuoco |
+| *spina* | Intermediate | *sostantivo* · Protuberanza rigida, appuntita e spesso lacerante, che fuoriesce dalla superficie di alcune piante |
+| *stato* | Base | *sostantivo* · Territorio con un governo sovrano e una propria organizzazione politica e amministrativa |
+| *tango* | Intermediate | *sostantivo* · Danza a ritmo lento di origine argentina |
 | *tasso* | Base | *sostantivo* · Mammifero onnivoro della famiglia dei mustelidi con muso aguzzo |
-| *testa* | Base | *sostantivo* · Parte superiore del corpo umano unita al resto del medesimo tramite il collo |
-| *tomba* | Intermediate | *sostantivo* · Luogo dove sono sepolti i resti di un essere umano |
-| *tondo* | Intermediate | *aggettivo* · Che ha forma rotonda |
-| *unico* | Base | *sostantivo* · Persona speciale |
-| *utile* | Base | *aggettivo* · Che serve ad uno scopo |
-| *vasca* | Intermediate | *sostantivo* · Gran vaso a forma di tazza che raccoglie l'acqua della fontana |
-| *vento* | Base | *sostantivo* · Spostamento d'aria |
-| *acume* | Advanced | *sostantivo* · Penetrante finezza e sottigliezza dell'intelletto |
-| *bignè* | Complete | *sostantivo* · Dolci di pasta choux |
-| *drupa* | Complete | *sostantivo* · Frutto carnoso indeiscente con buccia sottile e un solo seme all'interno del nocciolo legnoso |
-| *estro* | Advanced | *sostantivo* · Capacità di un artista di creare opere originali |
-| *fante* | Advanced | *sostantivo* · Soldato semplice che si muove a piedi |
-| *ligio* | Complete | *aggettivo* · Che è rigorosamente vincolato a qualcuno |
-| *lindo* | Advanced | *aggettivo* · Assolutamente pulito |
-| *obolo* | Complete | *sostantivo* · Moneta o modesta somma di denaro data in offerta o in elemosina |
-| *ovino* | Complete | *aggettivo* · Relativo ai mammiferi appartenenti al genere dei caprini |
-| *picca* | Advanced | *sostantivo* · Lunga asta con punta di ferro |
-| *piolo* | Complete | *sostantivo* · Piccolo palo a forma di cilindro a fine di rinforzo o supporto |
-| *poppa* | Advanced | *sostantivo* · Mammella, seno |
-| *risma* | Complete | *sostantivo* · Confezione contenente 400 fogli di carta per cancelleria o 500 di quella per stampa |
-| *sidro* | Advanced | *sostantivo* · Liquore o bevanda alcolica ricavata dalla fermentazione del succo di mela o di altra frutta |
-| *slavo* | Advanced | *sostantivo* · Chi fa parte dei popoli slavi |
+| *tasto* | Intermediate | *sostantivo* · Pulsante la cui pressione mette in funzione un meccanismo o manda un segnale elettrico |
+| *tinta* | Intermediate | *sostantivo* · Sostanza con cui si tinge o dipinge |
+| *torre* | Base | *sostantivo* · Costruzione edilizia alta e stretta ad uso difensivo, abitativo, commerciale o architettonico |
+| *treno* | Base | *sostantivo* · Fila composta da carri o carrozze da trasporto |
+| *trono* | Intermediate | *sostantivo* · Sedile particolarmente solenne e per lo più collocato sopra una serie di gradini |
+| *vista* | Base | *sostantivo* · Facoltà, senso del vedere, occhi |
+| *alato* | Complete | *aggettivo* · Fornito di ali |
+| *burla* | Advanced | *sostantivo* · Cosa detta con "superficialità", che talvolta suscita risate, anche in tono sarcastico |
+| *fobia* | Advanced | *sostantivo* · Paura angosciosa e inspiegabile verso qualcosa o qualche evento particolare |
+| *giogo* | Advanced | *sostantivo* · Attrezzo di legno sagomato che si pone sul collo degli animali da tiro per tenerli vicino |
+| *melma* | Complete | *sostantivo* · Fango vischioso, specialmente quello che si deposita sul fondo di fiumi e di paludi |
+| *mesto* | Complete | *aggettivo* · Che è triste, malinconico |
+| *oblio* | Advanced | *sostantivo* · Completa dimenticanza |
+| *pinna* | Advanced | *sostantivo* · Attrezzo di gomma o plastica che viene applicato al piede per agevolare e velocizzare il nuoto |
+| *porro* | Advanced | *sostantivo* · Pianta commestibile appartenente al genere Allium |
+| *renna* | Complete | *sostantivo* · Grosso mammifero erbivoro caratterizzato da corna molto pronunciate |
+| *rombo* | Advanced | *sostantivo* · Quadrilatero equilatero |
+| *rublo* | Complete | *sostantivo* · Unità monetaria della Russia e della Bielorussia |
+| *sauro* | Complete | *aggettivo* · Di pelo di cavallo di color giallo chiaro o rossiccio |
+| *stelo* | Advanced | *sostantivo* · Gambo delle piante erbacee |
+| *suino* | Complete | *sostantivo* · Mammifero onnivoro, domestico, allevato per la sua carne |

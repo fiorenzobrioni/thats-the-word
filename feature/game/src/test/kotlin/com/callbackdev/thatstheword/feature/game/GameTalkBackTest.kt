@@ -78,7 +78,7 @@ class GameTalkBackTest {
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val rome = ZoneId.of("Europe/Rome")
-    private val clock = Clock.fixed(ZonedDateTime.of(2026, 11, 20, 9, 0, 0, 0, rome).toInstant(), rome)
+    private val clock = Clock.fixed(ZonedDateTime.of(2026, 12, 20, 9, 0, 0, 0, rome).toInstant(), rome)
     private val lexicons = Lexicons(AssetWordFiles(context.assets))
     private val settingsScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private lateinit var database: ThatsTheWordDatabase
@@ -385,7 +385,7 @@ class GameTalkBackTest {
     }
 
     private companion object {
-        val DAY: LocalDate = LocalDate.of(2026, 11, 20)
+        val DAY: LocalDate = LocalDate.of(2026, 12, 20)
 
         /** Long enough for each letter typed to be read back. */
         const val TYPED_MILLIS = 300L

@@ -50,8 +50,8 @@ class HomeViewModelTest {
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val rome = ZoneId.of("Europe/Rome")
-    private val clock = Clock.fixed(ZonedDateTime.of(2026, 12, 3, 9, 0, 0, 0, rome).toInstant(), rome)
-    private val today = LocalDate.of(2026, 12, 3)
+    private val clock = Clock.fixed(ZonedDateTime.of(2027, 1, 3, 9, 0, 0, 0, rome).toInstant(), rome)
+    private val today = LocalDate.of(2027, 1, 3)
     private val lexicons = Lexicons(AssetWordFiles(context.assets))
     private lateinit var database: ThatsTheWordDatabase
     private lateinit var settings: SettingsRepository
@@ -191,7 +191,7 @@ class HomeViewModelTest {
         try {
             val first = model.await()
             assertThat(first.gameLanguage).isEqualTo(Language.ITALIAN)
-            assertThat(first.number).isEqualTo(33)
+            assertThat(first.number).isEqualTo(34)
             assertThat(first.gameLanguageToday.status).isEqualTo(DayStatus.NOT_PLAYED)
 
             val todayId = model.opened { openDaily(today, it) }
@@ -202,7 +202,7 @@ class HomeViewModelTest {
             )
                 .isEqualTo(0)
 
-            val earlier = LocalDate.of(2026, 11, 20)
+            val earlier = LocalDate.of(2026, 12, 20)
             val archiveId = model.opened { openDaily(earlier, it) }
             assertThat(archiveId).isNotEqualTo(todayId)
             val archived = runBlocking { games.load(archiveId)!! }
@@ -231,13 +231,13 @@ class HomeViewModelTest {
                 model.await {
                     it.gameLanguage == Language.SPANISH
                 }.month.month,
-            ).isEqualTo(YearMonth.of(2026, 12))
+            ).isEqualTo(YearMonth.of(2027, 1))
             runBlocking { settings.setHard(true) }
             assertThat(model.await { it.hard }.hard).isTrue()
-            model.showMonth(YearMonth.of(2026, 11))
-            val november = model.await { it.month.month == YearMonth.of(2026, 11) }
-            assertThat(november.month.hasNext).isTrue()
-            assertThat(november.month.hasPrevious).isFalse()
+            model.showMonth(YearMonth.of(2026, 12))
+            val december = model.await { it.month.month == YearMonth.of(2026, 12) }
+            assertThat(december.month.hasNext).isTrue()
+            assertThat(december.month.hasPrevious).isFalse()
             // Hard holds for the next game.
             val id = model.opened { openDaily(today, it) }
             assertThat(runBlocking { games.load(id)!!.game.setup.hard }).isTrue()

@@ -20,7 +20,7 @@ object WidgetSamples {
     val FourByTwo = DpSize(340.dp, 189.dp)
     val TwoByTwo = DpSize(159.dp, 189.dp)
 
-    private val Day: LocalDate = LocalDate.of(2026, 11, 13)
+    private val Day: LocalDate = LocalDate.of(2026, 12, 13)
 
     val today = TodayWords(
         date = Day,

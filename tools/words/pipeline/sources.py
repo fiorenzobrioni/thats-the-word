@@ -23,6 +23,9 @@ import urllib.request
 
 LIBREOFFICE_COMMIT = "c0865a85eb67dc377f2cf8e8fe2c4fa9e53f0dcb"
 _LO = f"https://raw.githubusercontent.com/LibreOffice/dictionaries/{LIBREOFFICE_COMMIT}"
+NLTK_COMMIT = "550b6625bcef1f2abff2ff770a5a0d272c9c6b2a"
+OMW_COMMIT = "406bf83b3c507a3d1f26e88252d5d66893fd36bf"
+_OMW = f"https://raw.githubusercontent.com/omwn/omw-data/{OMW_COMMIT}/wns"
 
 
 @dataclasses.dataclass(frozen=True)
@@ -182,6 +185,36 @@ SOURCES = {
             103226090,
             transfer="gzipfile",
         ),
+        # Princeton's WordNet 3.0, as the NLTK project keeps it, and the Italian and Spanish
+        # wordnets on its numbers, as the Open Multilingual Wordnet publishes them.
+        Source(
+            "wordnet.en",
+            f"https://raw.githubusercontent.com/nltk/nltk_data/{NLTK_COMMIT}/packages/corpora/wordnet.zip",
+            "wordnet/wordnet-3.0.zip",
+            "cbda5ea6eef7f36a97a43d4a75f85e07fccbb4f23657d27b4ccbc93e2646ab59",
+            10775600,
+        ),
+        Source(
+            "wordnet.it.multi",
+            f"{_OMW}/ita/wn-data-ita.tab",
+            "wordnet/multiwordnet-ita.tab",
+            "251ac0097ef81a7ed0d283f6852953106a37dbb8c1b9f93d87079641c271eafa",
+            2296486,
+        ),
+        Source(
+            "wordnet.it.ital",
+            f"{_OMW}/iwn/wn-data-ita.tab",
+            "wordnet/italwordnet-ita.tab",
+            "4cbf3aa2f49b1abe0fbaa8e4e27a5254bd53f308fbdf04f24e38e8fd3a648d92",
+            1667478,
+        ),
+        Source(
+            "wordnet.es",
+            f"{_OMW}/mcr/wn-data-spa.tab",
+            "wordnet/mcr-spa.tab",
+            "0ec37ce94ee2acc63ad6b120e1051f9841d172778cc24adc0023fb8dccf0a7cd",
+            5995146,
+        ),
     )
 }
 
@@ -225,6 +258,38 @@ ORIGINS = (
         "https://kaikki.org/",
         ("wiktionary.en.it", "wiktionary.en.es", "wiktionary.en.en", "wiktionary.it", "wiktionary.es"),
         "Which words are lemmas, their meanings and translations, their written forms, the tags that keep a word out.",
+    ),
+    Origin(
+        "WordNet, Princeton University",
+        f"3.0, nltk/nltk_data at {NLTK_COMMIT[:10]}",
+        "The WordNet 3.0 licence (permissive, its notice kept)",
+        "https://wordnet.princeton.edu/",
+        ("wordnet.en",),
+        "The meaning each solution has, its English definition, and the topics that keep a word out.",
+    ),
+    Origin(
+        "MultiWordNet, Fondazione Bruno Kessler",
+        f"1.5.0, omwn/omw-data at {OMW_COMMIT[:10]}",
+        "CC BY 3.0",
+        "https://multiwordnet.fbk.eu/",
+        ("wordnet.it.multi",),
+        "The Italian words of each meaning, and some of their definitions.",
+    ),
+    Origin(
+        "ItalWordNet, Istituto di Linguistica Computazionale (CNR)",
+        f"omwn/omw-data at {OMW_COMMIT[:10]}",
+        "ODC-By 1.0",
+        "http://datahub.io/dataset/iwn",
+        ("wordnet.it.ital",),
+        "Italian definitions.",
+    ),
+    Origin(
+        "Multilingual Central Repository, IXA group (UPV/EHU) and others",
+        f"3.0, omwn/omw-data at {OMW_COMMIT[:10]}",
+        "CC BY 3.0",
+        "https://adimen.si.ehu.es/web/MCR/",
+        ("wordnet.es",),
+        "The Spanish words of each meaning, and their definitions.",
     ),
 )
 

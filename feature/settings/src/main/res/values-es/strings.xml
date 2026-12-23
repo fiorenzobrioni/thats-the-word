@@ -189,7 +189,7 @@
     <string name="settings_credit_typefaces">Tipografías</string>
     <string name="settings_credit_typefaces_line">Google Sans de Google, Inter de Rasmus Andersson y Newsreader de Production Type, todas con la SIL Open Font License 1.1.</string>
     <string name="settings_credit_words">Las palabras</string>
-    <string name="settings_credit_words_line">Los diccionarios de Hunspell, SCOWL, wordfreq y Wiktionary: fuentes libres, cada una con su licencia.</string>
+    <string name="settings_credit_words_line">Los diccionarios de Hunspell, SCOWL, wordfreq, Wiktionary y los wordnets: fuentes libres, cada una con su licencia.</string>
 
     <string name="licences_title">Licencias y fuentes</string>
     <string name="licences_intro">That’s The Word es software libre, y sus palabras vienen de fuentes libres. Cada una se cita aquí, como pide su licencia.</string>
@@ -207,7 +207,11 @@
     <string name="licences_scowl_licence">La licencia permisiva de SCOWL</string>
     <string name="licences_wordfreq_gives">Lo común que es cada palabra: los niveles.</string>
     <string name="licences_wiktionary_gives">Las soluciones, sus formas escritas, significados y traducciones.</string>
-    <string name="licences_meanings_note">Los significados y las traducciones son texto de Wikcionario, reducido a una línea, acreditado a sus autores y compartido con licencia CC BY-SA 4.0.</string>
+    <string name="licences_wordnet_gives">El significado de cada solución, el mismo en las tres lenguas, y las definiciones inglesas.</string>
+    <string name="licences_wordnet_licence">La licencia permisiva de WordNet</string>
+    <string name="licences_wordnet_it_gives">Palabras y definiciones italianas para esos significados.</string>
+    <string name="licences_wordnet_es_gives">Palabras y definiciones españolas para esos significados.</string>
+    <string name="licences_meanings_note">Los significados y las traducciones son texto de Wikcionario y de los wordnets, reducido a una línea y acreditado a sus autores. El de Wikcionario se comparte con licencia CC BY-SA 4.0. Para las palabras más comunes, algunos son del propio juego.</string>
     <string name="licences_section_sounds">Sonidos</string>
     <string name="licences_sounds">Hechos por el propio código del juego, con unas líneas de aritmética. Ninguna grabación, nada prestado.</string>
 
@@ -231,7 +235,7 @@
         <item quantity="other">Contiene %d palabras.</item>
     </plurals>
     <string name="data_csv_title">That’s The Word, el cuaderno a %1$s</string>
-    <string name="data_csv_credits">Significados y traducciones: los colaboradores de Wiktionary, a través de wiktextract (kaikki.org), con licencia CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Siguen bajo esa licencia.</string>
+    <string name="data_csv_credits">Significados y traducciones: los colaboradores de Wiktionary, a través de wiktextract (kaikki.org), con licencia CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), y siguen bajo esa licencia; WordNet 3.0 (Princeton University), MultiWordNet y Multilingual Central Repository (CC BY 3.0), ItalWordNet (ODC-By 1.0); algunos son del propio juego.</string>
     <string name="data_csv_word">Palabra</string>
     <string name="data_csv_language">Idioma</string>
     <string name="data_csv_translations">Traducciones</string>

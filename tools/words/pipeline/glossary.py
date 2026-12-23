@@ -160,6 +160,23 @@ def leaks(text: str, words, stems: bool = True) -> bool:
     return False
 
 
+_NOTE_MARK = re.compile(r"\s*\^\s*\([^()]*\)|\^")
+_GRAVE = dict(zip("aeiouAEIOU", "àèìòùÀÈÌÒÙ"))
+
+
+def typography(text: str) -> str:
+    """A gloss as it should have been typed, its words untouched: an accent written after its vowel
+    («piu`»), an elision with the wrong mark («un`entrata», «dell' azoto»), a bracket with loose
+    spaces, a stop without its own, and the marks an extract leaves where a note was."""
+    text = _NOTE_MARK.sub("", text)
+    text = re.sub(r"([aeiouAEIOU])`(?!\w)", lambda m: _GRAVE[m.group(1)], text)
+    text = re.sub(r"(?<=\w)[`´](?=\w)", "'", text)
+    text = re.sub(r"\b((?:[Dd]|[Nn]|[Ss])?(?:ell|all|ull)|[Uu]n|[Ll]|[Dd])' (?=\w)", r"\1'", text)
+    text = re.sub(r"\(\s+", "(", re.sub(r"\s+\)", ")", text))
+    text = re.sub(r",(?:\s*,)+", ",", text)
+    return re.sub(r"([,;])(?=[^\W\d_])", r"\1 ", text)
+
+
 def _tidy(text: str) -> str:
     # A space left before a stop where a bracket was taken away («alphabet (Γγ), preceded»).
     return re.sub(r"\s+([;:,.])", r"\1", re.sub(r"\s+", " ", text)).strip(" ;:,")
@@ -171,6 +188,7 @@ def fit(text: str, avoid=(), stems: bool = True, kind: str | None = None) -> str
     phrase = kind in _DEFINED_BY_A_PHRASE
     if not text:
         return None
+    text = typography(text)
     # An edition's cross-reference numbers («lanza₁») and loose spaces before a stop say nothing.
     text = _SUBSCRIPTS.sub("", text)
     text = re.sub(r"\s+([;:,.])", r"\1", _tidy(_LEADING_LABEL.sub("", _NOTE.sub("", text))))
@@ -590,7 +608,11 @@ class Glossary:
         ranked = sorted(found.values(), key=lambda c: (-len(c["sources"]), c["rank"], c["word"]))
         return ranked
 
-    def gloss(self, g: str, u: str, word: str, pos: tuple = ()) -> Gloss:
+    def gloss(self, g: str, u: str, word: str, pos: tuple = (), through: bool = True) -> Gloss:
+        """A word's translations and meaning in an interface language. With `through` off, the
+        meaning is never a translation's own definition: that is a word's first sense in its
+        language, which is another thing one time in four (*treno* read as what a *train* is of a
+        dress; §15, 23 Dec 2026)."""
         if not pos:
             pos = tuple(
                 dict.fromkeys(
@@ -635,9 +657,9 @@ class Glossary:
         # read (a word the labels keep from a meaning, a page not written yet), and what follows
         # the first is read only in a sense its own table names.
         given = [c["word"] for c in ranked if c["first"]][: config.MEANING_THROUGH_SINGLE]
-        through = list(dict.fromkeys((every[:3] or single) + given))
+        read_through = list(dict.fromkeys((every[:3] or single) + given)) if through else []
         first_sense = {c["word"] for c in ranked if len(c["sources"]) >= 2 and c["first"]}
-        for n, t in enumerate(through):
+        for n, t in enumerate(read_through):
             # The first translation is read in its own first sense when no table names one. So is
             # a later one that two sources agree on and one gives for the word's first sense (the
             # first translation's own entry can be a page not written yet: *cloud* is read through

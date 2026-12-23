@@ -58,11 +58,11 @@ class DailyCalendar(private val clock: Clock, val epoch: LocalDate = EPOCH) {
         fun numberOf(date: LocalDate): Int = (ChronoUnit.DAYS.between(EPOCH, date) + 1).toInt()
 
         /**
-         * Daily number 1 (PLANNING.md §4.6), fixed by the owner on 12 Nov 2026 (PLANNING §15, Open
-         * 10) and never moved again: before the release, so the archive already holds days to play
-         * whenever 1.0 comes. `EPOCH` in `tools/words/`'s config is the same date; the schedules'
+         * Daily number 1 (PLANNING.md §4.6), fixed by the owner (PLANNING §15, 23 Dec 2026, which
+         * moved it from 1 November) and never moved after 1.0.0: before the release, so the archive
+         * already holds days to play whenever 1.0 comes. `EPOCH` in `tools/words/`'s config is the same date; the schedules'
          * entries are by number, so the date chose no word.
          */
-        val EPOCH: LocalDate = LocalDate.of(2026, 11, 1)
+        val EPOCH: LocalDate = LocalDate.of(2026, 12, 1)
     }
 }

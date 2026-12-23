@@ -34,8 +34,8 @@ import java.time.ZonedDateTime
 class NotebookRepositoryTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val rome = ZoneId.of("Europe/Rome")
-    private val clock: Clock = Clock.fixed(ZonedDateTime.of(2026, 11, 20, 10, 0, 0, 0, rome).toInstant(), rome)
-    private val today = LocalDate.of(2026, 11, 20)
+    private val clock: Clock = Clock.fixed(ZonedDateTime.of(2026, 12, 20, 10, 0, 0, 0, rome).toInstant(), rome)
+    private val today = LocalDate.of(2026, 12, 20)
     private val lexicons = Lexicons(AssetWordFiles(context.assets))
     private lateinit var database: ThatsTheWordDatabase
 

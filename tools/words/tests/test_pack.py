@@ -1,5 +1,6 @@
 import gzip
 import unittest
+from unittest import mock
 
 from pipeline import build, folding, frequency, lexicon, pack
 
@@ -91,6 +92,13 @@ class FrequencyTest(unittest.TestCase):
 
 
 class FormsRecordsTest(unittest.TestCase):
+    def setUp(self):
+        # The frequencies are a source's, and no test needs one: CI has none.
+        zipf = {"città": 5.4, "gatto": 4.6, "bacio": 4.5, "baciò": 3.0}
+        table = mock.patch.object(frequency, "zipf_table", return_value=zipf)
+        table.start()
+        self.addCleanup(table.stop)
+
     def words(self, displays, solutions, lemma_of=None):
         return lexicon.LanguageWords(
             "it", 5, set(displays), displays, lemma_of or {}, set(), solutions, {}, {}, set(displays), 0, 0
@@ -106,7 +114,7 @@ class FormsRecordsTest(unittest.TestCase):
         self.assertEqual(records["citta"], [["città"], ["citta"]])
         self.assertEqual(records["gatto"], [["gatto"], ["gattò"]])
 
-    def test_a_key_that_is_no_solution_keeps_its_forms_in_order(self):
+    def test_a_key_that_is_no_solution_opens_with_the_form_most_used(self):
         lw = self.words({"bacio": ["bacio", "baciò"]}, [], {"baciò": ["baciare"]})
         self.assertEqual(build.forms_records(lw)["bacio"], [["bacio"], ["baciò", "baciare"]])
 

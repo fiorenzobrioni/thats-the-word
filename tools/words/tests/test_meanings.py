@@ -66,6 +66,17 @@ class TopicsTest(unittest.TestCase):
         self.assertEqual(self.about.of("3-n"), topics.NEVER)
         self.assertEqual(self.about.of("8-n"), topics.NOT_DAILY)
 
+    def test_a_root_may_be_named_by_its_number_where_its_word_names_another_meaning_first(self):
+        found = net(
+            meaning("1-v", "verb.change", ["xxxxh"]),
+            meaning("2-v", "verb.change", ["xxxxh"]),
+            meaning("3-v", "verb.change", ["xxxxi"], [("@", "2-v")]),
+        )
+        with mock.patch.object(topics, "ROOTS", {topics.NOT_DAILY: ("2-v", "4-v")}):
+            about = topics.Topics(found)
+        self.assertEqual((about.of("1-v"), about.of("3-v")), (topics.PLAIN, topics.NOT_DAILY))
+        self.assertEqual(about.missing, ["4-v"])
+
     def test_an_adjective_is_of_the_topic_it_is_said_of(self):
         self.assertEqual(self.about.of("4-a"), topics.NEVER)
 
@@ -138,6 +149,22 @@ class KeepChosenTest(unittest.TestCase):
         ))
         choice = {"xxxxa": of("xxxxa", 1, "9-n"), "xxxxe": of("xxxxe", 1, "8-n"), "xxxxb": of("xxxxb", 1, "9-n")}
         self.assertEqual(build.daily_pool(lw, choice, about), ["xxxxa"])
+
+    def test_a_day_has_no_word_whose_card_was_kept_from_the_days(self):
+        lw = words(*(lexicon.Solution(w, w, 4.0, "noun", level=1) for w in ("xxxxa", "xxxxb")))
+        about = topics.Topics(net(meaning("9-n", "noun.artifact", ["a"], it=["xxxxa", "xxxxb"])))
+        choice = {
+            "xxxxa": of("xxxxa", 1, "9-n", read=True),
+            "xxxxb": chosen.replace(of("xxxxb", 1, "9-n", read=True), daily=False),
+        }
+        self.assertEqual(build.daily_pool(lw, choice, about), ["xxxxa"])
+        # It is a solution still, for free play.
+        build.keep_chosen(lw, FakeGlosses(), choice)
+        self.assertEqual([s.key for s in lw.solutions], ["xxxxa", "xxxxb"])
+
+    def test_a_card_says_it_is_kept_from_the_days_only_when_it_is(self):
+        self.assertNotIn("daily", chosen.line(of("xxxxa", 1, read=True)))
+        self.assertIn('"daily": false', chosen.line(chosen.replace(of("xxxxa", 1, read=True), daily=False)))
 
     def test_a_word_too_rare_once_weighed_is_no_solution(self):
         lw = words(lexicon.Solution("corea", "corea", config.MIN_ZIPF - 0.1, "noun"), lexicon.Solution("treno", "treno", 4.0, "noun"))

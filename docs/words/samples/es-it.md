@@ -8,40 +8,40 @@ Read each line and mark what is wrong; the owner's go on their quality closes PL
 | Word | Level | Translation | Meaning |
 |---|---|---|---|
 | *abuso* | Intermediate | abuso | (abuso) *sostantivo* · Uso eccessivo |
-| *bajar* | Base | scendere | (scendere) *verbo* · Muoversi verso il basso |
-| *barba* | Intermediate | barba | (barba) *sostantivo* · Il complesso dei peli presenti sul mento e sulle guance dell'uomo |
-| *boxeo* | Intermediate | pugilato | (pugilato) *sostantivo* · Sport da combattimento nato nell'antica Grecia nel settimo secolo avanti Cristo |
-| *bueno* | Base | buono | (buono) *aggettivo* · Che tende a fare bene o cose buone con consapevole soddisfazione |
-| *canal* | Base | canale | (canale) *sostantivo* · Corso d'acqua artificiale, costruito per l'irrigazione o la navigazione |
-| *debut* | Intermediate | debutto *(single)* | (debutto) *sostantivo* · L’inizio di un nuovo lavoro |
-| *esquí* | Intermediate | sci | (sci) *sostantivo* · Ciascuno dei due attrezzi usati per scivolare sulla neve |
-| *falla* | Intermediate | mancanza *(single)* | (mancanza) *sostantivo* · Difetto, imperfezione |
-| *favor* | Base | favore | (favore) *sostantivo* · Azione compiuta per cortesia |
-| *funda* | Intermediate | guaina *(single)* | (guaina) *sostantivo* · Ogni tipo di fodero |
-| *guiar* | Intermediate | guidare | (guidare) *verbo* · Indicare a qualcuno una strada da percorrere |
-| *hogar* | Base | casa | (casa) *sostantivo* · Struttura abitativa che si adotta a propria dimora |
-| *honra* | Intermediate | onore *(single)* | (onore) *sostantivo* · Condizione di ammirazione, stima e apprezzamento tributati per meriti speciali |
-| *jamón* | Intermediate | prosciutto | (prosciutto) *sostantivo* · Alimento ottenuto dalla coscia di maiale salata e fatta asciugare |
-| *jugar* | Base | giocare | (giocare) *verbo* · Compiere azioni volte a divertire o svagare sé stessi e gli altri, prive di serietà o reale impegno |
-| *limbo* | Intermediate | limbo *(single)* | (limbo) *sostantivo* · Luogo ove risiedono coloro che sono morti senza essere stati battezzati |
-| *lucro* | Intermediate | profitto | (profitto) *sostantivo* · Eccedenza del ricavo lordo delle vendite sul costo totale di produzione |
-| *líder* | Base | capo | (capo) *sostantivo* · Chi rappresenta, dirige e coordina un'organizzazione |
-| *medio* | Base | mezzo | (mezzo) *aggettivo* · Che è la metà di un intero |
-| *miedo* | Base | paura, timore | (paura) *sostantivo* · Una emozione che si prova prima di qualche specifico dolore o pericolo |
-| *misil* | Intermediate | missile | (missile) *sostantivo* · Proiettile teleguidato munito di propulsore a razzo |
-| *mudar* | Intermediate | cambiare *(single)* | (cambiare) *verbo* · Diventare diverso da ciò che si era prima |
-| *móvil* | Base | mobile | (mobile) *aggettivo* · In grado di muoversi |
-| *nieve* | Intermediate | neve | (neve) *sostantivo* · Precipitazione atmosferica costituita da piccole particelle di ghiaccio |
-| *queja* | Intermediate | lamentela *(single)* | (lamentela) *sostantivo* · Il lamentarsi per un qualche torto |
-| *rasgo* | Intermediate | tratto | (tratto) *sostantivo* · Caratteristica distintiva |
-| *reino* | Base | regno | (regno) *sostantivo* · Paese governato da un monarca |
-| *rumbo* | Intermediate | direzione *(single)* | (direzione) *sostantivo* · Percorso da un luogo a un altro |
-| *sabor* | Intermediate | sapore | (sapore) *sostantivo* · Sensazione avvertita tramite il senso del gusto |
-| *salir* | Base | uscire | (uscire) *verbo* · Andare, venir fuori da un luogo chiuso, delimitato, detto di esseri animati |
-| *señal* | Base | segnale | (segnale) *sostantivo* · Figura prestabilita per indicare o far sapere qualcosa |
-| *tapar* | Intermediate | chiudere *(single)* | (chiudere) *verbo* · Ostruire un'entrata |
-| *texto* | Base | testo | (testo) *sostantivo* · Insieme di parole scritte |
-| *árabe* | Intermediate | arabo | (arabo) *aggettivo* · Che viene dal Marocco, dall'Egitto o dai paesi del Golfo |
+| *balón* | Intermediate | palla *(single)* | (palla) *sostantivo* · Oggetto sferico di cuoio, gomma o altro materiale con cui si gioca |
+| *barca* | Intermediate | barca *(single)* | (barca) *sostantivo* · Piccola imbarcazione a remi a vela o a motore |
+| *bravo* | Intermediate | audace *(single)* | (audace) *aggettivo* · Che affronta il pericolo senza paura |
+| *buque* | Intermediate | nave | (nave) *sostantivo* · Mezzo di trasporto marittimo di notevoli dimensioni |
+| *canon* | Intermediate | canone | (canone) *sostantivo* · Insieme delle regole fondamentali dell'arte |
+| *decir* | Base | dire | (dire) *verbo* · Esprimere qualcosa verbalmente |
+| *etapa* | Base | fase | (fase) *sostantivo* · Ciascuna delle fasi in cui si articola un processo |
+| *falso* | Intermediate | falso | (falso) *aggettivo* · Non autentico |
+| *fecha* | Base | data | (data) *sostantivo* · Indicazione di uno specifico giorno, mese e anno |
+| *furia* | Intermediate | furia | (furia) *sostantivo* · Stato di rabbia di breve durata, impetuosa violenza |
+| *gusto* | Base | gusto | (gusto) *sostantivo* · Percezione dei sapori dei cibi |
+| *honor* | Base | onore | (onore) *sostantivo* · Condizione di ammirazione, stima e apprezzamento tributati per meriti speciali |
+| *hotel* | Base | albergo, hotel | (albergo) *sostantivo* · Edificio dove si paga per dormire una o più notti |
+| *joven* | Base | giovane | (giovane) *aggettivo* · Che è nell'età della giovinezza |
+| *julio* | Base | luglio | (luglio) *sostantivo* · Il settimo mese dell'anno, tra i più caldi in Italia |
+| *limón* | Intermediate | limone | (limone) *sostantivo* · Frutto ovale dell'omonimo albero |
+| *lugar* | Base | luogo | (luogo) *sostantivo* · Un punto o una estensione dello spazio |
+| *línea* | Base | linea | (linea) *sostantivo* · Qualunque cosa che ha una forma lunga e fina |
+| *mejor* | Base | migliore | (migliore) *aggettivo* · Più buono di un altro |
+| *milla* | Intermediate | miglio | (miglio) *sostantivo* · Unità di misura della lunghezza indicante, a seconda dell'epoca e del luogo, valori molto differenti |
+| *mismo* | Base | stesso | (stesso) *aggettivo* · Che non è un altro né diverso |
+| *mujer* | Base | donna | (donna) *sostantivo* · Persona adulta di sesso femminile |
+| *nadar* | Intermediate | nuotare | (nuotare) *verbo* · Percorrere a nuoto |
+| *nivel* | Base | livello | (livello) *sostantivo* · Punto in una scala di valori |
+| *rabia* | Intermediate | rabbia | (rabbia) *sostantivo* · Forte irritazione |
+| *ratón* | Intermediate | topo | (topo) *sostantivo* · Piccolo mammifero roditore |
+| *relax* | Intermediate | riposo *(single)* | (riposo) *sostantivo* · Sospensione di uno sforzo |
+| *rumor* | Intermediate | rumore *(single)* | (rumore) *sostantivo* · Voce, notizia che si diffonde rapidamente e universalmente |
+| *sacar* | Base | estrarre | (estrarre) *verbo* · Tirare fuori da qualcosa |
+| *salsa* | Intermediate | salsa *(single)* | (salsa) *sostantivo* · Condimento liquido o cremoso per pasta e carne |
+| *señor* | Base | signore | (signore) *sostantivo* · Modo cortese di chiamare un uomo |
+| *tarea* | Base | compito | (compito) *sostantivo* · Lavoro che si deve fare |
+| *tibia* | Intermediate | tibia | (tibia) *sostantivo* · Osso degli arti inferiori che unisce il ginocchio al piede |
+| *árbol* | Base | albero | (albero) *sostantivo* · Pianta alta con un tronco di legno, rami e foglie |
 | *bruma* | Complete | bruma *(single)* | (bruma) *sostantivo* · Nebbia o foschia intensa |
 | *cofre* | Advanced | scrigno | (scrigno) *sostantivo* · Piccolo forziere di materiale pregiato per custodire oggetti preziosi |
 | *coser* | Advanced | cucire | (cucire) *verbo* · Congiungere pezzi di panno, tela, cuoio e altro mediante un filo passato per essi con l'ago |

@@ -174,10 +174,12 @@ def keep_common(lw: lexicon.LanguageWords) -> None:
 
 def daily_pool(lw: lexicon.LanguageWords, choice: dict, about: topics.Topics) -> list:
     """The solutions a day may have: those of the daily's levels, but for a hard topic's (death,
-    drugs, grave illness: `topics.py`), which free play alone gives."""
+    drugs, grave illness: `topics.py`) and those whose card a reader kept from the days
+    (`Chosen.daily`), which free play alone gives."""
     return [
         s.key for s in lw.solutions
         if s.level in config.DAILY_LEVELS
+        and choice[s.display].daily
         and (not choice[s.display].meaning or about.of(choice[s.display].meaning) == topics.PLAIN)
         and about.of_word(lw.language, s.display) == topics.PLAIN
     ]

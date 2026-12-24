@@ -196,7 +196,8 @@ phase that brings its first code.
   avoid exists anywhere in the repository** (the owner, PLANNING §15, 14 Nov 2026): the editions'
   labels keep a word out (`register.py`), and so does a topic's place in WordNet's tree (`topics.py`),
   the report counts and never names what they keep out,
-  and no file, test, comment or document writes such a word. **The daily schedule is
+  and no file, test, comment or document writes such a word. A word the owner keeps from the days alone
+  has that mark on its own card (`"daily": false` in `tools/words/meanings/`, ADR 0008), with no reason. **The daily schedule is
   append-only**: no entry already published is ever changed (`ScheduleContractTest` pins its days). Every source's licence is
   GPL-3.0-compatible and recorded in `licenses/README.md` and in the app's About.
 - **The database is a contract.** The Room schema is exported and committed; every migration has

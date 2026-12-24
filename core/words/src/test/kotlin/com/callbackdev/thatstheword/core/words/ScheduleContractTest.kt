@@ -40,9 +40,9 @@ class ScheduleContractTest {
 
         /** The CRC-32 of each language's days, a word a line in its key form. */
         val SCHEDULES = mapOf(
-            Language.ITALIAN to 1_496_072_349L,
-            Language.ENGLISH to 2_400_222_137L,
-            Language.SPANISH to 2_856_110_731L,
+            Language.ITALIAN to 276_323_055L,
+            Language.ENGLISH to 3_169_781_304L,
+            Language.SPANISH to 124_851_060L,
         )
     }
 }

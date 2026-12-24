@@ -17,11 +17,13 @@ from . import wordnet
 
 NEVER, NOT_DAILY, PLAIN = 2, 1, 0
 
-# A topic's roots: a meaning is named by its first word and its field in WordNet.
+# A topic's roots: a meaning is named by its first word and its field in WordNet, and where the files
+# have another meaning of that name before the one meant, by its number.
 ROOTS = {
     NEVER: (
         # sex
-        ("sexual activity", "noun.act"), ("sexual relation", "noun.act"), ("perversion", "noun.act"),
+        ("sexual activity", "noun.act"), ("sexual relation", "noun.act"),
+        "00854717-n",  # perversion, of sex; not the turning of a thing to a wrong use
         ("sexual desire", "noun.feeling"),
         ("reproductive organ", "noun.body"), ("sex organ", "noun.body"), ("erogenous zone", "noun.body"),
         ("prostitute", "noun.person"), ("libertine", "noun.person"), ("brothel", "noun.artifact"),
@@ -43,7 +45,8 @@ ROOTS = {
     ),
     NOT_DAILY: (
         # death
-        ("death", "noun.event"), ("death", "noun.state"), ("die", "verb.change"),
+        ("death", "noun.event"), ("death", "noun.state"),
+        "00358431-v",  # to die, of the body; not of the soul
         ("dead person", "noun.person"), ("dead body", "noun.body"), ("cadaver", "noun.body"),
         ("burial", "noun.act"), ("coffin", "noun.artifact"), ("grave", "noun.artifact"),
         # drugs
@@ -88,10 +91,11 @@ class Topics:
         self.missing = []
         for weight, roots in ROOTS.items():
             for root in roots:
-                if root not in named:
+                found = root if root in net.meanings else named[root][0].id if root in named else None
+                if found is None:
                     self.missing.append(root)
                     continue
-                self.roots.setdefault(named[root][0].id, weight)
+                self.roots.setdefault(found, weight)
         self.outside = {named[root][0].id for root in OUTSIDE if root in named}
         self._weights: dict = {}
 

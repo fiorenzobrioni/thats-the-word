@@ -36,11 +36,13 @@ reuse. Wiktionary's editions label their senses, each in its own way.
    translation or inside a meaning. A word is refused when most of the editions that have it open
    with a coarse sense, or one edition's first entry is mostly coarse, or every edition opens
    with a harsh sense; a form goes with its lemmas, or with its Hunspell stems when Wiktionary
-   does not list it. One edition's order alone is not a verdict (the Spanish edition opens
-   *bombear* with its slang), nor a usage note on a first sense («a veces despectivo»).
+   does not list it. One edition's order alone is not a verdict (one may open
+   a plain verb with its slang), nor a usage note on a first sense («a veces despectivo»).
 4. **The report counts, never names.** What the labels keep out, and what is refused, is a number
-   in `docs/words/`; the other reasons keep their lists. Nothing in the repository is a list of
-   words to avoid, and a test fails if `tools/words/lists/` holds anything but the common words.
+   in `docs/words/`; so is, from 24 Dec 2026, every word kept out for any other reason (their
+   lists held words of a hard topic that no label marks: PLANNING §15). A build leaves those lists
+   in the sources' cache, outside the repository. Nothing in the repository is a list of words to
+   avoid, and a test fails if `tools/words/lists/` holds anything but the common words.
 5. **A meaning** is a whole definition of at most 100 characters, two words of meaning at least
    (articles and prepositions not counted), never cut with an ellipsis: shortened at a clause, a
    sentence or, last, the first comma when what comes before stands alone; read in the word's

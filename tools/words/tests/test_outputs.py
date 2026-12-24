@@ -1,6 +1,7 @@
 """The committed files, as the app will read them (no source needed: they are in the repository)."""
 
 import datetime
+import re
 import unittest
 
 from pipeline import config, folding, lexicon, pack, schedule
@@ -115,6 +116,24 @@ class OutputsTest(unittest.TestCase):
     def test_no_list_of_words_to_avoid_is_kept(self):
         # The editions' labels keep a word out (`register.py`); no file names one (§15, 14 Nov 2026).
         self.assertEqual(sorted(p.name for p in config.LISTS.iterdir() if not p.name.startswith("common_")), [])
+
+    def test_the_review_names_no_word_kept_out_of_the_solutions(self):
+        # §15, 24 Dec 2026: a word kept out is counted, whatever kept it out. The one list left is of
+        # words to find, those whose frequency was weighed.
+        for g in config.LANGUAGES:
+            page = (config.REPORT / "review" / f"{g}.md").read_text(encoding="utf-8")
+            counts, weighed = page.split("## A frequency that is not the word's")
+            rows = [line for line in counts.splitlines() if line.startswith("|")][2:]
+            self.assertTrue(rows, g)
+            for row in rows:
+                self.assertRegex(row, r"^\| .+ \| [\d,]+ \|$", g)
+            self.assertNotIn("<details>", page, g)
+            named = re.findall(r"([^\W\d_]+) \(\d\.\d → \d\.\d\)", weighed)
+            by_scowl = re.search(r"SCOWL's sizes \(\d+\): (.+)", weighed)
+            named += by_scowl[1].split(", ") if by_scowl else []
+            for word in named:
+                key = folding.fold(word, g)
+                self.assertIn(folding.pack(key, g), solutions(g, len(key)), f"{g}: a word that is none to find")
 
 
 if __name__ == "__main__":

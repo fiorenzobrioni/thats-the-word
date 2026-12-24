@@ -2,11 +2,13 @@
 
 Written by the pipeline, never by hand: `docs/words/README.md` (the sources, the counts, the
 levels, the lengths measured, the coverage of the nine pairs, the sizes), `docs/words/samples/`
-(50 words per pair, to be read before the owner's go), and `docs/words/review/` (what each filter
-kept out of the solutions).
+(50 words per pair, to be read before the owner's go), and `docs/words/review/` (how many lemmas
+each filter kept out of the solutions, and the solutions weighed).
 
-A word kept out by the editions' labels (coarse, derogatory, intimate) or refused as a guess is
-counted and never written: the report, like the repository, names none (§15, 14 Nov 2026).
+A word kept out of the solutions, or refused as a guess, is counted and never written, whatever
+kept it out: a reason that says nothing of a word (too rare, no meaning read) keeps out words of a
+hard topic too, which no label marks (§15, 14 Nov and 24 Dec 2026). Whoever changes a rule reads
+the words themselves in the cache, outside the repository (`kept_out`).
 """
 
 import collections
@@ -55,9 +57,9 @@ def _readme(built) -> str:
     w("# The words: the report\n")
     w("Written by `tools/words/build.py` (PLANNING.md §6, §11 Phase 1): do not edit it by hand. It answers")
     w("VISION's questions 3 (the licences), 4 (the meanings' quality) and 5 (the size) with numbers;")
-    w("the samples a person reads before the owner's go are in [`samples/`](samples/), and what each")
-    w("filter kept out of the solutions in [`review/`](review/). No list of words to avoid exists: the")
-    w("editions' own labels keep a word out, and a word they keep out is counted here, never named.\n")
+    w("the samples a person reads before the owner's go are in [`samples/`](samples/), and how many")
+    w("lemmas each filter kept out of the solutions in [`review/`](review/). No list of words to avoid")
+    w("exists: a word kept out, whatever the reason, is counted here and never named.\n")
 
     w("## The sources (VISION Q3)\n")
     w("Every source is fetched at the version below and checked against its SHA-256 before a build;")
@@ -102,8 +104,8 @@ def _readme(built) -> str:
 
     w("### What keeps a lemma out of the solutions\n")
     w("Each lemma of the right length is checked in this order; the first reason that holds keeps it")
-    w("out. The labels come first, so a word they keep out is in no other list. The lists are in")
-    w("[`review/`](review/).\n")
+    w("out. The labels come first, so a word they keep out is counted under no other reason. The words")
+    w("themselves are not written in the repository: a build leaves them in the sources' cache.\n")
     reasons = sorted({r for g in config.LANGUAGES for r in built.words[g].excluded})
     w("| Reason | " + " | ".join(NAMES[g] for g in config.LANGUAGES) + " |")
     w("|---|" + "---|" * len(config.LANGUAGES))
@@ -249,7 +251,7 @@ def _readme(built) -> str:
     for g in config.LANGUAGES:
         sched = built.schedules[g]
         pool = len(built.pools[(g, config.LENGTH)])
-        w(f"| {NAMES[g]} | {len(sched):,} | {pool:,} | about {pool / 365.25:.1f} years | {', '.join(built.dropped[g]) or 'none'} |")
+        w(f"| {NAMES[g]} | {len(sched):,} | {pool:,} | about {pool / 365.25:.1f} years | {len(built.dropped[g]) or 'none'} |")
     w("")
 
     w("## The size (VISION Q5)\n")
@@ -308,18 +310,31 @@ def _samples(built, g: str, u: str) -> str:
     return "\n".join(out) + "\n"
 
 
+def kept_out(built) -> dict:
+    """The words the report only counts, a file a language, for whoever changes a rule: they go to
+    the sources' cache, never to the repository. Those the labels keep out are not here either."""
+    files = {}
+    for g in config.LANGUAGES:
+        lists = dict(built.words[g].excluded)
+        if built.dropped[g]:
+            lists["days' words that left the solutions"] = built.dropped[g]
+        text = "\n".join(f"{reason}: {len(words):,}\n{', '.join(words)}\n" for reason, words in lists.items())
+        files[sources.cache_dir() / "review" / f"{g}.txt"] = text.encode("utf-8")
+    return files
+
+
 def _review(built, g: str) -> str:
     lw = built.words[g]
     out = [f"# {NAMES[g]}: what each filter kept out of the solutions\n"]
-    out.append("Written by `tools/words/build.py`, in the order the filters are read; a word is in the first")
-    out.append("list whose reason holds. There is no list to edit: change a rule in `tools/words/pipeline/`,")
-    out.append("rebuild, and read this page again.\n")
-    out.append(f"**{lexicon.LABELLED[0].upper()}{lexicon.LABELLED[1:]}**: {lw.unlisted:,} lemmas; and {lw.refused:,} written")
-    out.append("forms refused as guesses. Neither is written anywhere.\n")
+    out.append("Written by `tools/words/build.py`. A lemma is counted under the first reason that holds, and named")
+    out.append("nowhere in the repository: a build leaves the words in the sources' cache")
+    out.append("(`tools/words/README.md`). Change a rule in `tools/words/pipeline/`, never a list.\n")
+    out.append("| Reason | Lemmas |")
+    out.append("|---|---|")
+    out.append(f"| {lexicon.LABELLED} | {lw.unlisted:,} |")
     for reason, words in lw.excluded.items():
-        out.append(f"<details><summary>{reason}: {len(words):,}</summary>\n")
-        out.append(", ".join(words))
-        out.append("\n</details>\n")
+        out.append(f"| {reason} | {len(words):,} |")
+    out.append(f"\nWritten forms refused as guesses: {lw.refused:,}.\n")
     out.append("## A frequency that is not the word's\n")
     out.append("The solutions, of every length, that took their translations' frequency in place of their")
     out.append("own, a name's or another word's form's (`build.weigh`): the frequency wordfreq counts, and")

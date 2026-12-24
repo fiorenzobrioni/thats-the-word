@@ -264,8 +264,7 @@ def _first_say(entries, verdict_of) -> tuple:
     """An edition's first say on a word, and the entry that says it: its first entry that is a
     word decides, by its first sense. A word that is a form or a variant of a refused one there,
     and a plain word in another entry, is the plain word: a form is refused with its lemmas, when
-    every one of them is (*cessi*, a form of *cessare* too; a sailor's verb that is also the
-    plural of a noun)."""
+    every one of them is (a common verb's form may be spelled as a refused noun's plural)."""
     entries = _word_entries(entries)
     alone = len(entries) == 1
     for i, e in enumerate(entries):
@@ -364,8 +363,7 @@ def refused_in(entries, verdict_of=_plain, own_edition: bool = True) -> bool:
     """Whether one edition alone makes a word one no guess may be: most of the senses of its
     first entry are coarse, and the edition is the word's own language's or opens with one of
     them. Another language's edition that opens a word plainly and goes on to its slang does not
-    decide (the English edition gives *sega*, a saw, two slang senses of three; the Italian one,
-    one of six)."""
+    decide (a tool's name may have two slang senses of three there, and one of six in its own)."""
     coarse, senses = coarse_share(entries, verdict_of)
     return coarse * 2 > senses and (own_edition or opens_coarse(entries, verdict_of))
 
@@ -452,15 +450,14 @@ def verdict(wikt, language: str, word: str) -> str:
     """Whether a word is no word of the game, by the editions' labels, and how: coarse, any of
 
     - most of the editions that have it open it with a coarse sense: one edition's order is not a
-      verdict (the Spanish edition opens *bombear*, to pump, with its slang; the English one
-      opens *casino* with a house the Italian one does not label);
+      verdict (one may open a plain verb with its slang, which the other two do not label);
     - one edition alone makes it coarse (`refused_in`): most of its senses are, in its own
       language's edition, or in another that opens with one. The English edition's say stands
       against the word's own edition's silence (the Italian and Spanish editions leave many a
       vulgar word unlabelled, which the English one labels), when it says so on the sense's own
-      line (`said_in`): a word it only files among the offensive terms is not refused against
-      an own edition that has the word and labels nothing of it (*estúpido*). The third
-      edition's say does not stand so: its one line on another language's word decides alone
+      line (`said_in`): a word it only files among the offensive terms, as an everyday insult
+      is, is not refused against an own edition that has the word and labels nothing of it. The
+      third edition's say does not stand so: its one line on another language's word decides alone
       only when neither of the two that know the language has the word, or one of them says a
       sense of it coarse. And no edition decides alone against one that knows the language and
       opens the word as the plural of a plain noun (`opens_as_a_plain_plural`): the plural of
@@ -634,7 +631,7 @@ def _source_forms(language: str, length: int) -> tuple[dict, dict, dict]:
 
 
 NOT_A_KIND = "not a noun, an adjective or a verb first (an adverb, a pronoun, a preposition...)"
-LABELLED = "a coarse, derogatory or intimate sense (the editions' labels, its English translation's too, or its meaning's own words; counted, never listed)"
+LABELLED = "a coarse, derogatory or intimate sense (the editions' labels, its English translation's too, or its meaning's own words; counted, never named)"
 
 
 def build(language: str, wikt: Wiktionary, length: int = 5, log=print) -> LanguageWords:

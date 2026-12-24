@@ -343,7 +343,7 @@ def run(log=print, wikt=None) -> Built:
 
 
 def write(built: Built) -> None:
-    for path, data in sorted(built.files.items()):
+    for path, data in sorted({**built.files, **report.kept_out(built)}.items()):
         path.parent.mkdir(parents=True, exist_ok=True)
         if not path.exists() or path.read_bytes() != data:
             path.write_bytes(data)

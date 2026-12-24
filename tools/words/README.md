@@ -108,12 +108,14 @@ a word out of the solutions, or out of the game, in `pipeline/register.py` (the 
 kinds: coarse, coarse on a condition, derogatory, and the topics, intimate and of sexual violence)
 and `pipeline/lexicon.py` (what they decide), and a topic's place in WordNet's tree does in
 `pipeline/topics.py`. None names a word to avoid; the report counts what they
-keep out and never lists it; a test fails if `lists/` holds anything else. A word wrongly kept or
+keep out and never lists it, nor what any other filter keeps out (a word too rare may be of a hard
+topic too); a test fails if `lists/` holds anything else, or if the report names one. A word wrongly kept or
 wrongly let in is answered by a rule, never by a list.
 
 To see why a word is in or out, read its entries as the rules do, in a Python shell from this
 directory (`lexicon.Wiktionary()`, then `lexicon.editions`, `opening`, `coarse_share`, `refused`,
-`labelled`), and keep what it prints out of the repository.
+`labelled`), and keep what it prints out of the repository. The words the other filters kept out are
+in the cache after a build, `review/<language>.txt`, a list a reason: they stay there.
 
 The choices (the levels' thresholds, the daily's levels and seed, the epoch, the Spanish
 dictionaries read, the lengths built and shipped, the meanings' length and words) are in

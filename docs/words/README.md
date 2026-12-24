@@ -2,9 +2,9 @@
 
 Written by `tools/words/build.py` (PLANNING.md §6, §11 Phase 1): do not edit it by hand. It answers
 VISION's questions 3 (the licences), 4 (the meanings' quality) and 5 (the size) with numbers;
-the samples a person reads before the owner's go are in [`samples/`](samples/), and what each
-filter kept out of the solutions in [`review/`](review/). No list of words to avoid exists: the
-editions' own labels keep a word out, and a word they keep out is counted here, never named.
+the samples a person reads before the owner's go are in [`samples/`](samples/), and how many
+lemmas each filter kept out of the solutions in [`review/`](review/). No list of words to avoid
+exists: a word kept out, whatever the reason, is counted here and never named.
 
 ## The sources (VISION Q3)
 
@@ -75,12 +75,12 @@ Italian 200 of 200; English 200 of 200; Spanish 200 of 200.
 ### What keeps a lemma out of the solutions
 
 Each lemma of the right length is checked in this order; the first reason that holds keeps it
-out. The labels come first, so a word they keep out is in no other list. The lists are in
-[`review/`](review/).
+out. The labels come first, so a word they keep out is counted under no other reason. The words
+themselves are not written in the repository: a build leaves them in the sources' cache.
 
 | Reason | Italian | English | Spanish |
 |---|---|---|---|
-| a coarse, derogatory or intimate sense (the editions' labels, its English translation's too, or its meaning's own words; counted, never listed) | 93 | 310 | 218 |
+| a coarse, derogatory or intimate sense (the editions' labels, its English translation's too, or its meaning's own words; counted, never named) | 93 | 310 | 218 |
 | an inflected form (every entry opens with one) | 31 | 96 | 43 |
 | archaic, obsolete, rare or regional in every sense | 65 | 613 | 111 |
 | no meaning read as the same in Italian, English and Spanish (§6.4) | 584 | 1,356 | 749 |

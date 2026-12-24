@@ -35,7 +35,7 @@ Read each line and mark what is wrong; the owner's go on their quality closes PL
 | *renal* | Intermediate | renal | (renal) *adjective* · Of or relating to the kidneys |
 | *rumbo* | Intermediate | way *(single)* | (way) *noun* · A line leading to a place or point |
 | *santo* | Base | holy | (holy) *adjective* · Belonging to or derived from or associated with a divine power |
-| *sitio* | Base | website *(single)* | (website) *noun* · A set of pages read on the internet |
+| *sitio* | Base | place | (place) *noun* · A point located with respect to surface features of some region |
 | *tabla* | Intermediate | board | (board) *noun* · A stout length of sawn timber |
 | *traba* | Intermediate | obstacle | (obstacle) *noun* · Something immaterial that stands in the way and must be circumvented or surmounted |
 | *trapo* | Intermediate | rag | (rag) *noun* · A piece of old cloth, especially one used for cleaning, patching, etc |

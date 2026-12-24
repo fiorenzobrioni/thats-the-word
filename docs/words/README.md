@@ -100,9 +100,9 @@ less the words of a hard topic (death, drugs, grave illness: `topics.py`).
 
 | | Base | Intermediate | Advanced | Complete | Daily pool |
 |---|---|---|---|---|---|
-| Italian | 190 | 262 | 70 | 60 | 448 |
-| English | 278 | 345 | 113 | 73 | 619 |
-| Spanish | 211 | 311 | 92 | 75 | 519 |
+| Italian | 190 | 262 | 70 | 60 | 440 |
+| English | 278 | 345 | 113 | 73 | 610 |
+| Spanish | 211 | 311 | 92 | 75 | 510 |
 
 Examples, the most common of each level:
 
@@ -141,19 +141,19 @@ lemma, all lengths together).
 |---|---|---|---|---|---|---|
 | Italian | 3 | 523 | 1 | 39 | 35 | 9 KB |
 | Italian | 4 | 2,353 | 11 | 254 | 208 | 59 KB |
-| Italian | 5 (1.0's game) | 6,780 | 39 | 582 | 448 | 136 KB |
+| Italian | 5 (1.0's game) | 6,780 | 39 | 582 | 440 | 136 KB |
 | Italian | 6 | 15,511 | 66 | 687 | 509 | 160 KB |
 | Italian | 7 | 35,891 | 138 | 978 | 663 | 230 KB |
 | Italian | 8 | 67,194 | 230 | 1,002 | 641 | 239 KB |
 | English | 3 | 2,397 | 37 | 207 | 180 | 46 KB |
 | English | 4 | 7,059 | 121 | 650 | 551 | 151 KB |
-| English | 5 (1.0's game) | 13,518 | 193 | 809 | 619 | 187 KB |
+| English | 5 (1.0's game) | 13,518 | 193 | 809 | 610 | 187 KB |
 | English | 6 | 21,878 | 225 | 948 | 660 | 222 KB |
 | English | 7 | 31,565 | 262 | 956 | 634 | 229 KB |
 | English | 8 | 38,718 | 245 | 804 | 510 | 197 KB |
 | Spanish | 3 | 806 | 16 | 68 | 56 | 16 KB |
 | Spanish | 4 | 3,398 | 58 | 309 | 242 | 72 KB |
-| Spanish | 5 (1.0's game) | 10,208 | 123 | 689 | 519 | 157 KB |
+| Spanish | 5 (1.0's game) | 10,208 | 123 | 689 | 510 | 157 KB |
 | Spanish | 6 | 22,760 | 212 | 864 | 610 | 200 KB |
 | Spanish | 7 | 44,178 | 292 | 1,007 | 668 | 238 KB |
 | Spanish | 8 | 68,669 | 361 | 961 | 633 | 230 KB |
@@ -199,12 +199,12 @@ Italian 0; English 0; Spanish 0.
 |---|---|---|---|---|---|---|---|
 | Italian → Italian | 582 | (the same language) | | 100% | 100% | | 100% |
 | Italian → English | 582 | 100% | 93% | 100% | 100% | 100% | 100% |
-| Italian → Spanish | 582 | 100% | 62% | 100% | 100% | 100% | 100% |
+| Italian → Spanish | 582 | 100% | 61% | 100% | 100% | 100% | 100% |
 | English → Italian | 809 | 100% | 84% | 100% | 100% | 100% | 100% |
 | English → English | 809 | (the same language) | | 100% | 100% | | 100% |
 | English → Spanish | 809 | 100% | 80% | 100% | 100% | 100% | 100% |
 | Spanish → Italian | 689 | 100% | 65% | 100% | 100% | 100% | 100% |
-| Spanish → English | 689 | 100% | 92% | 100% | 100% | 100% | 100% |
+| Spanish → English | 689 | 100% | 93% | 100% | 100% | 100% | 100% |
 | Spanish → Spanish | 689 | (the same language) | | 100% | 100% | | 100% |
 
 For 609 meanings of the commonest words no source says well in the three languages, the
@@ -214,22 +214,23 @@ How long the solutions' meanings are, in characters:
 
 | Interface | Shortest | Median | Longest |
 |---|---|---|---|
-| Italian | 10 | 44 | 100 |
+| Italian | 10 | 45 | 100 |
 | English | 7 | 44 | 100 |
-| Spanish | 10 | 49 | 100 |
+| Spanish | 10 | 48 | 100 |
 
 ## The daily schedules
 
 Per language, 3,654 dailies: ten years from the epoch,
 2026-12-01 (§15, 23 Dec 2026). Append-only: a rebuild keeps every entry and only adds
-(written anew before 1.0, each time the rules changed: §15, 14 Nov, 15 Dec and 23 Dec 2026).
+(written anew before 1.0, each time the rules changed: §15, 14 Nov, 15 Dec and 23 Dec 2026; from
+the 25th day alone on 24 Dec 2026, the days already played kept).
 Each word comes once before any comes twice, so a word returns after the whole pool has passed.
 
 | | Dailies | Pool | A word returns after | Words that left the solutions |
 |---|---|---|---|---|
-| Italian | 3,654 | 448 | about 1.2 years | none |
-| English | 3,654 | 619 | about 1.7 years | none |
-| Spanish | 3,654 | 519 | about 1.4 years | none |
+| Italian | 3,654 | 440 | about 1.2 years | none |
+| English | 3,654 | 610 | about 1.7 years | none |
+| Spanish | 3,654 | 510 | about 1.4 years | none |
 
 ## The size (VISION Q5)
 

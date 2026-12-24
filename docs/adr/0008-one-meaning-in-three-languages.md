@@ -58,6 +58,11 @@ Repository. They have 95 to 99 in 100 of the words that can be solutions.
    checked line by line by readers who had not written them. One line serves every word of its meaning
    in the three languages. A card chosen among the sources comes before it, the build refuses a line
    that breaks a rule (`written.py`), and the app's credits say that some are the game's own.
+10. **A card may be kept from the days** (the owner, 24 Dec 2026). A word can be a fair one to find and
+   still not be one for everybody's day; a topic's root says that of many words at once, and the owner
+   chose a few. Such a card has `"daily": false` in `meanings/`, with no reason beside it: the word
+   is a solution in every other way to play. It is a mark on what the game says of a word, as its
+   level is, not a list of words to avoid, and only the owner's word puts it there.
 
 ## Consequences
 

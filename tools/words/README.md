@@ -88,6 +88,9 @@ python3 tools/words/build.py read
 takes the answers: a card with none is read; the others are mended with what other people wrote, and
 dealt again, until none is left or nothing better exists.
 
+A card with `"daily": false` is kept from the days, at the owner's word (ADR 0008, decision 10): the
+word is a solution in every other way to play. Without the mark a card says nothing of it.
+
 ### The definitions written for the game
 
 `meanings/written.txt` holds them, for the commonest words that no source says well: a line a

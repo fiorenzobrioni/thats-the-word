@@ -22,6 +22,7 @@ class Chosen:
     definitions: dict  # interface language -> the definition
     translations: dict  # the other two languages -> words, best first
     read: bool = False  # whether its card was read, and nothing in it was wrong
+    daily: bool = True  # whether a day may have it: a reader leaves a card to the other ways to play
     refused: dict = dataclasses.field(default_factory=dict)  # language -> definitions a reader refused
     tried: list = dataclasses.field(default_factory=list)  # the meanings a reader threw out before this
 
@@ -40,6 +41,8 @@ def line(c: Chosen) -> str:
         # What was refused matters only until the card is right.
         if c.read or not said[told]:
             del said[told]
+    if c.daily:
+        del said["daily"]
     return json.dumps(said, ensure_ascii=False, separators=(", ", ": "))
 
 

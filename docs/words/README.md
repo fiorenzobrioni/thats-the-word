@@ -66,7 +66,7 @@ solutions and every lemma a guess may be or belong to.
 |---|---|---|---|---|---|---|
 | Italian | 6,780 | 6,068 | 712 | 39 | 582 | 26,913 |
 | English | 13,518 | 11,358 | 2,160 | 193 | 809 | 62,579 |
-| Spanish | 10,208 | 8,927 | 1,281 | 123 | 689 | 32,338 |
+| Spanish | 10,208 | 8,927 | 1,281 | 123 | 688 | 32,338 |
 
 **The common words that must be accepted** (`tools/words/lists/common_*.txt`, 200 a language,
 lemmas and inflected forms): 
@@ -83,7 +83,7 @@ out. The labels come first, so a word they keep out is in no other list. The lis
 | a coarse, derogatory or intimate sense (the editions' labels, its English translation's too, or its meaning's own words; counted, never listed) | 93 | 310 | 218 |
 | an inflected form (every entry opens with one) | 31 | 96 | 43 |
 | archaic, obsolete, rare or regional in every sense | 65 | 613 | 111 |
-| no meaning read as the same in Italian, English and Spanish (§6.4) | 584 | 1,356 | 748 |
+| no meaning read as the same in Italian, English and Spanish (§6.4) | 584 | 1,356 | 749 |
 | not a common word's part of speech (a name, an interjection, an affix...) | 15 | 58 | 34 |
 | not a noun, an adjective or a verb first (an adverb, a pronoun, a preposition...) | 56 | 170 | 56 |
 | not in the spelling dictionary | 72 | 124 | 186 |
@@ -102,7 +102,7 @@ less the words of a hard topic (death, drugs, grave illness: `topics.py`).
 |---|---|---|---|---|---|
 | Italian | 190 | 262 | 70 | 60 | 440 |
 | English | 278 | 345 | 113 | 73 | 610 |
-| Spanish | 211 | 311 | 92 | 75 | 510 |
+| Spanish | 211 | 310 | 92 | 75 | 510 |
 
 Examples, the most common of each level:
 
@@ -127,7 +127,7 @@ Every length together; the words are in [`review/`](review/).
 |---|---|---|---|---|---|---|---|
 | Italian | 3,542 | 525 | 618 | 4 | 2 | 0 | *credo* (5.5 → 4.5), *stia* (4.8 → 3.4), *utilizzo* (4.7 → 3.5), *secca* (4.0 → 2.9) |
 | English | 4,374 | 1,610 | 282 | 24 | 16 | 4 | *will* (6.5 → 4.8), *going* (5.9 → 4.7), *found* (5.7 → 3.9), *thank* (5.5 → 4.1), *minutes* (5.3 → 4.2), *won* (5.2 → 3.5) |
-| Spanish | 3,898 | 494 | 721 | 6 | 4 | 0 | *pasa* (5.5 → 3.1), *haya* (5.3 → 3.3), *dicha* (4.8 → 3.8), *dejado* (4.8 → 3.6), *ecuador* (4.8 → 3.3), *córdoba* (4.6 → 2.8) |
+| Spanish | 3,897 | 494 | 720 | 6 | 4 | 0 | *pasa* (5.5 → 3.1), *haya* (5.3 → 3.3), *dicha* (4.8 → 3.8), *dejado* (4.8 → 3.6), *ecuador* (4.8 → 3.3), *córdoba* (4.6 → 2.8) |
 
 ## The lengths (for 1.1 and 1.2)
 
@@ -142,10 +142,10 @@ lemma, all lengths together).
 | Italian | 3 | 523 | 1 | 39 | 35 | 9 KB |
 | Italian | 4 | 2,353 | 11 | 254 | 208 | 59 KB |
 | Italian | 5 (1.0's game) | 6,780 | 39 | 582 | 440 | 136 KB |
-| Italian | 6 | 15,511 | 66 | 687 | 509 | 160 KB |
-| Italian | 7 | 35,891 | 138 | 978 | 663 | 230 KB |
+| Italian | 6 | 15,511 | 66 | 687 | 508 | 160 KB |
+| Italian | 7 | 35,891 | 138 | 978 | 662 | 230 KB |
 | Italian | 8 | 67,194 | 230 | 1,002 | 641 | 239 KB |
-| English | 3 | 2,397 | 37 | 207 | 180 | 46 KB |
+| English | 3 | 2,397 | 37 | 207 | 179 | 46 KB |
 | English | 4 | 7,059 | 121 | 650 | 551 | 151 KB |
 | English | 5 (1.0's game) | 13,518 | 193 | 809 | 610 | 187 KB |
 | English | 6 | 21,878 | 225 | 948 | 660 | 222 KB |
@@ -153,8 +153,8 @@ lemma, all lengths together).
 | English | 8 | 38,718 | 245 | 804 | 510 | 197 KB |
 | Spanish | 3 | 806 | 16 | 68 | 56 | 16 KB |
 | Spanish | 4 | 3,398 | 58 | 309 | 242 | 72 KB |
-| Spanish | 5 (1.0's game) | 10,208 | 123 | 689 | 510 | 157 KB |
-| Spanish | 6 | 22,760 | 212 | 864 | 610 | 200 KB |
+| Spanish | 5 (1.0's game) | 10,208 | 123 | 688 | 510 | 156 KB |
+| Spanish | 6 | 22,760 | 212 | 864 | 609 | 200 KB |
 | Spanish | 7 | 44,178 | 292 | 1,007 | 668 | 238 KB |
 | Spanish | 8 | 68,669 | 361 | 961 | 633 | 230 KB |
 
@@ -203,9 +203,9 @@ Italian 0; English 0; Spanish 0.
 | English → Italian | 809 | 100% | 84% | 100% | 100% | 100% | 100% |
 | English → English | 809 | (the same language) | | 100% | 100% | | 100% |
 | English → Spanish | 809 | 100% | 80% | 100% | 100% | 100% | 100% |
-| Spanish → Italian | 689 | 100% | 65% | 100% | 100% | 100% | 100% |
-| Spanish → English | 689 | 100% | 93% | 100% | 100% | 100% | 100% |
-| Spanish → Spanish | 689 | (the same language) | | 100% | 100% | | 100% |
+| Spanish → Italian | 688 | 100% | 65% | 100% | 100% | 100% | 100% |
+| Spanish → English | 688 | 100% | 93% | 100% | 100% | 100% | 100% |
+| Spanish → Spanish | 688 | (the same language) | | 100% | 100% | | 100% |
 
 For 609 meanings of the commonest words no source says well in the three languages, the
 definitions are the game's own (`tools/words/meanings/written.txt`).
@@ -260,6 +260,6 @@ The files, stored uncompressed in the APK so they are read in place (§6.6, ADR 
 | `solutions-6.bin` | 3 KB | 4 KB | 3 KB |
 | `solutions-7.bin` | 8 KB | 7 KB | 8 KB |
 | `solutions-8.bin` | 8 KB | 6 KB | 8 KB |
-| **Total** | **5,082 KB** | **6,678 KB** | **7,503 KB** |
+| **Total** | **5,082 KB** | **6,678 KB** | **7,502 KB** |
 
 All three languages: **18.8 MB** in the APK.

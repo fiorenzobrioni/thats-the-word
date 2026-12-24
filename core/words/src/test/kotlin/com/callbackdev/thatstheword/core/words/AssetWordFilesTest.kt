@@ -34,7 +34,7 @@ class AssetWordFilesTest {
         assertThat(lexicon(Language.SPANISH).accepted.size).isEqualTo(10_208)
         assertThat(lexicon(Language.ITALIAN).solutions.size).isEqualTo(582)
         assertThat(lexicon(Language.ENGLISH).solutions.size).isEqualTo(809)
-        assertThat(lexicon(Language.SPANISH).solutions.size).isEqualTo(689)
+        assertThat(lexicon(Language.SPANISH).solutions.size).isEqualTo(688)
     }
 
     @Test

@@ -7,41 +7,41 @@ Read each line and mark what is wrong; the owner's go on their quality closes PL
 
 | Word | Level | Definition |
 |---|---|---|
-| *arena* | Base | *sustantivo* · Material granulado más o menos finamente |
-| *baile* | Base | *sustantivo* · Acción o efecto de bailar |
+| *armar* | Intermediate | *verbo* · Darle una o varias armas a una persona |
 | *bajar* | Base | *verbo* · Ir a un lugar más bajo que el inicial |
-| *brisa* | Intermediate | *sustantivo* · Viento suave |
-| *caldo* | Intermediate | *sustantivo* · Se llama así al líquido en que ha sido cocinada una vianda |
-| *claro* | Base | *adjetivo* · Fácil de entender |
-| *crack* | Intermediate | *sustantivo* · Pasta elaborada de la cocción de la cocaína, que se consume fumada como droga recreativa |
-| *deseo* | Base | *sustantivo* · Atracción por algo hasta el punto de quererlo obtener o alcanzar |
-| *disco* | Base | *sustantivo* · Objeto plano y circular |
-| *firma* | Base | *sustantivo* · Nombre y apellido de una persona escritos de su puño y letra |
-| *flora* | Intermediate | *sustantivo* · Conjunto de vegetales de una zona, país o región, o de una época determinada |
+| *balón* | Intermediate | *sustantivo* · Pelota, una bola elástica utilizada esencialmente en deportes y otros juegos |
+| *broma* | Intermediate | *sustantivo* · Pequeño engaño sin mala intención, cuyo objetivo es producir risa |
+| *calle* | Base | *sustantivo* · Camino entre las casas de un pueblo, con su propio nombre |
+| *clase* | Base | *sustantivo* · División de estudiantes que asisten a sus diferentes aulas secundarias o universitarias |
+| *crear* | Base | *verbo* · Producir algo que antes no existía |
+| *deuda* | Base | *sustantivo* · Obligación de pagar o satisfacer de otro modo un compromiso |
+| *doble* | Base | *adjetivo* · Que es exactamente dos veces más grande que otro |
+| *firme* | Base | *adjetivo* · Que no se mueve ni cede |
 | *flota* | Intermediate | *sustantivo* · Conjunto de naves destinadas al transporte y el comercio |
-| *gesto* | Intermediate | *sustantivo* · Movimiento de partes del cuerpo |
-| *gorra* | Intermediate | *sustantivo* · Prenda para cubrirse la cabeza que se ajusta a ella |
-| *hecho* | Base | *sustantivo* · Cosa que sucede o sucedió |
-| *hábil* | Intermediate | *adjetivo* · Que tiene mucha experiencia y habilidad en alguna actividad |
-| *jamón* | Intermediate | *sustantivo* · Carne sacada de la pata posterior del cerdo |
-| *llave* | Intermediate | *sustantivo* · Objeto de metal que abre y cierra una cerradura |
-| *manía* | Intermediate | *sustantivo* · Motivación o apego irracional por algo |
-| *mural* | Intermediate | *sustantivo* · Obra pictórica sobre un muro u otra superficie vertical fija de gran tamaño |
-| *mutuo* | Intermediate | *adjetivo* · Que se hace o posee de modo recíproco entre dos o más |
-| *norte* | Base | *sustantivo* · La dirección que señala la aguja de la brújula |
-| *peaje* | Intermediate | *sustantivo* · Derecho de tránsito |
-| *pista* | Base | *sustantivo* · Recorrido sobre el que se corren carreras |
-| *plato* | Intermediate | *sustantivo* · Recipiente cóncavo utilizado para colocar los alimentos |
-| *regla* | Base | *sustantivo* · Norma a la que debe ajustarse la conducta humana |
-| *rubio* | Intermediate | *adjetivo* · De color amarillo parecido al oro, especialmente referido al pelo de una persona |
-| *sabio* | Intermediate | *sustantivo* · Se aplica a la persona que posee sabiduría |
-| *sordo* | Intermediate | *adjetivo* · Se dice de quien no oye, o de quien no oye bien |
-| *sumar* | Intermediate | *verbo* · Juntar en una cantidad varias cantidades homogéneas |
+| *fondo* | Base | *sustantivo* · Lugar más hacia dentro o profundo de un sitio cerrado |
+| *girar* | Intermediate | *verbo* · Hacer mover a algún objeto en forma de círculo alrededor de un eje o centro |
+| *gozar* | Intermediate | *verbo* · Beneficiarse a causa de algo |
+| *hielo* | Intermediate | *sustantivo* · Estado sólido del agua |
+| *héroe* | Intermediate | *sustantivo* · Persona que se ha hecho famosa o célebre por actuar con valentía y virtud en bien de otros |
+| *joven* | Base | *adjetivo* · Por extensión, propio de o relativo a la etapa de la vida previa a la finalización del desarrollo |
+| *lleno* | Base | *adjetivo* · Que contiene todo lo que puede contener |
+| *marca* | Base | *sustantivo* · Nombre dado a un producto o servicio |
+| *museo* | Base | *sustantivo* · Espacio o edificio donde se exhiben objetos de interés turístico |
+| *móvil* | Base | *adjetivo* · Que puede moverse o ser movido |
+| *notar* | Intermediate | *verbo* · Observar o advertir |
+| *pecho* | Base | *sustantivo* · La parte delantera del cuerpo, entre el cuello y el vientre |
+| *plano* | Base | *adjetivo* · Liso, sin relieves ni curvas |
+| *playa* | Base | *sustantivo* · Arenal o pedregal costero y más o menos llano |
+| *reina* | Base | *sustantivo* · Mujer soberana de un reino |
+| *rueda* | Intermediate | *sustantivo* · Objeto circular que gira inserto en un eje |
+| *sabor* | Intermediate | *sustantivo* · Sensación distintiva que se experimenta en la boca con el sentido del gusto |
+| *soñar* | Intermediate | *verbo* · Ver o experimentar acontecimientos imaginarios, en la mente y durante el sueño |
 | *tabla* | Intermediate | *sustantivo* · Objeto de forma delgada y plana, más larga que ancha, generalmente de madera |
-| *trapo* | Intermediate | *sustantivo* · Trozo de tela utilizado para frotar y limpiar |
-| *trono* | Intermediate | *sustantivo* · Silla de estado de un monarca, obispo, etc |
-| *unión* | Base | *sustantivo* · Acción y efecto de unir o unirse |
-| *votar* | Base | *verbo* · Expresar la propia elección en las urnas |
+| *tacto* | Intermediate | *sustantivo* · La acción de tocar o palpar |
+| *trigo* | Intermediate | *sustantivo* · Género de plantas de la familia de las gramíneas |
+| *tropa* | Intermediate | *sustantivo* · Soldados en su conjunto |
+| *usual* | Intermediate | *adjetivo* · Que se ve, escucha, se hace o se observa con mucha frecuencia |
+| *vuelo* | Base | *sustantivo* · Trayecto que se recorre volando o aleteando por el aire |
 | *aleta* | Advanced | *sustantivo* · Calzado de goma de forma aplanada que facilita la natación y el buceo |
 | *alfil* | Complete | *sustantivo* · Cada una de las cuatro piezas del ajedrez que se mueven únicamente en diagonal |
 | *bajío* | Complete | *sustantivo* · En los mares, ríos y lagos navegables, elevación del fondo que impide flotar a las embarcaciones |

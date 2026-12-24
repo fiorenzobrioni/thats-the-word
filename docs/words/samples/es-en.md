@@ -8,40 +8,40 @@ Read each line and mark what is wrong; the owner's go on their quality closes PL
 | Word | Level | Translation | Meaning |
 |---|---|---|---|
 | *abrir* | Base | open | (open) *verb* · To unseal or uncover, or become unsealed or uncovered |
-| *aroma* | Intermediate | aroma | (aroma) *noun* · A distinctive odor that is pleasant |
-| *botín* | Intermediate | booty, swag | (booty) *noun* · Goods or money obtained illegally |
-| *ceder* | Intermediate | cede, yield | (cede) *verb* · Give over; surrender or relinquish to the physical control of another |
-| *civil* | Base | civil | (civil) *adjective* · Applying to ordinary citizens as contrasted with the military |
-| *cruel* | Intermediate | cruel | (cruel) *adjective* · Able or disposed to inflict pain or suffering |
-| *curva* | Intermediate | curve | (curve) *noun* · A bend, such as in a road |
-| *deber* | Intermediate | owe | (owe) *verb* · Be in debt |
-| *enojo* | Intermediate | anger | (anger) *noun* · A strong emotion; a feeling that is oriented toward some real or supposed grievance |
-| *fibra* | Intermediate | fibre | (fibre) *noun* · A slender and greatly elongated substance capable of being spun into yarn |
+| *arroz* | Intermediate | rice | (rice) *noun* · Small white grains eaten all over Asia |
+| *botón* | Intermediate | button | (button) *noun* · An electrical switch operated by pressing |
+| *celos* | Intermediate | jealousy | (jealousy) *noun* · A feeling of jealous envy |
+| *claro* | Base | clear | (clear) *adjective* · Readily apparent to the mind |
+| *cuota* | Intermediate | quota | (quota) *noun* · A proportional share assigned to each participant |
+| *danza* | Intermediate | dance | (dance) *noun* · Taking a series of rhythmical steps in time to music |
+| *debut* | Intermediate | debut | (debut) *noun* · The act of beginning something new |
+| *envío* | Intermediate | shipment, dispatch | (shipment) *noun* · The act of sending off something |
 | *ficha* | Intermediate | chip | (chip) *noun* · A small disk-shaped counter used to represent money when gambling |
-| *fruta* | Intermediate | fruit | (fruit) *noun* · The ripened reproductive body of a seed plant |
-| *genio* | Intermediate | genius | (genius) *noun* · Someone who has exceptional intellectual ability and originality |
-| *lucha* | Base | fight | (fight) *noun* · The act of fighting; any contest or struggle |
-| *medio* | Base | half | (half) *adjective* · Consisting of one of two equivalent parts in value or quantity |
-| *milla* | Intermediate | mile | (mile) *noun* · A unit of length equal to 1,760 yards or 5,280 feet |
-| *mutuo* | Intermediate | mutual | (mutual) *adjective* · Concerning each of two or more persons or things |
-| *paseo* | Intermediate | walk | (walk) *noun* · The act of walking somewhere |
-| *peaje* | Intermediate | toll | (toll) *noun* · A fee levied for the use of roads or bridges |
-| *pesca* | Intermediate | fishing | (fishing) *noun* · The sport or job of catching trout, tuna and the like |
-| *plano* | Base | flat | (flat) *adjective* · Level, with no hills or curves |
-| *pollo* | Intermediate | chicken | (chicken) *noun* · A domestic fowl bred for flesh or eggs |
-| *queja* | Intermediate | complaint | (complaint) *noun* · An expression of grievance or resentment |
-| *relax* | Intermediate | relaxation | (relaxation) *noun* · Freedom from activity (work or strain or responsibility) |
+| *final* | Base | final | (final) *adjective* · Occurring at or forming an end or termination |
+| *fruto* | Intermediate | fruit | (fruit) *noun* · The ripened reproductive body of a seed plant |
+| *gente* | Base | people | (people) *noun* · Human beings in general or as a group |
+| *lucio* | Intermediate | pike | (pike) *noun* · Highly valued northern freshwater fish with lean flesh |
+| *mejor* | Base | better | (better) *adjective* · Of a higher quality than another |
+| *mirar* | Base | look | (look) *verb* · Perceive with attention; direct one's gaze towards |
+| *móvil* | Base | mobile | (mobile) *adjective* · Able to move freely or easily |
+| *pasta* | Intermediate | pasta | (pasta) *noun* · Shaped and dried dough made from flour and water and sometimes egg |
+| *pecho* | Base | chest | (chest) *noun* · The front of the body between the neck and the stomach |
+| *pieza* | Base | piece | (piece) *noun* · Game equipment consisting of an object used in playing certain board games |
+| *plata* | Base | silver | (silver) *noun* · A shiny grey-white precious metal, cheaper than gold |
+| *poner* | Base | put, place | (put) *verb* · To bring or set (into a certain relation, state or condition) |
+| *rabia* | Intermediate | rage | (rage) *noun* · A feeling of intense anger |
 | *reloj* | Intermediate | clock | (clock) *noun* · A device that shows the time |
 | *renal* | Intermediate | renal | (renal) *adjective* · Of or relating to the kidneys |
-| *rumbo* | Intermediate | way *(single)* | (way) *noun* · A line leading to a place or point |
-| *santo* | Base | holy | (holy) *adjective* · Belonging to or derived from or associated with a divine power |
-| *sitio* | Base | place | (place) *noun* · A point located with respect to surface features of some region |
-| *tabla* | Intermediate | board | (board) *noun* · A stout length of sawn timber |
-| *traba* | Intermediate | obstacle | (obstacle) *noun* · Something immaterial that stands in the way and must be circumvented or surmounted |
-| *trapo* | Intermediate | rag | (rag) *noun* · A piece of old cloth, especially one used for cleaning, patching, etc |
-| *vigor* | Intermediate | vigor, vigour | (vigor) *noun* · Forceful exertion |
-| *virus* | Intermediate | virus | (virus) *noun* · Ultramicroscopic infectious agent that replicates itself only within cells of living hosts |
-| *éxito* | Base | success | (success) *noun* · An attainment that is successful |
+| *renta* | Base | rent | (rent) *noun* · A payment or series of payments made by the lessee to an owner for use of some property |
+| *rumor* | Intermediate | rumor | (rumor) *noun* · Gossip passed around by word of mouth |
+| *secta* | Intermediate | sect | (sect) *noun* · A subdivision of a larger religious group |
+| *sobra* | Intermediate | surplus | (surplus) *noun* · A quantity much larger than is needed |
+| *tacto* | Intermediate | touch | (touch) *noun* · The faculty by which external objects or forces are perceived through contact with the body |
+| *traje* | Intermediate | suit | (suit) *noun* · A set of garments for outerwear all of the same fabric and color |
+| *trigo* | Intermediate | wheat | (wheat) *noun* · Annual or biennial grass having erect flower spikes and light brown grains |
+| *villa* | Base | villa | (villa) *noun* · A large elegant house with a garden |
+| *vista* | Base | sight | (sight) *noun* · The sense or faculty by which objects are perceived through the agency of light |
+| *éxodo* | Intermediate | exodus | (exodus) *noun* · A journey by a large group to escape from a hostile environment |
 | *ansia* | Advanced | anxiety *(single)* | (anxiety) *noun* · A vague unpleasant emotion that is experienced in anticipation of some misfortune |
 | *bañar* | Advanced | bathe, bath | (bathe) *verb* · Clean one's body by immersion into water |
 | *cardo* | Complete | thistle | (thistle) *noun* · Any of several perennial composite plants |
